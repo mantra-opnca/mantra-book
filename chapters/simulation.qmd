@@ -98,4 +98,4 @@ In a population analysis of maximum concentrations, the maximum is calculated fo
 
 If 73 of 100 requested replicates meet a target, 19 miss and eight fail before the target can be assessed, the success fraction among evaluable replicates is $73/92=0.793$. Across all requests the fraction known to meet the target is 0.73. If the eight unknown outcomes could all meet the target, the upper bound is 0.81. A decision requiring at least 80% attainment depends on the failures.
 
-A report of 73 successes with eight numerical failures conveys a different finding from 73 successes with 27 definite misses. In the former case the range from 0.73 to 0.81 describes ambiguity about outcomes in this particular set of draws. It is not a sampling interval. Repeating the experiment under independent seeds addresses Monte Carlo variation, while resolving the eight failures may require examining the parameter values and event histories that produced them.
+The range 0.73 to 0.81 reflects eight unknown outcomes in these 100 replicates. Repeating the experiment with independent seeds estimates Monte Carlo variation. Resolving the eight failures requires examining the affected runs.
