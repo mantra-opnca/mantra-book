@@ -67,7 +67,7 @@ When evaluating a projection, record the population over which the discrepancy i
 
 ## Effect-function discovery and replay {#sec-high-dimensional-4}
 
-With a single continuous measurement we might consider powers, logarithms and interactions with another measurement. Sparse symbolic regression in `mantra propose-effect` searches a specified library of functions. The library determines which hypotheses are possible. For a state measured just before a dose, the sampling context also determines the meaning of the proposed expression.
+With a single continuous measurement we might consider powers, logarithms and interactions with another measurement. Sparse symbolic regression in `mantra propose-effect propose` searches a specified library of functions. The library determines which hypotheses are possible. For a state measured just before a dose, the sampling context also determines the meaning of the proposed expression.
 
 A proposed function can be examined by replaying the calculations on the source records. At a minimum the reference value, domain and units need checking. A logarithm of a ratio of weights is unchanged when both weights are converted to grams. Changing only the recorded values would shift the predicted clearance for every participant.
 

@@ -2,7 +2,7 @@ Use the command atlas to look up an analysis by command, option, R function or i
 
 ## Global options and command families {#sec-commands-1}
 
-A search for `fit` returns commands that perform a fit as well as those that read one. Searching for `fit --population-objective` restricts the results. Within the entry, each argument name is a link to that argument. Use the full command name for a nested operation such as `project starter-plotset`. Press Enter in the online filter to open a matching entry.
+A search for `fit` returns commands that perform a fit as well as those that read one. Searching for [`fit --population-objective`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-fit--population-objective) restricts the results. Within the entry, each argument name is a link to that argument. Use the full command name for a nested operation such as `project starter-plotset`. Press Enter in the online filter to open a matching entry. Expand *Worked examples* to return to a section containing the command. In a listing, select the command name to see the complete entry or an underlined option to see the argument. The copy button copies the original shell text.
 
 For a local lookup, the following commands print the catalog and the help for two entries. The first command returns JSON, which is also the basis for the online index.
 
@@ -22,8 +22,24 @@ The entry for an argument identifies the parser type and, where supplied, the ac
 
 For paths, follow the linked document to inspect the schema. A path marked as an output names a destination. A path naming a project or bundle can identify a directory. The synopsis summarizes the positional arguments and required options. Consult the argument notes for conditional requirements and repeatable values.
 
+### Two uses of a fit
+
+In the following example the same model file appears in three commands. Only the last command uses the parameter estimates obtained by the first. Run the example in a fresh directory containing `model.json` and `events.json` from the [oral study](https://github.com/mantra-opnca/mantra-book/tree/main/examples/oral).
+
+~~~sh
+mantra fit model.json events.json --threads 1 \
+  --max-iterations 200 --output full.json
+mantra simulate model.json events.json --output base.json
+mantra simulate model.json events.json --fit full.json \
+  --output fitted.json
+~~~
+
+Open the two simulation files and locate P01 at 8 hours. The `observation` is 1.071835 mg/L in both records. The `prediction` is 1.322378 mg/L in `base.json` and 0.926619 mg/L in `fitted.json`. Both calculations set the individual deviation to zero. The second calculation uses the estimated population parameters. An individual prediction for P01 would require additional information about clearance in this participant.
+
+A search for `fit` alone includes both the estimation command and commands that accept the output. In the example above, follow the fit option in the second simulation request to see which file the simulator reads. A similarly named option in `mantra project starter-plotset` identifies a source in a project. Copying the file name from one request to the other would overlook that distinction.
+
 ## Result fields and R equivalents {#sec-commands-3}
 
-For an example of the distinction between input and result, look up `mantra project starter-plotset`. The `--fit` argument identifies a run or attempt in the project. The output describes plots to be rendered. The corresponding R function is `mantra_project_starter_plotset()`. A visual predictive check additionally requires the simulation and the request used to compare percentiles. Chapter 30 demonstrates how to check the source of a rendered plot.
+For an example of the distinction between input and result, look up `mantra project starter-plotset`. The [`--fit`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-project-starter-plotset--fit) argument identifies a run or attempt in the project. The output describes plots to be rendered. The corresponding R function is `mantra_project_starter_plotset()`. A visual predictive check additionally requires the simulation and the request used to compare percentiles. Chapter 30 demonstrates how to check the source of a rendered plot.
 
 An R name is shown for commands with a generated wrapper. A result category such as `report` identifies the form of output. Open the actual report to check the objective, stopping condition and failures. Chapter 29 illustrates why a zero exit status alone is insufficient.

@@ -140,7 +140,7 @@ Of the five estimates, the standard deviation (SD) of log clearance differed mos
 
 The `converged` field in `fit.json` was true, and all 30 participants were evaluated (`population_evaluation.failed_subjects` was 0). The `objective` was −197.329 for `LaplaceContinuous`. A negative value is possible since a probability density may exceed 1.
 
-When the fit was repeated with `--max-iterations 1`, `converged` was false. The presence of parameter estimates in a file is thus a fairly poor indication that estimation was successful. `mantra verify-bundle` compares each file with the corresponding entry in the manifest. An unsuccessful fit can be recorded just as faithfully as a successful one.
+When the fit was repeated with [`--max-iterations 1`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-fit--max-iterations), `converged` was false. The presence of parameter estimates in a file is thus a fairly poor indication that estimation was successful. `mantra verify-bundle` compares each file with the corresponding entry in the manifest. An unsuccessful fit can be recorded just as faithfully as a successful one.
 
 The estimated variance of log clearance in `model.random_effects` was 0.04164. Taking the square root gives the SD in the table. For P01, the mode of the conditional distribution of $\eta$ (the most likely value given the six observations and the fitted population parameters) was −0.1326. Substituting this value and the estimate of $CL$ from `model.parameters` gives $5.054\exp(-0.1326)$, or 4.43 L/h.
 

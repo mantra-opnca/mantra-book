@@ -104,7 +104,7 @@ For all 30 participants combined, the predicted increase in log likelihood from 
 
 At the same fitted point, `AdaptiveGaussHermiteContinuous` with seven nodes per dimension gave an increase of 0.0039969. The grid was centered at each conditional mode and scaled using the lower Cholesky factor of the inverse observed conditional Hessian. Both evaluations included all 30 participants. The agreement concerns the value at one point. Assessing the difference in estimated clearance requires fitting the model under both approximations.
 
-Repeating the fit with `--agq-nodes 7` gave a typical clearance of 5.0541744 L/h compared with 5.0541753 L/h for `LaplaceContinuous`. Both fits converged with all 30 participants. For the precision with which clearance can be estimated in this study, the difference is negligible.
+Repeating the fit with [`--agq-nodes 7`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-fit--agq-nodes) gave a typical clearance of 5.0541744 L/h compared with 5.0541753 L/h for `LaplaceContinuous`. Both fits converged with all 30 participants. For the precision with which clearance can be estimated in this study, the difference is negligible.
 
 ### A calculation along a weak direction
 

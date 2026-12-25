@@ -1,5 +1,6 @@
 """Verify local navigation, chapter state, figure assets and PDF edition before deployment."""
 from html.parser import HTMLParser
+from html import unescape
 from urllib.parse import urlsplit, unquote
 from pathlib import Path
 import json, subprocess, re
@@ -69,6 +70,21 @@ for href in entries:
     u=urlsplit(href)
     if u.path in ('commands.html','artifacts.html') and u.fragment:
         assert unquote(u.fragment) in pages[u.path].ids,href
+# The text available to the copy button must match the published source exactly.
+from atlas import COMMAND
+for item in items:
+    key=item['key']
+    original=Path('chapters',key+'.qmd').read_text()
+    expected=re.findall(r'~~~(?:sh|bash)\n(.*?)\n~~~',original,re.S)
+    listings=re.findall(r'<code class="sourceCode bash">(.*?)</code>',pages[key+'.html'].source,re.S)
+    assert [unescape(re.sub('<[^>]+>','',block)) for block in listings]==expected,key
+    for raw,listing in zip(expected,listings):
+        names=re.findall(r'^\s*mantra ('+COMMAND.pattern+r')',raw,re.M)
+        actual=re.findall(r'class="atlas-token" href="commands.html#([^"]+)"><span class="ex">mantra',listing)
+        assert actual==[anchor(n) for n in names],(key,names,actual)
+for key,option_id in [('nonparametric','cmd-fit--support-request'),
+                      ('execution','cmd-fit--max-iterations'),('commands','cmd-simulate--fit')]:
+    assert f'class="atlas-token" href="commands.html#{option_id}"' in pages[key+'.html'].source
 from catalog import has_r, r_name
 for name,c in CMD.items():
     if has_r(name,c):
@@ -80,6 +96,8 @@ for name,c in CMD.items():
         if arg.get('long'):
             assert 'commands.html#'+option(name,arg) in entries,(name,arg['id'])
             assert '--'+arg['long'] in entries['commands.html#'+key]['text'],name
+assert 'nonparametric.html#sec-nonparametric-2' in atlas.targets
+assert 'interchange.html#sec-interchange-2' in atlas.targets
 for name in DOC:
     assert 'doc-'+name in pages['artifacts.html'].ids
     assert 'artifacts.html#doc-'+name in entries

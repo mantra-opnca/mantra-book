@@ -1,0 +1,64 @@
+{
+  "schema_version": "mantra.events/v1alpha5",
+  "units": {
+    "time": "h",
+    "amount": "mol",
+    "concentration": "mol/L"
+  },
+  "records": [
+    {
+      "subject": "vessel",
+      "time": 0,
+      "order": 0,
+      "source_row": 0,
+      "kind": "observation",
+      "endpoint": "A",
+      "value": 0
+    },
+    {
+      "subject": "vessel",
+      "time": 0,
+      "order": 1,
+      "source_row": 1,
+      "kind": "observation",
+      "endpoint": "A_amount",
+      "value": 0
+    },
+    {
+      "subject": "vessel",
+      "time": 5,
+      "order": 0,
+      "source_row": 2,
+      "kind": "observation",
+      "endpoint": "A",
+      "value": 0
+    },
+    {
+      "subject": "vessel",
+      "time": 5,
+      "order": 1,
+      "source_row": 3,
+      "kind": "observation",
+      "endpoint": "A_amount",
+      "value": 0
+    },
+    {
+      "subject": "vessel",
+      "time": 10,
+      "order": 0,
+      "source_row": 4,
+      "kind": "observation",
+      "endpoint": "A",
+      "value": 0
+    },
+    {
+      "subject": "vessel",
+      "time": 10,
+      "order": 1,
+      "source_row": 5,
+      "kind": "observation",
+      "endpoint": "A_amount",
+      "value": 0
+    }
+  ]
+}

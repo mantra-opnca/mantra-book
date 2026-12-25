@@ -24,6 +24,23 @@ A stage result contains a header and a payload. Read the objective and payload k
 
 An exported run bundle contains several related files. Check the manifest and recorded files together using `mantra verify-bundle`. A project archive has a separate verification procedure in Chapter 28.
 
+### Reading a report of a failed operation
+
+A diagnostic report can be a perfectly valid document. In the [record binding exercise](https://github.com/mantra-opnca/mantra-book/tree/main/examples/records) two records for P01 have the same time and order. Run the first command from the directory containing `tied.csv`. The error is intentional. Run the second command separately.
+
+~~~sh
+mantra bind-data tied.csv --binding binding.json \
+  --output tied.json --report-output tied-report.json
+~~~
+
+~~~sh
+mantra document check --file tied-report.json
+~~~
+
+The check identifies the [data binding report](https://mantra-opnca.github.io/mantra-book/artifacts.html#doc-data-binding-report) by the version in the document. The layers `parse_schema` and `typed_version` pass. These findings concern the structure and type of the report. Open `tied-report.json` itself. The `status` is `failed`, the source record count is nine and the canonical record count is zero. The first element of `diagnostics` identifies the conflict. There is no `tied.json` to validate.
+
+An automated analysis that treats a successful document check as permission to continue would fail at the next step in a clean directory. In a directory containing an event file from another run, the mistake could be more difficult to detect. A separate output directory for each attempt makes the absence of a result apparent. Compare the source and binding hashes in the report with the inputs to the attempt before associating a set of events with a source table.
+
 ## Authoring and migration {#sec-artifacts-3}
 
 Use `mantra document schemas --format json` to examine the document catalog on the analysis machine. A read-only document records an output or a result. A specialized authoring route identifies a command family such as `model`. A generic route permits operations from the document editor. The role and authoring route answer separate questions.

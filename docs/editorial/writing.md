@@ -74,3 +74,7 @@ To change a passage, save the HTML of the six cited editions in a temporary fold
 A section should let the reader carry out the reasoning behind a result. Give the study design and the information available at the time of analysis. Work through the calculation far enough that a reader can reproduce a consequential number. Vary one assumption, compare the result and account for the difference. For a numerical method, distinguish the statistical target, the approximation and the stopping or qualification rule. Explain the failure that would alter the interpretation.
 
 Keep representative commands close to the calculation. Put argument inventories in the command atlas and document lookups in the artifact atlas. Give a reader arriving from a search result enough context to find the inputs and understand the conditions under which a conclusion holds. The existence of a command or a linked example is insufficient treatment of a method.
+
+## Commands in the text
+
+Use inline code for a command name such as `mantra fit` or `job sync`. Give the complete subcommand when identifying an operation. The build links repeated mentions, generated R calls and shell examples to the atlas. Use ordinary quotation marks for a project label that happens to match a command. For an option alone, supply an explicit link to the option under the relevant command. For example, `--fit` has a different meaning in a simulation and in a project plotset. Keep Markdown out of runnable examples. The PDF gives the command links immediately below the listing.

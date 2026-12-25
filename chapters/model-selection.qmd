@@ -20,7 +20,7 @@ The calculation requires comparable likelihoods for the same records. A model fi
 
 A second compartment changes the shape of an individual concentration profile. Adding variability in absorption allows the shape to differ between participants even when disposition is unchanged. Both changes can improve agreement between observed and predicted concentrations in the vicinity of the peak. A comparison that introduces both changes simultaneously may be quite uninformative about which was needed.
 
-With `mantra screen-models` the candidate space can include changes in absorption, disposition and residual error as well as variability between participants or occasions. The `--dry-run` option enumerates candidates before fitting. This is a useful occasion to check whether the candidate set includes the intermediate models needed to distinguish two explanations. A combination removed by a limit on the size of a search has no result from which to infer poor fit.
+With `mantra screen-models` the candidate space can include changes in absorption, disposition and residual error as well as variability between participants or occasions. The [`--dry-run`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-screen-models--dry-run) option enumerates candidates before fitting. This is a useful occasion to check whether the candidate set includes the intermediate models needed to distinguish two explanations. A combination removed by a limit on the size of a search has no result from which to infer poor fit.
 
 ## Prespecified tuning and failed trials {#sec-model-selection-3}
 

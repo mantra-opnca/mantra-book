@@ -13,7 +13,7 @@ mantra project new-step --project trial inspect-short \
 mantra project submit --step trial/steps/inspect-short --wait
 ~~~
 
-With `--wait` the command prints the attempt at the end of the run. Omitting the flag returns a receipt while the job runs. Closing the terminal that submitted a detached job leaves the supervisor running.
+With [`--wait`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-project-submit--wait) the command prints the attempt at the end of the run. Omitting the flag returns a receipt while the job runs. Closing the terminal that submitted a detached job leaves the supervisor running.
 
 The terminal workspace, `mantra ui trial`, provides a view of project results and a monitor for jobs. To inspect an individual job from the command line use the job identifier in the receipt. The [example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/workflow) also saves the attempt for the original one-iteration fit in `short.json`.
 

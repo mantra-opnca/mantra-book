@@ -14,6 +14,20 @@ For the first numerical comparison, calculate concentrations for several fixed d
 
 For the population calculation, state the integration or linearization rule and the treatment of residual variance and conditional curvature. MANTRA reports `LaplaceContinuous` under that name. An optimizer name, abbreviation or similar fitted value does not establish equivalence to another program's objective. Before comparing objective values check the sign, any factor of two, constants, data Jacobians and the records contributing to each term.
 
+### A constant difference in objective values
+
+Suppose one analysis gives concentrations in mg/L and the other in ng/mL. A concentration of 1.072 mg/L is 1,072 ng/mL. For the additive normal model, an SD of 0.08 mg/L must likewise become 80 ng/mL. Thus the standardized residual is unchanged. The numerical value of the density changes.
+
+Let $Y$ be the measurement in mg/L and $Z=1000Y$ the same measurement in ng/mL. An interval of width $dy$ on the first scale has width $1000\,dy$ on the second. Equal probabilities over corresponding intervals require
+
+$$
+p_Z(z)=p_Y(z/1000)/1000.
+$$
+
+For each reported continuous value the negative log likelihood increases by $\log(1000)$. With the 180 concentrations in the oral study the difference is 1,243.396. This factor can be taken outside the integral over the random effect. It also leaves the conditional mode and curvature unchanged, so the same difference applies to `LaplaceContinuous`. For a reported objective of twice the negative log likelihood the difference doubles.
+
+A left-censored record contributes a probability. Multiplying the threshold, prediction and SD by 1,000 leaves that probability unchanged. For the corrected binding example only five records contribute densities. Counting the censored sample as a sixth density would overstate the expected shift by 6.908. A useful comparison is to evaluate two parameter vectors with `mantra evaluate-population` and compare the change in the objective within each system. A difference in those changes cannot be explained by the constant conversion above.
+
 ## Uncertainty, diagnostics, simulation and design {#sec-migration-3}
 
 For uncertainty, compare the parameter chart, the curvature or score calculation and any regularization. Convert uncertainty on log SD to uncertainty on variance by the appropriate derivative. If the SD is $s$, the derivative of $s^2$ with respect to $\log s$ is $2s^2$.

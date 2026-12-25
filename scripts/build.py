@@ -33,6 +33,7 @@ subprocess.run([sys.executable,'scripts/test_reviews.py'],check=True)
 subprocess.run([sys.executable,'scripts/test_atlas.py'],check=True)
 subprocess.run([sys.executable,'examples/longitudinal/figures.py'],check=True)
 subprocess.run([sys.executable,'examples/longitudinal/check.py','--arithmetic'],check=True)
+subprocess.run([sys.executable,'examples/appendices/check.py','--arithmetic'],check=True)
 source=Path(os.environ.get('MANTRA_SOURCE',root.parent/'mantra'))
 local=source/'target/release/mantra'
 binary=os.environ.get('MANTRA_BIN') or (str(local) if local.is_file() else shutil.which('mantra'))
@@ -114,9 +115,10 @@ for i,item in enumerate(items):
     issue=f"https://github.com/{REPO}/issues/{item['issue']}"
     index.append(f"[{code}. {chapter}]({key}.qmd) · [Issue {item['issue']}]({issue})  \n{note}")
     body=Path('chapters',key+'.qmd').read_text()
-    printed=body
+    printed=atlas.link_terms(body,False)
+    body=atlas.link_terms(body)
     if i<30:
-        body=atlas.link_terms(body)+atlas.related(i,body,items,True)
+        body+=atlas.related(i,body,items,True)
         printed+=atlas.related(i,printed,items,False)
     else:
         nav=' · '.join(f"[{chr(65+j)}. {x['title']}]({x['key']}.qmd)" for j,x in enumerate(items[30:]) if x!=item)

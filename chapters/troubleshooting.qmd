@@ -6,6 +6,20 @@ In Chapter 2 the tied source records specify duplicate event order. The binding 
 
 A request rejected before a fit begins needs a different investigation. Compare the objective and optimizer against [the fit entry](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-fit). The failed attempt in Chapter 28 requests a posterior sampler as a marginal estimator. If the scientific aim is posterior inference the request needs a posterior target, a population prior and sampling settings. Increasing the iteration limit cannot resolve this refusal.
 
+### Reconciling the rows after a correction
+
+In `tied.csv` the missing predose sample and the dose both have `SEQ` equal to zero. The study record places the sample first. In `corrected.csv` the dose therefore has `SEQ` equal to one. This is the only change between these two files. Run the commands from the [record exercise directory](https://github.com/mantra-opnca/mantra-book/tree/main/examples/records), with unused output names.
+
+~~~sh
+mantra bind-data corrected.csv --binding binding.json \
+  --output ordered.json --report-output ordered-report.json
+mantra validate-data ordered.json
+~~~
+
+An initial check of the counts suggests that the conversion has added three records. The nine source rows give rise to 12 entries. Five observed samples, one missing sample, one excluded sample, one censored sample and one dose account for nine. Weight contributes one value. Creatinine clearance contributes two values, 94 mL/min at baseline and 87 mL/min at 8 hours. In the event document, group the entries by `source_row`. The set of source indices runs from zero through eight, including the row containing the damaged sample.
+
+The distinction matters when tracing an apparent discrepancy back to a spreadsheet. Entry number eight in a list containing the additional covariate records need not have come from row eight. The check in `examples/records/check.py` compares the set of contributing rows as well as the counts.
+
 ## Numerical and estimation failures {#sec-troubleshooting-2}
 
 | Finding | First comparison | Consequence |
@@ -17,6 +31,30 @@ A request rejected before a fit begins needs a different investigation. Compare 
 | Small covariance pivot | Effect units, correlation and informed directions | Check the model restriction before changing a floor. |
 
 Changing only one setting at a time makes attribution possible. A new initial value and a different numerical objective in the same rerun cannot distinguish sensitivity to the start from sensitivity to the approximation.
+
+### Two convergence results in one file
+
+Run the following deliberately short fit in a clean copy of the [oral example directory](https://github.com/mantra-opnca/mantra-book/tree/main/examples/oral).
+
+~~~sh
+mantra fit model.json events.json --threads 1 \
+  --max-iterations 1 --output short.json
+~~~
+
+In `short.json` the `population_evaluation.status` is `converged`. The top-level field `converged` is false. At the reported population parameters the conditional mode searches succeeded for all 30 participants. With only one iteration allowed, the search over the population parameters ended before meeting the stopping rule.
+
+Repeating the command with an allowance of 200 iterations and writing to `full.json` gives the following comparison. Each run started from the model file.
+
+| Quantity | Short run | Longer run |
+|:--|--:|--:|
+| Iterations recorded | 1 | 17 |
+| Participants evaluated | 30/30 | 30/30 |
+| Failed participants | 0 | 0 |
+| Negative log likelihood under `LaplaceContinuous` | 2528.17 | −197.33 |
+| Typical clearance (L/h) | 4.001 | 5.054 |
+| Fit converged | No | Yes |
+
+A script that retains the first field labeled “converged” without checking the enclosing object can accept the short fit. For a table of completed fits read the top-level decision, then retain the evaluation status and counts in separate columns. A row for the short run documents the effect of the iteration budget.
 
 ## Unqualified reports and recovery {#sec-troubleshooting-3}
 

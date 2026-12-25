@@ -5,11 +5,37 @@ from pathlib import Path
 import unittest, hashlib
 from atlas import CMD, DOC, DATA, anchor, option, chapter, validate_examples, MAIN
 from catalog import drift, validate
+from atlas import link_terms, link_shell, ROOT
 
 items=json.loads(Path('contents.json').read_text())
 
 
 class AtlasTest(unittest.TestCase):
+    def test_in_text(self):
+        sentence="`mantra fit` then `fit`, `job sync`, `mantra_fit()` and [`fit`](other.qmd)."
+        shell="~~~sh\nmantra fit model.json data.json\n~~~"
+        text=sentence+"\n"+shell
+        linked=link_terms(text)
+        self.assertEqual(linked.count('commands.qmd#cmd-fit)'),2)
+        self.assertIn('commands.qmd#cmd-job-sync',linked)
+        self.assertIn('commands.qmd#r-mantra_fit',linked)
+        self.assertIn(shell,linked)
+        self.assertEqual(link_terms(linked),linked)
+        printed=link_terms(text,False)
+        self.assertEqual(printed.count(ROOT+'commands.html#cmd-fit)'),3)
+        self.assertIn(shell,printed)
+        self.assertRaises(ValueError,link_terms,'`mantra missing-command`')
+
+    def test_listing(self):
+        code=('<code class="sourceCode bash"><span class="ex">mantra</span> project new-step '
+              '<span class="at">--command</span> fit <span class="at">--</span> \\\n'
+              '<span class="at">--max-iterations</span> 1\n'
+              'python check.py <span class="at">--max-iterations</span> 1</code>')
+        linked=link_shell(code)
+        self.assertIn('commands.html#cmd-project-new-step--command',linked)
+        self.assertEqual(linked.count('commands.html#cmd-fit--max-iterations'),1)
+        self.assertIn('commands.html#cmd-fit">fit</a>',linked)
+
     def test_drift(self):
         for mutate,expected in [
             (lambda d:d['commands'].pop('project starter-plotset'),'project starter-plotset removed'),

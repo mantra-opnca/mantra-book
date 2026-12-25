@@ -16,6 +16,21 @@ The oral example uses hours, mg, L and mg/L. Time zero denotes administration un
 
 A typical prediction sets the deviations to zero. A marginal mean averages predictions over a specified distribution. An individual prediction requires either the individual parameters or a rule for estimating them. A predictive interval for an observation also includes observation error.
 
+### Reading a variance from a model file
+
+For the oral example the covariance block for `etaCL` contains 0.09. The corresponding SD is $\sqrt{0.09}=0.30$. Since $CL_i=4\exp(\eta_i)$ L/h at the package values, the clearance one SD above the median on the log scale is $4\exp(0.30)=5.399$ L/h. Using 0.09 in the exponent gives 4.377 L/h. Both calculations give 4 L/h when the deviation is set to zero. This is why a check limited to a typical profile can miss an error in the interpretation of the covariance.
+
+For a normal deviation with mean zero and variance $\omega^2$, completing the square in the exponent gives $E[\exp(\eta_i)]=\exp(\omega^2/2)$. Applying the same calculation to $\exp(2\eta_i)$ gives the second moment. The resulting arithmetic mean and coefficient of variation of clearance are
+
+$$
+E[CL_i]=4\exp(\omega^2/2),\qquad
+\mathrm{CV}(CL_i)=\sqrt{\exp(\omega^2)-1}.
+$$
+
+The mean is 4.184 L/h and the coefficient of variation is 30.69%. Reporting 30% as the coefficient of variation uses the small-variance approximation. The difference is modest here. For an SD of 1 on the log scale the same approximation gives 100% in place of 131%.
+
+A mean clearance of 4.184 L/h is useful for describing the population. Substituting that value into the concentration equation does not generally give the mean concentration. For the latter quantity, evaluate the concentration at each clearance before averaging, as in the [prediction exercise](https://mantra-opnca.github.io/mantra-book/cases.html#sec-cases-2).
+
 ## Methods and contributor roles {#sec-notation-2}
 
 A method name can designate a statistical target, a numerical approximation or a search algorithm. The three are readily distinguished in Chapter 8, where several optimizers minimize the same numerical approximation to the marginal negative log likelihood.

@@ -143,3 +143,17 @@ main .part-contents a:hover {text-decoration:underline}
 .atlas dd {margin:0;padding-block:.25rem .85rem;border-bottom:1px solid var(--listing-rule)}
 .atlas code,.atlas dt a {white-space:normal;overflow-wrap:anywhere}
 .appendix-links {font-size:.9rem;line-height:1.9;margin-block:1rem}
+
+/* Atlas links preserve the listing palette and text copied by Quarto. */
+main pre code.sourceCode a.atlas-token {
+  color: var(--listing-command);
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 56%, transparent);
+  text-underline-offset: .2em;
+}
+main pre code.sourceCode a.atlas-token:has(.at) {color: var(--listing-option)}
+main pre code.sourceCode a.atlas-token:is(:hover, :focus-visible) {
+  background: var(--listing-selection);
+  text-decoration: underline solid;
+}
+main pre code.sourceCode a.atlas-token:is(:hover, :focus-visible) .at {color: var(--listing-ink)}

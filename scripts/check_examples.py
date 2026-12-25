@@ -7,8 +7,11 @@ path=Path('reviews.json')
 config=json.loads(path.read_text())
 version=subprocess.check_output(["mantra","--version"],text=True).strip().replace('mantra ','MANTRA ')
 items=json.loads(Path("contents.json").read_text())
-subprocess.run([sys.executable,'examples/longitudinal/check.py'],check=True)
+appendices_only='--appendices' in sys.argv
+if not appendices_only:
+    subprocess.run([sys.executable,'examples/longitudinal/check.py'],check=True)
 for directory, keys in [
+    ('appendices',[item['key'] for item in items[30:]]),
     ('oral',['introduction']),
     ('records',['study-data']),
     ('profiles',['structural-models','random-effects','observation-models','simulation']),
@@ -19,10 +22,13 @@ for directory, keys in [
     ('applications',['joint-models', 'aggregate-data', 'systems-pharmacology', 'experimental-design', 'dose-selection', 'causal-inference', 'bioequivalence']),
     ('workflow',['projects', 'execution', 'figures']),
 ]:
+    if appendices_only and directory!='appendices':
+        continue
     subprocess.run([sys.executable,'examples/'+directory+'/check.py'],check=True)
     for key in keys:
         entry = dict(digest=fingerprint(key))
-        if directory == 'applications' and key != 'experimental-design':
+        if (directory == 'applications' and key != 'experimental-design') or key in {
+                'migration','notation','technical-reading','cases'}:
             entry['kind'] = 'arithmetic'
         else:
             entry['version'] = version

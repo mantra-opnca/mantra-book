@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" level="3" version="2">
+  <model id="washout" timeUnits="hour" substanceUnits="mole" extentUnits="mole">
+    <listOfUnitDefinitions>
+      <unitDefinition id="hour">
+        <listOfUnits><unit kind="second" exponent="1" scale="0" multiplier="3600"/></listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="rate">
+        <listOfUnits><unit kind="second" exponent="-1" scale="0" multiplier="3600"/></listOfUnits>
+      </unitDefinition>
+    </listOfUnitDefinitions>
+    <listOfCompartments>
+      <compartment id="vol" constant="true" size="3" units="litre" spatialDimensions="3"/>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species id="A" compartment="vol" constant="false" boundaryCondition="false"
+               hasOnlySubstanceUnits="false" initialAmount="12"/>
+    </listOfSpecies>
+    <listOfParameters>
+      <parameter id="k" value="0.2" units="rate" constant="true"/>
+    </listOfParameters>
+    <listOfReactions>
+      <reaction id="eliminate" reversible="false">
+        <listOfReactants>
+          <speciesReference species="A" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply><times/><ci>vol</ci><ci>A</ci><ci>k</ci></apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+    </listOfReactions>
+  </model>
+</sbml>

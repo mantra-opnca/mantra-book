@@ -27,6 +27,25 @@ To examine the consequences of knowing a later concentration, compare the foreca
 
 For the sampling design run `python3 examples/applications/check.py`. The script generates the request, checks the selected times and compares estimates from 20 simulated studies per schedule. The option `--arithmetic` omits the search and the fits.
 
+### A participant with a worse forecast
+
+In the output of `examples/longitudinal/study.py`, read the six lines following the Gaussian calculation with times 0.5, 1, 2 and 4 hours. Each line gives the participant, observed concentration, predictive mean, predictive SD and log predictive density at 8 hours. The population estimates come from P01 through P24. P25 through P30 contribute to the comparison below. The SD includes residual error. The calculations condition on the population estimates.
+
+| Participant | Observed (mg/L) | Mean (mg/L) | Observed minus mean (mg/L) |
+|:--|--:|--:|--:|
+| P25 | 1.176 | 1.128 | 0.047 |
+| P26 | 0.765 | 0.782 | −0.017 |
+| P27 | 0.883 | 0.768 | 0.114 |
+| P28 | 0.751 | 0.821 | −0.070 |
+| P29 | 0.727 | 0.759 | −0.032 |
+| P30 | 1.158 | 1.183 | −0.026 |
+
+The errors were calculated before rounding. With no measurements from these six participants the common mean was 0.945 mg/L. P27 had an error of −0.062 mg/L. After four measurements the forecast for P27 was further from the observation and on the other side of it.
+
+For the six participants together the root mean squared error decreased from 0.191 to 0.061 mg/L. P27 accounts for about 59% of the remaining sum of squared errors. This fraction is easy to check by squaring 0.114 and dividing by the sum of the six squared errors. Dropping this participant after inspecting the errors would give a favorable estimate for a group defined in part by the outcome being predicted.
+
+The row labeled `(4,)` gives a useful comparison if only one sample can be obtained. With the 4-hour measurement alone the root mean squared error was 0.070 mg/L. The difference from 0.061 mg/L concerns three additional early samples in the same six participants. A decision to collect those samples in a larger study requires an assessment of how variable the difference is across studies.
+
 ## Evidence and limitations {#sec-cases-3}
 
 An independently integrated likelihood, an agreement between two fitted objectives and a successful file verification answer different questions. The first checks integration under a specified law. The second requires a common objective and data to support a numerical comparison. The third checks a record. Consult the [review index](https://mantra-opnca.github.io/mantra-book/review.html) for the level of checking reported for each chapter.

@@ -12,6 +12,28 @@ For the starting oral model at 8 hours this gives about −1.208 mg/L for log cl
 
 When an event switches branches under the perturbation, the two ordinates may describe different branches of the function. Inspect the event trace on both sides before interpreting a discrepancy as an error in differentiation.
 
+### Choosing the size of a perturbation
+
+For the oral example let $k=CL/V$ and hold the volume, absorption rate, dose and individual deviation fixed. The typical concentration is proportional to $(e^{-kt}-e^{-k_a t})/(k_a-k)$, where the proportionality factor is independent of clearance. Differentiating the numerator and denominator gives, for $k\ne k_a$ and $t>0$,
+
+$$
+\frac{\partial C}{\partial\log CL}
+=C k\left\{\frac{1}{k_a-k}
+-\frac{t e^{-kt}}{e^{-kt}-e^{-k_a t}}\right\}.
+$$
+
+With $CL=4$ L/h, $V=30$ L, $k_a=1$ per hour and $t=8$ hours, the derivative is −1.20847018 mg/L. The two terms in braces have units of hours. The product with $k$ is dimensionless, as expected for a relative change in the concentration per relative change in clearance.
+
+| Log step $h$ | Central difference (mg/L) | Absolute error (mg/L) |
+|--:|--:|--:|
+| 0.1 | −1.20661974 | 0.00185044 |
+| 0.01 | −1.20845166 | 0.00001852 |
+| 0.001 | −1.20846999 | 0.00000019 |
+
+A tenfold decrease in step reduces the error by a factor of about 100. The first omitted term of the central difference is proportional to $h^2$. At a sufficiently small step the two computed concentrations agree in most significant digits and rounding of either value can dominate the difference. The [calculation](https://github.com/mantra-opnca/mantra-book/blob/main/examples/appendices/check.py) prints additional steps so that the onset of this effect can be examined on the machine performing the check.
+
+For $k=k_a$ the expression in braces is undefined. Even close to equality, subtracting the two large terms can cost considerable precision. In that region a check based on the limiting concentration equation needs to respect which rate varies. Setting the two rates equal before differentiation would vary them together.
+
 ## Curvature and numerical stability {#sec-technical-reading-2}
 
 For a positive definite covariance $\Omega=BB^\mathsf{T}$ write $\eta=Bw$. The Gaussian quadratic penalty becomes $w^\mathsf{T}w/2$. In a density integral the change of volume $|\det B|$ cancels the corresponding factor in the Gaussian normalizer. At fixed population parameters the transformed curvature is $B^\mathsf{T}HB$. This explains the dimensionless comparison with a unit prior in Chapter 10.

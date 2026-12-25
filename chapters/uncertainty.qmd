@@ -53,7 +53,7 @@ Censoring can also affect the interpretation of an expected information calculat
 
 ## Parameter draws and changes in objective value {#sec-uncertainty-4}
 
-The `--draws` option in the example generates 200 population parameter vectors from the local normal approximation in the fitted chart. The vectors are mapped back to the natural scale. For each vector $\theta_b$, `--d-ofv` requests a new evaluation of the same negative log likelihood $F$ and reports
+The [`--draws`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-uncertainty--draws) option in the example generates 200 population parameter vectors from the local normal approximation in the fitted chart. The vectors are mapped back to the natural scale. For each vector $\theta_b$, [`--d-ofv`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-uncertainty--d-ofv) requests a new evaluation of the same negative log likelihood $F$ and reports
 
 $$
 \mathrm{dOFV}_b=2\{F(\theta_b)-F(\hat\theta)\}.

@@ -126,7 +126,7 @@ $$
 
 Taking the expectation over observations conditional on the random effect removes the term involving the residual. The Gaussian prior contributes $1/\omega^2$ to both curvatures. Even in a model with linear elimination, the concentration is nonlinear in log clearance. Consequently $f''_j$ need not vanish.
 
-With `--expected-curvature`, MANTRA uses the same conditional mode and substitutes the expected curvature in the determinant term. For the three evaluations at the original starting values, all 30 participants were evaluated.
+With [`--expected-curvature`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-evaluate-population--expected-curvature), MANTRA uses the same conditional mode and substitutes the expected curvature in the determinant term. For the three evaluations at the original starting values, all 30 participants were evaluated.
 
 | Objective | Population negative log likelihood approximation |
 |:--|--:|

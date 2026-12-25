@@ -73,7 +73,22 @@ def search(path,key,title,label,text):
     return dict(objectID=url,href=url,title=title,section=label,text=text)
 
 
-def render_command(name,c,items,searches,uses):
+def example_links(items):
+    """Collect return links to the sections containing runnable commands."""
+    links={}
+    for index,item in enumerate(items,1):
+        sections=re.split(r'^## (.+?) \{#(sec-[\w-]+)\}$',
+                          Path('chapters',item['key']+'.qmd').read_text(),flags=re.M)
+        number=str(index) if index<=30 else chr(65+index-31)
+        for i in range(1,len(sections),3):
+            title,key,body=sections[i:i+3]
+            names=dict.fromkeys(re.findall(r'^\s*mantra ('+COMMAND.pattern+r')',body,re.M))
+            for name in names:
+                links.setdefault(name,[]).append(href(item['key']+'.html#'+key,number+' · '+title))
+    return links
+
+
+def render_command(name,c,items,searches,uses,examples):
     key=anchor(name)
     title='Global options' if name=='global' else 'mantra '+name
     args=sorted(c['arguments'],key=order)
@@ -92,6 +107,9 @@ def render_command(name,c,items,searches,uses):
          '<div class="atlas-content">',href('#'+key,'Permalink')+' · '+
          href(target['key']+'.html',target['title'])+' · '+href('#cmd-global','Global options'),
          '<p>'+code(' '.join(synopsis))+'</p>','<p><strong>Command help</strong></p><p>'+format_help(c['about'])+'</p>']
+    if name in examples:
+        links=''.join('<li>'+link+'</li>' for link in examples[name])
+        out.append(f'<details class="atlas-examples"><summary>Worked examples ({len(examples[name])})</summary><ul>{links}</ul></details>')
     r=r_name(name) if has_r(name,c) else ''
     if r:
         searches.append(search('commands','r-'+r,'Command atlas',r,r+'() · '+title))
@@ -140,7 +158,8 @@ def render_doc(name,c,uses,searches):
     return (f'<details id="{key}" class="atlas-item"><summary>'+code(name)+'</summary><div class="atlas-content">'+
         href('#'+key,'Permalink')+'<p>'+escape(c['title'])+' · '+code(c['schema_id'])+
         '</p><p>Role · '+code(c['role'])+' &nbsp; Authoring · '+code(c['authoring']['kind'])+'</p>'+
-        '<p>'+code('mantra document show --schema '+name)+'</p>'+
+        '<p><code>'+href('commands.html#cmd-document-show','mantra document show')+' '+
+        href('commands.html#cmd-document-show--schema','--schema')+' '+escape(name)+'</code></p>'+
         ('<p>Command arguments</p>'+' · '.join(href('commands.html#'+a,b) for a,b in links) if links else '')+
         '</div></details>')
 
@@ -148,9 +167,13 @@ def render_doc(name,c,uses,searches):
 def insert(base,items):
     import shutil
     shutil.copyfile('assets/atlas.js',base/'atlas.js')
+    for item in items:
+        page=base/(item['key']+'.html')
+        page.write_text(link_shell(page.read_text()))
     searches=[]
     uses={}
-    html={'commands': [render_command(k,CMD[k],items,searches,uses) for k in sorted(CMD,key=lambda n:(n!='global',n))]}
+    examples=example_links(items)
+    html={'commands': [render_command(k,CMD[k],items,searches,uses,examples) for k in sorted(CMD,key=lambda n:(n!='global',n))]}
     html['artifacts']=[render_doc(k,DOC[k],uses,searches) for k in sorted(DOC)]
     for page,parts in html.items():
         p=base/(page+'.html')
@@ -221,22 +244,93 @@ def validate_examples(items):
                     assert flag=='--help' or flag in valid,(item['key'],name,flag)
 
 
-def link_terms(text):
-    """Link the first inline mention in each section. Leave runnable blocks unchanged."""
-    chunks=re.split(r'(^~~~[^\n]*\n[\s\S]*?^~~~\s*$|^## .*?$)',text,flags=re.M)
-    seen=set()
-    def term(m):
-        words=m[1].split()
-        name=' '.join(words[:2])
-        if name not in CMD:
-            name=words[0]
-        if name not in CMD or name in seen:
-            return m[0]
-        seen.add(name)
-        return '['+m[0]+'](commands.qmd#'+anchor(name)+')'
-    for i,s in enumerate(chunks):
-        if s.startswith('## '):
-            seen.clear()
-        elif not s.startswith('~~~'):
-            chunks[i]=re.sub(r'(?<!\[)`mantra ([a-z][^`\n]*)`',term,s)
-    return ''.join(chunks)
+# Resolve the longest catalog name first, so "project show" and "fit-pipeline"
+# cannot be mistaken for a shorter prefix. Keep aliases out of the index.
+COMMAND=re.compile(r'(?:'+ '|'.join(map(re.escape,sorted(CMD,key=len,reverse=True)))+r')(?=\s|<|$)')
+R_CALLS={r_name(n)+'()':'r-'+r_name(n) for n,c in CMD.items() if has_r(n,c)}
+OPTIONS={n:{spelling(a):option(n,a) for a in c['arguments'] if a.get('long')}
+         for n,c in CMD.items()}
+
+
+def flag_target(name,flag):
+    return OPTIONS[name].get(flag) or OPTIONS['global'].get(flag)
+
+
+def inline_target(label):
+    if label in R_CALLS:
+        return R_CALLS[label]
+    if label in CMD:
+        return anchor(label)
+    if label.startswith('mantra '):
+        match=COMMAND.match(label[7:])
+        if not match:
+            raise ValueError('Unknown inline command: '+label)
+        return anchor(match[0])
+    return None
+
+
+def link_terms(text,web=True):
+    '''Preserve existing links, verbatim examples and non-command identifiers.'''
+    page='commands.qmd#' if web else ROOT+'commands.html#'
+    def inline(m):
+        key=inline_target(m['inline'])
+        return '['+m[0]+']('+page+key+')' if key else m[0]
+
+    def replace(m):
+        if m['inline']:
+            return inline(m)
+        block=m[0]
+        if web or m['language'] not in ('sh','bash'):
+            return block
+        names=dict.fromkeys(row[1] for row in re.finditer(
+            r'^\s*mantra ('+COMMAND.pattern+r')',block,re.M))
+        if not names:
+            return block
+        return block+'\n\n*Command atlas* · '+' · '.join(
+            '[`'+n+'`]('+page+anchor(n)+')' for n in names)
+
+    pattern=(r'^(?P<fence>~~~|```)(?P<language>[^\n]*)\n[\s\S]*?^(?P=fence)[ \t]*$'
+             r'|\[[^\]\n]*\]\([^\n)]*\)'
+             r'|`(?P<inline>[^`\n]+)`')
+    return re.sub(pattern,replace,text,flags=re.M)
+
+
+def link_shell(html):
+    '''Add static links to highlighted shell tokens without changing copyable text.'''
+    def link(fragment,key):
+        return f'<a class="atlas-token" href="commands.html#{key}">{fragment}</a>'
+
+    def block(match):
+        name=forwarded=None
+        def token(m):
+            nonlocal name,forwarded
+            if m['cmd']:
+                name=m['cmd']
+                forwarded=None
+                return link(m[0],anchor(name))
+            if not name:
+                return m[0]
+            flag=m['flag']
+            if flag=='--' and forwarded:
+                name=forwarded
+                return m[0]
+            key=flag_target(name,flag)
+            if not key:
+                return m[0]
+            result=link(m['opt'],key)
+            if m['child']:
+                forwarded=m['child']
+                result+=' '+link(forwarded,anchor(forwarded))
+            return result
+
+        result=[]
+        for line in match[0].splitlines(keepends=True):
+            result.append(tokens.sub(token,line))
+            if not re.sub('<[^>]+>','',line).rstrip().endswith('\\'):
+                name=forwarded=None
+        return ''.join(result)
+
+    tokens=re.compile(r'<span class="ex">mantra</span> (?P<cmd>'+COMMAND.pattern+r')'
+                      r'|(?P<opt><span class="at">(?P<flag>--[\w-]*)</span>)'
+                      r'(?:(?<=--command</span>) (?P<child>'+COMMAND.pattern+r'))?')
+    return re.sub(r'<code class="sourceCode bash">.*?</code>',block,html,flags=re.S)

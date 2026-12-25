@@ -16,6 +16,31 @@ If a parameter is renamed during a transformation, identify the parameter by the
 
 [OMEX export](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-exchange-omex-export) can express a uniform time course from a declared state. Dosing and reset events are among the features requiring particular scrutiny for loss. Inspect the exported experiment and the certificate before interpreting a difference between simulation results.
 
+### Amount and concentration in an imported model
+
+The [washout example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/appendices) contains 12 mol of a substance in a vessel of volume 3 L. The loss rate is proportional to the amount, with rate constant 0.2 per hour. Since the species `A` has `hasOnlySubstanceUnits` set to false, the symbol in the reaction law denotes a concentration. Multiplying by the volume gives the amount. The reaction therefore removes $3\times4\times0.2=2.4$ mol per hour initially.
+
+Run the following commands from a copy of the example directory. The quotes around `amount(A)` protect the parentheses from the shell.
+
+~~~sh
+mantra exchange sbml-import loss.xml --observe A \
+  --observe 'amount(A)' --output loss.json \
+  --certificate certificate.json
+mantra simulate loss.json times.json --output check.json
+~~~
+
+The observation rows in `times.json` specify the requested times and endpoints. The zeros are placeholders for simulation. Read `prediction` in `check.json`. Fitting these rows as measurements would amount to asserting that all six values were observed to be zero.
+
+| Time (h) | `A` (mol/L) | `A_amount` (mol) |
+|--:|--:|--:|
+| 0 | 4.0000 | 12.0000 |
+| 5 | 1.4715 | 4.4146 |
+| 10 | 0.5413 | 1.6240 |
+
+The two columns agree with $4\exp(-0.2t)$ and $12\exp(-0.2t)$. The ratio of amount to concentration checks the volume at every time. A comparison of slopes on a logarithmic scale would give −0.2 per hour for both columns and miss a mistake in the choice of endpoint.
+
+Read `declared_by_import` in `certificate.json`. The two additive normal error models and the destination for doses are listed separately from the translated reaction. The numerical SD of 1 has a different meaning for each endpoint. If the amount were obtained by multiplying a measured concentration by 3 L, the SD in mol would be three times the SD in mol/L and the errors would be perfectly correlated. Treating the two columns as independent measurements of the same sample would count the same experimental information twice.
+
 ## Event rebinding and loss policies {#sec-interchange-3}
 
 For a repeated-dose study, compare the ordered times, amounts, routes and infusion intervals after rebinding. Report the number of events that fail to map. Repeat the prediction check at the times immediately surrounding a dose and near the end of the final interval.

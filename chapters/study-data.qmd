@@ -31,7 +31,7 @@ mantra validate-data study.json
 
 The report includes the number and disposition of the source rows as well as the conversions applied. The event document is the input to an analysis, so the same analysis can be performed with data obtained from tables with quite different column names.
 
-For a table organized according to the Clinical Data Interchange Standards Consortium (CDISC) population PK analysis data structure (ADPPK), `bind-data` accepts an `--adppk-request`. The request specifies how to interpret the table, including the identity of the participant when subject numbers are reused across studies. The resulting profile and normalized table are processed by the ordinary binding procedure. A successful import establishes that the specified mapping could be applied. Compliance with the ADaM standard is reported as `not_evaluated`.
+For a table organized according to the Clinical Data Interchange Standards Consortium (CDISC) population PK analysis data structure (ADPPK), `bind-data` accepts an [`--adppk-request`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-bind-data--adppk-request). The request specifies how to interpret the table, including the identity of the participant when subject numbers are reused across studies. The resulting profile and normalized table are processed by the ordinary binding procedure. A successful import establishes that the specified mapping could be applied. Compliance with the ADaM standard is reported as `not_evaluated`.
 
 ## Doses, infusions, sampling times, resets and simultaneous events {#sec-study-data-3}
 

@@ -92,6 +92,6 @@ mantra simulate ../oral/model.json ../oral/events.json \
   --output predicted.json
 ~~~
 
-Starting with the first retained draw in each chain, every tenth draw was used for a total of 20 studies. The default simulation draws new individual effects at each population draw. Prediction for the sampled participants instead requires retaining the latent effects and requesting `--posterior-subjects sampled`.
+Starting with the first retained draw in each chain, every tenth draw was used for a total of 20 studies. The default simulation draws new individual effects at each population draw. Prediction for the sampled participants instead requires retaining the latent effects and requesting [`--posterior-subjects sampled`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-simulate--posterior-subjects).
 
 The median simulated concentration at 8 hours was 1.024 mg/L. The calculation illustrates which draws enter a prediction. Thinning did nothing to resolve the disagreement between the chains, so there is little reason to attach significance to the difference from the prior predictive median.

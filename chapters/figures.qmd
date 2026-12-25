@@ -27,7 +27,7 @@ mantra project render-plotset --project trial panels \
 
 Validation checks the source declarations, builder arguments and theme. Rendering the full set in this example produced nine figures, including the observations, conditional weighted residuals against time and a normal quantile plot of those residuals. The message about the omitted visual predictive check identifies the missing simulation inputs. The residual plots alone provide no estimate of predictive coverage.
 
-For an unchanged source and specification the repeated observations panel gives `unchanged`. In the [example script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/workflow/check.py) a second rendering binds the source named `fit` to the attempt on the erroneous data. The recorded attempt and figure identifier both change. Retrieving a figure by the title *Observations* would leave the source in doubt.
+For an unchanged source and specification the repeated observations panel gives `unchanged`. In the [example script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/workflow/check.py) a second rendering binds the source named “fit” to the attempt on the erroneous data. The recorded attempt and figure identifier both change. Retrieving a figure by the title *Observations* would leave the source in doubt.
 
 ### Distinguishing two renderings of the same panel
 
