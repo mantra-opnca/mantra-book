@@ -1,0 +1,119 @@
+"""Assemble both formats from the same source and verified review notices."""
+import json, os, shutil, subprocess, sys, datetime
+from pathlib import Path
+from reviews import review, fingerprint, REPO
+from figure import plot
+
+root=Path(__file__).resolve().parents[1]
+os.chdir(root)
+items=json.loads(Path("contents.json").read_text())
+reviews=json.loads(Path("reviews.json").read_text())
+assert len(items)==len({x['key'] for x in items})==38
+assert set(reviews['comments']).issubset(x['key'] for x in items)
+assert plot()==Path('assets/oral.svg').read_text()
+sys.path.insert(0,str(root/'examples/oral'))
+from generate import trial
+assert trial()==json.loads(Path('examples/oral/events.json').read_text())
+subprocess.run([sys.executable,'examples/oral/verify.py'],check=True)
+subprocess.run([sys.executable,'scripts/test_reviews.py'],check=True)
+revision=os.environ.get('GITHUB_SHA') or subprocess.run(['git','rev-parse','--verify','HEAD'],capture_output=True,text=True).stdout.strip() or 'preview'
+date=datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+stamp=f'Working Draft · {date} · {revision[:10]}'
+title="Population Modeling and Inference with MANTRA"
+folder=root/'.build'
+web=folder/'html'
+pdf=folder/'print'
+for path in (web,pdf):
+    if path.exists(): shutil.rmtree(path)
+    path.mkdir(parents=True)
+    shutil.copytree('assets',path/'assets')
+for file in Path('assets').glob('*'):
+    shutil.copy(file,web/file.name)
+preface=Path('preface.qmd').read_text()
+(web/'index.qmd').write_text(f"""---
+toc: false
+---
+
+# Preface {{.unnumbered}}
+
+::: {{.frontispiece}}
+{stamp}
+
+Population Modeling and Inference *with MANTRA*
+:::
+
+[Download the working PDF](mantra-book.pdf) · [Chapter 1](introduction.qmd) · [Review status](review.qmd)
+
+{preface}
+""")
+index=['# Review status {.unnumbered}',stamp,'A draft can be read before human review. A successful run of a worked example only establishes that the recorded checks passed. The linked issues describe the remaining work.']
+contents=[]
+print_toc=[]
+print_chapters=[]
+last=None
+for i,item in enumerate(items):
+    key=item['key']
+    chapter=item['title']
+    stage=item['stage']
+    part=item['part']
+    code=str(i+1) if i<30 else chr(65+i-30)
+    if last!=part:
+        index.append(f"## {part} {{.unnumbered}}")
+        print_toc.append(('{{< pagebreak >}}\n\n' if part.startswith('IV.') else '')+'**'+part+'**')
+        if i==30:
+            contents.append("  appendices:")
+        else:
+            contents.extend(['    - part: "'+part+'"','      chapters:'])
+        last=part
+    contents.append(('        ' if i<30 else '    ')+'- '+key+'.qmd')
+    human=review(item,reviews)
+    checks="Example reproduced with MANTRA 0.1.0" if key=="introduction" else "No example checked"
+    if key=="introduction" and fingerprint(key) != reviews.get('example_checked'):
+        checks="Example changed, rerun pending"
+    note=f"**{stage}** · {human} · {checks}"
+    issue=f"https://github.com/{REPO}/issues/{item['issue']}"
+    index.append(f"[{code}. {chapter}]({key}.qmd) · [Issue {item['issue']}]({issue})  \n{note}")
+    body=Path('chapters',key+'.qmd').read_text()
+    print_toc.append(f"{code}. {chapter} ({stage.lower()})")
+    if stage=='Outline':
+        body=f"The planned sections are listed below. [Chapter plan and acceptance criteria]({issue}).\n\n"+body
+    elif stage in ['Draft','In review','Complete']:
+        print_chapters.append(f"# {chapter}\n\n> {note}\n\n{body}")
+    else:
+        raise ValueError(stage)
+    (web/(key+'.qmd')).write_text(f"# {chapter} {{#sec-{key}}}\n\n> {note}\n\n{body}")
+(web/'review.qmd').write_text('\n\n'.join(index)+'\n')
+(web/'_quarto.yml').write_text(Path('book.yml').read_text().replace('    # CONTENTS','\n'.join(contents)))
+(pdf/'mantra-book.qmd').write_text(f"""---
+title: "{title}"
+subtitle: "{stamp}"
+format:
+  typst:
+    papersize: a4
+    fontsize: 11pt
+    number-sections: true
+    section-numbering: "1.1"
+    include-in-header:
+      text: |
+        #show heading: set text(fill: rgb("#124f4e"))
+        #set par(leading: 0.75em)
+execute:
+  enabled: false
+---
+
+# Preface {{.unnumbered}}
+
+{preface}
+
+{{{{< pagebreak >}}}}
+
+# Contents of the working edition {{.unnumbered}}
+
+"""+'\n\n'.join(print_toc)+'\n\n{{< pagebreak >}}\n\n'+'\n\n'.join(print_chapters))
+def render(path,*args):
+    subprocess.run(['quarto','render',*args],cwd=path,check=True)
+render(pdf,'mantra-book.qmd')
+shutil.copy(pdf/'mantra-book.pdf',web/'mantra-book.pdf')
+render(web)
+shutil.copy(pdf/'mantra-book.pdf',web/'_book'/'mantra-book.pdf')
+print('Built',stamp,flush=True)

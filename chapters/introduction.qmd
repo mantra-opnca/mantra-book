@@ -1,0 +1,117 @@
+At 8 hours following a 100 mg oral dose, the concentration for the first participant (P01) in a simulated study was 1.07 mg/L. Given the same dose, the concentration predicted for a typical participant was 0.93 mg/L. While the difference between these concentrations is relatively small, it would be difficult to attribute the difference to a lower clearance in this participant on the basis of the one sample.
+
+Concentrations were also available for this participant at 0.5, 1, 2, 4 and 12 hours, as well as for 29 other participants at each of the six sampling times. The extent to which concentrations differed within a participant about an individual concentration-time profile could thus be assessed separately from the extent to which the profiles differed between participants. This distinction is the basis for much of the interpretation of a population pharmacokinetic (PK) analysis.
+
+## Individual and population predictions {#sec-predictions}
+
+For the present example, the absorption rate constant ($k_a$) and volume of distribution ($V$) were assumed to be the same for all participants. Clearance ($CL_i$) for participant $i$ was described as a function of the typical clearance ($CL$) and a normally distributed random effect ($\eta_i$),
+
+$$
+CL_i = CL\exp(\eta_i), \qquad \eta_i \sim N(0,\omega^2).
+$$
+
+Setting $\eta_i$ to 0 gives the median of the clearance distribution. The arithmetic mean of this distribution is $CL\exp(\omega^2/2)$. A similar distinction applies to the predictions, since averaging the concentrations obtained for a number of participants with differing clearances will generally give a different result than calculating a concentration at the median clearance.
+
+It is also necessary to specify how closely the observations are expected to approximate the individual predictions. For sample $j$ from participant $i$, an additive residual error was assumed,
+
+$$
+Y_{ij} = C_i(t_{ij}) + \epsilon_{ij}, \qquad
+\epsilon_{ij} \sim N(0,\sigma^2).
+$$
+
+The same $\eta_i$ applies to all six observations from participant $i$, whereas the residual errors were assumed to be independent of one another and of $\eta_i$. As a result, a series of concentrations above the typical prediction may be reasonably well described by a single change in clearance. The extent to which such a change is supported depends on both $\omega$ and $\sigma$, as well as the times at which the samples were collected. The distinction between these sources of variability is discussed in the sections on between-subject and residual variability in [Mould and Upton (2013)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3636497/).
+
+## An oral dose in a one-compartment model {#sec-oral}
+
+Following a single oral dose ($D$), the amount remaining at the site of absorption at time $t$ is $D\exp(-k_a t)$ under first-order absorption. For a drug eliminated from a single compartment, the change in the amount in that compartment ($A_i$) is given by
+
+$$
+\frac{dA_i}{dt}=D k_a \exp(-k_a t)-k_i A_i,\qquad k_i=CL_i/V.
+$$
+
+With no drug present in the central compartment at the time of dosing and $k_a \ne k_i$, integration and division by $V$ give
+
+$$
+C_i(t)=\frac{D k_a}{V(k_a-k_i)}
+\left[\exp(-k_i t)-\exp(-k_a t)\right].
+$$
+
+If the two rate constants are equal, the limiting expression is $D k_a t\exp(-k_a t)/V$. Complete bioavailability was assumed in the simulation. Where the fraction reaching the systemic circulation ($F$) is unknown, the corresponding parameters estimated from oral data alone would be apparent clearance ($CL/F$) and apparent volume ($V/F$).
+
+At the beginning of absorption, the rate of change in concentration is $D k_a/V$, irrespective of clearance. The concentration measured shortly after administration may therefore be quite informative with respect to the rate of absorption and provide relatively little information on clearance. This is apparent in the separation of the two profiles as absorption approaches completion.
+
+![Typical and individual predictions following a single oral dose. Symbols represent the six simulated observations for participant P01. The solid curve was calculated using the conditional mode for P01 and the dashed curve using a random effect of zero.](assets/oral.svg){#fig-oral fig-alt="P01 and typical predictions are similar at half an hour. At eight hours the individual curve is above the typical curve, close to the observed concentration."}
+
+## Installation and command help {#sec-install}
+
+The calculations were performed with a development build of MANTRA 0.1.0. The book can be read and the simulated data regenerated without access to the executable. Repeating the estimation requires a compatible build of the MANTRA command line interface (CLI), which is distributed separately. The following commands are for a Unix shell with a compatible executable already available.
+
+~~~sh
+mkdir -p "$HOME/.local/bin"
+install -m 755 ./mantra "$HOME/.local/bin/mantra"
+export PATH="$HOME/.local/bin:$PATH"
+mantra --version
+mantra fit --help
+mantra references LaplaceContinuous
+~~~
+
+The help for a command describes the inputs accepted by the installed build. The references command provides the method description and supporting literature. The version and a checksum identifying the executable used for the example are included with the [study files and evidence note](https://github.com/mantra-opnca/mantra-book/tree/main/examples/oral).
+
+## Specification of the analysis {#sec-analysis}
+
+The model was specified in `model.json`. Four population parameters were assigned initial values, and the variance of the random effect on log clearance was initialized at 0.09. Since the concentrations were simulated directly at known collection times, there was no need to infer which event an observation represented from a dosing or sampling code.
+
+| Input | Specification for this analysis |
+|:--|:--|
+| Model | One compartment, first-order absorption and elimination, variability in clearance and additive residual error |
+| Data | One dose and six observed concentrations per participant in `events.json`, with times in h, amounts in mg and concentrations in mg/L |
+| Analysis request | Population estimation with `fit` using the default `LaplaceContinuous` objective for this model |
+| Runtime policy | One worker thread and the default strict numerical mode |
+
+A row in the event file identifies the participant, time and type of record. For example, the dose given to P01 and the first concentration measured in P01 have different meanings even though both contribute to the same predicted profile. When the data are provided as a rectangular table, a binding specifies how each row is to be interpreted. The event file used here already contains this information.
+
+## Estimation of the population parameters {#sec-estimation}
+
+For a given clearance, the conditional density of the observations from a participant is the product of six normal densities. Since the participant's clearance is unknown, the contribution to the population likelihood is obtained by integrating over the distribution of the random effect,
+
+$$
+L_i=\int \left[\prod_{j=1}^{6}
+p(y_{ij}\mid\eta)\right]p(\eta)\,d\eta.
+$$
+
+The position of the product within the integral is important. Integrating each density separately would allow the clearance to vary independently from one sample to the next in the same participant.
+
+In `LaplaceContinuous`, the integral is approximated using the mode of the conditional distribution of the random effect and the curvature of its negative log density at the mode. [Bauer (2019)](https://doi.org/10.1002/psp4.12422) describes the use of this approximation in population PK in the section on second-order conditional estimation. The implementation and numerical diagnostics described here pertain to MANTRA.
+
+The following commands can be run from the root of the book repository with an unused output directory for the bundle. The supplied data were generated using `examples/oral/generate.py`, which uses only the Python standard library.
+
+~~~sh
+cd examples/oral
+mantra model check model.json
+mantra validate-data events.json
+mantra fit model.json events.json --threads 1 \
+  --output fit.json --bundle run
+mantra verify-bundle run
+~~~
+
+Initial estimates were deliberately selected to differ from the values used for simulation so that a change in the parameter estimates could be followed in the output.
+
+| Parameter | Simulated | Initial | Estimated |
+|:--|---:|---:|---:|
+| Typical clearance (L/h) | 5 | 4 | 5.054 |
+| Volume (L) | 25 | 30 | 25.008 |
+| Absorption rate constant (1/h) | 1.4 | 1 | 1.410 |
+| SD of log clearance | 0.25 | 0.30 | 0.204 |
+| Residual SD (mg/L) | 0.060 | 0.080 | 0.057 |
+
+Of the five estimates, the standard deviation (SD) of log clearance differed most in relative terms from the value used to simulate the study. Although 180 concentrations were available, there were only 30 independent realizations of the random effect. Repeating the simulation and estimation over many studies would be necessary to assess whether this parameter tended to be underestimated.
+
+## Interpretation of the fit and run bundle {#sec-bundle}
+
+The `converged` field in `fit.json` was true and all 30 participants were evaluated (`population_evaluation.failed_subjects` was 0). The reported `objective` was −197.329 for `LaplaceContinuous`. A negative value is possible since a probability density may exceed 1. Its magnitude in isolation provides little indication of the adequacy of the fit.
+
+The fitted values of the population parameters are given in `model.parameters`. The variance in `model.random_effects` was 0.04164, the square root of which was reported in the table. For P01, the conditional mode reported in `population_evaluation.subjects` was −0.1326. The corresponding clearance was thus $5.054\exp(-0.1326)$, or 4.43 L/h.
+
+At 8 hours the concentration predicted using this clearance was 1.11 mg/L. The observation of 1.07 mg/L was used to estimate the individual effect along with the other five observations. Agreement with this concentration would therefore be expected to some extent, even in an analysis in which the model was poorly predictive of concentrations in a subsequent study.
+
+The run bundle retains the inputs and results of the analysis. Verification of the bundle checks the recorded files against its manifest. If verification fails, the affected files should be identified before the run is used for comparison. When the fit was repeated with the additional option `--max-iterations 1` and a separate output file, `converged` was false. The resulting estimates were excluded from the table since the procedure had been stopped after one iteration. The numerical behavior of the estimation procedure and the adequacy of the model are considered separately in Chapters 10 and 13.

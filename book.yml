@@ -1,0 +1,36 @@
+project:
+  type: book
+  output-dir: _book
+book:
+  title: "Population Modeling and Inference with MANTRA"
+  site-url: https://mantra-opnca.github.io/mantra-book/
+  search: true
+  sidebar:
+    collapse-level: 1
+  page-navigation: true
+  navbar:
+    title: MANTRA
+    right:
+      - text: Review status
+        href: review.qmd
+      - text: Working PDF
+        href: mantra-book.pdf
+      - icon: github
+        aria-label: Book source
+        href: https://github.com/mantra-opnca/mantra-book
+  chapters:
+    - index.qmd
+    - review.qmd
+    # CONTENTS
+format:
+  html:
+    theme:
+      light: [cosmo, paper.scss]
+      dark: [cosmo, deep.scss]
+    css: tide.css
+    toc: true
+    toc-depth: 2
+    code-copy: true
+    number-depth: 2
+execute:
+  enabled: false

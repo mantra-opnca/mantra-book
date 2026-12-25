@@ -1,0 +1,23 @@
+body {font-family:Inter,"Helvetica Neue",Arial,sans-serif}
+main {line-height:1.7; min-width:0}
+main p, main li {max-width:72ch}
+main h1, main h2, main h3, .navbar-brand {font-family:"Libre Baskerville",Baskerville,Georgia,serif; font-weight:400; text-wrap:balance}
+main h1 {font-size:clamp(2rem,4vw,3.25rem);letter-spacing:-.028em}
+main h2 {margin-top:2.3rem;font-size:1.65rem;border:0}
+main h1 .chapter-number, main h2 .header-section-number {color:var(--bs-link-color);font-style:italic}
+.navbar-brand {letter-spacing:.19em}
+#quarto-sidebar {font-size:.93rem}
+.sidebar-item {padding-block:.12rem}
+code {font-family:Menlo,Consolas,monospace;overflow-wrap:anywhere}
+main blockquote, main div.sourceCode {border:0;border-left:3px solid var(--bs-link-color);border-radius:0}
+main blockquote {font-size:.9rem;color:var(--bs-body-color);margin-block:1.5rem}
+main blockquote p {margin:0}
+main .math.display {display:block;overflow-x:auto;padding-block:.5rem}
+a:focus-visible {outline:3px solid currentColor;outline-offset:4px}
+#quarto-document-content:has(.frontispiece) > #title-block-header {display:none}
+.frontispiece {background:#0c222e url(curves.svg) center bottom/100% auto no-repeat;color:#e0e9e3;padding:clamp(1.3rem,4vw,3rem) clamp(1.2rem,4vw,3rem) 19%;margin:0 0 1.6rem}
+.frontispiece p:first-child {font-size:.74rem;letter-spacing:.18em;text-transform:uppercase}
+.frontispiece p:last-child {font:400 clamp(2rem,4.3vw,3.75rem)/1.12 Baskerville,Georgia,serif;letter-spacing:-.025em}
+.frontispiece em {color:#96d4c8;white-space:nowrap}
+@media(max-width:600px){main table{font-size:.84rem} main h2{font-size:1.4rem} main td{overflow-wrap:anywhere} main blockquote{margin-inline:0}}
+#preface > h1 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
