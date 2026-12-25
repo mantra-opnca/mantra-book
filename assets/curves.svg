@@ -1,16 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 158">
-<g fill="none" stroke="#96d4c8" stroke-width="1.25">
-<path opacity="0.2" d="M-10 30C280 -22 420 224 810 10"/>
-<path opacity="0.24000000000000002" d="M-10 39C280 -6 420 218 810 19"/>
-<path opacity="0.28" d="M-10 48C280 10 420 212 810 28"/>
-<path opacity="0.32" d="M-10 57C280 26 420 206 810 37"/>
-<path opacity="0.36" d="M-10 66C280 42 420 200 810 46"/>
-<path opacity="0.4" d="M-10 75C280 58 420 194 810 55"/>
-<path opacity="0.44" d="M-10 84C280 74 420 188 810 64"/>
-<path opacity="0.48000000000000004" d="M-10 93C280 90 420 182 810 73"/>
-<path opacity="0.52" d="M-10 102C280 106 420 176 810 82"/>
-<path opacity="0.56" d="M-10 111C280 122 420 170 810 91"/>
-<path opacity="0.6000000000000001" d="M-10 120C280 138 420 164 810 100"/>
-<path opacity="0.64" d="M-10 129C280 154 420 158 810 109"/>
-<path opacity="0.6799999999999999" d="M-10 138C280 170 420 152 810 118"/>
-</g><circle cx="609" cy="103" r="4" fill="#e8a652"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 158" width="800" height="158">
+  <style>
+    .glider {
+      offset-path:path('M-10 66C280 42 420 200 810 46');
+      offset-distance:76%;
+      offset-rotate:0deg;
+      offset-anchor:0 0;
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      .glider {animation:glide 4.6s cubic-bezier(.26,.62,.35,1) both}
+      @keyframes glide {from{offset-distance:15%} to{offset-distance:76%}}
+    }
+    @supports not (offset-path:path('M0 0L1 1')) {
+      .glider {transform:translate(610px,108px)}
+    }
+  </style>
+  <defs>
+    <radialGradient id="spill">
+      <stop stop-color="#fff3cd" stop-opacity=".62"/>
+      <stop offset=".17" stop-color="#ffc977" stop-opacity=".34"/>
+      <stop offset=".52" stop-color="#ffbb68" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#ffa656" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pearl">
+      <stop stop-color="#fff9da" stop-opacity=".95"/>
+      <stop offset=".20" stop-color="#ffda97" stop-opacity=".62"/>
+      <stop offset=".50" stop-color="#ffbb60" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#ffc87b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="reflection">
+      <stop stop-color="#fff9d8"/>
+      <stop offset=".36" stop-color="#ffcf83" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ffc980" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="lines" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="158">
+      <path stroke="white" fill="none" stroke-width="1.8" d="M-10 30C280 -22 420 224 810 10 M-10 39C280 -6 420 218 810 19 M-10 48C280 10 420 212 810 28 M-10 57C280 26 420 206 810 37 M-10 66C280 42 420 200 810 46 M-10 75C280 58 420 194 810 55 M-10 84C280 74 420 188 810 64 M-10 93C280 90 420 182 810 73 M-10 102C280 106 420 176 810 82 M-10 111C280 122 420 170 810 91 M-10 120C280 138 420 164 810 100 M-10 129C280 154 420 158 810 109 M-10 138C280 170 420 152 810 118"/>
+    </mask>
+  </defs>
+  <g fill="none" stroke="#96d4c8" stroke-width="1.25">
+    <path opacity="0.20" d="M-10 30C280 -22 420 224 810 10"/>
+    <path opacity="0.24" d="M-10 39C280 -6 420 218 810 19"/>
+    <path opacity="0.28" d="M-10 48C280 10 420 212 810 28"/>
+    <path opacity="0.32" d="M-10 57C280 26 420 206 810 37"/>
+    <path opacity="0.36" d="M-10 66C280 42 420 200 810 46"/>
+    <path opacity="0.40" d="M-10 75C280 58 420 194 810 55"/>
+    <path opacity="0.44" d="M-10 84C280 74 420 188 810 64"/>
+    <path opacity="0.48" d="M-10 93C280 90 420 182 810 73"/>
+    <path opacity="0.52" d="M-10 102C280 106 420 176 810 82"/>
+    <path opacity="0.56" d="M-10 111C280 122 420 170 810 91"/>
+    <path opacity="0.60" d="M-10 120C280 138 420 164 810 100"/>
+    <path opacity="0.64" d="M-10 129C280 154 420 158 810 109"/>
+    <path opacity="0.68" d="M-10 138C280 170 420 152 810 118"/>
+  </g>
+  <g class="glider"><ellipse rx="142" ry="83" fill="url(#spill)"/></g>
+  <g mask="url(#lines)"><g class="glider"><ellipse rx="126" ry="43" fill="url(#reflection)"/></g></g>
+  <g class="glider">
+    <circle r="39" fill="url(#pearl)"/>
+    <circle r="6" fill="#ffcf79"/>
+    <circle r="4" fill="#fffceb"/>
+  </g>
+</svg>
