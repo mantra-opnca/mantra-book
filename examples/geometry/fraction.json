@@ -1,0 +1,158 @@
+{
+  "schema_version": "mantra.model-package/v1alpha5",
+  "scientific_model": {
+    "id": "oral-fraction",
+    "parameters": [
+      {
+        "id": "CL",
+        "role": "structural",
+        "unit": {
+          "symbol": "L/h"
+        },
+        "domain": "positive",
+        "value": 4.0
+      },
+      {
+        "id": "V",
+        "role": "structural",
+        "unit": {
+          "symbol": "L"
+        },
+        "domain": "positive",
+        "value": 30.0
+      },
+      {
+        "id": "KA",
+        "role": "structural",
+        "unit": {
+          "symbol": "1/h"
+        },
+        "domain": "positive",
+        "value": 1.0
+      },
+      {
+        "id": "SD",
+        "role": "residual",
+        "unit": {
+          "symbol": "mg/L"
+        },
+        "domain": "positive",
+        "value": 0.08
+      },
+      {
+        "id": "F",
+        "role": "structural",
+        "domain": {
+          "bounded": {
+            "lower": 0.0,
+            "upper": 1.0
+          }
+        },
+        "value": 0.7,
+        "unit": {
+          "symbol": "1"
+        }
+      }
+    ],
+    "random_effects": [
+      {
+        "id": "between",
+        "effects": [
+          "etaCL"
+        ],
+        "covariance": [
+          [
+            0.09
+          ]
+        ]
+      }
+    ],
+    "individual_parameters": [
+      {
+        "id": "clearance",
+        "unit": {
+          "symbol": "L/h"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "fixed",
+              "id": "CL"
+            },
+            {
+              "op": "exp",
+              "arg": {
+                "op": "random_effect",
+                "id": "etaCL"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "volume",
+        "unit": {
+          "symbol": "L"
+        },
+        "expression": {
+          "op": "fixed",
+          "id": "V"
+        }
+      },
+      {
+        "id": "absorption",
+        "unit": {
+          "symbol": "1/h"
+        },
+        "expression": {
+          "op": "fixed",
+          "id": "KA"
+        }
+      },
+      {
+        "id": "fraction",
+        "unit": {
+          "symbol": "1"
+        },
+        "expression": {
+          "op": "fixed",
+          "id": "F"
+        }
+      }
+    ],
+    "components": [
+      {
+        "kind": "one_compartment_linear",
+        "id": "oral",
+        "clearance": "clearance",
+        "volume": "volume",
+        "routes": {
+          "extravascular": {
+            "absorption_rate": "absorption",
+            "dose_values": {
+              "bioavailability": {
+                "source": "individual",
+                "id": "fraction"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "endpoints": [
+      {
+        "id": "DV",
+        "component": "oral",
+        "prediction": "central_concentration",
+        "likelihood": {
+          "kind": "additive_normal",
+          "sigma_add": "SD"
+        }
+      }
+    ]
+  },
+  "capability_requirements": [],
+  "data_bindings": [],
+  "extensions": {}
+}

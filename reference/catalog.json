@@ -44,7 +44,7 @@
           "required": false,
           "value_name": "METHOD",
           "value_type": "string",
-          "help": "Override the `generic_ode` solver method for value-only solves: `bdf` (default), `auto`, `tsit45`, `esdirk34`, `rodas4`, `rodas4_jet` (not at value-only), `tsit45_jet` or `vern7_jet` (: Verner's 7(6) pair the same way, a step landing on every output time; refused with model events, windows, outputs and transit dosing). Omitting a `--generic-ode-solver-*` flag keeps that order's default: `bdf`, except `auto` at second order"
+          "help": "Override the `generic_ode` solver method for value-only solves: `bdf` (default), `auto`, `tsit45`, `esdirk34`, `rodas4`, `rodas4_jet`, `tsit45_jet` or `vern7_jet` (: Verner's 7(6) pair the same way, a step landing on every output time; refused with model events, windows, outputs and transit dosing). Omitting a `--generic-ode-solver-*` flag keeps that order's default: `bdf`, except `auto` at second order"
         },
         {
           "action": "set",

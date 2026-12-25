@@ -10,6 +10,7 @@ items=json.loads(Path("contents.json").read_text())
 appendices_only='--appendices' in sys.argv
 if not appendices_only:
     subprocess.run([sys.executable,'examples/longitudinal/check.py'],check=True)
+    subprocess.run([sys.executable,'examples/geometry/check.py'],check=True)
 for directory, keys in [
     ('appendices',[item['key'] for item in items[30:]]),
     ('oral',['introduction']),

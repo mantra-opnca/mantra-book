@@ -1,0 +1,13 @@
+{
+  "schema_version": "mantra.parameter-uncertainty-request/v1alpha1",
+  "provider": "geometry",
+  "metric_operator": "full_observed_laplace_hessian",
+  "draws": {
+    "count": 200,
+    "seed": 20260908,
+    "construction": "affine"
+  },
+  "d_ofv": {
+    "alpha": 0.01
+  }
+}

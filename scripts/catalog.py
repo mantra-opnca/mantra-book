@@ -2,12 +2,26 @@
 import argparse
 import hashlib
 import json
+import os
+import shutil
 from pathlib import Path
 import re
 import subprocess
 
 ROOT=Path(__file__).resolve().parents[1]
 SNAPSHOT=ROOT/'reference/catalog.json'
+
+
+def local_binary(source):
+    """Honor the selected executable, then prefer the most recent local build."""
+    if os.environ.get('MANTRA_BIN'):
+        return os.environ['MANTRA_BIN']
+    if source:
+        builds=[source/'target'/profile/'mantra' for profile in ('release','debug')]
+        found=[p for p in builds if p.is_file() and os.access(p,os.X_OK)]
+        if found:
+            return str(max(found,key=lambda p:p.stat().st_mtime_ns))
+    return shutil.which('mantra')
 
 
 def clean(text):
@@ -135,10 +149,13 @@ def verify_sources(source):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--mantra',default='mantra')
+    p.add_argument('--mantra')
     p.add_argument('--source',type=Path)
     p.add_argument('--refresh',action='store_true')
     opts=p.parse_args()
+    opts.mantra=opts.mantra or local_binary(opts.source)
+    if not opts.mantra:
+        p.error('Build MANTRA or set MANTRA_BIN to the matching executable')
     if opts.refresh:
         if not opts.source:
             p.error('--refresh requires --source pointing at the corresponding MANTRA source tree')

@@ -34,9 +34,11 @@ subprocess.run([sys.executable,'scripts/test_atlas.py'],check=True)
 subprocess.run([sys.executable,'examples/longitudinal/figures.py'],check=True)
 subprocess.run([sys.executable,'examples/longitudinal/check.py','--arithmetic'],check=True)
 subprocess.run([sys.executable,'examples/appendices/check.py','--arithmetic'],check=True)
+subprocess.run([sys.executable,'examples/geometry/check.py','--arithmetic'],check=True)
+subprocess.run([sys.executable,'examples/geometry/figures.py'],check=True)
 source=Path(os.environ.get('MANTRA_SOURCE',root.parent/'mantra'))
-local=source/'target/release/mantra'
-binary=os.environ.get('MANTRA_BIN') or (str(local) if local.is_file() else shutil.which('mantra'))
+from catalog import local_binary
+binary=local_binary(source)
 if 'MANTRA_SOURCE' in os.environ and not source.is_dir():
     raise SystemExit('MANTRA_SOURCE must point to a MANTRA checkout')
 if binary:

@@ -1,0 +1,19 @@
+{
+  "schedule": [
+    {
+      "candidates": 1000,
+      "resamples": 200
+    },
+    {
+      "candidates": 1000,
+      "resamples": 400
+    }
+  ],
+  "schema_version": "mantra.sir-request/v1alpha1",
+  "initial_variance_inflation": 0.25,
+  "first_proposal": {
+    "kind": "screen_and_inflate",
+    "maximum_attempts": 4,
+    "maximum_factor": 5.0
+  }
+}

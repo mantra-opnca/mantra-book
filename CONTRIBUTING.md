@@ -19,7 +19,7 @@ Keep review and execution records separate. After changing study files, repeat t
 
 ## Keeping the appendices in sync
 
-Each local render checks the saved command and document catalogs against an available MANTRA executable. A sibling MANTRA checkout adds checks of the command implementation, schemas, generated R interface, method registry and documentation used in the appendices. Set `MANTRA_SOURCE` and `MANTRA_BIN` for another source tree or executable. Use a fresh matching build. A difference calls for reviewing the changed command, document or source family and the dependent prose.
+Each local render checks the saved command and document catalogs against an available MANTRA executable. A sibling MANTRA checkout adds checks of the command implementation, schemas, generated R interface, method registry and documentation used in the appendices. Set `MANTRA_SOURCE` and `MANTRA_BIN` for another source tree or executable. The catalog check uses the newest local release or debug executable unless you specify one, falling back to PATH if neither build exists. Use a fresh matching build. A difference calls for reviewing the changed command, document or source family and the dependent prose.
 
 Run `hooks/pre-push` before publishing from the maintainer checkout. To enable this as a local Git hook when no pre-push hook is installed, copy the executable to the hooks directory reported by `git rev-parse --git-path hooks`. If an existing hook is present, integrate the check without replacing the original hook.
 

@@ -1,87 +1,474 @@
-The estimated typical clearance in the oral study was 5.054 L/h. The estimated SD of log clearance between participants was 0.204. Under the fitted model, the central 95% of individual clearances lie between $5.054\exp(-1.96\times0.204)$ and $5.054\exp(1.96\times0.204)$ L/h, or approximately 3.39 to 7.54 L/h.
+The estimated variance of log clearance in the oral study was 0.0416, with a standard error of 0.0109. If we had stopped enrollment after the first five participants, the estimate would have been 0.0145, with a standard error of 0.0094. By this measure the smaller study appears to have given us a slightly more precise estimate.
 
-A confidence interval for typical clearance ought to be considerably narrower. We have 30 participants from whom to estimate the center of the distribution. If we knew the clearance of every participant, the standard error of the mean log clearance would be approximately $0.204/\sqrt{30}=0.0372$. In practice we estimated clearance from six concentrations per participant.
+It helps to ask how much larger the variance could be while remaining reasonably consistent with the observations. With five participants, a symmetric interval extending 1.96 standard errors in either direction gives an upper limit of 0.033 and a negative lower limit. Applying the same calculation to the logarithm of the standard deviation and transforming back gives an upper limit of 0.052. Reestimating the other parameters at a series of fixed variances gives an upper limit of 0.070 by the likelihood profile. The choice of calculation matters even if we have little interest in the lower limit.
 
-## Assumptions of covariance estimators {#sec-uncertainty-1}
+## The covariance at the fitted point {#sec-uncertainty-1}
 
-For a quadratic negative log likelihood in a single parameter, a change of one standard error from the minimum increases the objective by approximately one half when the usual large sample likelihood approximation applies. In several dimensions we also need to consider which other parameters are estimated. For a full observed Hessian $H$ in the fitted chart, the local covariance estimate is $H^{-1}$. The first diagonal entry of the inverse generally differs from the reciprocal of the first diagonal entry of $H$.
+The 30 participants each received 100 mg orally and supplied six concentrations. Typical clearance was estimated to be 5.054 L/h. With an estimated SD of 0.204 for the individual log clearance deviations, the central 95% of individual clearances under the fitted model lie between $5.054\exp(-1.96\times0.204)$ and $5.054\exp(1.96\times0.204)$ L/h, approximately 3.39 to 7.54 L/h.
+
+A confidence interval for typical clearance ought to be considerably narrower. If the clearance of every participant were known, the standard error of the mean log clearance would be approximately $0.204/\sqrt{30}=0.0372$. The difference between this calculation and the standard error reported by MANTRA depends in part on how well the six concentrations determine clearance in each participant.
+
+Run the examples from a working copy of the [book repository](https://github.com/mantra-opnca/mantra-book). After the change of directory below, the remaining commands in the chapter use the same working directory. The [requests and numerical checks](https://github.com/mantra-opnca/mantra-book/tree/main/examples/geometry) are in the adjoining `geometry` directory.
 
 ~~~sh
 cd examples/oral
 mantra fit model.json events.json --threads 1 --output fit.json
-mantra uncertainty model.json events.json --fit-result fit.json \
-  --draws 200 --d-ofv --output uncertainty.json
 ~~~
 
-Here the observed Hessian is that of `LaplaceContinuous`, evaluated at the estimates with random effects integrated by the Laplace approximation. The five coordinates are the logarithms of clearance, volume, absorption rate constant and residual SD, and the log of the Cholesky factor of the random-effect variance. With one random effect the last coordinate is simply the log of the between-participant SD.
+Open the `uncertainty.parameter_summaries` array in `fit.json`. In this fit the covariance is calculated without drawing a single parameter vector. The field `uncertainty.counts.requested` is zero. In the separate reports written by `mantra uncertainty`, these fields appear at the top level. The observations enter the calculation through the curvature of the fitted objective.
 
-The standard error for log clearance in `parameter_summaries` was 0.03762, quite close to the calculation assuming known individual clearances. Applying the derivative of the exponential function gives a standard error of $5.054\times0.03762=0.190$ L/h for clearance. Transforming the endpoints of a symmetric interval on the log scale gives an approximate 95% confidence interval of 4.69 to 5.44 L/h. The calculation assumes that a quadratic approximation in the fitted chart is adequate over this range.
+### The local metric
 
-### Profiling a second parameter
+Let $x$ denote the vector of free coordinates and $F(x)$ the population negative log likelihood evaluated by `LaplaceContinuous`. In this example the coordinates are $\log CL$, $\log V$, $\log k_a$, $\log\sigma$ and $\log\omega$, where $\sigma$ is the residual SD and $\omega$ is the SD of the individual deviations in log clearance. The term *chart* refers to the choice of coordinates used to describe the parameters.
 
-Suppose the local negative log likelihood in two centered chart coordinates $u$ and $v$ has Hessian
+At a stationary point $\hat x$ the first derivative vanishes. For a small displacement $v$, Taylor expansion gives
+
+$$
+2\{F(\hat x+v)-F(\hat x)\}\simeq v^\mathsf{T}H(\hat x)v,
+\qquad H_{ij}=\frac{\partial^2 F}{\partial x_i\partial x_j}.
+$$
+
+If $H$ is positive definite, the expression on the right defines a squared length. A displacement of 0.01 in log volume and the same displacement in log clearance both increase a parameter by about 1%. In the full study the corresponding diagonal entries of `metric.values` were 118,837 and 710. With everything else held fixed the predicted increases in $F$ are therefore 5.94 and 0.036. One would have considerable difficulty choosing a common perturbation of the five parameters that produced comparable changes in the likelihood.
+
+The term *metric* is useful because we can measure displacement using other positive definite matrices as well. For a selected metric $G$ the coordinate covariance is $C_x=G^{-1}$ when the inverse is well determined. Only when $G$ represents the observed curvature of this objective does the Taylor expansion above directly justify replacing $H$ by $G$.
+
+### Estimating the other parameters
+
+Consider two coordinates $u$ and $v$, centered at the estimates, with local Hessian
 
 $$
 H=\begin{pmatrix}100&90\\90&100\end{pmatrix}.
 $$
 
-Holding $v$ fixed at zero gives a standard error of 0.10 for $u$. If $v$ is estimated, minimizing the quadratic at any given $u$ gives $v=-0.9u$. Substitution leaves a curvature of $100-90^2/100=19$. The standard error is then $1/\sqrt{19}=0.229$. The upper left entry of $H^{-1}$ is indeed $1/19$.
+Holding $v$ fixed gives a standard error of 0.10 for $u$. When $v$ is estimated, minimizing the quadratic for a given $u$ gives $v=-0.9u$. Substitution leaves a curvature of $100-90^2/100=19$. The standard error is $1/\sqrt{19}=0.229$. The upper left entry of $H^{-1}$ is indeed $1/19$. The reciprocal of the first diagonal entry of $H$ would answer the question with $v$ fixed.
 
-The difference matters when reporting a derived quantity. For $u=\log CL$ and $v=\log V$, the log elimination rate is $u-v$. Here the covariance is $-90/1900$. The variance of $u-v$ is $2(100+90)/1900=0.20$, while that of $u+v$ is only $2(100-90)/1900=0.0105$. Two parameter tables with the same marginal standard errors but opposite covariance signs would give very different uncertainty for the elimination rate.
+The same distinction is appreciable for volume in the oral study. Taking the reciprocal square root of 118,837 gives 0.00290. Taking the square root of the corresponding diagonal entry in `coordinate_matrix_summary.covariance` gives 0.00580. Much of the apparent precision obtained by holding the other parameters fixed disappears when the absorption rate is estimated.
 
-For total area after a fixed dose with complete availability, the log area is $\log D-\log CL$. Only one marginal variance is needed. In the full oral study the estimated standard error for log area under these assumptions is 0.03762. For 100 mg the point estimate is about 19.79 mg h/L. Multiplication by $\exp(\pm1.96\times0.03762)$ gives a local interval of approximately 18.38 to 21.30 mg h/L. This interval describes area at the typical clearance.
+For log clearance the corresponding standard error from the inverse is 0.03762, close to the calculation assuming known individual clearances. Multiplication by 5.054 gives a standard error of 0.190 L/h. Transforming the ends of the symmetric 95% interval on the log scale gives 4.69 to 5.44 L/h.
+
+### A quantity that requires the covariance
+
+Just after a single oral dose the initial rate of increase in the typical concentration is $Dk_a/V$ for complete availability and no lag. The estimate is 5.64 mg/L per hour. On the log scale the dose adds a constant and the other two terms enter with opposite signs. The variance of the estimated log slope is therefore
+
+$$
+C_{k_a,k_a}+C_{V,V}-2C_{k_a,V},
+$$
+
+where the subscripts denote the corresponding log coordinates. The estimated correlation between log volume and log absorption rate is 0.866. The entries of the covariance matrix give
+
+$$
+\sqrt{0.00013446+0.00003361-2(0.00005819)}=0.00719.
+$$
+
+Omitting the covariance gives 0.01296. A larger volume lowers the early concentration and a larger absorption rate raises it. The data allow the two estimates to increase together with relatively little change in the initial slope. Drawing the parameters independently from the marginal intervals would lose this feature of the study.
+
+For comparison, total area under the typical concentration curve after a completely available dose is $D/CL$. Only the marginal variance of log clearance enters the variance of log area. For 100 mg the estimated area is 19.79 mg h/L. Multiplication by $\exp(\pm1.96\times0.03762)$ gives approximately 18.38 to 21.30 mg h/L. The interval describes area at the typical clearance.
+
+### Returning to the reported scale
+
+Write the natural parameters as $\theta=T(x)$ and let $J$ be the derivative of $T$ at $\hat x$. To first order, a perturbation $v$ moves the natural parameters by $Jv$. Consequently
+
+$$
+C_\theta \simeq J C_x J^\mathsf{T}.
+$$
+
+Compare `fitted_point.natural_jacobian` with `natural_matrix_summary.covariance`. For clearance the derivative is clearance itself. The last natural parameter, `omega_variance[etaCL]`, is $\omega^2$. The corresponding coordinate $a$ is the logarithm of the Cholesky factor, $\log\omega$. The derivative of $\exp(2a)$ is $2\omega^2$, which accounts for the entry 0.08327 in the last row of the Jacobian. With a standard error of 0.13107 for $a$, the standard error of the variance is $0.08327\times0.13107=0.01091$. Using the derivative for a log variance would halve the answer.
+
+For a covariance block with two effects, write the lower triangular factor and the resulting covariance as
+
+$$
+B=\begin{pmatrix}e^a&0\\b&e^c\end{pmatrix},
+\qquad
+BB^\mathsf{T}=\begin{pmatrix}e^{2a}&be^a\\be^a&b^2+e^{2c}\end{pmatrix}.
+$$
+
+The off-diagonal coordinate $b$ can be negative. Changing $b$ changes both the covariance and the second variance. Transforming three standard errors separately cannot account for this dependence. The same mapping applied to each complete parameter draw preserves the positive definiteness of the covariance for finite, representable factors with positive diagonal entries.
+
+A held parameter contributes no free coordinate. A repeated covariance block can have several reported entries determined by the same coordinates. Use the parameter names and `descriptor.derivation` when matching rows across the two scales. A held value has no estimated standard error. A missing percent relative standard error can also indicate that a ratio to the estimate is inappropriate. For the variance of log clearance the ratio is meaningful and equals $100(0.01091/0.04164)$, about 26%.
+
+## Observed and expected information {#sec-uncertainty-metrics}
+
+The same parameter estimates can have different standard errors depending on which matrix is inverted. The [parameter uncertainty request](https://mantra-opnca.github.io/mantra-book/artifacts.html#doc-parameter-uncertainty-request) selects the matrix with `metric_operator`. For the oral study the following calculations use a single fit. Each request also asks for 200 draws so that the effect of using a different matrix can be followed beyond the covariance calculation.
+
+~~~sh
+mantra uncertainty model.json events.json --fit-result fit.json \
+  --request ../geometry/observed-affine.json --output observed.json
+mantra uncertainty model.json events.json --fit-result fit.json \
+  --request ../geometry/expected-affine.json --output expected.json
+~~~
+
+For the default observed calculation the shorter form [`--draws 200`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-uncertainty--draws) with [`--d-ofv`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-uncertainty--d-ofv) in place of the request file gives the same draws and objective check. Omitting both options and the request file gives the covariance alone.
+
+### Observed curvature of the fitted objective
+
+The default selection, `full_observed_laplace_hessian`, differentiates the realized population objective. The conditional modes vary with the population parameters. So does the log determinant in the Laplace approximation. Both enter the derivatives for `LaplaceContinuous`. A second derivative calculated with the individual deviations frozen at the fitted modes would omit part of the curvature.
+
+Read `provenance.metric` for the objective and the treatment of the random effects. For the [seven-node calculation](https://mantra-opnca.github.io/mantra-book/identifiability.html#sec-identifiability-6) in Chapter 11, the observed curvature of `AdaptiveGaussHermiteContinuous` uses the seven-node grid centered at the conditional mode and scaled by the lower Cholesky factor of the inverse conditional Hessian. The derivatives include the dependence of the nodes on the mode and scale. Likewise, the observed curvature of `LaplaceExpectedCurvatureContinuous` differentiates the objective with the expected curvature in the determinant. The word *expected* in that objective name refers to a different operation from taking the expectation described below.
+
+### Expected information after linearizing the individual response
+
+For participant $i$, approximate the vector of predictions by a linear function of the random effects near the conditional mode. Let $Z_i$ be the derivative with respect to the random effects there. The working covariance of the six concentrations for the additive normal model is
+
+$$
+W_i=Z_i\Omega Z_i^\mathsf{T}+\sigma^2 I.
+$$
+
+In the oral example $Z_i$ is a column with six entries. The contribution of the random effect to the covariance between measurements $j$ and $k$ is $\omega^2 Z_{ij}Z_{ik}$. Six concentrations from one participant can give a very precise estimate of one clearance. They still supply only one realization of the individual deviation.
+
+Let $A_i$ be the derivative of the predictions with respect to the structural coordinates evaluated at that mode. The structural block of `expected_block_product_information` is
+
+$$
+G_{\mathrm{struct}}=\sum_i A_i^\mathsf{T} W_i^{-1} A_i.
+$$
+
+For coordinates $r,s$ within a variance block the Gaussian covariance contribution has the form
+
+$$
+G_{rs}=\frac12\sum_i
+\operatorname{tr}\left(W_i^{-1}W_{i,r}W_i^{-1}W_{i,s}\right),
+\qquad W_{i,r}=\frac{\partial W_i}{\partial x_r}.
+$$
+
+For example, differentiating $\sigma^2 I$ with respect to $\log\sigma$ gives $2\sigma^2 I$. The expectation is over responses under the linearized marginal law. The linearization points depend on the observed data. For this single-level model MANTRA retains separate structural, residual and random-effect covariance blocks. It omits the dependence of $W_i$ on the structural parameters in the structural block and sets the cross terms between blocks to zero. Within each block the entries can be correlated.
+
+| Quantity at the fitted point | Observed | Expected block product |
+|:--|--:|--:|
+| SE of typical clearance (L/h) | 0.19014 | 0.19016 |
+| SE of volume (L) | 0.14498 | 0.14467 |
+| SE of absorption rate (per hour) | 0.01635 | 0.01624 |
+| SE of residual SD (mg/L) | 0.003287 | 0.003287 |
+| SE of variance of log clearance | 0.010915 | 0.010914 |
+| Correlation of log volume and log absorption rate | 0.866 | 0.864 |
+| Correlation of log volume and log clearance SD | 0.0123 | 0 |
+
+The last zero was imposed by the approximation. It would be a mistake to cite that entry as evidence that the two estimates are unrelated. In this study the corresponding observed correlation was small. The similarity of the marginal standard errors gives little indication of which entries were omitted.
+
+~~~sh
+mantra plot correlation observed.json --output pairs.json
+mantra plot forest observed.json expected.json \
+  --scale chart --output intervals.json
+~~~
+
+The first plot specification ranks pairs on the natural scale. The second compares Wald intervals in the declared chart. The rows for a given parameter have a common point estimate because the same fit supplied both calculations.
+
+### Information from conditional simulation
+
+There is a third way to account for the unobserved individual parameters. If we could observe them, we could differentiate the complete-data log likelihood. Conditional on the actual measurements, uncertainty about the missing information reduces the observed curvature. [Louis’ identity](https://doi.org/10.1111/j.2517-6161.1982.tb01203.x) subtracts the conditional covariance of the complete-data score from the conditional mean of the negative complete-data Hessian. [Chapter 17](https://mantra-opnca.github.io/mantra-book/monte-carlo.html#sec-monte-carlo-3) works through a case with a known answer.
+
+~~~sh
+mantra uncertainty model.json events.json --fit-result fit.json \
+  --request ../geometry/louis.json --output louis-report.json
+~~~
+
+The request selects `complete_data_louis_information` with four Metropolis–Hastings chains per participant, 200 adapting sweeps and 500 retained draws per chain. These are conditional draws of latent quantities. The report requests zero draws of the population parameters.
+
+The target is the observed information of the integrated likelihood at the supplied estimates. The estimates themselves came from `LaplaceContinuous`. Evaluating a different curvature at this point leaves those estimates unchanged. The clearance standard error was 0.19013 L/h and the estimated matrix was positive definite. Nevertheless `qualification.qualified` was false. The diagnostic `metric_monte_carlo` identifies simulation error in the entries of the matrix. The calculation of the covariance from the inverse does not propagate that error. The entrywise errors are available through `mantra information --kind complete_data_louis`. Requests for a connection correction or a dOFV check with this stochastic metric are refused.
 
 ## Spectrum, stationary reference and regularization {#sec-uncertainty-2}
 
-With two exactly redundant parameters there is a direction in which the data provide no information. Adding a small number to the diagonal of a singular matrix makes inversion possible in this example. If the number added is $r$, the resulting variance along the unidentified unit direction is $1/r$. Reducing the number by a factor of ten increases that variance tenfold without changing a single observation.
-
-The `metric_spectrum` entry describes the matrix before regularization. For the oral study there were five positive directions and no negative or numerically zero directions. The effective relative ridge was zero. MANTRA first attempts the factorization without a ridge. A rank deficient matrix can pass a numerical factorization by a very small margin. In that case the rank assessment still precludes a qualified covariance estimate.
-
-Observed curvature in a nearly flat direction can be particularly sensitive to the precision of the conditional mode calculations and the location of the fitted point. MANTRA compares the observed Hessian with a reference calculated using tighter mode tolerances and a local refinement restricted to changes within the numerical error of the objective. When curvature cannot be resolved, the report records the uncertainty in the rank decision. A covariance obtained after regularization remains available with the reason for withholding qualification.
-
-### A variance supplied by regularization
-
-Consider the limiting case in which both off-diagonal entries in the numerical example become 100. The difference direction then has zero curvature. In reference-scaled coordinates, adding a diagonal ridge of size $\lambda$ makes the inverse eigenvalue in that direction $1/\lambda$. Decreasing the ridge by a factor of ten increases the reported variance by the same factor, without adding an observation.
-
-A numerical factorization can also succeed when a theoretically zero eigenvalue has been displaced slightly above zero by rounding. Inverting that value would let rounding determine the width of the interval. To assess a result inspect the spectrum before any ridge, the reported rank and the amount of regularization separately. A positive diagonal in the returned covariance gives little reassurance about an unresolved direction.
-
-## Qualification of structured and censored analyses {#sec-uncertainty-3}
-
-For participants sharing a random effect, observations in different participants may provide much the same information about that effect. Consider ten measurements made at one laboratory and ten measurements made at ten laboratories. The precision of the estimate of between-laboratory variability depends on the number of laboratories represented. The calculation must preserve the grouping used for the likelihood.
-
-Censoring can also affect the interpretation of an expected information calculation. Knowing that a concentration is below 0.1 mg/L provides less information than observing the concentration. An expected information approximation that gives the record the weight of a measured concentration can understate uncertainty. MANTRA reports the number of affected records and withholds qualification for that approximation. The observed Hessian calculation for the oral study used 180 measured concentrations and no censored values.
-
-## Parameter draws and changes in objective value {#sec-uncertainty-4}
-
-The [`--draws`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-uncertainty--draws) option in the example generates 200 population parameter vectors from the local normal approximation in the fitted chart. The vectors are mapped back to the natural scale. For each vector $\theta_b$, [`--d-ofv`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-uncertainty--d-ofv) requests a new evaluation of the same negative log likelihood $F$ and reports
+Inverting the observed Hessian requires some care even when the optimizer has converged. Consider a version of the oral model in which we also estimate absolute bioavailability $B$. For first-order absorption the typical concentration after a single dose is
 
 $$
-\mathrm{dOFV}_b=2\{F(\theta_b)-F(\hat\theta)\}.
+C(t)=\frac{BD}{V}\frac{k_a}{k_a-CL/V}
+\left\{\exp(-CLt/V)-\exp(-k_a t)\right\}.
 $$
 
-For the first draw $F$ increased from −197.3294 to −195.4938, giving a dOFV of 3.6714. Under an exactly quadratic objective with draws from the corresponding inverse curvature, this statistic is the squared length of a vector of five independent standard normal variables. The reference distribution is therefore chi-squared with five degrees of freedom.
+Multiplying $B$, $CL$ and $V$ by the same factor leaves both $B/V$ and $CL/V$ unchanged. The same cancellation occurs for every value of the clearance deviation. No number of additional concentrations under this regimen can distinguish the parameter sets along this curve. The data can inform apparent clearance and volume, $CL/B$ and $V/B$.
 
-All 200 evaluations succeeded. None gave a smaller objective than the fitted value. The largest amount by which the reference cumulative probability exceeded the empirical cumulative probability was 0.071. The allowance for this one-sided check was 0.107. The report was qualified. The comparison can detect draws that extend too far into regions of poor fit. A distribution concentrated very close to the fitted point could also pass this one-sided check.
+In coordinates $(\log CL,\log V,\operatorname{logit}B)$, the tangent to the curve for a unit change in log scale is $(1,1,1/(1-B))$. The third entry follows from differentiating $\log\{B/(1-B)\}$ with respect to $\log B$. Looking for three equal loadings in the fitted chart would miss the symmetry.
+
+### A small positive eigenvalue
+
+In the MANTRA uncertainty failure study, the oral bioavailability example converged with all 48 participants evaluated. A numerical eigenvalue in the redundant direction was about $6\times10^{-10}$ of the largest eigenvalue in magnitude. The rank cutoff was $10^{-10}$ on that scale. A small positive value on the wrong side of the cutoff could therefore make a redundant parameter appear estimable.
+
+For an observed Hessian, `metric_spectrum.accuracy` describes a second calculation. The conditional modes are solved more tightly and the population point is refined along informed directions. A refinement is accepted for this purpose only if the predicted change is within the evaluation error of the objective. A descent large enough to resolve calls for further optimization. In the 30-participant fit the reference mode tolerance was $10^{-10}$ and one stationary refinement reduced the population gradient norm from about $1.1\times10^{-5}$ to $2.7\times10^{-11}$.
+
+The comparison is made along directions. Where the reference resolves a nonzero curvature but the computed curvature is no closer to the reference than to zero, the direction is indeterminate. An expected information calculation has no corresponding stationary reference. In the full oral study with bioavailability fixed, the observed eigenvalues in chart units ranged from 58.2 to 142,266. The smallest direction was almost entirely log SD of clearance. It was well resolved.
+
+### The variance supplied by a ridge
+
+Suppose the metric has a zero eigenvalue in scaled coordinates. Adding $\lambda I$ gives an inverse eigenvalue of $1/\lambda$ in that direction. Reducing the ridge tenfold increases the variance tenfold even though the same observations were used. A very large standard error can therefore be as dependent on a numerical choice as a very small one.
+
+Inspect `metric_spectrum.outcome`, `numerical_rank`, `directions` and `effective_relative_ridge` together. MANTRA tries the unregularized factorization first. If the pre-ridge matrix is rank deficient, indefinite or indeterminate, an available regularized covariance is reported with the reason for withholding qualification. Even a successful factorization of a numerically rank-deficient matrix cannot establish full rank. In the bioavailability study both the observed and expected calculations reported `regularized_rank_deficient`. All 1,000 geometric draws in each calculation were evaluated. Generating more draws from either covariance would give a more precise description of the effect of the ridge.
+
+### Exposure after oral and intravenous administration
+
+We can see the effect of the ridge in the study of 30 participants by estimating bioavailability (`F` in the model file). Consider the area after the oral dose and the area we would predict if the same dose were given intravenously.
+
+~~~sh
+mantra fit ../geometry/fraction.json events.json --optimizer lbfgs \
+  --max-iterations 200 --threads 1 --output fraction-fit.json
+~~~
+
+The fit converged. The observed Hessian had rank five in six coordinates and the relative ridge was $10^{-6}$. For oral administration the log area is $\log D+\log B-\log CL$. Since the derivative of $\log B$ with respect to $\operatorname{logit}B$ is $1-B$, the gradient in the three coordinates above is $(-1,0,1-B)$. The inner product with the tangent to the curve is zero. Movement along the curve leaves oral area unchanged.
+
+With $S$ denoting the regularized coordinate covariance and subscripts 1 and 4 referring to log clearance and logit bioavailability in the report, we obtain
+
+$$
+\operatorname{SE}(\log \mathrm{AUC}_{\mathrm{oral}})
+=\sqrt{S_{11}+(1-B)^2S_{44}-2(1-B)S_{14}}=0.03762.
+$$
+
+The estimated oral area was 19.79 mg h/L. Both results agree to the precision shown with the calculation using apparent clearance alone. For intravenous administration the gradient is $(-1,0,0)$ and the standard error of log area is $\sqrt{S_{11}}=2.04$. Here the ridge determines how much clearance can vary along the curve. An interval calculated from this standard error would depend on the choice of ridge.
+
+The report remains unqualified for both calculations. For inference about oral area we can fit the five-coordinate model and interpret clearance as apparent clearance. Predicting intravenous area requires independent information about absolute bioavailability or clearance.
+
+## Shared effects, censoring and conditioning {#sec-uncertainty-3}
+
+A participant measured on two occasions supplies two sets of observations and one realization of the between-participant effect. Suppose for illustration that the log clearance on occasion $j$ is $\mu+\eta_i+\kappa_{ij}$, with independent normal effects of variances $\omega^2$ and $\pi^2$. If both occasion clearances could be observed without error, the covariance of the pair on the log scale would be
+
+$$
+\begin{pmatrix}
+\omega^2+\pi^2 & \omega^2\\
+\omega^2 & \omega^2+\pi^2
+\end{pmatrix}.
+$$
+
+The difference has variance $2\pi^2$. The mean has variance $\omega^2+\pi^2/2$. With one occasion per person only the sum of the variances would be available in this example. A calculation treating both occasions as independent participants would remove the very covariance that separates the two components.
+
+In the [occasion uncertainty calculation](https://mantra-opnca.github.io/mantra-book/artifacts.html#doc-occasion-parameter-uncertainty-request) for a continuous response, the unit of linearization is the participant, including all occasion effects at the joint conditional mode. The expected information calculation retains cross terms among the variance components and residual parameters, with a separate structural block. The estimated variance of a between-participant component can thus depend on the precision of the occasion component. The block structure of a metric used to propose an optimization step need not be the one used to report uncertainty.
+
+For a [shared group effect](https://mantra-opnca.github.io/mantra-book/artifacts.html#doc-group-parameter-uncertainty-request), linearization extends across the members of a group. A laboratory effect shared by ten participants occurs once in the group covariance alongside the ten individual effects. Adding a participant in that laboratory and adding a participant in a new laboratory have different implications for estimating between-laboratory variability. Use the request for the fitted structure and read the parameter order in the report. The order of residual and covariance coordinates differs across structures.
+
+### An observation below the reporting limit
+
+For an observation reported only as being below $L$, the additive normal likelihood contribution conditional on a prediction $m$ is $\Phi((L-m)/\sigma)$. If $m$ lies several residual SDs below $L$, a small change in $m$ scarcely changes that probability. An observed numerical value from the same normal law would have expected information $1/\sigma^2$ for $m$.
+
+The observed curvature of `LaplaceContinuous` differentiates the censored likelihood contribution. The single-level expected block product and the corresponding structured approximations that weight censored records as reported values can give too much information. The report identifies the affected count and withholds qualification. In the oral study all 180 concentrations were measured. The separate [record binding example](https://mantra-opnca.github.io/mantra-book/study-data.html) includes a censored sample.
+
+### Conditioning on fitted quantities
+
+A fit containing a neural network illustrates a less obvious conditioning assumption. If a network output multiplies clearance, a change in the scale of the output may be compensated by a change in clearance. Holding the network weights at the estimates excludes that route of compensation. The default conditional calculation reports which weights were held and withholds qualification. With `network_weights` set to `included`, the weights enter the joint curvature calculation where supported. Comparing these two results requires the same fitted point.
+
+For a fit with a population prior, `posterior_local` describes curvature including the prior. The likelihood calculation alone can be indefinite at a point selected with the prior. The two matrices answer different questions even when both factor without regularization. [Chapter 16](https://mantra-opnca.github.io/mantra-book/bayesian-inference.html#sec-bayesian-inference-3) gives the local update and the interpretation of the information supplied by the prior. The frequentist draw comparisons below use a fit without a population prior.
+
+## Geometric parameter draws {#sec-uncertainty-4}
+
+A covariance describes the immediate neighborhood of the estimate. To use the covariance for a simulation we have to decide how to move a finite distance from the estimate. The choice matters even in one dimension.
+
+Suppose $s$ is a positive scale parameter and the length of a small change is $|ds|/s$. In the coordinate $a=\log s$, this is simply $|da|$. A displacement of 0.3 in $a$ multiplies $s$ by $\exp(0.3)=1.350$. Following the initial tangent as a straight line in $s$ multiplies $s$ by 1.300. Both calculations have the same derivative at zero. The discrepancy arises because a fixed absolute change in $s$ has a different length at different values of $s$.
+
+### Affine draws in the declared chart
+
+Let $G=LL^\mathsf{T}$ be the selected positive definite metric at the estimates, with $L$ lower triangular. Draw a vector $z$ of independent standard normal values and solve
+
+$$
+L^\mathsf{T}v=z.
+$$
+
+Then $v$ has covariance $G^{-1}$ and $v^\mathsf{T}Gv=z^\mathsf{T}z$. An affine draw sets $x'=\hat x+v$ and applies the full map $T(x')$ to obtain the natural parameters. In the oral example a displacement in log clearance is exponentiated and a displacement in log SD enters the reported variance through the exponential of twice the resulting log SD.
+
+The first record of `draws` in `observed.json` gives the standard normal vector, the new coordinates and the natural values. For log clearance the fitted value was 1.620215 and the draw was 1.661936. Thus $v_1=0.041721$ and the new clearance is 5.2695 L/h. The squared length of the complete displacement was 3.6086. Multiplying each normal variate by the corresponding marginal standard error would generally give a different vector.
+
+### The connection correction
+
+A metric evaluated at nearby points describes how lengths and angles change as the population parameters vary. A geodesic starts at $\hat x$ with velocity $v$. In the chosen chart the initial acceleration in coordinate $k$ is
+
+$$
+\ddot x^k(0)=-\sum_{i,j}\Gamma^k_{ij}v^iv^j.
+$$
+
+The Levi-Civita connection depends on the first derivatives of the metric. Writing $G^{k\ell}$ for an entry of the inverse and $\partial_i$ for differentiation with respect to coordinate $i$,
+
+$$
+\Gamma^k_{ij}=\frac12\sum_\ell G^{k\ell}
+\left(\partial_i G_{\ell j}+\partial_j G_{\ell i}-\partial_\ell G_{ij}\right).
+$$
+
+The `connection_aware` construction uses the position, velocity and acceleration at the start of the path to approximate the position at unit time,
+
+$$
+x'^k=\hat x^k+v^k-\frac12\sum_{i,j}\Gamma^k_{ij}v^iv^j.
+$$
+
+For the scale example $G(s)=1/s^2$ and $\Gamma(s)=-1/s$. Starting with velocity $0.3s$ adds a correction of $0.045s$. The multiplier becomes 1.345, close to 1.350. In log coordinates the metric in this example is constant and the correction vanishes. A nonzero connection coefficient can arise simply from the choice of coordinates, even in a one-dimensional problem. It is therefore insufficient evidence of intrinsic curvature. The [geodesic probes in Chapter 11](https://mantra-opnca.github.io/mantra-book/identifiability.html#sec-identifiability-5) follow paths under a declared metric to investigate the surface over a wider region.
+
+MANTRA calculates the metric derivatives by centered differences. The step for coordinate $i$ is `metric_derivative_step` times $\max(1,|\hat x_i|)$. With five free coordinates this entails ten displaced metric evaluations to form the derivatives at the fitted point. The same coefficients apply to all the draws. A sensitivity check can change the derivative step while preserving the normal vectors. A smaller step can amplify numerical errors in the difference of two similar matrices.
+
+The correction approximates the exponential map through second order. It does not integrate the entire geodesic. The construction also gives no reason to expect an exact Riemannian normal law or identical finite draws under every reparameterization. In particular, an observed Hessian away from a stationary point acquires terms involving the gradient when coordinates change.
+
+~~~sh
+mantra uncertainty model.json events.json --fit-result fit.json \
+  --request ../geometry/observed-connection_aware.json \
+  --output corrected.json
+~~~
+
+The request is short enough to show in full.
+
+~~~json
+{
+  "schema_version": "mantra.parameter-uncertainty-request/v1alpha1",
+  "provider": "geometry",
+  "metric_operator": "full_observed_laplace_hessian",
+  "draws": {"count": 200, "seed": 20260908,
+            "construction": "connection_aware"},
+  "d_ofv": {"alpha": 0.01}
+}
+~~~
+
+The same standard normal vector that gave 5.2695 L/h under the affine construction gives 5.2802 L/h after correction. For the variance of log clearance the first draw changes from 0.04556 to 0.04668. The local standard error of the variance remains 0.01091 in both reports. The empirical SDs of the 200 drawn variances are 0.01254 and 0.01391, respectively.
+
+Read `natural_matrix_summary` for the delta-method covariance and `draw_natural_matrix_summary` for the empirical covariance across successful draws. The distinction persists with arbitrarily many draws when the transformation is nonlinear. For example, if $a$ is normal with variance $s_a^2$, the median of $\exp(2a)$ is $\exp(2E[a])$ and the mean is larger by a factor of $\exp(2s_a^2)$. The affine construction in log SD already produces asymmetric draws of the variance before any connection correction.
+
+## Checking draws against the likelihood {#sec-dofv}
+
+Under the local quadratic approximation with $G=H$, the change in the objective under an affine draw should be predictable from $z$ alone. For each draw the option [`--d-ofv`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-uncertainty--d-ofv) or the `d_ofv` entry in the request asks MANTRA to reevaluate the fitted objective. The reported quantity is
+
+$$
+\mathrm{dOFV}_b=2\{F(x'_b)-F(\hat x)\}.
+$$
+
+For the first observed affine draw the negative log likelihood increased from −197.3294 to −195.4938. The dOFV was 3.6714, compared with 3.6086 from the quadratic approximation. The connection-corrected draw from the same tangent gave 3.5406. Neither comparison for a single draw tells us much about the distribution of the approximation error.
+
+### A one-sided comparison
+
+If the quadratic approximation were exact and the tangent covariance were the inverse Hessian, the squared length would be the sum of squares of five independent standard normal variables. Let $F_5$ denote the cumulative distribution function of a chi-square variable with five degrees of freedom. For $n$ evaluated changes in increasing order $d_{(j)}$, the report computes the largest positive discrepancy
+
+$$
+D^+=\max\left(0,\max_{1\leq j\leq n}
+\left\{F_5(d_{(j)})-\frac{j-1}{n}\right\}\right).
+$$
+
+The fraction uses $j-1$ because the discrepancy is evaluated just before the empirical distribution jumps. If too many draws extend to regions of poor fit, relatively few have dOFV below a given value. The empirical fraction falls below the reference and $D^+$ increases. A sample concentrated close to the estimate can pass this check quite easily.
+
+The one-sided Dvoretzky–Kiefer–Wolfowitz allowance is $\sqrt{\log(1/\alpha)/(2n)}$. For 200 draws and $\alpha=0.01$ the allowance is 0.1073. The following comparisons use the same 200 standard normal vectors in all four calculations. In every row the change in objective was evaluated under `LaplaceContinuous`, including the rows where the expected information supplied the tangent covariance.
+
+| Metric | Construction | $D^+$ | 2.5th to 97.5th percentiles of $\omega^2$ |
+|:--|:--|--:|--:|
+| Observed | Affine | 0.0709 | 0.0251 to 0.0740 |
+| Observed | Connection | 0.0778 | 0.0265 to 0.0808 |
+| Expected block product | Affine | 0.0736 | 0.0251 to 0.0740 |
+| Expected block product | Connection | 0.0880 | 0.0249 to 0.0735 |
+
+Each calculation had 200 successful evaluations, no failures and no improvement over the fitted objective. All four reports qualified. The value of $D^+$ describes a discrepancy across the joint draws. It cannot establish the coverage of the interval in the last column.
+
+The fit, metric, draw and dOFV findings appear separately in `qualification`. A converged fit with all participants evaluated and no boundary findings can still have an unresolved curvature. A draw that fails remains in the requested count. The default tolerance for failed geometric draws is zero. An evaluated point with an unfinished conditional mode search or an objective below the fitted value also prevents qualification when dOFV is assessed. If a draw improves the objective, examine the population estimates and the conditional modes at both points before interpreting the spread of the draws.
+
+## Estimating variability from five participants {#sec-variance-profile}
+
+Repeat the fit with P01 through P05. Retain every dose and observation for these participants. The smaller study is a subset of the first study, so the results are paired examples of the calculations. The event file and bundle below require unused names.
+
+~~~sh
+python3 ../geometry/check.py --write-five five.json
+mantra fit model.json five.json --threads 1 --output five-fit.json
+mantra explore model.json five.json ../geometry/profile.json \
+  --fit-report five-fit.json --threads 1 --bundle surface
+~~~
+
+On this subset the variance estimate was 0.014512. The standard error of log SD was 0.32524, compared with 0.13107 in the full study. The relative standard error of the variance increased from 26% to 65%. A smaller absolute standard error arose because the derivative $2\omega^2$ was so much smaller at the second estimate.
+
+### A profile of the log SD
+
+Write $a=\log\omega$ and collect the other four coordinates in $b$. For every specified $a$ the profile calculation minimizes $F(a,b)$ over $b$. By comparison, a slice would evaluate $F(a,\hat b)$ at the original values of those four coordinates. The slice cannot lie below a fully minimized profile. Each evaluation in the profile also requires solving for the conditional modes of the five participants.
+
+The [profile request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/geometry/profile.json) specifies the coordinate `omega_log_cholesky_0_0`. The offsets from the fitted log SD run from −0.7 to 1.1 in increments of 0.025. The bundle contains `report.json` and `points.ndjson`. All 73 points were evaluated successfully with no failed nuisance optimizations. At offsets of −0.5 and 0.5 the quadratic approximation predicts the same increase of $0.5^2/(2\times0.32524^2)=1.18$. The actual increases were 1.60 and 0.89.
+
+![Profile of the log SD of clearance deviations in five participants. The dashed curve uses the marginal variance of the fitted log SD from the inverse observed Hessian.](assets/variance-profile.svg){#fig-variance-profile fig-alt="The likelihood rises more slowly than the local quadratic on the upper side of the estimate and more rapidly on the lower side."}
+
+For a one-parameter profile, the approximate 95% likelihood ratio set uses the 95th percentile of a chi-square variable with **one** degree of freedom. Since the plot shows the increase in negative log likelihood, the threshold is $3.84146/2=1.92073$. The five degrees of freedom used for the joint draw check would be inappropriate here.
+
+The summary `profile_confidence_set` gives interpolated crossings at −2.65721 and −1.32651 on the log SD scale. Applying $\exp(2a)$ gives 0.00492 and 0.07044. If the range ends before a crossing, the corresponding flag in the summary identifies the missing limit. The last point on the grid would be a poor substitute for it.
+
+| Calculation with five participants | Lower limit for $\omega^2$ | Upper limit |
+|:--|--:|--:|
+| Symmetric Wald interval for the variance | −0.00399 | 0.03301 |
+| Wald interval for log SD, transformed | 0.00406 | 0.05193 |
+| Profile likelihood ratio set, transformed | 0.00492 | 0.07044 |
+
+The second calculation respects positivity. The third also allows the slope of the profile to change away from the estimate. The profile has a useful advantage here because the same likelihood ratio set can be expressed on any one-to-one scale by transforming the limits. The chi-square calibration still relies on a large-sample approximation. Five people provide little assurance about that calibration, particularly for a variance close to zero.
+
+### More draws from the same fit
+
+At 200 draws, all four geometric calculations on the five participants passed the dOFV check. With the observed Hessian, the 97.5th percentile of the variance was 0.0605 for affine draws and 0.1022 for connection-corrected draws. Only about five observations in each sample of draws lie above the estimated percentile.
+
+The [reproduction script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/geometry/check.py) repeats each calculation with 5,000 draws, preserving the initial 200. The allowance decreases to 0.02146. The data, fitted parameters and covariance calculation in each comparison remain fixed. The two percentile columns below refer to the variance of log clearance.
+
+| Metric | Construction | $D^+$ | 2.5% | 97.5% | Qualified |
+|:--|:--|--:|--:|--:|:--|
+| Observed | Affine | 0.0330 | 0.00401 | 0.05474 | No |
+| Observed | Connection | 0.0017 | 0.00614 | 0.08685 | Yes |
+| Expected block product | Affine | 0.0317 | 0.00401 | 0.05473 | No |
+| Expected block product | Connection | 0.0493 | 0.00334 | 0.04856 | No |
+
+All 5,000 draws in each row were evaluated without failure. Three discrepancies exceeded the tighter allowance. The figure shows the two connection calculations and the observed affine comparison. The expected affine curve lies close to the observed affine curve.
+
+![Difference between the chi-square reference probability and the fraction of draws at or below each dOFV in the five-participant study. Positive values above the dotted line exceed the allowance.](assets/draw-discrepancy.svg){#fig-draw-discrepancy fig-alt="The observed connection curve is mostly below zero. The expected connection and observed affine curves exceed the positive allowance."}
+
+The observed connection calculation gives a particularly instructive result at a dOFV of 6. The fraction of draws at or below 6 exceeds the reference probability by about 0.084. This discrepancy is appreciably larger in absolute value than the allowance. It is in the direction the test permits. The report that qualified also had the largest upper percentile for the variance. A draw can have a large variance component and still fit the data reasonably well if the other parameters move with it.
+
+The observed and expected affine results are similar because the two matrices at the estimate are similar. The connection uses derivatives of those matrices. Agreement at a point tells us little about agreement of the derivatives. For a simulation that depends on the upper tail, compare the results obtained with the different draw constructions. Quoting only the standard error of the variance would conceal this sensitivity.
 
 ## Sampling importance resampling and coverage {#sec-uncertainty-5}
 
-Sampling importance resampling (SIR) provides another way to use repeated evaluations of the objective. For proposals on the natural scale from a density $q$, each candidate receives a weight proportional to $\exp(-\mathrm{dOFV}/2)/q(\theta_b)$. A region sampled frequently under the proposal therefore needs less weight per candidate for a given likelihood. [Dosne and colleagues (2016), equation 1](https://doi.org/10.1007/s10928-016-9487-8) describe this calculation for nonlinear mixed-effects models.
+Return to the study of 30 participants. A draw generated from a local metric may be poorly supported by the likelihood at the proposed point. Sampling importance resampling (SIR) uses those evaluations to change how often a proposed point occurs in the final sample.
 
 ~~~sh
 mantra sir model.json events.json --fit-result fit.json \
-  --threads 1 --output sir.json
+  --threads 1 --output sir.json --uncertainty-output resample.json
 ~~~
 
-In this example the proposal used the fitted block covariance, with no adaptation. The fitted point remained fixed throughout. All 2,000 candidates in two iterations were evaluated successfully. Resampling with replacement in the last iteration gave 400 vectors from 293 distinct candidates. The 2.5th and 97.5th percentiles for clearance were 4.74 and 5.46 L/h.
+The default proposal for this fit uses the fitted block covariance. The construction retains the dense structural block of the observed curvature and the individual diagonal entries outside that block before inversion and transformation to the natural scale. The alternatives `full_observed_geometry` and `expected_product_geometry` use the corresponding geometric calculations to initialize the proposal. In each case the fitted point remains the reference for the objective differences.
 
-The modest difference from the interval based on log clearance has to be viewed in light of the number of resamples and the repeated use of some candidates. To estimate coverage, one would simulate separate studies with known population parameters, refit each study and count how often the interval contained the generating value. Failed fits and studies for which no interval could be estimated belong in that report. Repeating the resampling of a single study provides no estimate of that frequency.
+### Weights and effective sample size
+
+With the default natural-scale measure let $q$ be the density from which a parameter vector $\theta_j$ was proposed. Following [Dosne and colleagues (2016), equation 1](https://doi.org/10.1007/s10928-016-9487-8), the unnormalized and normalized weights are
+
+$$
+w_j=\frac{\exp(-\mathrm{dOFV}_j/2)}{q(\theta_j)},\qquad
+p_j=\frac{w_j}{\sum_k w_k}.
+$$
+
+Two candidates with equal likelihood can receive different weights. A region that has already been sampled twice as densely needs only half the weight per candidate. The choice of measure matters because a density per unit clearance differs from a density per unit log clearance. When reconstructing a weight, use the proposal density for the declared measure.
+
+For the first candidate of the second iteration, `d_ofv` was 9.71795 and `log_q_natural` was −4.40889. The log weight was therefore $-9.71795/2+4.40889=-0.45009$. Normalizing across the iteration gave a probability of 0.000571. In 400 draws with replacement the expected number of appearances of this candidate is about 0.23.
+
+Both iterations used 1,000 candidates. There was no adaptation and all 2,000 evaluations succeeded. In the second iteration the largest probability was 0.0382, corresponding to about 15 appearances in expectation. The effective sample size of the weights, $1/\sum_j p_j^2$, was 295.3. The final 400 resamples contained 293 distinct candidates. The first number depends on the probabilities before resampling and the second on which candidates happened to be selected.
+
+The resample check allows for uncertainty in both the weighted distribution and the resampling step. With $m$ resamples and effective sample size $n_w$ for the weights, MANTRA uses $(1/m+1/n_w)^{-1}$ in the band calculation. Here that gives 169.9 and a one-sided allowance of 0.1164. Increasing the number of resamples alone cannot raise this effective count above $n_w$.
+
+### A proposal that is too narrow
+
+Suppose the initial proposal covariance is multiplied by 0.25, halving the marginal standard deviations. The first request below uses the resulting proposal. The second screens the first proposal and allows an increase in the width before accepting an iteration.
+
+~~~sh
+mantra sir model.json events.json --fit-result fit.json \
+  --request ../geometry/narrow.json --threads 1 --output narrow.json
+mantra sir model.json events.json --fit-result fit.json \
+  --request ../geometry/screened.json --threads 1 --output screened.json
+~~~
+
+| Proposal policy | Candidates evaluated | Final weight ESS | Largest weight | Distinct in 400 |
+|:--|--:|--:|--:|--:|
+| Default | 2,000/2,000 | 295.3 | 0.038 | 293 |
+| Narrow | 2,000/2,000 | 5.7 | 0.382 | 125 |
+| Narrow with screening | 4,000/4,000 | 369.4 | 0.032 | 300 |
+
+With the narrow proposal a single point accounted for 38% of the final probability. The resample passed the one-sided dOFV check. The proposal failed the check in the opposite direction. Too many proposed points were close to the estimate. The diagnostic `sir_proposal_under_dispersed` explains why the result was unqualified despite 2,000 successful evaluations.
+
+In `first_proposal_screening` the first two sets of 1,000 candidates were rejected at variance factors of 0.250 and 0.991. The third was accepted at 1.239 and supplied the first iteration. A further 1,000 candidates supplied the second. The two rejected sets account for the difference between the scheduled 2,000 and the reported 4,000. A candidate outside the parameter domain and a candidate whose objective could not be evaluated are counted separately. Neither can be resampled.
+
+By default, evaluation failures in more than 1% of all requested candidates disqualify the result. For example, 21 failures in 2,000 candidates exceed the limit even if the other 1,979 candidates give nearly equal weights. Setting `failed_evaluations` to `excluded` removes this test. The failures remain in the counts and receive no weight. If failures occur preferentially at high clearances, a narrow upper tail in the resample warrants investigation.
+
+Censoring enters at a different step. A concentration reported below a limit contributes a probability to the `LaplaceContinuous` objective used to score candidates. The limitation described above for expected information concerns the covariance used to generate proposals. Weighting can change the frequency of a sampled point, but cannot supply points from a region the proposal missed.
+
+Screening changes the initial proposal. Adaptation changes a subsequent proposal using the preceding iteration. The `weighted_second_moment` option estimates dispersion about the fitted point using the normalized weights. The `resample_box_cox` option estimates dispersion after transforming the resample. With `adaptation` set to `none`, as in these examples, a second iteration supplies another sample without learning a new covariance from the first. Effective sample size describes concentration of the weights. It does not establish convergence of the fitting algorithm.
+
+### Intervals and repeated studies
+
+The default SIR percentiles for clearance were 4.74 and 5.46 L/h, compared with 4.69 and 5.44 L/h for the transformed Wald interval. Both calculations used the same 30 participants. The differences between the limits include Monte Carlo variation from proposing and resampling candidates.
+
+To assess coverage, specify a generating clearance and simulate independent studies with the same design. Refit each study and calculate an interval using the specified rule. Record separately how many fits failed, how many estimates gave no usable interval and how many intervals contained the generating clearance. For example, if 90 of 100 studies yielded usable intervals and 86 covered the generating value, the conditional coverage estimate would be $86/90=95.6\%$. The procedure returned an interval containing the value in 86 of the 100 attempts. A reader deciding whether to use the procedure needs both counts.
 
 ### Uncertainty in a forecast
 
-In Chapter 1 we treated the estimates from 24 participants as fixed when calculating a predictive SD of 0.0759 mg/L for P25. If we also have a distribution over the population parameters, the conditional mean and variance must be recomputed for each parameter set. Writing these as $m_r$ and $v_r$, a mixture of equally weighted predictions has variance
+The full SIR report contains the proposal history in `sir.json`. The file `resample.json` contains the final resample in the parameter uncertainty report format. A simulation using [`--parameter-uncertainty-report`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-simulate--parameter-uncertainty-report) reads complete parameter vectors. Each occurrence of a resampled point contributes once. Applying the original importance weights a second time would give still more influence to the frequently selected candidates.
+
+In the [withheld participant example](https://mantra-opnca.github.io/mantra-book/nonparametric.html#sec-support-forecast), the estimates from 24 participants were treated as fixed when calculating a predictive SD of 0.0759 mg/L for P25. To include population parameter uncertainty in that calculation one would need draws from the 24-participant fit. Using `resample.json` from the full study would include the very concentration being predicted in the estimation data.
+
+For each parameter vector, recompute the conditional distribution of clearance using only the measurements available at the time of prediction. Write the resulting conditional mean and variance of the concentration as $m_r$ and $v_r$. The variance of an equally weighted mixture of $R$ predictions is
 
 $$
 \frac{1}{R}\sum_r v_r+\frac{1}{R}\sum_r(m_r-\bar m)^2.
 $$
 
-For two illustrative draws with means 1.08 and 1.18 mg/L and a common SD of 0.076 mg/L the combined SD is 0.091 mg/L. Averaging the two SDs misses the separation of the means. The interpretation depends on the distribution supplying the draws. A local approximation to the sampling distribution of estimates and a posterior distribution describe different sources of uncertainty. A report should identify which experiment the interval describes.
+For two illustrative draws with means 1.08 and 1.18 mg/L and a common SD of 0.076 mg/L the combined SD is 0.091 mg/L. Averaging the two SDs misses the separation of the means. The interpretation depends on what supplied the parameter vectors. Geometric draws and the SIR resample here are frequentist approximations. A posterior predictive calculation in Chapter 16 averages over the joint posterior under a specified population prior. [Chapter 13](https://mantra-opnca.github.io/mantra-book/diagnostics.html#sec-diagnostics-5) considers how to interpret a systematic discrepancy between observations and predictions.
