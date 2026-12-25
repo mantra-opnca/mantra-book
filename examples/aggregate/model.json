@@ -1,0 +1,249 @@
+{
+ "schema_version": "mantra.model-package/v1alpha5",
+ "scientific_model": {
+  "id": "aggregate-integration-emax",
+  "parameters": [
+   {
+    "id": "E0",
+    "value": 10.0,
+    "unit": {
+     "symbol": "1/L"
+    },
+    "domain": "positive",
+    "role": "structural"
+   },
+   {
+    "id": "EMAX",
+    "value": 30.0,
+    "unit": {
+     "symbol": "1/L"
+    },
+    "domain": "positive",
+    "role": "structural"
+   },
+   {
+    "id": "ED50",
+    "value": 20.0,
+    "unit": {
+     "symbol": "1"
+    },
+    "domain": "positive",
+    "role": "structural"
+   },
+   {
+    "id": "THETA_WT",
+    "value": 0.75,
+    "unit": {
+     "symbol": "1"
+    },
+    "domain": "real",
+    "role": "structural"
+   },
+   {
+    "id": "SIGMA",
+    "value": 5.0,
+    "unit": {
+     "symbol": "mg/L"
+    },
+    "domain": "positive",
+    "role": "residual"
+   }
+  ],
+  "random_effects": [
+   {
+    "id": "IIV",
+    "effects": [
+     "ETA_EMAX",
+     "ETA_ED50"
+    ],
+    "covariance": [
+     [
+      0.09,
+      0.0
+     ],
+     [
+      0.0,
+      0.16
+     ]
+    ]
+   },
+   {
+    "id": "BETWEEN_ARM",
+    "effects": [
+     "KAPPA_ARM"
+    ],
+    "covariance": [
+     [
+      0.01
+     ]
+    ],
+    "level": {
+     "group": {
+      "covariate": "ARM",
+      "parent": "STUDY"
+     }
+    }
+   },
+   {
+    "id": "BETWEEN_STUDY",
+    "effects": [
+     "KAPPA_STUDY"
+    ],
+    "covariance": [
+     [
+      0.04
+     ]
+    ],
+    "level": {
+     "group": {
+      "covariate": "STUDY"
+     }
+    }
+   }
+  ],
+  "individual_parameters": [
+   {
+    "id": "CL_i",
+    "unit": {
+     "symbol": "L/h"
+    },
+    "expression": {
+     "op": "constant",
+     "value": 1.0
+    }
+   },
+   {
+    "id": "V_i",
+    "unit": {
+     "symbol": "L"
+    },
+    "expression": {
+     "op": "divide",
+     "numerator": {
+      "op": "constant",
+      "value": 1.0
+     },
+     "denominator": {
+      "op": "add",
+      "args": [
+       {
+        "op": "multiply",
+        "args": [
+         {
+          "op": "fixed",
+          "id": "E0"
+         },
+         {
+          "op": "exp",
+          "arg": {
+           "op": "add",
+           "args": [
+            {
+             "op": "random_effect",
+             "id": "KAPPA_STUDY"
+            },
+            {
+             "op": "random_effect",
+             "id": "KAPPA_ARM"
+            }
+           ]
+          }
+         }
+        ]
+       },
+       {
+        "op": "divide",
+        "numerator": {
+         "op": "multiply",
+         "args": [
+          {
+           "op": "fixed",
+           "id": "EMAX"
+          },
+          {
+           "op": "exp",
+           "arg": {
+            "op": "random_effect",
+            "id": "ETA_EMAX"
+           }
+          },
+          {
+           "op": "covariate",
+           "id": "DOSE"
+          }
+         ]
+        },
+        "denominator": {
+         "op": "add",
+         "args": [
+          {
+           "op": "multiply",
+           "args": [
+            {
+             "op": "fixed",
+             "id": "ED50"
+            },
+            {
+             "op": "pow",
+             "base": {
+              "op": "divide",
+              "numerator": {
+               "op": "covariate",
+               "id": "WT"
+              },
+              "denominator": {
+               "op": "constant",
+               "value": 70.0
+              }
+             },
+             "exponent": {
+              "op": "fixed",
+              "id": "THETA_WT"
+             }
+            },
+            {
+             "op": "exp",
+             "arg": {
+              "op": "random_effect",
+              "id": "ETA_ED50"
+             }
+            }
+           ]
+          },
+          {
+           "op": "covariate",
+           "id": "DOSE"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "components": [
+   {
+    "kind": "one_compartment_linear",
+    "id": "RESPONSE",
+    "administration": "iv_bolus",
+    "clearance": "CL_i",
+    "volume": "V_i"
+   }
+  ],
+  "endpoints": [
+   {
+    "id": "DV",
+    "component": "RESPONSE",
+    "prediction": "central_concentration",
+    "likelihood": {
+     "kind": "additive_normal",
+     "sigma_add": "SIGMA"
+    }
+   }
+  ]
+ },
+ "data_bindings": [],
+ "capability_requirements": [],
+ "extensions": {}
+}

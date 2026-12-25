@@ -45,6 +45,8 @@ if 'MANTRA_SOURCE' in os.environ and not source.is_dir():
     raise SystemExit('MANTRA_SOURCE must point to a MANTRA checkout')
 subprocess.run([sys.executable,'examples/investigations/evidence.py',
                 *(['--source',str(source)] if source.is_dir() else [])],check=True)
+subprocess.run([sys.executable,'examples/aggregate/check.py','--arithmetic',
+                *(['--source',str(source)] if source.is_dir() else [])],check=True)
 if binary:
     from catalog import check_binary
     check_binary(binary,source if source.is_dir() else None)

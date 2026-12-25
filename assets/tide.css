@@ -157,3 +157,5 @@ main pre code.sourceCode a.atlas-token:is(:hover, :focus-visible) {
   text-decoration: underline solid;
 }
 main pre code.sourceCode a.atlas-token:is(:hover, :focus-visible) .at {color: var(--listing-ink)}
+/* Keep numeric results intact in the meta-analysis tables on small screens. */
+main section[id^="sec-aggregate-data-"] td[style*="text-align: right"] {overflow-wrap:normal;word-break:normal}

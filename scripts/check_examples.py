@@ -23,7 +23,8 @@ for directory, keys in [
     ('inference',['identifiability','uncertainty','diagnostics']),
     ('selection',['covariates','model-selection']),
     ('advanced',['bayesian-inference', 'monte-carlo', 'nonparametric', 'variational', 'high-dimensional']),
-    ('applications',['joint-models', 'aggregate-data', 'systems-pharmacology', 'experimental-design', 'dose-selection', 'causal-inference', 'bioequivalence']),
+    ('applications',['joint-models', 'systems-pharmacology', 'experimental-design', 'dose-selection', 'causal-inference', 'bioequivalence']),
+    ('aggregate',['aggregate-data']),
     ('workflow',['projects', 'execution', 'figures']),
 ]:
     if appendices_only and directory!='appendices':

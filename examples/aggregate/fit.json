@@ -1,0 +1,32 @@
+{
+ "estimated_law": "plug_in",
+ "fit": {
+  "held": [
+   "EMAX",
+   "ED50",
+   "E0",
+   "SIGMA",
+   "ln_factor(ETA_EMAX)",
+   "factor(ETA_ED50,ETA_EMAX)",
+   "ln_factor(ETA_ED50)",
+   "ln_factor(KAPPA_ARM)",
+   "ln_factor(KAPPA_STUDY)"
+  ],
+  "max_iterations": 24
+ },
+ "individual_rule": {
+  "order": 3
+ },
+ "method": {
+  "kind": "gauss_hermite",
+  "node_budget": 200,
+  "order": 3
+ },
+ "sample_size": "n",
+ "schema_version": "mantra.aggregation-request/v1alpha1",
+ "seed": 207,
+ "shared_rule": {
+  "kind": "centred",
+  "order": 3
+ }
+}

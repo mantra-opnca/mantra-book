@@ -1,23 +1,247 @@
-At 8 hours the mean of the 30 observed concentrations in the oral study was 0.936 mg/L. Suppose a report contained just this mean, the sample size and the dose. We could still compare the result with a prediction from the individual model. The appropriate variance for the comparison requires considerably more thought than the mean.
+In the 20 mg arm of study S0, a participant weighing 61.5 kg had a response of 10.11. A second participant weighing 78.5 kg had a response of 23.78. The mean response among all eight participants was 21.49. In study S1, eight participants received the same dose and the mean response was 23.55. The report gives the mean and SD of log weight in the arm. There is no way to tell how much the participant with the largest response weighed.
+
+Suppose we want to estimate the effect of body weight on the dose required for half the maximal effect. We could reduce both studies to a table of means. In doing so we would discard the association between weight and response in the one study in which we can observe it.
 
 ## Individual observations and arm summaries {#sec-aggregate-data-1}
 
-For the moment assume that participants are sampled independently from the same population and that all were measured at 8 hours. With individual observations $Y_i$ of variance $V$, the variance of the arithmetic mean is $V/30$. The empirical SD of the concentrations was 0.288 mg/L, giving a standard error of 0.053 mg/L. The SD would be unavailable in the abbreviated report.
+The two simulated studies each have three arms. All 48 participants contributed a single continuous response at the same visit. The means for S0 are included in the table for comparison.
 
-The MANTRA event for an arm mean is an `aggregate_observation` with a declared sample size. One such record represents one reported statistic. Creating 30 records with the value 0.936 would imply that no variability at all was observed among the 30 concentrations.
+| Dose (mg) | S0 mean | S1 mean |
+|--:|--:|--:|
+| 0 | 9.91 | 3.60 |
+| 20 | 21.49 | 23.55 |
+| 160 | 39.48 | 35.35 |
 
-The summary also needs a scale. For a lognormal observation with log mean $\mu$ and log variance $\sigma^2$, the arithmetic mean is $\exp(\mu+\sigma^2/2)$. Exponentiating the reported mean of log concentrations estimates a geometric mean. Large samples do not eliminate the difference between the two quantities.
+At 20 mg the two means differ by only 2.06 units. Subtract the control mean in each trial and the increments are 11.57 in S0 and 19.95 in S1. At 160 mg the increments are much closer, 29.57 and 31.75. A difference in the half-maximal dose between the two populations could produce this pattern. The control mean in S1 is also unusually low. Each comparison with that control inherits the same sampling error.
+
+A model-based meta-analysis (MBMA) can use the individual patient data (IPD) from S0 and the aggregate data (AD) from S1 together. A dose of 20 mg has the same meaning in the two studies. A response of 23.55 has a different interpretation depending on whether it was measured in one participant or averaged over eight. We need a distribution for each observation under the same dose-response model.
+
+[Ravva, Karlsson and French (2014)](https://doi.org/10.1002/sim.6045) describe a second-order Taylor approximation for deriving the aggregate response from an individual model. The clinical example concerns the change in HbA1c at 12 weeks in 18 trials of DPP-4 inhibitors. The distinction between a covariate effect within a trial and a difference between trial populations is particularly important when some trials contribute only summaries.
+
+With `mantra aggregate fit` we write the individual model once. For each arm reported in aggregate we specify who was sampled, how many participants contributed and what was averaged. MANTRA computes the corresponding mean and covariance as the parameters change during estimation. There is no second set of model equations to derive and maintain when, for example, the weight effect is moved from the maximum response to the half-maximal dose. The `taylor_second` calculation follows the linearization idea in the paper. Numerical integration provides another way to calculate those moments.
+
+### The individual dose-response relationship
+
+Write $D$ for dose in mg and $W$ for weight in kg. For a participant in arm $a$ of study $s$, the expected response conditional on the random effects is
+
+$$
+\begin{aligned}
+K_i &= 20\exp(\eta_{K,i})(W_i/70)^\beta,\\
+m_i &= 10\exp(b_s+c_{sa})
+       +30\exp(\eta_{E,i})\frac{D}{K_i+D}.
+\end{aligned}
+$$
+
+Here $K_i$ is the individual half-maximal dose in mg. The study effect $b_s$ and the arm effect $c_{sa}$ shift the baseline response. The individual effects $\eta_E$ and $\eta_K$ allow variation in the maximum increment and the half-maximal dose. The four effects are independent centered normal variables. The study and arm effects have SDs of 0.20 and 0.10. The SDs of $\eta_E$ and $\eta_K$ are 0.30 and 0.40. Independent normal errors with SD 5 are added on the response scale.
+
+At $\beta=0.75$, doubling weight multiplies $K_i$ by $2^{0.75}=1.68$ at fixed $\eta_K$. At zero dose the response carries no direct information about $\beta$. At a very high dose the response approaches the baseline plus the maximum increment, again almost independently of $\beta$. For the dose fraction $p_i=D/(K_i+D)$,
+
+$$
+\frac{\partial p_i}{\partial\beta}
+=-p_i(1-p_i)\log(W_i/70).
+$$
+
+For a given weight away from 70 kg, the magnitude of this derivative is greatest at $D=K_i$. At 20 mg, participants on opposite sides of 70 kg can have appreciable slopes of opposite sign. In an arm mean those slopes can largely cancel. With individual data we can examine the responses on either side of 70 kg separately.
+
+### Preparing the two studies
+
+The [study files and calculations](https://github.com/mantra-opnca/mantra-book/tree/main/examples/aggregate) use `DOSE` as the treatment covariate. The unit bolus in the example package evaluates the response at time zero. The treatment levels 0, 20 and 160 mg are in `DOSE`. The evidence note describes this numerical convention.
+
+In `events.json`, each participant in S0 has a weight, study, arm, dose and an individual `observation`. In S1 each arm has a single identifier. The response record for the middle arm contains the following fields, shown here with the mean rounded.
+
+~~~json
+{
+  "kind": "aggregate_observation",
+  "subject": "S1A1",
+  "value": 23.55274,
+  "statistics": {"n": 8}
+}
+~~~
+
+The S0 means in the table have no corresponding records. Including those means as independent observations would count the same responses twice. MANTRA refuses an arm with individual contributors declared in `derived_from`. Detecting that two publications describe the same participants still requires checking the study reports.
+
+The population description has three entries, one per S1 arm. For `S1A1` the assumed distribution of log weight has mean 4.11064 and variance 0.05585, with weight expressed in kg before taking logarithms. The weight recorded for the arm is the geometric mean, 60.99 kg. The population description supplies the distribution over which the model is evaluated. With `provenance.kind` set to `estimated` and `estimated_law` set to `plug_in`, the analysis treats the estimated weight distribution as fixed. Uncertainty in those two estimates from eight people is consequently absent from the reported standard errors.
+
+Run the commands from a copy of the book repository.
+
+~~~sh
+cd examples/aggregate
+mantra aggregate check model.json events.json \
+  --population population.json --request request.json
+~~~
+
+The report lists 24 individuals and three aggregate arms. The path for `S1A1` passes through S1. The 27 integration points per arm come from three nodes in each of three dimensions, log weight and the two individual effects. The denominator of the arm mean is eight.
 
 ## Integration over a population {#sec-aggregate-data-2}
 
-Let $m(z,\eta)$ and $v(z,\eta)$ denote the conditional mean and variance of the observation given covariates $z$ and individual effects $\eta$. With shared study effects held fixed, the mean and variance for an individual sampled from the arm are
+Let $m$ and $v$ denote the conditional mean and variance of an observation on the reported scale, as in Chapter 5. Hold the study and arm effects fixed. Averaging over the covariates and individual effects gives
 
 $$
-\mu_A=E[m(z,\eta)],\qquad
-V_A=E[v(z,\eta)]+\operatorname{Var}[m(z,\eta)].
+\mu_A=E[m],\qquad V_A=E[v]+\operatorname{Var}[m].
 $$
 
-The first contribution to the variance describes dispersion among observations at given covariates and individual effects. The second accounts for differences in expected concentrations between participants.
+For $n$ independent draws from this population, the mean response has expectation $\mu_A$ and variance $V_A/n$. The first variance term describes measurement variability at a given weight and individual response. The second describes variation in expected response among participants. Both contribute even if the publication gives only a mean.
+
+### The second-order correction at 20 mg
+
+For the moment set both shared effects to zero. A participant at the geometric mean weight with both individual effects set to zero has a dose fraction $p=0.52583$. The predicted response is $10+30p=25.775$. There are two reasons to expect a different mean among participants in the arm.
+
+First, the maximum increment contains $\exp(\eta_E)$. The average of this multiplier is $\exp(0.09/2)$, slightly greater than one. Second, log weight and $\eta_K$ enter the ratio of dose to half-maximal dose. The variance of $\log K$ is
+
+$$
+q=0.75^2(0.05585)+0.16=0.19142.
+$$
+
+As a function of $\log K$, the dose fraction has second derivative $p(1-p)(1-2p)$. The linear terms in a Taylor expansion about the mean log weight and zero individual effects average to zero. Independence removes the cross term between $\eta_E$ and $\log K$. The second-order approximation to the mean is therefore
+
+$$
+10+30p+\frac{30}{2}
+\left[0.09p+q\,p(1-p)(1-2p)\right].
+$$
+
+Variation in the maximum increment adds 0.710 response units. Variation in log half-maximal dose subtracts 0.037. The result is 26.448. Near half the maximum, the dose fraction has little curvature even though the slope is steep.
+
+~~~sh
+mantra aggregate moments model.json events.json \
+  --population population.json --request request.json \
+  --output moments.json
+~~~
+
+The report gives moments conditional on zero shared effects. The [calculation script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/aggregate/check.py) varies `method` in the request, leaving the weight distribution and the model unchanged.
+
+| Method for S1A1 | Mean | SE of mean |
+|:--|--:|--:|
+| `plug_in` | 25.775 | 1.768 |
+| `taylor_first` | 25.775 | 2.695 |
+| `taylor_second` | 26.448 | 2.740 |
+| Gauss-Hermite, 3 nodes per dimension | 26.465 | 2.787 |
+| Gauss-Hermite, 7 nodes per dimension | 26.465 | 2.790 |
+
+The first row uses only $5/\sqrt{8}$ for the standard error. The first derivatives add the spread in the individual predictions while leaving the mean unchanged. The quadratic approximation also changes the mean. Increasing the quadrature order from three to seven changes the third decimal place of the standard error. It tells us very little about the adequacy of a normal approximation for a mean of eight responses.
+
+The word `plug_in` occurs twice in this example. Setting `method.kind` to `plug_in` evaluates the response at a typical participant. Setting `estimated_law` to `plug_in` fixes the parameters of the weight distribution. The latter choice applies to **every** row of the table, including the two that integrate over weight by quadrature.
+
+### The sampling distribution and the measurement scale
+
+The distinction between `random_population` and `fixed_roster` concerns repetition of the study. With the same eight known weights in every repetition, the variance of the mean is
+
+$$
+\frac{1}{8^2}\sum_{i=1}^8
+\left\{E_\eta[v\mid W_i]+\operatorname{Var}_\eta[m\mid W_i]\right\}.
+$$
+
+The individual effects still vary. Resampling the eight weights would introduce an additional source of variation. A fixed roster requires an empirical distribution with the appropriate counts. A published mean and SD of weight alone cannot supply that roster.
+
+The observation model also determines what is averaged. For a lognormal observation with conditional log mean $\mu$ and log variance $\sigma^2$, the conditional arithmetic mean is $\exp(\mu+\sigma^2/2)$. Exponentiating the mean of log concentrations gives a geometric mean. The aggregate calculation here scores arithmetic means. A median, a geometric mean or an adjusted treatment contrast requires a different sampling model.
+
+## The combined likelihood {#sec-aggregate-data-3}
+
+Consider the eight responses at 20 mg in S0. At given study and arm effects $b$ and $c$, the contribution for participant $i$ is
+
+$$
+\ell_i(b,c)=\int f(y_i\mid W_i,D,\eta,b,c)\,p(\eta)\,d\eta.
+$$
+
+The weight in this integral is the measured weight of participant $i$. We multiply the eight contributions to obtain the conditional arm likelihood. The integration over individual effects uses adaptive Gauss-Hermite quadrature as described in Chapter 7.
+
+For the corresponding arm in S1 we know the mean response and the distribution assumed for weight. We integrate over weight and the individual effects to obtain the moments from Section 22.2. A Gaussian approximation to the sampling distribution of the mean gives the conditional negative log likelihood
+
+$$
+-\log g_a(b,c)=\frac12\left\{
+\log(2\pi V_A/n)+\frac{(\bar y-\mu_A)^2}{V_A/n}
+\right\}.
+$$
+
+In this example the baseline shifts all responses in an arm equally, so only the mean changes with the shared effects. Changing $\beta$ can change both moments. Dropping the logarithmic term would then favor parameters that increase the variance for any fixed nonzero discrepancy.
+
+### Sharing a study effect
+
+Let $L_{sa}(b,c)$ denote the product of individual contributions for an S0 arm or the single density $g_a(b,c)$ for an S1 arm. The contribution from either study is
+
+$$
+L_s=\int p(b)\prod_{a=1}^3
+\left\{\int L_{sa}(b,c)\,p(c)\,dc\right\}db.
+$$
+
+At each value of the study effect, integrate over each arm effect and multiply the three results. Then average over the study effect. Integrating separately over $b$ for each arm would turn one three-arm study into three independent studies. If one arm of a trial supplies individual observations and another supplies a mean, both belong inside the same study integral.
+
+The low control mean of 3.60 in S1 illustrates why the order matters. A negative study effect reduces the predicted response in all three arms. A negative control arm effect reduces only the control prediction. The treated arms help distinguish these explanations. Even an arbitrarily large control arm would leave variation in the baseline across studies.
+
+~~~sh
+mantra aggregate evaluate model.json events.json \
+  --population population.json --request request.json \
+  --output evaluation.json
+~~~
+
+The research objective `AggregateMomentGaussianNestedQuadrature` combines a normal approximation for the arm means with numerical integration over the random effects. The `value` field reports $-\log L_0-\log L_1$, equal to 90.1264 at the specified parameters. The two studies are independent under the model. They share the same $\beta$, baseline and dose-response parameters, and the same variance parameters. They have separate realizations of the study effect.
+
+### Exchanging two observations
+
+Give the participant weighing 61.5 kg the response of 23.78 and the participant weighing 78.5 kg the response of 10.11. Leave all other observations unchanged. This exchange preserves every marginal statistic of weight and of response in the arm, including both distributions in full.
+
+| Pairing in S0 | Negative log likelihood | Derivative with respect to $\beta$ |
+|:--|--:|--:|
+| Recorded | 90.1264 | 0.6305 |
+| Exchanged | 89.8015 | 0.1971 |
+
+At $\beta=0.75$ the model predicts a smaller response at the larger weight for given random effects. Exchanging the responses brings the pair into the predicted order. To find the derivative in `evaluation.json`, locate `THETA_WT` in `coordinates` and read the corresponding entry of `gradient`. The [exchange and aggregation calculations](https://github.com/mantra-opnca/mantra-book/blob/main/examples/aggregate/contrast.py) also show that reducing S0 to arm means produces identical inputs under both pairings. No increase in quadrature order can recover which response went with which weight.
+
+## Estimation of the weight effect {#sec-aggregate-data-4}
+
+For this comparison we estimate only $\beta$. All other coordinates are listed in `fit.held` in the fitting request. With two studies and one observation per participant, estimating the study, arm, individual and residual variances together would make it difficult to attribute changes in precision to the reporting format.
+
+~~~sh
+mantra aggregate fit model.json events.json \
+  --population population.json --request fit.json \
+  --output result.json
+~~~
+
+Read `THETA_WT` in `estimates.parameters` and the standard error in the corresponding entry of `coordinates`. To repeat the comparison, run `python3 check.py` in the same directory. For the analysis of six means, the script replaces the 24 individual responses in S0 by three means and estimates the mean and variance of log weight separately in each arm. All three fits use the same 48 participants. The order gives the number of quadrature nodes per dimension.
+
+| Data | Order | Estimate | SE |
+|:--|--:|--:|--:|
+| Six arm means | 3 | −1.235 | 2.255 |
+| Mixed | 3 | −0.961 | 1.652 |
+| Mixed | 5 | −0.970 | 1.658 |
+
+All three fits converged. The standard errors are local estimates from the curvature in the one free coordinate. The mixed analysis uses the measured S0 weights and preserves the pairing with response. The analysis of means also makes a distributional assumption about the S0 weights. These changes occur together. The exchange calculation isolates the effect of pairing.
+
+The smaller standard error in the mixed analysis still leaves considerable uncertainty. A symmetric interval extending 1.96 standard errors from the last estimate runs from about $-4.22$ to $2.28$. It includes both zero and the starting value of 0.75. The sign of the estimate alone gives little reason to conclude that heavier participants require a lower dose for the same fraction of the maximum response.
+
+The objective values for six means and for 24 responses plus three means refer to densities of different observations. Subtracting the two values does not give a likelihood ratio test for the benefit of collecting individual data.
+
+### Numerical accuracy and sampling accuracy
+
+Increasing the order from three to five in the mixed analysis changes the rule for the arm moments, the rule for individual observations and the rules for the shared effects. The fitted exponent changes by less than 0.01. A second check, `gradient_consistency`, compares the gradient calculated holding the quadrature grids fixed with a numerical derivative that recenters the grids at each evaluation. The absolute discrepancy for $\beta$ falls from 0.00443 to 0.000039. A convergence test at one order alone cannot establish this agreement.
+
+The shared-effect rule in `AggregateMomentGaussianNestedQuadrature` centers and scales a quadrature grid using the mode and curvature of the integrand. A rule centered on the prior is useful as a comparison. In a separate two-arm validation, the independently integrated reference objective was 6.24675765.
+
+| Nodes per dimension | Centered on integrand | Centered on prior |
+|--:|--:|--:|
+| 5 | 6.24677729 | 6.26067293 |
+| 9 | 6.24675768 | 6.24605483 |
+
+With five nodes, moving the grid reduced the absolute error from about 0.0139 to 0.000020. An arm mean based on many individuals can constrain a shared effect to a region much narrower than the distribution of that effect across arms. Increasing the number of individuals can therefore make a fixed prior grid less suitable even as the Gaussian approximation for the arm mean improves. Examining both errors is necessary before attributing a change in the fit to heterogeneity across studies.
+
+### Estimation across six trials
+
+The larger MANTRA aggregate integration study compared two reporting arrangements for the same simulated trials. Each of six studies had arms at 0, 20 and 160 mg. The first study enrolled 20 participants per arm. In the mixed analysis those 60 participants contributed individual observations and the other five studies contributed 15 means. In the comparison all six studies contributed means. The base scenario allowed the baseline, maximum increment, half-maximal dose and weight exponent to be estimated together. Both analyses held the individual random effect covariance fixed. The mixed analysis also estimated the residual SD, which was held fixed in the analysis of means.
+
+| Base scenario, 24 repetitions | All means | Mixed |
+|:--|--:|--:|
+| Failed fits | 0 | 0 |
+| Fits without convergence | 3 | 3 |
+| Root mean squared error of $\beta$ | 1.367 | 0.557 |
+| Root mean squared error of $\log ED_{50}$ at 70 kg | 0.193 | 0.172 |
+| Baseline intervals covering the generating value | 19/24 | 20/24 |
+
+The [validation results and definitions](https://github.com/mantra-opnca/mantra-book/tree/main/examples/aggregate) include the returned estimates from runs without convergence. For the mixed analysis the proportion without convergence was 12.5%, above the prespecified limit of 10%. Coverage of the nominal 95% intervals for the log baseline was 83.3%, below the required 85%. The method remains a research procedure.
+
+The root mean squared error of the weight exponent in the mixed analysis was less than half that in the analysis of means. The trial means already describe much of the change in response across doses. The relation between weight and response at a particular dose is much harder to establish from comparisons across arms, especially if weight distributions are similar. A systematic difference in background therapy between trials with lighter and heavier participants could also produce a trend in the means. Integrating the declared weight distribution cannot distinguish that explanation from a weight effect.
+
+## Repeated measurements and sampling windows {#sec-aggregate-data-5}
+
+In a longitudinal meta-analysis the report may give a mean at each of several visits. Returning to the oral study, suppose a publication gives the mean concentration of 0.936 mg/L at 8 hours for 30 participants. We have the individual data and can check what would be lost by retaining only the mean. The empirical SD was 0.288 mg/L, giving a standard error of 0.0526 mg/L. Creating 30 records with the value 0.936 would imply zero observed dispersion.
 
 For the oral example we used the starting parameters and integrated over the normal distribution of log clearance deviations. The [numerical calculation](https://github.com/mantra-opnca/mantra-book/blob/main/examples/applications/check.py) gives the following results.
 
@@ -31,30 +255,9 @@ For the oral example we used the starting parameters and integrated over the nor
 
 Using the typical prediction in place of the population mean makes little difference here. Using only the residual error gives an SD of $0.08/\sqrt{30}=0.0146$ mg/L for the mean. The resulting weight in an inverse variance analysis would be about 20 times as large as intended.
 
-A fixed roster of covariate values poses a slightly different problem. If the same 30 weights are used in every repetition, variability due to resampling weights disappears. Variability in clearance at a given weight remains. The population description distinguishes `fixed_roster` from `random_population`.
-
-### A check against the sample SD
-
-The sample SD of the 30 concentrations at 8 hours was 0.288 mg/L. The standard error obtained by dividing by $\sqrt{30}$ is 0.0526 mg/L. The model calculation gives 0.0653 mg/L at the starting values. The two estimates of precision need not agree. The former uses the spread observed in this arm. The latter uses the distribution of clearance, the concentration equation and the observation law at a stated parameter vector.
-
-The difference matters when the variance of the mean depends on the parameters being estimated. Suppose two proposed models give exactly the reported arm mean and differ only in the SD of the mean, 0.05 or 0.10 mg/L. At the center the density under the first normal approximation is twice that under the second. A criterion based only on squared distance between the means would give a tie.
+Suppose two proposed models give exactly the reported arm mean and differ only in the SD of the mean, 0.05 or 0.10 mg/L. At the center the density under the first normal approximation is twice that under the second. A criterion based only on squared distance between the means would give a tie.
 
 For an observation 0.10 mg/L from the common center, the difference in negative log densities is $\log(0.05/0.10)+(2^2-1^2)/2=0.807$. The wider distribution gives the higher density. Replacing a modeled variance by a fixed reported standard error changes which aspects of the population distribution can be estimated from the comparison.
-
-## Moments and aggregate likelihood contributions {#sec-aggregate-data-3}
-
-For one mean a Gaussian approximation gives the negative log likelihood contribution
-
-$$
-\frac12\left\{\log(2\pi V_A/n)+
-\frac{(\bar y-\mu_A)^2}{V_A/n}\right\}.
-$$
-
-The logarithmic term matters when changing a parameter changes $V_A$. Treating the reported mean as the only observation leaves very little evidence for disentangling several sources of variation.
-
-If the same people supplied the 4-hour and 8-hour samples, both means depend on the same individual clearances. Conditional on shared effects and with independent residual errors, the covariance between the means is the covariance of the two individual predictions divided by $n$. If the samples came from separate cohorts, this contribution is absent. With partial overlap we would need to know who contributed to both summaries. MANTRA requires a declared repeated-sampling structure and refuses unsupported overlap.
-
-In a meta-analysis, two arms of one study can also share study effects. A laboratory reporting concentrations systematically high in both arms can contribute considerable variation between studies while having little effect on a within-study ratio. Increasing the number of participants in each arm cannot remove this source of dependence.
 
 ### Repeated means in the same people
 
@@ -72,15 +275,7 @@ $$
 
 The resulting SE is about 0.0269 mg/L. For independent arms of 30 at each time the covariance term disappears and the SE increases to 0.0820 mg/L. Ignoring dependence can overstate uncertainty for a difference while understating uncertainty for a sum.
 
-Partial overlap is also possible. If $m$ participants occur in both groups of sizes $n_4$ and $n_8$, only $m$ of the $n_4n_8$ pairs of observations contribute a covariance. With independent participants and identical sampling laws the covariance of the means is $m\operatorname{Cov}(Y_4,Y_8)/(n_4n_8)$. The sample sizes alone do not identify $m$. This calculation explains the information needed for a joint analysis. It does not assume that entering two arm means instructs MANTRA to construct this covariance.
-
-## Simulation, estimation and research limitations {#sec-aggregate-data-4}
-
-The research commands `mantra aggregate moments` and `mantra aggregate evaluate` use the individual model and a separate population description. Numerical integration points represent the population distribution. Increasing the number of points improves numerical resolution without increasing the number of participants in the study.
-
-The approximate marginal objective `AggregateMomentGaussianNestedQuadrature` uses a Gaussian distribution for reported means with the integrated moments and nested quadrature over shared effects. A precise quadrature calculation can still give a poor approximation to the sampling distribution of a small, markedly skewed cohort. Simulating individual observations, forming the reported means and examining the resulting distribution is a direct check.
-
-For an endpoint without a specified mean and variance on the reported scale, the calculation is undefined. In particular, the mean of observed follow-up times in a censored study cannot be interpreted as a mean event time by applying the calculation above.
+Partial overlap is also possible. If $m$ participants occur in both groups of sizes $n_4$ and $n_8$, only $m$ of the $n_4n_8$ pairs of observations contribute a covariance. With independent participants and identical sampling laws the covariance of the means is $m\operatorname{Cov}(Y_4,Y_8)/(n_4n_8)$. The sample sizes alone do not identify $m$. MANTRA requires `repeated: same_cohort` for repeated means from the same participants. Partial overlap, changing denominators and unspecified overlap are grounds for refusing the joint calculation.
 
 ### A visit recorded as a window
 
@@ -97,28 +292,8 @@ The second sum can be large on the declining portion of a concentration profile.
 
 In the validation example replacing the window by the nominal visit changed the mean by 5.14% relative to the reference and the variance by 44.7%. Integrating over the specified window reduced both relative errors below $10^{-8}$. A large discrepancy in the reported SD can therefore arise from the interpretation of the visit time before any assumption about the magnitude of between-participant variability is changed.
 
-### A study with two arms
+### Checking a published series
 
-Let $b$ be a study effect common to two arms, and $a_1$ and $a_2$ independent arm effects given $b$. Write $L_j(b,a_j)$ for the Gaussian density of the arm means using the integrated moments. The study contribution before taking logarithms is
+The research command `mantra aggregate simulate` draws individual observations and forms arm means. Repeating the simulation with a different seed for each replicate gives a check on the shape of the sampling distribution, particularly for small arms with skewed observations. A simulated arm should follow the collection schedule and averaging rule in the report.
 
-$$
-\int p(b)\prod_{j=1}^2
-\left\{\int L_j(b,a_j)p(a_j\mid b)\,da_j\right\}db.
-$$
-
-At each outer node multiply the two inner results **before** averaging over the study effect. Integrating each arm separately over $b$ would describe two independent studies. The same issue arises with multiple time points from the same participants. A declaration of repeated sampling determines which observations share individual effects.
-
-The shared-effect rule in `AggregateMomentGaussianNestedQuadrature` centers and scales a quadrature grid using the mode and curvature of the integrand. A rule centered on the prior is useful as a comparison. In the two-arm validation, the independently integrated reference objective was 6.24675765.
-
-| Nodes per dimension | Centered on integrand | Centered on prior |
-|--:|--:|--:|
-| 5 | 6.24677729 | 6.26067293 |
-| 9 | 6.24675768 | 6.24605483 |
-
-With five nodes, moving the grid reduced the absolute error from about 0.0139 to 0.000020. An arm mean based on many individuals can constrain a shared effect to a region much narrower than the distribution of that effect across arms. Increasing the number of individuals can therefore make a fixed prior grid less suitable even as the Gaussian approximation for the arm mean improves. Examining both errors is necessary before attributing a change in the fit to heterogeneity across studies.
-
-### Reconstructing the scientific question
-
-A table of six arm means and six reported SDs cannot recover the individual ranking of concentrations over time. Permuting the 8-hour measurements as in Chapter 13 preserves every one of the twelve summaries. It can substantially alter the individual areas, the covariance of changes and an analysis relating exposure to an event.
-
-Before fitting published summaries, prepare a table with one row per statistic. Include the averaging scale, denominator, sampling window, treatment of values below quantification and the extent of participant overlap. If the reported values are geometric means, the arithmetic calculation in this chapter does not apply to them. If the overlap is unknown, a sensitivity analysis under plausible overlap assumptions is more informative than an unexplained choice of independence.
+Before combining a published series with individual data, check the denominator, sampling window, scale, handling of values below quantification and participant overlap at every visit. A mean based on all 30 participants at 4 hours and on the 24 with quantifiable concentrations at 8 hours describes a change in the population as well as a change in concentration. If the six other concentrations were below the limit, the individual censoring records tell us something about each of those participants. A mean calculated after excluding all six cannot make the same contribution to the analysis.

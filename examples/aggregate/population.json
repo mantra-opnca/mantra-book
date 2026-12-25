@@ -1,0 +1,80 @@
+{
+ "arms": [
+  {
+   "law": {
+    "covariance": [
+     [
+      0.052899083157433406
+     ]
+    ],
+    "covariates": [
+     {
+      "id": "WT",
+      "scale": "log"
+     }
+    ],
+    "kind": "multivariate_normal",
+    "mean": [
+     3.993277809087066
+    ]
+   },
+   "provenance": {
+    "from": "the arm's reported log-weight mean and SD",
+    "kind": "estimated"
+   },
+   "sampling": "random_population",
+   "subject": "S1A0"
+  },
+  {
+   "law": {
+    "covariance": [
+     [
+      0.055852867994598814
+     ]
+    ],
+    "covariates": [
+     {
+      "id": "WT",
+      "scale": "log"
+     }
+    ],
+    "kind": "multivariate_normal",
+    "mean": [
+     4.110636955345777
+    ]
+   },
+   "provenance": {
+    "from": "the arm's reported log-weight mean and SD",
+    "kind": "estimated"
+   },
+   "sampling": "random_population",
+   "subject": "S1A1"
+  },
+  {
+   "law": {
+    "covariance": [
+     [
+      0.09295129431667173
+     ]
+    ],
+    "covariates": [
+     {
+      "id": "WT",
+      "scale": "log"
+     }
+    ],
+    "kind": "multivariate_normal",
+    "mean": [
+     4.251702823192285
+    ]
+   },
+   "provenance": {
+    "from": "the arm's reported log-weight mean and SD",
+    "kind": "estimated"
+   },
+   "sampling": "random_population",
+   "subject": "S1A2"
+  }
+ ],
+ "schema_version": "mantra.population-description/v1alpha1"
+}
