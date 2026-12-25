@@ -54,6 +54,61 @@ The negative natural gradient is the solution of $G s=-g$ for a positive definit
 
 For the oral fit the default `rtr` method uses a Riemannian trust region. The local objective includes curvature from differentiating the marginal approximation, including the change in the conditional modes. The metric used to measure a step and the curvature used to predict the decrease have separate roles. [Absil, Baker and Gallivan (2007), Algorithms 1 and 2](https://doi.org/10.1007/s10208-005-0179-9) describe the trust-region procedure and the truncated conjugate gradient calculation used for the local problem.
 
+### A step in two correlated parameters
+
+Consider just log volume and log absorption rate at the starting values of the oral study. For this calculation hold clearance and the two variance parameters fixed. Using the six samples in each of 30 people, the expected information for the two log parameters under additive normal error at zero clearance deviation is approximately
+
+$$
+G=\begin{pmatrix}49977&-21032\\-21032&12598\end{pmatrix}.
+$$
+
+[Chapter 11](https://mantra-opnca.github.io/mantra-book/identifiability.html#sec-identifiability-3) derives the entries from sensitivities. Early in the profile an increase in absorption rate raises the predicted concentration and an increase in volume lowers it. The negative off-diagonal entry reflects the extent to which one change can compensate for the other.
+
+Suppose for illustration that the two derivatives of the objective are $-100$ and 0. Ignoring the off-diagonal entry gives a step of $100/49977=0.00200$ in log volume and zero in log absorption rate. Retaining the entry, the second equation of $Gs=-g$ requires
+
+$$
+s_{k_a}=\frac{21032}{12598}s_V.
+$$
+
+Substitution in the first equation gives $s_V=100/(49977-21032^2/12598)=0.00673$ and $s_{k_a}=0.0112$. The larger component of the step is in the parameter with zero derivative. Changing that parameter allows a larger increase in volume for the same local change in the predictions.
+
+These are directions before the line search. The decrease predicted from the linear term is 0.200 for the diagonal calculation and 0.673 for the dense calculation. Under the Armijo condition a fraction $\alpha$ of the second step must decrease the objective by at least $c_1\alpha(0.673)$. At the default $c_1=0.01$ a half step needs a decrease of about 0.00337. The test uses the slope of the objective being minimized. A favorable value of a design criterion at the trial point would be of little help.
+
+### Truncating the quadratic calculation
+
+For a trust region consider the quadratic model along a search direction $d$ from an intermediate step $s$. The second derivative with respect to distance along that line is $d^\mathsf{T} H d$. When this quantity is negative and the slope is downhill, there is no interior minimum along the forward ray. In a truncated conjugate gradient calculation we can follow the ray to the boundary. The required distance is the positive root of
+
+$$
+(d^\mathsf{T}Gd)t^2+2(s^\mathsf{T}Gd)t
++s^\mathsf{T}Gs-\Delta^2=0.
+$$
+
+Starting at zero with a radius $\Delta=1$ and $d^\mathsf{T}Gd=16$ gives $t=0.25$. The same boundary calculation applies when curvature is positive but the unrestricted minimizer lies outside the region. Consequently, seeing a succession of steps equal to the radius in the trace is insufficient to diagnose negative curvature. The agreement between predicted and realized decreases determines whether the local model can be used over a larger region.
+
+### Changing the metric in a fit
+
+For the single-level oral study, `natural-gradient` and `fisher` both use a dense block for the structural parameters. At the starting values this block is the expected information conditional on zero individual deviation. Both omit cross terms between structural parameters, residual variation and between-participant variation when constructing the direction. The two methods differ in the treatment of the last two blocks. The former uses diagonal observed curvature and the latter uses expected information from a linearization. A single variance parameter in each block is sufficient for the difference to matter.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --optimizer natural-gradient \
+  --threads 1 --max-iterations 100 --output natural.json
+mantra fit model.json events.json --optimizer fisher \
+  --threads 1 --max-iterations 100 --output scoring.json
+~~~
+
+Both fits began at a negative log likelihood of 2862.576 and a reported gradient norm of 18002.49. The first step of the natural gradient fit used the full multiplier. Fisher scoring tried two lengths and accepted a half step. To recover the objective after that step, read the **second** entry in `iterations` for these two line searches. The first entry records the point from which the step was taken. The table also includes the trust-region fit under the same budget. For `rtr` the trace gives the objective after the trial.
+
+| Optimizer | After one step | Final objective | Trials | Converged |
+|:--|--:|--:|--:|:--|
+| `natural-gradient` | −87.241 | −196.987 | 101 | No |
+| `fisher` | 1512.849 | −36.144 | 24 | Yes |
+| `rtr` | 2528.169 | −197.329 | 17 | Yes |
+
+All three fits evaluated all 30 participants at the reported point. The trial count is the sum of `evaluations.trial`. A trial can require several conditional searches, and constructing the Hessian for a trust region entails work that the trial count misses. A timing study would need to include this cost.
+
+The trust-region fit made the least progress on the first iteration and reached the lowest objective. Fisher scoring stopped at a substantially higher value. The estimated clearance was 5.019 L/h, quite close to 5.054 L/h from the trust-region calculation. The discrepancy becomes apparent when comparing the two estimates of variability. [Chapter 10](https://mantra-opnca.github.io/mantra-book/convergence.html#sec-boundary-slice) follows the scoring fit along the variance coordinate.
+
 ## Initial values, multistart, GAGE, CMA-ES and experimental eSS {#sec-optimization-4}
 
 In a one-compartment model an oral profile can sometimes be described equally well by a relatively rapid absorption process followed by slow elimination or by reversing the rates and adjusting the volume. A local fit begun near one combination may give little indication that another combination is plausible.
@@ -61,6 +116,16 @@ In a one-compartment model an oral profile can sometimes be described equally we
 When several starting points are of interest, a [`--search-request`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-fit--search-request) specifies the coordinates to vary and the bounds in those coordinates. With `multistart` the starting points are scored and local fits are run from selected finite candidates. For `gage` a population of candidates is modified by genetic operators. For `cma-es` the distribution used to generate candidates adapts to the ranking of earlier samples. MANTRA uses positive recombination weights as described in [Hansen’s tutorial, Appendix A](https://arxiv.org/abs/1604.00772v2). The experimental enhanced scatter search (`ess`) also performs local fits during the search.
 
 For each candidate the conditional search starts at the prior mean. A candidate for which a participant cannot be evaluated is recorded as failed and excluded from selection. A search that ends because the evaluation budget was used provides no evidence of local stationarity. When a separate local fit is requested after a search, the convergence assessment refers to that fit.
+
+### Selecting a starting point from the search
+
+Suppose the search varies just $\log CL$ and $\log k_a$. A box extending $\log 2$ on either side of the starting values 4 L/h and 1 per hour covers clearances of 2 to 8 L/h and absorption rates of 0.5 to 2 per hour. The exchanged solution in Chapter 3 has an absorption rate of $4/30$ per hour and also requires a change in volume. Increasing the number of candidates inside this box cannot put a candidate at that solution. A local fit started inside the box is a separate calculation.
+
+The candidates play different roles in the four searches. In `gage` the composition of the next generation depends on which candidates survive selection, which are bred and which are supplied as immigrants. In `cma-es` the displacements of highly ranked candidates update a center, a covariance and a step size. In the presence of the compensation between volume and absorption just described, the covariance can favor sampling along an oblique region. This covariance concerns the distribution of proposals. Treating it as a sampling covariance of the estimates would make the estimated precision depend on how far the search had contracted.
+
+In `multistart` the finite scores determine which starts receive local fits. In `ess` local optimization also supplies candidates during exploration. The end point of such a fit is scored afresh for comparison with other candidates. Counting generations alone would give a misleading comparison of these methods.
+
+When several regions are retained for a final local fit, examine `global_search.polish`. For example, suppose the two best returned objectives are −197.33 after exhausting an iteration budget and −196.15 after meeting a stopping criterion. The lower objective determines the reported fit, which in this example is unconverged. Discarding the first result on the basis of the stopping flag would remove evidence of a better point. Conversely, separated starts that converge to the same estimates provide evidence for only one solution. Under the declared distance and objective tolerances the report distinguishes `same_optimum` from `alternative_optimum`. For a pair of alternatives compare predictions over the actual study and over a design that might distinguish the two models.
 
 ## Stopping rules and evaluation budgets {#sec-optimization-5}
 
@@ -84,10 +149,10 @@ The [comparison script](https://github.com/mantra-opnca/mantra-book/tree/main/ex
 | `lbfgs` | 30 | 30 | −197.3294 | No |
 | `lbfgs` | 100 | 32 | −197.3294 | Yes |
 
-The two fits limited to 30 iterations that stopped short are of some interest. For BFGS it would have been possible to identify a discrepancy by comparing the displayed objective with the result from `rtr`. For limited-memory BFGS even reporting the objective to four decimal places would have been insufficient. Iteration counts alone also make a poor comparison of computational cost, since the work required to calculate a gradient, curvature or a trial value differs between methods.
+At 30 iterations BFGS was still 1.176 units above the trust-region result. Limited-memory BFGS agreed to four decimal places and still required two more iterations to satisfy the stopping rule. [Chapter 10](https://mantra-opnca.github.io/mantra-book/convergence.html#sec-convergence-5) compares the gradients at these points.
 
 ### Interpreting a comparison of optimizers
 
-Consider repeating the table under a limit of 30 iterations and retaining only runs labeled converged. The BFGS results would disappear entirely. A mean time among successful fits could then be calculated for only one method. Increasing the limit and recording both attempts preserves the distinction between the cost of a successful fit and the probability of obtaining one within a particular budget.
+At a budget of 30 iterations, restricting the table to converged runs would leave a timing result for only one method. Retain both attempts for each method. The time to obtain a successful fit and the chance of obtaining one within a particular budget are both relevant.
 
-For a timing study, record evaluations as well as iterations. A line search may use several trial evaluations in one iteration. A trust-region iteration may require an expensive second derivative even when only one new trial point is scored. Use the same starting package, observation records, objective and thread policy. Compare the final parameter values and gradient diagnostics before interpreting the elapsed times. A method that reaches another basin has answered a different numerical question, however similar the printed objective values appear.
+For a timing study use the same starting package, records, objective and thread policy. Compare estimates and boundary findings before interpreting elapsed times. In the scoring example a short run reached a point with a quite different interpretation of the residuals.

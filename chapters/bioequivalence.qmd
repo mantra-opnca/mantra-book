@@ -65,6 +65,32 @@ A small validation exercise used three studies per design and true ratio. At 0.9
 
 The exact 95% binomial interval for two successes in three attempts is approximately 0.094 to 0.992. The exercise checks how the procedure counts studies. It gives little basis for choosing a design or concluding that power exceeds 80%.
 
+### A comparison over 500 simulated studies
+
+Consider a larger experiment from the MANTRA model-integrated evidence validation. In the rich 24-participant design under high variability, 500 crossover studies were simulated at each of three generating ratios. The geometric calculation and sampling importance resampling (SIR) used the same studies. The SIR request specified `maximum_failure_fraction` of zero. Even one failed candidate evaluation prevented qualification. The distinction between a failed candidate and one outside the parameter domain is described in [Chapter 12](https://mantra-opnca.github.io/mantra-book/uncertainty.html#sec-uncertainty-5).
+
+| Generating ratio | After exclusions | Positive SIR decisions | Fraction of 500 | Fraction after exclusions |
+|--:|--:|--:|--:|--:|
+| 0.80 | 326 | 17 | 0.034 | 0.052 |
+| 0.90 | 330 | 265 | 0.530 | 0.803 |
+| 1.25 | 319 | 16 | 0.032 | 0.050 |
+
+At a generating ratio of 0.90, the status `uncertainty_unqualified` accounted for 170 of the 500 attempts. Excluding precisely those attempts under `gates.unqualified_studies: excluded` leaves 330. The column headed “After exclusions” still includes one `uncertainty_failed` result in each row. At 0.90 there were 329 completed analyses. Among completed analyses the positive fraction was $265/329=0.805$, slightly different from $265/330=0.803$. The probability of obtaining a positive decision by the whole procedure is estimated by
+
+$$
+\frac{330}{500}\frac{265}{330}=0.530.
+$$
+
+Under the geometric calculation the positive fraction was 0.802 over all 500 studies and 0.818 on the 330 studies remaining under the SIR exclusion rule. The difference of 0.272 on all studies falls to 0.015 when both methods are examined on the same restricted set. This comparison helps locate the source of the difference. Selecting a design on the basis of the restricted set would require knowing in advance which studies yield qualified results.
+
+At either boundary a positive decision counts toward type I error. The smaller fractions in the fourth column can be produced by a procedure that frequently gives an indeterminate result. The fifth column gives the corresponding conditional rates. Both belong in the assessment. Across the three rows, $1500-(326+330+319)=525$ SIR analyses were unqualified. The three additional uncertainty failures bring the total without completed analyses to 528.
+
+### The candidate rule is part of the analysis
+
+Across all designs and variability settings in the full SIR comparison, 2,128 of 12,000 studies were unqualified. In 1,646 the only reason was a failed candidate evaluation. Of those, 1,609 had a failure fraction at or below 1%. The default SIR tolerance of 1% and the zero tolerance used in this experiment therefore describe materially different procedures. The missing decisions cannot be inferred by adding 1,609 to a count of positive results. A revised rule requires the actual intervals and decisions under that rule.
+
+A second consideration is which random draws are shared. Within a study, using the same population parameter vector for test and reference preserves the dependence needed for a ratio. Across independent repetitions of a study, repeatedly using the same random sequence for the uncertainty calculation can preserve one particular Monte Carlo discrepancy across the repetitions. The MANTRA design evaluator derives the uncertainty and analysis seeds by replicate. Record both the number of simulated studies and the number of candidates and resamples within each study when comparing the precision of two designs.
+
 ### Uncertainty at two levels
 
 More parameter draws within one crossover study reduce the numerical error of the quantiles for that study. They do not increase the number of opportunities to observe an unqualified fit across studies. Conversely, increasing the number of simulated crossover studies while using very few parameter draws can estimate the operating characteristics of an unnecessarily noisy decision rule quite precisely.

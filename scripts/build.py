@@ -36,11 +36,15 @@ subprocess.run([sys.executable,'examples/longitudinal/check.py','--arithmetic'],
 subprocess.run([sys.executable,'examples/appendices/check.py','--arithmetic'],check=True)
 subprocess.run([sys.executable,'examples/geometry/check.py','--arithmetic'],check=True)
 subprocess.run([sys.executable,'examples/geometry/figures.py'],check=True)
+subprocess.run([sys.executable,'examples/investigations/check.py','--arithmetic'],check=True)
+subprocess.run([sys.executable,'examples/investigations/figures.py'],check=True)
 source=Path(os.environ.get('MANTRA_SOURCE',root.parent/'mantra'))
 from catalog import local_binary
 binary=local_binary(source)
 if 'MANTRA_SOURCE' in os.environ and not source.is_dir():
     raise SystemExit('MANTRA_SOURCE must point to a MANTRA checkout')
+subprocess.run([sys.executable,'examples/investigations/evidence.py',
+                *(['--source',str(source)] if source.is_dir() else [])],check=True)
 if binary:
     from catalog import check_binary
     check_binary(binary,source if source.is_dir() else None)

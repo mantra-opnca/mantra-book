@@ -33,6 +33,28 @@ The reference stage `StochasticApproximationEm` used two chains per participant,
 
 The reported value of −197.3291 was calculated with `LaplaceContinuous` at the last iterate. The conditional simulations determine how the parameters are updated. The evaluator determines which objective is reported. In a fitting pipeline this stage can supply starting values for a marginal fit.
 
+### A calculation with a known answer
+
+The MANTRA conditional sampling study uses an intercept and slope model $Y_i=X_i b_i+\epsilon_i$. The rows of $X_i$ are $(1,t)$, the two coefficients have a joint Gaussian distribution with mean $\mu$ and covariance $\Omega$, and the errors are independent normal variables of variance $\sigma^2$. Completing the square gives the conditional covariance and mean
+
+$$
+V_i=(\Omega^{-1}+X_i^\mathsf{T}X_i/\sigma^2)^{-1},
+\qquad
+m_i=V_i(\Omega^{-1}\mu+X_i^\mathsf{T}y_i/\sigma^2).
+$$
+
+This case separates errors in a conditional simulation from errors in numerical integration of a nonlinear model. For example, for a simulated conditional mean $\bar b$ and an independently calculated mean $m$, the discrepancy in units of Monte Carlo error is $(\bar b-m)/\operatorname{MCSE}(\bar b)$. The denominator concerns repeated runs of the chain. Substituting the conditional SD would make a long and a short chain appear equally precise.
+
+For participant `s002`, four chains each adapted for 200 sweeps and retained 1,000. Acceptance of a proposal from the prior rounded to zero. The random walk and coordinate proposals had acceptance fractions of 0.40 and 0.36. The reported split $\hat R$ was 1.005, the effective size was 839 and the mean error was 1.05 Monte Carlo standard errors. A proposal that rarely succeeds can coexist with a useful chain when other moves reach the region supported by the measurements. An overall acceptance fraction would obscure which move kept the chain moving.
+
+For an EM update the expected sum of squares requires both $m_i m_i^\mathsf{T}$ and $V_i$. This is the matrix version of the [variance update in Chapter 9](https://mantra-opnca.github.io/mantra-book/staged-estimation.html#sec-staged-estimation-4). In the linear example these conditional moments can be evaluated exactly at every iteration. SAEM estimates them with simulation. The resulting error in the population estimates reflects a sequence of updates at different parameter values.
+
+### A completed schedule
+
+A separate run in the validation study used 40 participants, two chains per participant, 40 burn-in and 60 averaging iterations. Three seeds gave Newton decrements of 0.024, 0.0083 and 0.0021. The first run stopped at `schedule_complete`. The other two met the stationarity criterion. All three used the full schedule.
+
+The largest scaled differences from the reference estimate were 0.0163, 0.0091 and 0.0224, respectively. The comparison used effect SDs for the means, products of SDs for covariance entries and a relative difference for residual variance. The smallest decrement occurred in the run with the largest discrepancy. The decrement assesses the estimated score relative to local curvature. It cannot measure the difference from an unknown reference estimate in an ordinary study. Independent repetitions help establish how much the simulation affects a scientific conclusion.
+
 ## Louis information and Monte Carlo error {#sec-monte-carlo-3}
 
 Suppose we could observe the individual parameters in addition to the concentrations. Let $U_c$ and $H_c$ denote the score and Hessian of the complete-data log likelihood in the population parameter chart. The observed information for the marginal likelihood can be expressed as
@@ -96,6 +118,33 @@ In importance-sampling EM, weighted draws also supply conditional moments for th
 MANTRA uses the ascent criterion of [Caffo, Jank and Jones (2005)](https://doi.org/10.1111/j.1467-9868.2005.00499.x). When the evidence for an increase is insufficient, the sample can be enlarged by appending draws. A draw with a known weight of zero contributes zero to the weighted sums. A failed evaluation has an unknown weight and precludes declaring stationarity at that iterate.
 
 The reported objective is calculated by importance sampling on separate streams at the last iterate. The uncertainty in that evaluation answers the question posed for P01. It does not describe the uncertainty in the population estimates obtained over the course of the search.
+
+### Following a weighted update in the oral study
+
+~~~sh
+mantra fit ../oral/model.json ../oral/events.json \
+  --optimizer importance-em --population-objective importance-sampling-em \
+  --threads 4 --output weighted.json
+~~~
+
+The initial proposals are Student distributions with four degrees of freedom, centered at the conditional modes. Each participant contributes 300 draws. For a participant with normalized weights $p_j$ the weighted mean is $\sum_j p_j\eta_j$. In the first update of log clearance the mean of these 30 weighted means takes the place of the mean of the 30 modes in Chapter 9. The first estimate was 4.70232 L/h, compared with 4.70052 L/h using the Gaussian approximation. Agreement at this point makes sense in light of the quadrature comparison for P01. It gives little assurance about a participant whose conditional density has two peaks.
+
+The default `hybrid` policy uses the weighted moments to place the next proposal between scheduled recalculations of all the modes. A participant with effective size below 50 or an unusable weighted covariance requires a fresh calculation. Inspect `mode_placed_subjects` in `payload.result.iterations`. The seven counts in this run were 30, 0, 1, 0, 0, 30 and 0. The second count of 30 comes from the scheduled refresh at iteration 5, counting from zero. It would be misleading to report 30 low effective sizes at that iteration.
+
+### Accepting a step and stopping the search
+
+The last iteration used 899 draws per participant. Under `ascents` the estimated improvement in the expected complete-data log likelihood was 0.00016870, with standard error 0.00020437. The request uses different error probabilities for the two decisions. With the default one-sided probabilities of 0.25 for ascent and 0.05 for stopping, the bounds are approximately
+
+$$
+\begin{aligned}
+L&=0.00016870-0.67449(0.00020437)=0.0000309,\\
+U&=0.00016870+1.64485(0.00020437)=0.000505.
+\end{aligned}
+$$
+
+The lower bound is positive, so the step is accepted. The upper bound is below 0.001, so the stage also stops. All 30 participants contributed, with no failed or zero-weight draws in the seven iterations. The count of draws used for the updates is $30(5\times300+2\times899)=98940$. The separate closing evaluation used 1,000 draws per participant and yielded `ImportanceSamplingContinuous` of −197.340 with a Monte Carlo standard error of 0.042. Comparing the last change in the surrogate with 0.042 would mix the errors of two different calculations.
+
+A small upper bound can also accompany a negative lower bound. In the linear Gaussian validation of importance-sampling EM, a stricter ascent test required an increase from 314 to 1,770 draws per participant over six extensions at the last iteration. The lower bound remained negative at −0.0000609 but the upper bound was 0.000767. The stage stopped at the last **accepted** point. There was little evidence that the proposed move improved the surrogate and little room for an improvement as large as the tolerance. A failed draw or a participant carried through without an update would prevent a stationary verdict.
 
 ### Choosing how much to simulate
 

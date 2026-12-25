@@ -50,6 +50,58 @@ A small numerical value for a variance is ambiguous without the units and parame
 
 The fit reports boundary findings separately from `fit_metric_provenance`, which describes how the metric used for optimization was assembled. A replacement of an expected-information block by a score-based block during the search does not establish that the final covariance estimate is unreliable. Conversely, successful calculation of a step after damping a matrix provides little indication of the precision of the final estimates. The uncertainty calculation has a separate assessment of rank and qualification.
 
+### A converged fit with almost no between-participant variation {#sec-boundary-slice}
+
+The two converged fits in the [comparison of metrics](https://mantra-opnca.github.io/mantra-book/optimization.html#sec-optimization-3) give quite different accounts of the same 180 concentrations. Examine `scoring.json` alongside the trust-region fit. Both use `LaplaceContinuous` and both evaluate all 30 participants.
+
+| Quantity | Fisher scoring | Trust region |
+|:--|--:|--:|
+| Typical clearance (L/h) | 5.019 | 5.054 |
+| Residual SD (mg/L) | 0.1980 | 0.0569 |
+| Variance of log clearance | $3.79\times10^{-67}$ | 0.04164 |
+| Negative log likelihood | −36.144 | −197.329 |
+
+The residual variance in the first fit is about twelve times that in the second. A concentration well below the population prediction at 8 hours therefore has quite different implications for the concentration at 12 hours. In the first fit almost none of the earlier discrepancy can be attributed to a persistent difference in clearance. The two fits can agree on a typical concentration curve while giving very different individual predictions.
+
+Consider the stopping criterion. With variance $q=\omega^2$ and free coordinate $a=\log\omega$, the derivative in the optimization is
+
+$$
+\frac{\partial F}{\partial a}=2q\frac{\partial F}{\partial q}.
+$$
+
+Near zero, even a large finite derivative with respect to variance makes a very small contribution to the gradient in $a$. The reported gradient norm for Fisher scoring was $5.53\times10^{-7}$. To assess the estimate we can change the variance alone over several orders of magnitude and evaluate the population objective at each point.
+
+~~~sh
+cd examples/oral
+python3 ../investigations/check.py --slice
+~~~
+
+The [calculation](https://github.com/mantra-opnca/mantra-book/blob/main/examples/investigations/check.py) refits the model, copies the reported model into a package and uses `mantra evaluate-population` at each variance. The copied model contains both a covariance and a Cholesky factor. The calculation supplies only the revised covariance so that the original factor cannot contradict the new value.
+
+| Variance of log clearance | Negative log likelihood |
+|--:|--:|
+| $10^{-12}$ | −36.14435 |
+| $10^{-6}$ | −36.15328 |
+| $10^{-4}$ | −37.02551 |
+| 0.001 | −43.95829 |
+| 0.010 | −71.01623 |
+| 0.040 | −78.91413 |
+| 0.090 | −75.03303 |
+
+![The objective along the variance coordinate. The points near zero coincide at this scale. Lines join the evaluated points.](assets/boundary-slice.svg){#fig-boundary-slice fig-alt="The negative log likelihood falls from minus 36 near zero variance to minus 79 at 0.04 and rises at 0.09."}
+
+The change between the first two rows gives an average slope of approximately $-8900$ per unit variance. Multiplication by $2q$ at $q=10^{-12}$ gives a derivative of order $10^{-8}$ if the slope persists locally. A slope small enough to pass a test in the fitted coordinate can coexist with a substantial improvement some distance away. The slice alone suffices to show that a better point exists. Estimating the preferred variance requires allowing the other parameters to change as well. In particular, the residual SD is still 0.1980 mg/L throughout the table.
+
+### Reading the metric diagnostics
+
+The first fit reports negligible information for the covariance coordinate in 21 of 23 metric assemblies. The denominator counts constructions of the metric. A calculation based on the 30 participants can produce one such construction. The distinction matters when a warning recurs during a search.
+
+For a scalar covariance the reason for the warning is particularly simple. If the individual deviations were observed, a single Gaussian deviation $\eta$ would contribute $a+\eta^2\exp(-2a)/2$ plus a constant to the negative log density. The second derivative is $2\eta^2/\omega^2$, with expectation 2. Thirty independent deviations would supply 60 units of information about $a$. The actual measurements are concentrations. As the variance approaches zero the distribution of the concentrations changes very little for a fixed change in $a$.
+
+Where the expected block lacks information about a coordinate, MANTRA checks whether the empirical outer product of participant scores supplies any. A replacement that restores information goes into `fit_metric_provenance`. In the scoring example both calculations were uninformative for the variance. The metric used the information the deviations would carry if observed, and `boundary_diagnostics` records the loss. Using 60 to scale a search direction does not give the investigator 30 measured clearance deviations.
+
+The independent calculation of uncertainty at the scoring solution found rank four in five coordinates. The outcome was `regularized_rank_deficient` and the report was unqualified. [Chapter 12](https://mantra-opnca.github.io/mantra-book/uncertainty.html#sec-uncertainty-2) gives a different route to this finding. There, a symmetry preserves the concentration at every point on a curve. Here, movement away from the boundary readily changes the likelihood.
+
 ## Saddle audits and recovery from failed fits {#sec-convergence-5}
 
 Both first derivatives of $x^2-y^2$ vanish at the origin. A stopping rule based on the gradient is satisfied there, although a step in the $y$ direction decreases the function.
@@ -65,6 +117,28 @@ mantra fit model.json events.json --threads 1 \
 The first stop was triggered by the gradient. With the unit reference metric, the audit of the observed pullback Hessian of `LaplaceContinuous` gave `no_negative_curvature_to_tolerance`. All 30 participants were evaluated, and the objective was −197.3294. The result describes curvature resolved at this point. Another point some distance away could have a smaller objective.
 
 With `escape`, optimization resumes within the same iteration budget if a trial along a direction of negative curvature decreases the objective by more than the numerical uncertainty in the evaluation.
+
+### A saddle produced by exchanging rates
+
+In the saddle reset validation study, 48 participants received an oral dose. The model was parameterized by absorption and elimination rates $k_a$ and $k_e$ and an amplitude $A_i=k_a/V_i$ with between-participant variation. For a dose $D$,
+
+$$
+C_i(t)=D A_i\frac{\exp(-k_e t)-\exp(-k_a t)}{k_a-k_e}.
+$$
+
+Exchanging the rates leaves every individual prediction unchanged. In the limit $k_a=k_e=k$, the prediction is $D A_i t\exp(-kt)$. Fit this restricted model first. At the optimum the derivative in the common rate direction is zero. On releasing the constraint the derivative in the direction that increases one log rate and decreases the other is also zero, since exchanging the rates reverses this direction and leaves the objective unchanged.
+
+The tied fit gave a rate of 0.3279 per hour and an objective of 639.7079. Started at this point, `rtr` accepted convergence in one iteration. The audit with the unit reference metric found a smallest eigenvalue of −270.210. A useful check takes the reported direction $v$ and evaluates the objective separately on either side,
+
+$$
+\frac{F(x+hv)+F(x-hv)-2F(x)}{h^2}.
+$$
+
+For $h=0.1$, 0.01 and 0.001 the results were −269.301, −270.201 and −270.210. The negative sign persists as the two trial points approach the fitted point. The first accepted escape step decreased the objective by 94.91. After optimization resumed, the final objective was 391.493 and the two rates were about 0.1025 and 1.083 per hour. Exchanging the labels gives a second solution of equal likelihood. Leaving the saddle resolves the poor fit. Establishing which rate describes absorption requires other evidence.
+
+The same study illustrates why the reference for an audit matters. With the information metric the calculation was inconclusive at the tied point because the metric was singular. MANTRA made no escape attempt under that request. Along the exchange direction all first-order changes in the predictions vanish there. Curvature of the objective can still be negative because the predictions have nonzero second derivatives. The options `audit` and `escape` control the response to a finding. The choice of metric affects whether the calculation can resolve a finding at all.
+
+### Repeating a fit with a larger budget
 
 The two unconverged fits in Chapter 8 illustrate a more common problem. Both ran out of iterations. Since every participant could be evaluated, we repeated each fit from the original starting values with a larger budget and examined the gradient norm as well as the estimate.
 

@@ -54,6 +54,28 @@ A concentration commonly observed after an uninterrupted dose may be entirely ab
 
 For each interval and exposure level MANTRA divides simulated values of the first mediator into quantile strata. In each stratum it counts observed participants at risk with exposure within a specified bandwidth of the intervention. An empty stratum is `unsupported` and a count below the specified minimum is `sparse`. A level outside the observed interval range is `extrapolation_dominated`. The most adverse assessment across intervals appears with the level. Increasing the number of simulated histories cannot add observations to an empty stratum.
 
+### How much support is there for the intervention?
+
+Suppose at the fourth interval 60 observed participants at risk have an exposure within the chosen bandwidth. Divide the simulated biomarker distribution at the intervention level into four equally probable strata. The counts of those 60 observed participants in increasing order of biomarker value are 0, 6, 21 and 33. With `min_rows` of five, three strata have sufficient counts. The first has none. One quarter of the simulated biomarker distribution therefore lies in a stratum with no nearby exposure observations at that interval.
+
+Doubling the bandwidth might move several participants into the first stratum. The interpretation changes with the bandwidth. Evidence that the hazard can be estimated for people at exposures some distance from the target is useful only to the extent that the assumed exposure relationship is adequate across that distance. Similarly, combining the two lowest biomarker strata would put six observed people in the combined stratum without adding any observations at the lowest values.
+
+In the causal exposure-response validation, the ordinary support diagnostic flagged all seven combinations of exposure level and study condition for which the mean absolute error in risk exceeded five percentage points. It also flagged five of the remaining 13 combinations. The investigators compared a diagnostic based on a ratio of second moments of the hazard predictors in the observed and simulated populations. It flagged only one of the seven large errors and none of the other 13. A warning in the ordinary report is a reason to inspect the histories and the intervention. The comparison gives little support for replacing that warning by the more selective matrix calculation.
+
+### Information for a hazard coefficient
+
+For a simple logistic hazard with predictors $x=(1,b,e)^\mathsf{T}$, where $b$ is the biomarker, the expected information for the three coefficients conditional on the at-risk histories is
+
+$$
+G=\sum_{i,j}q_{ij}(1-q_{ij})x_{ij}x_{ij}^\mathsf{T}.
+$$
+
+The expectation is over the Bernoulli outcome in each eligible interval at the fitted conditional probability $q_{ij}$. A probability of 0.01 gives a weight of 0.0099, compared with 0.25 at a probability of 0.5. Even with many measured exposures, intervals with nearly certain outcomes can contribute little information to estimation of the hazard coefficients. This calculation holds the imputed exposures fixed. It supplies no test of the assumptions needed to interpret an exposure contrast causally.
+
+In `mantra causal-er` the transition and hazard models have separate eligible rows. A transition needs a measured response from the second interval onward. The hazard uses the at-risk rows. Check the counts excluded for missing features in each model. An apparent discrepancy in sample size may follow from the ordering of measurements alone.
+
+The trust-region calculation uses expected information by default. The report gives `spectrum_without_ridge` and, at full rank, a model-based covariance and a covariance allowing for clustering within participants. With inadequate rank it withholds the covariance. A precise hazard coefficient can coexist with a sparse support verdict at one intervention level because the fit uses all eligible exposures while the support calculation asks about a particular region.
+
 ## Monte Carlo approximation and statistical uncertainty {#sec-causal-inference-4}
 
 The same random innovations generate the mediator histories at both exposure levels. With repeated histories per participant, the variation in paired risks measures the integration error conditional on the fitted models and observed baselines. Sampling uncertainty also arises from estimating the models. A subject bootstrap can repeat the pharmacokinetic fit, exposure calculation, transition and hazard fits and risk calculation. With `fixed_imputation` the exposures remain fixed and the bootstrap omits uncertainty from pharmacokinetic estimation.
@@ -68,6 +90,18 @@ In the MANTRA causal exposure-response validation, an independent simulator supp
 : Risk differences from exposure 1 to 2 and estimation errors in percentage points.
 
 In the interruption scenario the estimated risks averaged 47.76% and 63.91%. Freezing the biomarker at the first measurement throughout follow-up reduced the estimated difference to 5.53 percentage points. That calculation suppresses the biomarker response to exposure, even in a study where the initial biomarker is measured without error.
+
+### Precision of a difference in risks
+
+For one simulated mediator history let $r(e)=1-\prod_j(1-q_j(e))$. Once the history has been generated, integrating out the binary events in this way avoids the variability of simulating a succession of event indicators. For two interventions form $d_{ik}=r_{ik}(2)-r_{ik}(1)$ using the same random innovations for participant $i$ and draw $k$. If $s_i^2$ is the sample variance of these differences across $K$ draws, the Monte Carlo standard error of the population contrast is
+
+$$
+\frac{1}{N}\sqrt{\sum_i s_i^2/K}.
+$$
+
+For illustration, let the two risks have SDs across histories of 0.10 and 0.12 with correlation 0.9. The variance of the paired difference is $0.01+0.0144-2(0.9)(0.10)(0.12)=0.0028$. With independent histories it would be 0.0244. For 200 equally variable participants and 100 histories per participant the corresponding standard errors are 0.037 and 0.110 percentage points. The sampling errors of several percentage points in the validation table arise from repeating an entire study.
+
+When estimating that second uncertainty, draw whole participants with replacement within the specified baseline strata. Under `pop_pk: refit` each bootstrap sample requires another population fit, imputation of interval exposures, nuisance fits and integration of risks. The percentile limits use successful repetitions. Reporting the number attempted and the failure stage alongside those limits distinguishes an unstable pharmacokinetic fit from a problem fitting the transition or the hazard.
 
 ### Interpreting a sensitivity analysis
 

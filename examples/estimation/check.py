@@ -54,6 +54,24 @@ with tempfile.TemporaryDirectory() as temp:
     p5 = population(run("evaluate-population", changed, events), laplace)
     close(p5["eta"][0], -0.1893466)
 
+# Reconstruct the first conditional-moment update in log clearance.
+effects = [s["eta"][0] for s in base["subjects"]]
+mean = sum(effects)/30
+within = sum(math.exp(-s["hessian_log_determinant"]) for s in base["subjects"])/30
+between = sum((e-mean)**2 for e in effects)/30
+close(within,.001551)
+close(between,.045437)
+its = run("fit",model,events,"--optimizer","iterative-two-stage","--population-objective",
+          "iterative-two-stage-gaussian","--threads","1")["payload"]["result"]
+assert its["stop"]=="fixed_point" and its["total_subjects"]==30
+assert len(its["iterations"])==7 and all(row["accepted"] for row in its["iterations"])
+first,last = its["iterations"][0],its["iterations"][-1]
+close(first["population_moves"][0]["to"],4*math.exp(mean))
+close(first["surrogate_after"],-105.115442)
+close(first["candidate_laplace_objective"],-99.160959)
+close(last["chart_change"],.0000387,1e-7)
+close(its["objective"],-197.329306)
+close(its["model"]["parameters"][0]["value"],5.053248)
 grid = run("evaluate-population", model, events, "--agq-nodes", "7")
 g = population(grid, "AdaptiveGaussHermiteContinuous")
 assert grid["marginal_approximation"]["nodes_per_subject"] == 7

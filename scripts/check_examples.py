@@ -11,6 +11,9 @@ appendices_only='--appendices' in sys.argv
 if not appendices_only:
     subprocess.run([sys.executable,'examples/longitudinal/check.py'],check=True)
     subprocess.run([sys.executable,'examples/geometry/check.py'],check=True)
+    subprocess.run([sys.executable,'examples/investigations/check.py'],check=True)
+    subprocess.run([sys.executable,'examples/investigations/evidence.py'],check=True)
+    subprocess.run([sys.executable,'examples/investigations/figures.py'],check=True)
 for directory, keys in [
     ('appendices',[item['key'] for item in items[30:]]),
     ('oral',['introduction']),

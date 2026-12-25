@@ -67,6 +67,45 @@ Imagine reallocating the 8-hour concentrations among participants at random whil
 
 For a check directed at this association, calculate the within-participant difference between the 8- and 12-hour concentrations and summarize the distribution of differences. The variance of a difference includes minus twice the covariance. A random permutation removes much of the positive covariance and tends to increase the spread of differences. Apply the same pairing and the same rule for unavailable samples in each simulated study. A useful check of the population spread of clearance need not be a sensitive check of the persistence of individual clearances.
 
+### The effect of combining visits
+
+Suppose the concentration series is sparse enough that we want to combine nearby times. In the oral study we can examine the consequences by deliberately combining two visits that are quite far apart. Use the intervals $[0,3)$, $[3,10)$ and $[10,13]$ hours. The middle interval contains the 4- and 8-hour samples for every participant. The fitted population predictions at these two times are 2.0632 and 0.9266 mg/L. Even with no differences between participants and negligible residual error the middle bin would show considerable variation.
+
+~~~sh
+mantra vpc model.json events.json --fit fit.json \
+  --simulation simulated.json --request ../inference/bins.json \
+  --output across-visits.json
+mantra vpc model.json events.json --fit fit.json \
+  --simulation simulated.json --request ../inference/corrected.json \
+  --output corrected-visits.json
+~~~
+
+The second request applies the prediction correction of Bergstrand, Hooker, Wallin and Karlsson (2011). For a lower bound $b$, record prediction $P_j$ and median population prediction $P_B$ in the bin, the corrected observation is
+
+$$
+Y_j^*=b+(Y_j-b)\frac{P_B-b}{P_j-b}.
+$$
+
+The predictions use zero random effect. Inserting individual predictions would remove part of the variation we want to check. Here $b=0$, and with 30 observations at each time the median prediction is $(2.0632+0.9266)/2=1.4949$ mg/L. The two concentrations for P01 were 2.2892 and 1.0718 mg/L. After correction they are 1.6587 and 1.7292 mg/L. Relative to the expected decline, the later concentration is the higher of the two.
+
+| Percentile | Observed | Simulated 90% interval | Corrected | Corrected 90% interval |
+|:--|--:|:--|--:|:--|
+| 10th | 0.687 | 0.614 to 0.817 | 1.108 | 0.956 to 1.257 |
+| 50th | 1.593 | 1.341 to 1.627 | 1.449 | 1.393 to 1.584 |
+| 90th | 2.289 | 2.171 to 2.392 | 1.898 | 1.743 to 2.059 |
+
+The same 60 observations and 200 simulated studies enter both calculations. The observed 10th to 90th percentile span fell from 1.602 to 0.790 mg/L. No additional concentrations were collected and the fit was unchanged. A large part of the original spread came from combining visits during a period of rapid decline.
+
+The correction has consequences for the residual error. At 8 hours the multiplier is 1.61, compared with 0.72 at 4 hours. An additive SD of 0.0569 mg/L becomes approximately 0.092 and 0.041 mg/L, respectively. Scaling the predictions to a common reference leaves these unequal SDs. The simulations undergo the same transformation. A prediction at or below the lower bound cannot supply the denominator for this calculation and is excluded by name from both sides. With one common dose and common visits there is a good reason to keep the original figure as well. The bin combines two occasions on which a discrepancy could have opposite signs.
+
+### A percentile among censored observations
+
+Consider a bin of ten records, two below a common reporting limit and eight with measured concentrations. For the type 7 quantile the position counting from one is $1+(n-1)p$. The 10th percentile has position 1.9. Both neighboring values are censored. The 20th percentile has position 2.8 and still requires a censored value. Neither numerical percentile is determined. The median, at position 5.5, uses two measured concentrations.
+
+MANTRA retains the censored records in the ordering. A percentile requiring interpolation into the censored portion is undefined. When only some simulated studies yield a numerical value, `defined_replicates` identifies the denominator for the interval. If 140 of 200 provide a lower percentile, the interval describes those 140 studies. Examine the fraction below the limit in the same bin. The 60 missing percentile estimates may themselves be informative about the predicted extent of censoring.
+
+A simulation that fails to supply an expected value poses a different problem. No inequality about concentration follows from the failure. The absent record is counted and the intervals in the figure are unqualified. In interpreting a gap in a predictive check, examine the record counts, censoring fractions and absent simulations before changing the binning.
+
 ## Noncompartmental checks {#sec-diagnostics-4}
 
 A comparison of the peak concentrations requires keeping the samples from each participant together. Taking the maximum of the six population medians can give a different answer from taking the median of 30 individual maxima. The times of the maxima need not coincide.

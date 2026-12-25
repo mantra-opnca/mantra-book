@@ -139,6 +139,19 @@ with TemporaryDirectory() as temp:
                     '--seed', '87', '--output', sim], check=True)
     options = [model, events, '--fit', fit, '--simulation', sim, '--request']
     assert summarize(run('vpc', *options, here / 'vpc.json')) == rows
+    # Pool two visits in time, retaining the same simulated studies.
+    for request,observed,limits in [
+        ('bins',[.686500,1.592806,2.288544],[(.6143,.8171),(1.3408,1.6266),(2.1709,2.3917)]),
+        ('corrected',[1.107519,1.449129,1.897839],[(.9562,1.2573),(1.3926,1.5840),(1.7429,2.0589)])]:
+        report=run('vpc',*options,here/(request+'.json'))
+        middle=report['strata'][0]['bins'][1]
+        assert middle['records']==60 and middle['simulated_absent']==0
+        for i,(lower,upper) in enumerate(limits):
+            close(middle['observed'][i]['value'],observed[i])
+            sim_q=middle['simulated'][i]
+            assert sim_q['defined_replicates']==200
+            close(sim_q['lower'],lower,.00005)
+            close(sim_q['upper'],upper,.00005)
     nca = run('nca-check', *options, here / 'nca.json')
     assert nca['absent_simulated_profiles'] == 0
     peaks = [max((r for r in residuals if r['subject'] == profile['subject']),

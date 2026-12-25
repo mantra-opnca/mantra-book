@@ -90,6 +90,89 @@ One way of examining a weak direction is to evaluate the objective along a line 
 
 With a position-dependent information metric, a straight line in the chosen chart need not be locally shortest. A geodesic follows the metric as the parameters change. The curvature calculation in `mantra geometry` reevaluates the selected metric at nearby points. Loss of positive definiteness along a path can prevent completion even when the metric at the fitted point is well determined.
 
+### A direction of length one
+
+In the oral study the eigenvector of $I_0$ for the smallest eigenvalue, in the order log clearance, log volume and log absorption rate, is approximately
+
+$$
+u=(-0.2570,\ 0.4320,\ 0.8645)^\mathsf{T}.
+$$
+
+The signs may all be reversed. Follow the direction of increasing absorption rate first. Increasing volume limits the increase in concentration during absorption. Decreasing clearance slows the fall after absorption. The three changes together have a smaller effect on the set of predictions than we might anticipate from the absorption component alone.
+
+The vector has ordinary Euclidean length one. The squared information length is $u^\mathsf{T}I_0u=2186.25$. A displacement of 0.1 along this vector therefore has local information length 4.676. The same displacement along the strongest eigenvector has length 24.74. In a comparison at a common information length, the step in the weak direction has to be about 5.29 times as large.
+
+For this observation model we can interpret the length without calculating an eigendecomposition. If $J$ has rows $s_j^\mathsf{T}$ for all participants and $v$ is a small displacement, then
+
+$$
+v^\mathsf{T} I_0 v=\sum_j \left(\frac{s_j^\mathsf{T}v}{0.08}\right)^2.
+$$
+
+The sum is over 180 observations. A unit length distributed equally would amount to a change of only $0.08/\sqrt{180}=0.00596$ mg/L at each observation. In practice the changes are quite unequal. There is little reason to expect the last sample to distinguish absorption rates as well as the first.
+
+### A straight step and a geodesic with the same initial velocity
+
+~~~sh
+cd examples/oral
+mantra geometry model.json events.json \
+  --request ../investigations/path.json --output paths.json
+~~~
+
+This [request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/investigations/path.json) starts at the package values, before fitting. In `weak_direction_probes` find direction 2, counting from zero in descending order of eigenvalue, and select `unit_information_distance`. The requested distance is three. The initial velocity $v=u/\sqrt{2186.25}$ is approximately $(-0.00550,0.00924,0.01849)$. Moving in a straight line in the chart gives $x(3)=x(0)+3v$. This changes the absorption rate from 1 to $\exp(3\times0.01849)=1.0570$ per hour.
+
+As the absorption rate changes, the derivatives of concentration change. Consequently, a second step in the same direction need not have the same length as the first. The geodesic calculation updates the metric along the path. In local coordinates the equation is
+
+$$
+\frac{d^2x^k}{dt^2}
+=-\sum_{i,j}\Gamma^k_{ij}(x)
+\frac{dx^i}{dt}\frac{dx^j}{dt}.
+$$
+
+Here $t$ measures distance along a path in parameter space. The sampling times in the study remain fixed. The coefficients $\Gamma^k_{ij}$ depend on first derivatives of the metric. [Chapter 12](https://mantra-opnca.github.io/mantra-book/uncertainty.html#sec-uncertainty-4) uses the acceleration at the initial point to correct an individual draw. In `geodesic_probes` MANTRA integrates the equation, recalculating the acceleration on the way.
+
+The table gives the end points in the direction of increasing absorption rate and in the reverse direction. For each end point we calculated the distance $r$ between the initial and final prediction vectors using the actual concentrations predicted at zero deviation,
+
+$$
+r=\sqrt{\sum_j\left[\frac{C_j(x_{\mathrm{end}})-C_j(x_{\mathrm{start}})}{0.08}\right]^2}.
+$$
+
+| Path | $CL$ (L/h) | $V$ (L) | $k_a$ (1/h) | $r$ | Change in objective |
+|:--|--:|--:|--:|--:|--:|
+| Straight, increasing | 3.935 | 30.843 | 1.0570 | 3.02269 | −49.59 |
+| Geodesic, increasing | 3.934 | 30.822 | 1.0568 | 2.99989 | −57.91 |
+| Straight, decreasing | 4.066 | 29.180 | 0.9460 | 2.97805 | 73.97 |
+| Geodesic, decreasing | 4.066 | 29.158 | 0.9458 | 2.99989 | 65.80 |
+
+For the two geodesics, three is the length along the path and $r$ is the length of the chord between the ends in standardized prediction space. A little bending suffices to make the chord shorter. For the straight steps, three was calculated using the metric at the start alone. A value of $r$ greater than three is quite possible.
+
+The last column often causes confusion. If these were displacements from the minimum of a quadratic negative log likelihood with Hessian $I_0$, the predicted increase would be $3^2/2=4.5$ on either side. We started away from the minimum. The last column evaluates `LaplaceContinuous` on the observed concentrations with random clearance, whereas the distance uses expected information at zero deviation. Even the sign of the change cannot be inferred from the length. The two calculations answer different questions about the same displacement.
+
+### Sectional curvature and numerical accuracy
+
+The connection describes how to continue a tangent along a path. Intrinsic curvature concerns the dependence of such continuation on the path taken. For instance, transport a vector around a small loop in a plane spanned by two directions. The leading rotation in that plane per unit area measures sectional curvature. MANTRA uses the convention in which a sphere of unit radius has sectional curvature $+1$. A line has no such plane, even if the line looks quite curved after transforming the coordinates.
+
+In `curvature.sectional` the plane is spanned by the weakest and strongest eigenvectors. The reported denominator is the squared area of the parallelogram under the metric,
+
+$$
+(u^\mathsf{T}G u)(w^\mathsf{T}G w)-(u^\mathsf{T}G w)^2.
+$$
+
+Orthogonality reduces this to $2186.25\times61223.96$, approximately $1.34\times10^8$. For this plane the sectional curvature was $-3.6291\times10^{-6}$. The scalar curvature, which combines contributions across planes, was $-5.0128\times10^{-5}$. In three dimensions a single sectional result cannot supply the scalar curvature.
+
+We can test the stability of these numbers in three ways.
+
+1. **Change the differentiation step.** With relative step 0.001 the actual step in log volume was $0.001\log(30)=0.00340$. Halving the relative step changed the scalar curvature by about six parts per million. Both calculations rebuild the expected information at each point. Freezing the matrix at the start would give zero derivatives at any step size.
+2. **Refine the integration.** Both branches completed 12 fourth-order Runge–Kutta steps. Repeating with 24 steps gave relative endpoint changes below $3\times10^{-11}$. The maximum drift in squared speed was below $5\times10^{-8}$. This checks the integration of the specified field. It leaves open whether the chosen field describes the scientific comparison of interest.
+3. **Check where a metric exists.** With the single 8-hour sample in each participant, the same request found no positive definite metric at the starting point. Both requested branches counted as failures. A ridge would give a path for a different metric. It could not establish how the original design distinguishes the two missing directions.
+
+The full calculation required 2,191 metric evaluations including refinement and integration. All succeeded. The [reproduction](https://github.com/mantra-opnca/mantra-book/tree/main/examples/investigations) also checks the prediction distances independently from the analytical oral model.
+
+### Choosing an operator for a path
+
+An observed Hessian transforms with an extra term involving the score away from a stationary point, as in [Chapter 8](https://mantra-opnca.github.io/mantra-book/optimization.html#sec-optimization-1). A path that starts at a stationary point immediately encounters other points. MANTRA therefore refuses an observed Hessian as the field for intrinsic curvature. The chart-specific draw correction using observed curvature in Chapter 12 makes a more limited calculation.
+
+An expected information estimated by Monte Carlo presents a different problem. Reusing the same random numbers at nearby points can give smooth numerical derivatives. In the curvature validation study, refining the differentiation step with a common seed gave stable results even when changing the seed or the number of replicates changed the curvature appreciably. MANTRA reports this curvature request as unsupported. In the nonlinear pharmacokinetic and pharmacodynamic comparison, curvature also failed to show a reliable predictive advantage over simpler spectral measures for detecting poor approximations. Evaluating the approximation directly is especially useful when the interpretation depends on a small difference between fits.
+
 ## Approximation adequacy {#sec-identifiability-6}
 
 A flat objective also makes the distinction between an error in the value and an error in the slope particularly relevant. A constant error in the objective leaves the minimum unchanged. A small error in the slope can move a minimum appreciably along a weak direction.

@@ -141,3 +141,30 @@ Selecting the smallest entry would be a rather odd means of choosing the most ac
 The `objective_decomposition` for `LaplaceContinuous` attributes 2,789.7400 to the 180 measured concentrations at the individual modes. The sum of the random-effect negative log densities was 3.3623 and the correction for integration was 69.4741. The components sum to the reported objective within rounding.
 
 If a second endpoint were added, the concentrations would be evaluated at modes informed by both endpoints. Consequently the contribution labeled `DV` could change without a single concentration having been added or removed. A marginal likelihood for the concentrations alone requires a separate calculation using only those observations.
+
+### Parent drug and metabolite in the same participants
+
+The MANTRA endpoint decomposition study includes 12 participants, measurements of a parent drug and a metabolite, and a second parent assay declared in the model with no records. The parent assay has additive normal error. The metabolite assay has proportional normal error. The following terms are on the negative log likelihood scale for `LaplaceContinuous` at one evaluation.
+
+| Term | Contributions | Value |
+|:--|--:|--:|
+| Parent at joint modes | 119 | 93.310609 |
+| Metabolite at joint modes | 95 | 216.791255 |
+| Second parent assay | 0 | 0 |
+| Random-effect density | 12 | −6.049885 |
+| Correction for integration | 12 | 9.393571 |
+| Total | | 313.445549 |
+
+The 119 parent contributions comprise 118 measured concentrations and one record below a reporting limit. An excluded parent record contributes no density. One metabolite observation is missing. The second parent assay has neither a missing observation nor an exclusion. No record refers to that assay. These distinctions are preserved by `mantra objective-decomposition`.
+
+The negative contribution from the random-effect density is quite possible. For instance, the density of a normal deviation with SD 0.2 at zero is about 1.995, giving a negative log density of −0.690. Densities can exceed one. The normalization and integration terms have to be retained to recover a marginal criterion that can be compared between models.
+
+For the first participant the conditional mode using the parent alone was −0.0702. The joint mode was −0.0638. Evaluation of the *same parent observations* at these two points gave 7.743432 and 7.754882. For the second participant the corresponding values were 4.707222 and 4.655341. In one participant the parent term rose and in the other it fell. The mode from the parent alone minimizes the sum of the parent term and the random-effect negative log density. It need not minimize the parent term by itself.
+
+### Comparing two evaluations
+
+Suppose a change in the metabolite model lowers the metabolite term by 6, increases the parent term by 1 and increases the sum of the shared terms by 2. The net change is −3, or −6 on a twice-negative-log-likelihood scale. An allocation of the shared change in proportion to the 119 and 95 records would also sum correctly. It would attribute a different change to the parent merely because more samples had been assayed for that compound.
+
+For this reason compare the same scored records, align endpoints by the records they score and inspect the shared changes separately. A group prior enters once for the group. A population prior, if requested, enters once for the entire fit. A likelihood that depends on a sequence of observations as a whole supplies a term for that sequence. Splitting it evenly over the rows would give a misleading indication of which observation drove the comparison.
+
+The linearized Gaussian objectives in [Chapter 9](https://mantra-opnca.github.io/mantra-book/staged-estimation.html#sec-staged-estimation-3) illustrate a limit of this decomposition. A covariance connecting two endpoints gives cross products in the joint quadratic form and a single log determinant. MANTRA declines an endpoint decomposition for this law. Computing two marginal Gaussian densities separately would remove the dependence being modeled.

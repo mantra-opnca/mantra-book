@@ -79,6 +79,47 @@ The criteria are `GaussianVariationalBound` and `AmortizedGaussianVariationalBou
 
 The individual analysis has considerable freedom to adjust the conditional distributions. It need not have made good use of this freedom after the same number of iterations as the encoder. [Kingma and Ba (2014)](https://arxiv.org/abs/1412.6980) describe the Adam update.
 
+### Separating the two contributions to a bound
+
+Read the first and last entries of `payload.result.iterations` for the encoder. The first entry has an observation term of 3505.45 and a divergence of 54.23. At iteration 100 the corresponding terms are −183.10 and 54.53. At the precision of the report,
+
+$$
+-183.10026+54.53328=-128.56698.
+$$
+
+The change in the observation term accounts for nearly the entire change in the bound. At the last iteration the population and posterior gradient norms were still 248.65 and 96.63. A comparison of the training value with the closing estimate of −128.69 addresses sensitivity to the noise used to evaluate the expectation. Agreement of the two values imposes no requirement on either gradient.
+
+The `fixed` draw rule uses antithetic pairs. With $w=m+Ae$, one member of a pair uses the normal vector $e$ and the other uses $-e$. For a linear observation term the two deviations from the value at $m$ cancel exactly. For the scalar term $w^2$ the pair average is $m^2+A^2 e^2$. The dependence on $e^2$ remains. A fixed set makes successive objective changes easier to interpret but permits the optimizer to fit peculiarities of that particular set. The independent closing calculation is useful for this reason.
+
+### Finding the participants poorly served by the encoder
+
+Hold the population parameters fixed. For each participant start with the Gaussian distribution given by the encoder and search over the parameters of that distribution alone. Use matched draws for the two evaluations and let $F_i$ denote the negative bound for participant $i$. The recorded improvement is
+
+$$
+F_i(q_{\mathrm{encoder}})-F_i(q_{\mathrm{individual}}).
+$$
+
+This comparison is easier to interpret than a difference between the training values of two complete fits. The population point, data and Gaussian family stay fixed. The improvement measures how much the individual search could recover from the encoder output under the specified search budget.
+
+With `gap_steps` set to four in `encoder.json` the total in `amortization_gap` was 15.444. The average improvement of 0.515 per participant gives a poor impression of the distribution.
+
+| Participant | Improvement | Share of total |
+|:--|--:|--:|
+| P11 | 6.537 | 42.3% |
+| P19 | 2.251 | 14.6% |
+| P20 | 2.244 | 14.5% |
+| Remaining 27 | 4.412 | 28.6% |
+
+In a repeat with one search step, the total was 15.337 and the contribution of P11 was 6.441. Two steps gave 15.44399 in total. Twenty gave the same value as four to six decimals. The reported population model was unchanged in every comparison. Increasing the diagnostic search budget does no additional training of the encoder.
+
+A useful examination of P11 would compare the individual concentration profile and dosing history with profiles well represented by the encoder. In a study with variable sampling schedules the observations available to the encoder are particularly important. An individual search cannot recover a feature of the conditional distribution excluded by the Gaussian family. For example, a small improvement in this calculation could accompany a poor approximation to a bimodal density.
+
+### Choosing which parameters to update
+
+The joint schedule moves shared and individual parameters in the same optimization. An alternating schedule spends a specified number of steps on the conditional distributions before moving the population parameters. A profiled calculation seeks a conditional optimum at each proposed population point. A poorly resolved inner search can then spoil a comparison between two population points. The computational cost depends on the number of individual searches as well as the number of population moves.
+
+For the amortized calculation, the residual SD has a particular role early in training. If the network initially supplies poor individual predictions, increasing the residual SD can reduce the cost of large discrepancies. Once the SD is large there is less incentive to improve the predictions. The request permits a warm-up that holds the residual parameters and $\Omega$ fixed while the encoder learns to read the observations. The example sets `warmup_iterations` to zero. A comparison of warm-up policies should keep the population start and evaluation rule fixed and record the resulting residual SD as well as the bound.
+
 ## Comparison by independent importance-sampling evaluation {#sec-variational-5}
 
 The [comparison script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/check.py) substitutes the population model from each stage into a separate copy of the input package. It then evaluates `ImportanceSamplingContinuous` with the proposal construction and 1,024 draws per participant from Chapter 17. Neither approximation to the conditional distribution is needed for this evaluation.

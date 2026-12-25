@@ -16,11 +16,37 @@ $$
 
 The criterion reflects the joint uncertainty in the selected parameters. If clearance alone determines the intended application, a criterion based on the variance of log clearance after accounting for estimation of the other parameters may be more appropriate.
 
+### Precision of a particular contrast
+
+Partition $G$ into the coordinate of interest $c=\log CL$ and the two nuisance coordinates $b=(\log V,\log k_a)$. Suppose an investigator has a precise estimate of $b$ from another study and proposes to fix both values. The local variance for $c$ is then $1/G_{cc}$. With both nuisance parameters estimated, the corresponding entry in the inverse of the full matrix is
+
+$$
+(G^{-1})_{cc}=\frac{1}{G_{cc}-G_{cb}G_{bb}^{-1}G_{bc}}.
+$$
+
+The second term in the denominator measures how much of the clearance sensitivity can be reproduced by changing the other two parameters. This is the projection calculation in Chapter 11 with two competing columns. A design with a large $G_{cc}$ may fare poorly after this subtraction.
+
+For any scalar quantity with local gradient $a$, the c criterion maximizes $-a^\mathsf{T}G^{-1}a$. At a fixed, completely available dose, log total area has gradient $(-1,0,0)$ in the present chart. A design for this quantity is also a design for log clearance. An area truncated at 4 hours would require all three derivatives, since the amount absorbed and the amount remaining in the body both matter. A change in the scientific target changes the design problem even when the sampling budget stays fixed.
+
+For a subset of parameters the Ds criterion takes the log determinant after eliminating nuisance coordinates by the same subtraction. A weighted A criterion instead minimizes a weighted sum of variances, $\operatorname{tr}(W G^{-1})$. Specify the weights in the coordinates used for the calculation. Equal weight on three log parameters assigns comparable importance to small relative errors. Equal weight on clearance in L/h, volume in L and absorption rate per hour would produce a decision that depends on the units.
+
 ## Sampling schedules, groups and allocation {#sec-experimental-design-2}
 
 For $n_g$ independent participants following schedule $g$ with mean information $M_g$ per participant, the design information is $\sum_g n_g M_g$. Different groups can therefore contribute to different combinations of parameters. A group providing only early samples may have a singular information matrix and still be useful in a combined design.
 
 If the allocation is optimized as a proportion, the resulting group sizes may be fractional. Rounding two groups of 7.5 independently to eight gives 16 participants where 15 were available. The selected integer allocation needs a separate evaluation, including any minimum group size and visit constraints.
+
+### Splitting the visits between groups
+
+Suppose only two samples per participant are feasible. Half the participants can attend at 1 and 4 hours, and half at 4 and 12 hours. Each group supplies at most two independent rows of sensitivities. Together the groups supply three. For the conditional calculation, let $J$ contain the rows at 1, 4 and 12 hours in that order. With $n$ in the early group and $30-n$ in the late group,
+
+$$
+G=J^\mathsf{T}\operatorname{diag}(n,30,30-n)J/\sigma^2.
+$$
+
+Provided $J$ is nonsingular, the determinant is proportional to $30n(30-n)$. The best integer allocation is 15 in each group. With 10 and 20 the D-efficiency relative to the equal split is $(200/225)^{1/3}=0.9615$. With all participants in one group, the determinant vanishes. Repeating the common visit cannot compensate for the loss of the third time.
+
+This result depends on the structure of the design. There is one visit unique to each group and one common visit. Under the conditional calculation we can count each sample separately. For a population calculation with correlated measurements within a participant, the combinations of visits in individual profiles matter. Exchanging a late and an early visit between participants preserves the three counts and can change the information about variability.
 
 ## Constraints and optimization {#sec-experimental-design-3}
 
@@ -68,6 +94,52 @@ The optimal time for an early sample depends on how rapidly the drug is absorbed
 For a Bayesian calculation with weights $p_k$, the average of the log determinants is $\sum_k p_k\log\det G_k$. Taking the log determinant of $\sum_k p_k G_k$ gives a different utility. In one dimension with equal weights and information values of 1 and 9, these correspond to the logarithms of 3 and 5, respectively. A worst-case criterion would focus on the information of 1.
 
 The parameter distribution used to choose a schedule is also distinct from any prior used in estimation. An analyst can account for uncertainty about absorption in planning and fit the resulting study by maximum likelihood.
+
+### Five schedules for the same study
+
+Suppose $k_a$ may be 0.5, 1 or 2 per hour, with planning probabilities 0.2, 0.6 and 0.2. Each value describes a possible population. Everyone in a given study shares the same typical absorption rate. Mixing three groups of participants with these rates in every study would give a different design calculation.
+
+Use the three log parameters, the same conditional expected information as above, the same 30 participants, four starts per search and the same 24-hour horizon. The [planning script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/investigations/planning.py) writes five requests in a new directory. Run from `examples/applications`.
+
+~~~sh
+python3 ../investigations/planning.py absorption
+mantra design-sampling ../oral/model.json absorption/three.json \
+  absorption/average.json --threads 4 --output average-result.json
+~~~
+
+The remaining requests are `local.json`, `pooled.json`, `minimum.json` and `tail.json`. The table gives the resulting times and the D-efficiencies calculated **separately** for each absorption rate. Each denominator uses the best schedule found in a search at that rate alone. The three reference log determinants were 25.3780, 26.7288 and 27.4976. All five searches reported zero unevaluable evaluations.
+
+| Criterion | Times (h) | Slow | Central | Fast |
+|:--|:--|--:|--:|--:|
+| Local at 1 per hour | 0.858, 3.532, 11.789 | 0.786 | 1.000 | 0.763 |
+| Mean log determinant | 0.793, 3.529, 12.145 | 0.779 | 0.997 | 0.788 |
+| Log determinant of mean information | 0.951, 2.847, 11.114 | 0.675 | 0.953 | 0.780 |
+| Minimum relative efficiency | 0.735, 3.667, 12.851 | 0.788 | 0.984 | 0.788 |
+| Lower quarter of log determinants | 1.046, 4.785, 14.312 | 0.947 | 0.916 | 0.543 |
+
+![Three sampling times under each planning criterion. All five schedules have the same number of participants and samples.](assets/design-schedules.svg){#fig-design-schedules fig-alt="The largest changes occur at the last visit, from about 11 hours for the mean information matrix to more than 14 hours for the lower tail criterion."}
+
+### Averaging before or after taking the determinant
+
+Write $G_s$ for the matrix under scenario $s$ at a common schedule. The second row maximizes $\sum_s w_s\log\det G_s$. For the selected schedule the three log determinants were 24.6290, 26.7200 and 26.7846. Multiplication by the planning probabilities gives 26.3147. The original local schedule gave 26.3057 by this rule. There is little to choose between these two schedules on average.
+
+The third row maximizes $\log\det(\sum_s w_sG_s)$. A direction poorly informed under slow absorption can be well informed under fast absorption. Adding the matrices combines information across those scenarios before assessing precision. In this example the second visit moves nearly 41 minutes earlier. If the realized population has slow absorption, the resulting efficiency is only 0.675. Recomputing the mean log determinant for the third row gives 26.1417. It would be incorrect to compare the reported optimum of 26.6556 for the pooled matrix directly with 26.3147 for the mean log determinant.
+
+### Two meanings of a poor outcome
+
+The fourth row protects the worst *relative* performance. Under slow absorption the selected log determinant is 24.6624. The relative efficiency is $\exp\{(24.6624-25.3780)/3\}=0.7878$. Under fast absorption the corresponding log determinant is 26.7825, considerably larger, yet the efficiency is almost identical because a dedicated schedule for fast absorption also does better. Check `worlds.reference_optima` before interpreting a minimum. An unsuccessful reference search can make the compromise appear unusually efficient.
+
+The last row protects the lower tail of the *absolute* log determinant. MANTRA calls this rule conditional value at risk (CVaR). With tail weight 0.25, the slow scenario contributes all 0.20 of the assigned weight. The next lowest outcome, fast absorption, contributes only 0.05 of the available 0.20. The criterion is
+
+$$
+\frac{0.20(25.2148)+0.05(25.6630)}{0.25}=25.3044.
+$$
+
+Giving both scenarios equal weight would effectively average over the lower 40% of the distribution. Protecting the slow scenario so strongly moves the last visit beyond 14 hours and costs nearly half the efficiency available for fast absorption. The choice between the last two rows depends on whether a disappointing study means poor precision or a large avoidable loss compared with a study tailored to that population.
+
+Both robust criteria can change slope when two scenarios exchange order. MANTRA optimizes a smooth approximation and reports the exact criterion at the resulting schedule. For the minimum efficiency calculation, `selected.search_value` was 0.78715 and `selected.value` was 0.78778. The difference, 0.00063, is within the smoothing bound $0.001\log 3=0.00110$. This bound concerns the two calculations at the same schedule. It gives no assurance that the search located the best possible schedule.
+
+The scenario weights sum to one. An unevaluable scenario prevents an aggregate result. Dropping a singular design for one absorption rate and redistributing the weight among the other rates would let the design determine which populations mattered.
 
 ## Simulation-estimation studies {#sec-experimental-design-5}
 

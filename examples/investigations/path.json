@@ -1,0 +1,25 @@
+{
+  "schema_version": "mantra.geometry-request/v1alpha2",
+  "information_kind": "individual_expected_fim_at_eta_zero",
+  "finite_difference_step": 1e-05,
+  "rank_relative_tolerance": 1e-10,
+  "ill_condition_threshold": 100000000.0,
+  "fixed_chart_radius": 0.1,
+  "information_distance": 3,
+  "information_scaled_chart_radius_cap": 0.5,
+  "weak_direction_count": 2,
+  "curvature": {
+    "metric_derivative_step": 0.001,
+    "refinement_factor": 2.0,
+    "stability_tolerance": 0.05,
+    "stability_absolute_floor": 1e-06,
+    "sectional_plane_rule": "weak_vs_strongest",
+    "direction_count": 1,
+    "geodesic_information_distance": 3.0,
+    "geodesic_integration_steps": 12,
+    "max_path_samples": 5,
+    "regularization": {
+      "policy": "none"
+    }
+  }
+}

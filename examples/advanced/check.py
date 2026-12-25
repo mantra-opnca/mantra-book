@@ -70,13 +70,43 @@ with tempfile.TemporaryDirectory() as tmp:
     close(sample['coordinates'][0]['r_hat'], 1.179506)
     close(sample['coordinates'][0]['ess_bulk'], 9.564394)
     close(median8(run('simulate','--posterior-sample',folder/'chains.json','--posterior-thin','10')), 1.023799)
-    print('Reproduced short unqualified sample and predictive simulations')
+    gibbs=stage('metropolis-gibbs','bayesian-joint-continuous','--sampling-request',here/'sampling.json',
+                '--population-prior',prior,output='centered.json')
+    assert all(c['sampling']['omega_exact_draws']==100 for c in gibbs['chains'])
+    recorded=json.loads((here.parent/'investigations'/'clearance.json').read_text())
+    for report,means,passes,rhat in [(sample,[4.71348,4.84599],236400,1.01),
+                                       (gibbs,[5.00269,5.02020],60000,1.12)]:
+        assert not report['qualification']['qualified'] and report['total_subjects']==30
+        assert report['counts']['sampling_subject_passes']==passes
+        close(report['coordinates'][2]['r_hat'],rhat,.005)
+        for chain,expected in enumerate(means):
+            values=[math.exp(d['population'][0]) for d in report['draws'] if d['chain']==chain]
+            assert len(values)==100
+            close(statistics.mean(values),expected)
+            for x,y in zip(values,recorded[report['optimizer']][chain],strict=True):
+                close(math.log(x),y,1e-7)
+    close(gibbs['coordinates'][0]['ess_bulk'],205.26115)
+    close(gibbs['coordinates'][0]['ess_tail'],156.67824)
+    print('Reproduced both unqualified samples and predictive simulations')
 
     em = stage('saem','stochastic-approximation-em','--threads','4')
     assert em['stop'] == 'stationary' and len(em['iterations']) == 300
     assert not any(row['failed'] for row in em['chains']['proposals'])
     close(em['stationarity']['newton_decrement'], .001273)
     close(em['objective'], -197.329078)
+    weighted=stage('importance-em','importance-sampling-em','--threads','4')
+    assert weighted['total_subjects']==30 and weighted['stop']=='stationary'
+    assert weighted['draws_evaluated']==98940 and weighted['final_evaluation']['qualified']
+    steps=weighted['iterations']
+    assert [r['mode_placed_subjects'] for r in steps]==[30,0,1,0,0,30,0]
+    assert all(r['zero_weight_draws']==r['failed_draws']==0 for r in steps)
+    close(steps[0]['population_moves'][0]['to'],4.702317)
+    last,=steps[-1]['ascents']
+    assert last['accepted'] and last['draws_per_subject']==899
+    for key,z in [('lower_bound',-.67449),('upper_bound',1.64485)]:
+        close(last[key],last['delta_q']+z*last['standard_error'],1e-9)
+    close(weighted['objective'],-197.339836)
+    close(weighted['objective_standard_error'],.04189985)
     result = evaluate(model)
     close(result['objective'], 2862.573136)
     close(result['standard_error'], .041862)
@@ -116,6 +146,21 @@ with tempfile.TemporaryDirectory() as tmp:
         close(fit['training_objective'],train)
         if key=='encoder':
             close(fit['amortization_gap']['total'],15.444008)
+            gaps=dict(fit['amortization_gap']['subjects'])
+            assert len(gaps)==30
+            for who,value in [('P11',6.53686),('P19',2.25145),('P20',2.24356)]:
+                close(gaps[who],value)
+            close(fit['iterations'][-1]['observation'],-183.100256)
+            close(fit['iterations'][-1]['divergence'],54.533279)
+            for k,total in [(1,15.337474),(2,15.443990),(20,15.444008)]:
+                rules=json.loads((here/'encoder.json').read_text())
+                rules['amortization']['gap_steps']=k
+                alt=folder/'diagnostic.json'
+                alt.write_text(json.dumps(rules))
+                repeat=stage('variational','gaussian-variational-bound','--variational-request',
+                             alt,'--threads','1')
+                assert repeat['model']==fit['model']
+                close(repeat['amortization_gap']['total'],total,1e-6)
         package = json.loads(model.read_text())
         package['scientific_model'] = fit['model']
         fitted = folder/(key+'.model.json')

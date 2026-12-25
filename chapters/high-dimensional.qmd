@@ -53,6 +53,34 @@ The two approaches have different limitations. For the draw bank a proposed cova
 
 Projection asks how closely a simpler structure can reproduce predictions from a reference distribution. The choice of loss and the population over which to average it determine what counts as a close approximation. When `mantra postre export` is used to prepare a direct Bayesian analysis, the selected structure and initial values are transferred. The posterior from the search is not a source of independent prior information for the refit.
 
+### Reusing a likelihood evaluation
+
+Let $\phi_{ik}$ be the individual parameter vector in draw $k$ for participant $i$. In a draw bank the expensive quantities are the conditional observation log likelihood $\ell_{ik}$ and the proposal log density $\log q_i(\phi_{ik})$. Suppose a new covariate model changes the mean $\mu_i$ of a Gaussian distribution of the individual parameters and permits a change in $\Omega$. The contribution to `ImportanceRecycledMarginalContinuous` is
+
+$$
+-\log\left\{\frac1K\sum_k
+\frac{\exp(\ell_{ik})}{q_i(\phi_{ik})}
+\,p(\phi_{ik}\mid\mu_i,\Omega)\right\}.
+$$
+
+The observation term can be reused because the individual parameters have been held fixed. A change to the residual law would generally change every $\ell_{ik}$. In the recycled calculation residual parameters and fixed effects without a corresponding random effect remain at the base fit. This restriction matters when comparing a recycled estimate with a direct refit that permits all of those parameters to move.
+
+For a scalar individual log clearance with variance 0.04, suppose the proposed weight coefficient raises the mean by 0.10. At a draw 0.30 above the original mean, the ratio of the new to the old population density is
+
+$$
+\exp\{[0.30^2-(0.30-0.10)^2]/(2\times0.04)\}=1.868.
+$$
+
+For a draw 0.30 below the original mean the ratio is 0.417. Neither calculation required another solution of the concentration model. The same bank makes the comparison relatively precise when both structures assign appreciable weight to the same draws. As the shift grows, a small number of draws can account for nearly all of the integral.
+
+### Support for a candidate
+
+For a participant with 100 equally weighted draws the effective size is 100. If one normalized weight becomes 0.30 and the other 99 divide 0.70 equally, the effective size is $1/(0.30^2+0.70^2/99)=10.53$. The PostRe draw bank requires at least 20 at a trial point for that participant. Thousands of well supported draws from other participants cannot replace the missing information in this integral.
+
+The diagnostic `pareto_check` at a fitted point examines a different feature, the tail of the importance weights. With $K=1000$ the comparison value is $\min(1-1/\log_{10}K,0.7)=0.667$. The tail estimate depends on which weights lie in the extreme set. A tiny parameter change can move a draw into or out of that set. Treating every crossing as a boundary during optimization can fragment an otherwise smooth region. MANTRA checks the tail at fitted solutions and can redraw for an affected participant. Inspect the effective sizes and the fitted-point diagnostic when evaluating a change in the selected covariates.
+
+A failed conditional evaluation leaves an unknown weight and hence no usable term for the participant. A draw with a known zero integrand stays in the count of $K$ with a zero contribution. In neither case can a calculation based only on the positive draws use the count of those draws as the original sample size.
+
 ### Predictions when two measurements agree
 
 Write two standardized predictors as $x$ and $x+\delta$. The contribution to log clearance can be rearranged as

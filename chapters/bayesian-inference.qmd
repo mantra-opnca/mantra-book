@@ -72,11 +72,78 @@ mantra fit ../oral/model.json ../oral/events.json \
 
 [Hoffman and Gelman (2014)](https://www.jmlr.org/papers/v15/hoffman14a.html) describe the choice of trajectory length in the No-U-Turn Sampler. The run above is deliberately short so that the consequences of stopping early can be examined.
 
+### Holding the individual clearance fixed
+
+Suppose the log clearance of one participant is known rather precisely. Under the centered parameterization we have
+
+$$
+\log CL_i=\mu+\eta_i,\qquad \mu=\log CL.
+$$
+
+An increase of 0.1 in $\mu$ with $\eta_i$ unchanged increases the individual clearance by about 10.5%. If the same move is made for all 30 participants, the likelihood may decrease considerably. Instead increase $\mu$ by 0.1 and decrease **each** $\eta_i$ by 0.1. All 180 predictions remain unchanged. The population distribution of the deviations and the prior on typical clearance still affect the probability of this move.
+
+This joint change of coordinates is available in `metropolis-gibbs` for a mu-referenced parameter. Other population coordinates in the oral example, including the log absorption rate, do not have an individual effect that permits the same construction. A proposal changing absorption rate must be assessed against all the concentration profiles.
+
+Given the deviations, the covariance update is particularly convenient here. For a single effect of variance $q$, the part of the density contributed by the 30 deviations is proportional to
+
+$$
+q^{-30/2}\exp\left(-\frac{\sum_i\eta_i^2}{2q}\right).
+$$
+
+Multiplying by the one-dimensional inverse-Wishart prior adds 30 to the degrees of freedom and $\sum_i\eta_i^2$ to the scale. The request specifies a **mode** of 0.09 and four degrees of freedom. In one dimension the mode is the scale divided by $\nu+2$, so the prior scale is 0.54. For illustration, if the sum of squares in a sweep is 1.20, the conditional mode is $(0.54+1.20)/(34+2)=0.0483$. The sampler draws the variance from the conditional distribution. Replacing each draw by this mode would suppress a source of posterior variation.
+
+### The same subjects in standardized coordinates
+
+For the noncentered sampler, $\log CL_i=\mu+\omega w_i$. Holding $w_i$ fixed while changing $\omega$ changes the predicted clearance. In a participant with a very precisely determined clearance, the high density region approximately follows $w_i=(\log CL_i-\mu)/\omega$. As $\omega$ decreases even a small change in $\mu$ can require a substantial change in $w_i$. A weakly observed participant imposes much less of this constraint.
+
+NUTS proposes joint moves using gradients of the posterior. During warm-up MANTRA adapts the integration step and a diagonal metric. The trajectory is built by extending a tree of integration steps until a stopping condition such as a U-turn is reached. A divergence is a warning about integration along a trajectory. A depth saturation indicates that the tree reached the specified limit. A chain can avoid both and still explore too little of the posterior.
+
+To repeat the analysis in centered coordinates keep the prior, data and chain lengths unchanged.
+
+~~~sh
+mantra fit ../oral/model.json ../oral/events.json \
+  --population-prior prior.json --optimizer metropolis-gibbs \
+  --population-objective bayesian-joint-continuous \
+  --sampling-request sampling.json --output centered.json
+~~~
+
+In the first chain, `chains[0].sampling.omega_exact_draws` was 100. There were no random walk proposals for this covariance. An exact conditional draw can still be correlated with the preceding draw through the other variables updated in the sweep.
+
 ## Warm-up, chain diagnostics and calibration {#sec-bayesian-inference-5}
 
 Each of two chains had 100 warm-up transitions and 100 retained draws. The warm-up period included 26 divergences and five failed transitions. Neither occurred after warm-up. Nevertheless, for log clearance the rank-normalized split $\hat R$ was 1.18 and the bulk effective sample size was only 9.6 out of 200 draws. The result failed the qualification criteria.
 
 Agreement between chains and the effective number of draws concern the numerical calculation. Calibration of posterior intervals requires a different experiment. For example, in repeated simulations from the prior and observation model, one can examine the rank of the generating parameter among the posterior draws. A calculation that repeatedly misses an important region of the posterior can give quite misleading ranks.
+
+### Following the disagreement across parameters
+
+For each retained draw we exponentiated the first entry of `population` to recover typical clearance in L/h. Averaging the transformed values separately in each chain gives the first two rows below. The diagnostic rows refer to the log coordinates. Both calculations used the same 30 participants and all 200 retained draws.
+
+| Summary | NUTS | Metropolis within Gibbs |
+|:--|--:|--:|
+| Mean clearance, chain 1 (L/h) | 4.713 | 5.003 |
+| Mean clearance, chain 2 (L/h) | 4.846 | 5.020 |
+| Split $\hat R$, log clearance | 1.180 | 1.000 |
+| Bulk effective size, log clearance | 9.6 | 205.3 |
+| Tail effective size, log clearance | 29.8 | 156.7 |
+| Split $\hat R$, log absorption rate | 1.01 | 1.12 |
+| Split $\hat R$, log SD of clearance deviations | 1.39 | 1.01 |
+
+![Typical clearance from four short chains. Both panels use the same vertical scale and omit adaptation.](assets/clearance-chains.svg){#fig-clearance-chains fig-alt="The two NUTS chains spend extended periods at different clearances. The two centered chains overlap more closely."}
+
+The centered sampler gives much closer agreement on typical clearance. The two means differ by 0.0175 L/h. The reported Monte Carlo standard error of the pooled natural mean is 0.0158 L/h. In the NUTS calculation the corresponding difference is 0.133 L/h and the reported error is 0.0449 L/h. An error estimate obtained before the chains have adequately explored the posterior can itself be unreliable.
+
+The request requires $\hat R$ at most 1.01 and both effective sizes at least 100 per chain, hence 200 for the combined calculation. Even for clearance the centered sampler falls short in the tails. Absorption is more troublesome, with a bulk effective size near 20 and $\hat R$ of 1.12. Both runs are unqualified. A table restricted to the bulk effective size of clearance would give an unduly favorable impression of the second run.
+
+The number of retained draws also gives little indication of computational effort. For the retained portion MANTRA recorded 236,400 participant gradient evaluations for NUTS and 60,000 participant value evaluations for the centered sampler. These are different operations. Timing must also account for adaptation, especially for a short run.
+
+### A check with known generating parameters
+
+In the MANTRA posterior calibration study, each simulated intravenous study included eight participants with six samples apiece. The investigators drew the population parameters from the prior and generated observations conditionally. Four chains supplied a thinned set of 99 draws for ranking the generating value. With a continuous parameter, exact independent posterior draws and a correctly specified experiment, each of the 100 possible ranks from 0 to 99 is equally probable. To see this, condition on the simulated data. The generating parameter then has the same conditional distribution as each posterior draw.
+
+Across 1,000 simulated studies the expected count at each rank is ten. Grouping ten adjacent ranks gives an expected count of 100 and a marginal SD of $\sqrt{1000(0.1)(0.9)}=9.49$ under independent repetitions. Excesses at both extremes warrant checking whether the sampled distribution is too narrow. Dependence among draws can also produce extreme ranks.
+
+The study retained unqualified runs in the rank comparison. For NUTS, 298 of the 1,000 runs were unqualified and 294 had a divergence after warm-up. All 1,000 contributed ranks. Conditioning the check on successful diagnostics would select a subset of the simulated datasets. A satisfactory rank distribution across a population of studies cannot excuse disagreement between chains in the particular oral study above.
 
 ### Precision of a Monte Carlo summary
 

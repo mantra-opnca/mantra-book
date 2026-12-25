@@ -91,6 +91,45 @@ The slope $c/\sigma_z^2$ is the power of weight in the conditional model. Since 
 
 In a baseline FREM analysis MANTRA includes the density of the observed covariates and integrates over missing covariates under the joint model. Interpretation requires an ignorable missingness mechanism. A likelihood that includes the density of weight cannot be directly compared with the conditional likelihood used in the score screen.
 
+### Conditioning on more than one covariate
+
+Suppose the analysis includes both weight and age. In `mantra frem report` one can compare each covariate alone with the mutually adjusted calculation and with a specified subset. Write $S$ for the set of covariate coordinates supplied for a prediction. With $z_S$ on the declared transformed scales and $\eta$ the vector of response effects, the coefficients and conditional covariance are
+
+$$
+B_S=\Omega_{\eta S}\Omega_{SS}^{-1},
+\qquad
+V_S=\Omega_{\eta\eta}-B_S\Omega_{S\eta}.
+$$
+
+The means enter through $B_S(z_S-\mu_S)$. The covariance $V_S$ depends on which covariates are available. Substitution of the population mean for an unavailable measurement leaves the smaller conditional variance in place. Integrating over the missing value also accounts for how much the prediction could change if that value were observed.
+
+For an example in standardized coordinates, take the correlations of log clearance with log weight and age to be 0.60 and 0.10, with a correlation of 0.50 between the covariates. With weight alone the slope is 0.60. With both covariates the slopes are
+
+$$
+\frac{0.60-0.50(0.10)}{1-0.50^2}=0.7333,\qquad
+\frac{0.10-0.50(0.60)}{1-0.50^2}=-0.2667.
+$$
+
+The sign of the age coefficient changes. The marginal comparison allows weight to vary with age. The adjusted comparison holds weight fixed. The remaining variance with weight alone is $1-0.60^2=0.64$. With both it is $1-0.7333(0.60)+0.2667(0.10)=0.5867$. Thus an age measurement explains about $(0.64-0.5867)/0.64=8.3\%$ of the variation left after observing weight, even though age alone explains only 1% of the original variance.
+
+For a person one SD above the weight mean with age unmeasured, the standardized prediction is 0.60. Setting age to the population mean in the adjusted equation would give 0.7333. If the missing age is integrated out, the conditional mean age given weight is 0.50 SD above the age mean. The adjusted calculation then gives $0.7333-0.2667(0.50)=0.60$. This provides a useful check on a prediction procedure for incomplete covariates.
+
+### Association across a block of effects
+
+When both clearance and volume vary, a covariate can explain part of the same variation in both. Adding the two fractions explained is difficult to interpret. The MANTRA FREM geometry study examined an alternative summary based on the ratio of covariance determinants,
+
+$$
+A(S)=\frac12\log\frac{\det\Omega_{\eta\eta}}{\det V_S},
+\qquad
+A(T\mid S)=\frac12\log\frac{\det V_S}{\det V_{S\cup T}}.
+$$
+
+Under the joint Gaussian model this is mutual information in natural logarithm units, or nats. It measures the expected gain in log density for the effects when the covariates are known. The determinant ratio cancels a common invertible linear change of units in the effects. The ratio also gives an exact addition rule. Multiplying the two ratios cancels $\det V_S$, so that $A(S)+A(T\mid S)=A(S\cup T)$.
+
+In the validation model the generating values for weight alone and age alone were 0.3571 and 0.0492 nats. Adding them gives 0.4063. The joint value was 0.6758. Age contributed 0.3187 **after** weight, and weight contributed 0.6266 after age. Both orders recover the joint value. Using the two marginal associations would miss a considerable part of the joint relationship.
+
+These summaries are calculations in the validation study. The production report supplies the coefficients, remaining covariance, fractions explained and covariate contrasts. There is a practical reason to distinguish calculation of the association from inference about it. In the sparse design with complete covariates, the nominal 95% identity-scale intervals for the increment from weight after age covered the true value in 200 of 200 planned repetitions. The prespecified coverage range was 90% to 99%. The corresponding intervals constructed on the log scale covered in 193 of 200 repetitions. Agreement with an independent calculation of a determinant ratio gives little indication of the coverage of an interval for that ratio.
+
 ## Conditional prediction and explained variability {#sec-covariates-5}
 
 With one covariate, the fraction of the variance in log clearance explained by conditioning on weight is $c^2/(\omega^2\sigma_z^2)$, the squared correlation. With several covariates, `mantra frem report` gives coefficients and remaining variability for a specified subset. The reduction attributable to weight alone can be quite different from the additional reduction obtained after conditioning on another measure of body size.

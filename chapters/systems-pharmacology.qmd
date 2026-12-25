@@ -54,6 +54,42 @@ A costly simulation can make it attractive to predict which candidates are likel
 
 For approximate Bayesian computation, a discrepancy between simulated and observed summaries determines acceptance under a specified tolerance. The research analysis `qsp abc` concerns a single patient's measurements. A small tolerance on equilibrium occupancy alone would still accept a wide range of kinetic rates. The choice of summaries can be more consequential than the final tolerance.
 
+### A screen that misses plausible candidates
+
+For a summary required to fall between $l$ and $u$, define the margin as the smaller of $y-l$ and $u-y$. A negative margin indicates a violation. The surrogate fits a separate Gaussian process to each margin using directly simulated candidates. Let $m$ and $s$ denote the predicted mean and SD of one margin. To proceed to simulation a candidate within support must satisfy $m+zs\geq0$ for **every** rule.
+
+A predicted margin of −0.06 with SD 0.04 would lead to rejection at $z=1$ and direct evaluation at $z=2$, assuming the other rules are satisfied. Increasing $z$ is more permissive. The calculation allows an uncertain prediction of a violation to be checked by simulation. A candidate that passes this step can still fail the actual plausibility rule.
+
+The MANTRA binding validation used a closed reaction of ligand and receptor to form a complex. All 2,000 candidates were simulated for the comparison. Of these, 200 trained the surrogate and 300 supplied a separate check of the classification. Among the remaining 1,500 candidates the direct simulation identified 693 plausible cases.
+
+| $z$ | Direct simulations with screening, out of 2,000 | Plausible cases missed after the check |
+|--:|--:|--:|
+| 0 | 1,185 | 12 of 693 |
+| 1 | 1,202 | 3 of 693 |
+| 2 | 1,216 | 0 of 693 |
+
+Moving from 0 to 1 required 17 additional simulations and recovered nine plausible cases. For $z=1$ the held-out estimate of the false rejection rate was zero, with a 99% interval extending to 0.037. Missing three of the subsequent 693 plausible candidates is quite consistent with that interval. Dividing three by the number of simulations performed would answer a different question. The omitted cases are precisely those whose status is unknown in an ordinary screened cohort. This is why the held-out candidates undergo direct simulation regardless of the screen.
+
+### A tolerance as an observation model
+
+In `mantra qsp abc` the distance between simulated and observed records defines the event used for conditioning. With a deterministic simulator $f$ and a fixed tolerance $\epsilon$, the target density in a parameter chart is proportional to
+
+$$
+\pi(\theta)\,\mathbf{1}\{d(f(\theta),y)\leq\epsilon\}.
+$$
+
+For a translation-invariant distance and measurement noise uniform over a ball of the specified radius, the likelihood inside the ball is constant. The expression then gives the posterior for that particular noise model. Under a Gaussian assay model, two parameter vectors inside the ball with very different residuals would generally have different likelihoods.
+
+Sequential Monte Carlo makes the calculation feasible when few prior draws meet the final tolerance. In a later generation the proposals come from a mixture centered on the preceding particles. If the component centered at $\theta_j$ has density $K(\theta\mid\theta_j)$ and the preceding weights are $w_j$, an accepted point receives weight proportional to
+
+$$
+\frac{\pi(\theta)}{\sum_j w_j K(\theta\mid\theta_j)}.
+$$
+
+The denominator accounts for the concentration of proposals near successful earlier points. A failed simulation cannot be accepted. If the attempt limit for a particle is exhausted the run stops and retains the last completed generation. Check the attained tolerance before interpreting the result.
+
+The binding study used tolerances of 8, 4, 2 and 1 with 100 particles in each of 200 simulated experiments. The generating observation noise was uniform over the final ball. The smallest final effective size was 88. In a separate comparison against an $801\times801$ grid for one experiment, the largest discrepancies in cumulative probability at the reported quantiles were 1.55 and 1.44 estimated standard errors for the association and dissociation constants. The grid checks how well the particles represent the declared target. Whether a tolerance of one is appropriate for an experimental assay requires a model of that assay.
+
 ## Model reduction and held-out experiments {#sec-systems-pharmacology-5}
 
 For a brief exposure the solution from zero occupancy is
@@ -74,8 +110,4 @@ The calculation assumes that ligand concentration is uniform and held constant. 
 
 The `spatial-refinement` check compares results across meshes. An acceptable change in the mean concentration across the layer need not imply an acceptable change at a receptor near the boundary. The output used for the check should be the one used to interpret the experiment. Refining the mesh cannot compensate for an inappropriate boundary condition.
 
-### Separating reduction error from numerical error
-
-A rapid-equilibrium reduction sets the bound fraction immediately to the equilibrium value. At 2 nmol/L that value is one half. For the slow process at one minute the difference from the full model is about 0.335, whereas for the fast process the difference is only 0.009. The equilibrium observations used for calibration cannot distinguish the suitability of the reduction in these two cases.
-
-Compare the full and reduced models first at a common, sufficiently resolved numerical setting. Repeat the calculation after tightening integration tolerances or refining the spatial discretization where appropriate. If the full solution changes substantially, the estimated reduction error also changes. Refinement tests the reliability of the numerical comparison. A separate experiment with early measurements tests whether either calculation describes the system.
+At one minute the absolute reduction error is 0.335 for the slow process and only 0.009 for the fast process. Tighten the integration tolerances or refine the spatial discretization and repeat the comparison. If the full solution changes substantially, the estimated reduction error changes with it. An independent measurement during the first minute tests which solution describes the experiment.

@@ -1,0 +1,29 @@
+{
+  "schema_version": "mantra.vpc-request/v1alpha1",
+  "x": {
+    "kind": "time"
+  },
+  "binning": {
+    "kind": "edges",
+    "edges": [
+      0,
+      3,
+      10,
+      13
+    ],
+    "closed": "left"
+  },
+  "quantiles": [
+    0.1,
+    0.5,
+    0.9
+  ],
+  "quantile_type": "type7",
+  "interval": 0.9,
+  "correction": {
+    "kind": "none"
+  },
+  "minimum_records": 5,
+  "design_assumptions": "30 participants, 100 mg orally, six common sampling times, fixed fitted population parameters",
+  "failure_policy": "keep_in_denominator"
+}

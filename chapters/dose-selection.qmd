@@ -69,6 +69,57 @@ The minimum occurs at $D^*=T\exp\{-E(\log A)\}$. Changing the amount translates 
 
 A smooth loss of this kind permits a gradient calculation. An attainment count changes by a jump when a realization crosses a bound. A scan of the allowed amounts gives a direct comparison in that case.
 
+### A fixed decision under uncertain population parameters
+
+In the MANTRA decision uncertainty study the outcome was area from 0 to 24 hours after a single oral dose in a typical participant. The target of 40 and the candidate amounts below are inputs to a numerical experiment. Twenty draws from a geometric parameter uncertainty report describe uncertainty in the population parameters. In a calculation including between-participant variation, each draw of the population parameters can in turn supply a population of individuals. For a common dose, first compute the loss for each realization and the required summary within the population. Then compare the populations implied by the parameter draws.
+
+The order matters. Suppose two individuals have exposures of half and twice the target. The two squared log errors are both $(\log 2)^2=0.480$. The geometric mean exposure is exactly on target. Scoring that mean instead would give a loss of zero. The same problem occurs when the target concerns a maximum or a time above a threshold and the operation is applied to an average concentration curve.
+
+At a fixed amount of 60 mg the validation study reported the following summaries of log-ratio error.
+
+| Treatment of parameter uncertainty | Draws contributing to the summary | Error |
+|:--|--:|--:|
+| Mean | 20 | 0.2450 |
+| Mean of the worst quarter | 5 | 0.2925 |
+| Worst case | 1 | 0.3168 |
+
+The `by_world` entries retain the individual results. A draw that fails is still one of the 20 requested. MANTRA cannot determine the worst loss by taking the largest of the other 19. With `mantra design` a failed world makes the affected criterion unevaluable. The reason and the identity of the realization matter especially when failures occur near an exposure limit.
+
+### Optimizing once or after every draw
+
+For the continuous search the loss was the **squared** log ratio. Write $A_w$ for the 24-hour area per unit amount under population draw $w$. The best amount if that draw were known would be $D_w=T/A_w$. For one decision made under uncertainty, the optimum satisfies
+
+$$
+\log D^*=\frac1{20}\sum_w \log D_w.
+$$
+
+The common optimum was 76.6589 mg. Reoptimizing separately for each draw gave an arithmetic mean of 76.715 mg and an SD of 2.928 mg. A small difference between the two means is to be expected because the optimum for the common decision is the geometric mean. The spread of the individual optima describes how much the choice would change if the population parameters were known.
+
+Define regret in a draw as the cost of the common choice minus the lowest cost in that draw. In this example each individual optimum hits the target, so regret reduces to $[\log(D^*/D_w)]^2$. The mean regret was 0.001469 and the largest was 0.005445. Taking the square root of the largest value gives 0.0738 in log amount, corresponding to a ratio of about 1.077 between the larger and smaller amounts. This calculation concerns uncertainty about the decision for a typical participant. It cannot supply an individual attainment rate.
+
+### Sensitivity of the optimum
+
+At a smooth interior minimum define $g(D,\theta)=\partial L(D,\theta)/\partial D$. The equation $g(D^*,\theta)=0$ holds as the population parameters change. Differentiation gives
+
+$$
+J=\frac{\partial D^*}{\partial\theta}
+=-H^{-1}\frac{\partial g}{\partial\theta},
+\qquad
+H=\frac{\partial g}{\partial D}.
+$$
+
+The calculation requested by `robustness.decision_covariance` evaluates these derivatives at the optimum for the fitted parameter vector. In this study that amount was 79.7979 mg. This third value differs from both the decision over draws and the average of the separately optimized amounts.
+
+For log clearance, log volume and log absorption rate the three derivatives were 63.45, 16.35 and −0.79 mg. A 1% increase in clearance alone therefore increases the optimum by approximately 0.63 mg. For area extrapolated to infinity with complete absorption we would have $D^*=T\,CL$ and the other two derivatives would vanish. Truncation at 24 hours allows the timing of absorption and elimination to affect the answer.
+
+The covariance of the three log parameters supplied by the draws gave $J\Sigma J^\mathsf{T}=9.635$ mg², or an SD of 3.104 mg. The comparison with the empirical 2.928 mg checks a local linear approximation over just 20 draws. A unique interior optimum with positive definite decision Hessian and a stable set of active constraints is needed for this calculation.
+
+### Restricting the allowed amounts
+
+A grid of 5 mg increments from 5 to 120 mg gives 24 choices. The common decision on this grid was 75 mg. On reoptimization, two draws selected 70 mg, nine selected 75 mg and nine selected 80 mg. Choosing the amount most frequently selected after reoptimization gives a tie. Minimizing the average loss gives a definite choice because the distances from the targets also matter.
+
+A small change in clearance can leave a grid choice fixed until the preferred amount jumps to a neighboring value. MANTRA refuses a differential covariance for enumeration. The frequencies, costs and regrets remain interpretable. No hard constraints were specified in this comparison. Where a constraint applies, establish feasibility before comparing the losses of the alternatives.
+
 ## Evaluation with fresh draws {#sec-dose-selection-5}
 
 In the MANTRA fresh-draw validation study, 12 simulated participants each received two equal amounts 12 hours apart. Clearance and volume varied between participants. For a first-day target of 40 mg h/L, integration over both random effects gave $E(\log A)=-0.019471$ in the stated units and an optimum of 40.786 mg per dose.
@@ -77,8 +128,4 @@ The search with 250 draws per participant selected 41.154 mg. The validation rep
 
 On that set, 20.63% of realizations fell between 80% and 125% of the target at the selected amount. A small loss relative to the best common dose can coexist with a low probability of attaining an exposure target.
 
-### Holding the decision fixed
-
-On each fresh draw set the dose that minimized loss on the original draws was evaluated unchanged. Repeating the optimization as well gives a reference for the smallest loss achievable on the new set. The two calculations answer different questions. A decision made before enrolling another cohort cannot be replaced by the best dose for that cohort after the measurements are available.
-
-The quadratic expression in log dose supplies a useful calculation of sensitivity. Moving the amount 10% above the population optimum increases the expected loss by $[\log(1.10)]^2=0.00908$. The increase depends on relative distance from the optimum. The minimum loss itself depends on the variability that remains under the policy. It is possible to estimate the best common amount to considerable precision while remaining unable to predict exposure accurately in an individual.
+A decision made before enrollment must be evaluated at the amount selected before enrollment. Reoptimizing on each fresh set gives a reference for measuring loss. A 10% increase above the optimum adds $[\log(1.10)]^2=0.00908$ to the expected loss. The minimum loss depends on the variability left under the policy. We can estimate the best common amount quite precisely and still predict individual exposure poorly.

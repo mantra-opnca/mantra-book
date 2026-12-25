@@ -82,6 +82,41 @@ The approximate marginal objective `AggregateMomentGaussianNestedQuadrature` use
 
 For an endpoint without a specified mean and variance on the reported scale, the calculation is undefined. In particular, the mean of observed follow-up times in a censored study cannot be interpreted as a mean event time by applying the calculation above.
 
+### A visit recorded as a window
+
+In the aggregate integration study an arm reported a result at a nominal time of 4 hours. The time distribution placed weights of 0.2, 0.4, 0.3 and 0.1 at 3, 4, 5 and 6 hours. The mean collection time is 4.3 hours. Even changing the nominal time to 4.3 would generally leave an error.
+
+Write $\mu_j$ and $v_j$ for the participant mean and variance at time $t_j$, conditional on the shared study and arm effects. For a randomly sampled collection time from this distribution,
+
+$$
+\mu=\sum_j p_j\mu_j,\qquad
+v=\sum_j p_jv_j+\sum_j p_j(\mu_j-\mu)^2.
+$$
+
+The second sum can be large on the declining portion of a concentration profile. A calculation at a single time omits it completely. If the concentrations were exactly linear in time over the window, using the mean time would give the correct mean but would still miss the contribution to the variance. When fixed counts at each time are known, distinguish this sampling model from one conditioning on those counts.
+
+In the validation example replacing the window by the nominal visit changed the mean by 5.14% relative to the reference and the variance by 44.7%. Integrating over the specified window reduced both relative errors below $10^{-8}$. A large discrepancy in the reported SD can therefore arise from the interpretation of the visit time before any assumption about the magnitude of between-participant variability is changed.
+
+### A study with two arms
+
+Let $b$ be a study effect common to two arms, and $a_1$ and $a_2$ independent arm effects given $b$. Write $L_j(b,a_j)$ for the Gaussian density of the arm means using the integrated moments. The study contribution before taking logarithms is
+
+$$
+\int p(b)\prod_{j=1}^2
+\left\{\int L_j(b,a_j)p(a_j\mid b)\,da_j\right\}db.
+$$
+
+At each outer node multiply the two inner results **before** averaging over the study effect. Integrating each arm separately over $b$ would describe two independent studies. The same issue arises with multiple time points from the same participants. A declaration of repeated sampling determines which observations share individual effects.
+
+The shared-effect rule in `AggregateMomentGaussianNestedQuadrature` centers and scales a quadrature grid using the mode and curvature of the integrand. A rule centered on the prior is useful as a comparison. In the two-arm validation, the independently integrated reference objective was 6.24675765.
+
+| Nodes per dimension | Centered on integrand | Centered on prior |
+|--:|--:|--:|
+| 5 | 6.24677729 | 6.26067293 |
+| 9 | 6.24675768 | 6.24605483 |
+
+With five nodes, moving the grid reduced the absolute error from about 0.0139 to 0.000020. An arm mean based on many individuals can constrain a shared effect to a region much narrower than the distribution of that effect across arms. Increasing the number of individuals can therefore make a fixed prior grid less suitable even as the Gaussian approximation for the arm mean improves. Examining both errors is necessary before attributing a change in the fit to heterogeneity across studies.
+
 ### Reconstructing the scientific question
 
 A table of six arm means and six reported SDs cannot recover the individual ranking of concentrations over time. Permuting the 8-hour measurements as in Chapter 13 preserves every one of the twelve summaries. It can substantially alter the individual areas, the covariance of changes and an analysis relating exposure to an event.

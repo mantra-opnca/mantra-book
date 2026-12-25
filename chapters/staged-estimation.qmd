@@ -77,6 +77,45 @@ A sample variance calculated from the conditional modes of poorly informed indiv
 
 `IterativeTwoStageGaussian` uses a normal approximation at the conditional mode with covariance calculated from the observed conditional curvature. The approximate moments enter the population update. This recovery stage provides starting values and no uncertainty estimate. [Steimer and colleagues (1984)](https://doi.org/10.3109/03602538409015066) describe an iterative two-stage approach in population PK. [Bauer (2019)](https://doi.org/10.1002/psp4.12422) discusses the use of approximate individual distributions for initialization in the section on iterative two-stage estimation.
 
+### One population update from the oral profiles
+
+The study in Chapter 7 has an individual clearance $CL_i=CL\exp(\eta_i)$. Write $b_i=\log CL_i$ and $\mu=\log CL$. Conditional on $b_i$, the concentration model needs no separate value of $\mu$. We can therefore hold the distribution of $b_i$ fixed while changing the population mean. This separation is the purpose of a *mu reference* in this calculation.
+
+At the package values, approximate the distribution of $\eta_i$ conditional on the concentrations by a Gaussian with mean $m_i$ equal to the conditional mode and variance $C_i=1/H_i$, where $H_i$ is the observed conditional curvature. For P01, $m_i=0.03005$ and $H_i=661.22$. The approximate mean of $b_i$ is $\log 4+0.03005$ and the variance is 0.00151. The distribution on the log scale is the convenient one for this update. Exponentiating the mean would give a median on the clearance scale.
+
+If the conditional distributions are held fixed, the contribution of the population distribution of $b_i$ to the expected negative log joint density, apart from a constant, is
+
+$$
+\frac{N}{2}\log q+
+\frac{1}{2q}\sum_i \{C_i+(\mu_{\mathrm{old}}+m_i-\mu)^2\},
+$$
+
+where $q$ is the proposed variance. Differentiation gives $\mu_{\mathrm{new}}=\mu_{\mathrm{old}}+\bar m$ and
+
+$$
+q_{\mathrm{new}}=\frac1N\sum_i C_i+\frac1N\sum_i(m_i-\bar m)^2.
+$$
+
+The divisor is $N$ because we are maximizing an expected log density. With 30 participants $\bar m=0.161379$, so the first update gives $4\exp(0.161379)=4.70052$ L/h. The two contributions to the variance are 0.001551 and 0.045437. Treating the 30 modes as observations would omit about 3.3% of the updated variance. In a sparse study the omitted fraction can be much larger.
+
+~~~sh
+cd examples/oral
+mantra evaluate-population model.json events.json --output initial.json
+mantra fit model.json events.json --optimizer iterative-two-stage \
+  --population-objective iterative-two-stage-gaussian \
+  --threads 1 --output recovery.json
+~~~
+
+For this one-dimensional example, exponentiating the negative of `hessian_log_determinant` in each subject record gives $C_i$. The [calculation](https://github.com/mantra-opnca/mantra-book/blob/main/examples/estimation/check.py) reconstructs the update and compares it with the first entry of `population_moves`. With several effects an inverse determinant cannot supply a covariance. MANTRA works with the factor of the conditional Hessian in coordinates where the prior covariance is the identity. A failed factorization prevents that subject update. Under the default policy the iteration is refused.
+
+### Three numbers at the end of an iteration
+
+The first entry in `payload.result.iterations` gives a starting `laplace_objective` of 2862.576. The update of the remaining parameters ended at `surrogate_after` of −105.115. On recomputing the conditional modes and the integration correction at the candidate parameters, `candidate_laplace_objective` was −99.161. Compare this last value with 2862.576 to assess movement on `LaplaceContinuous`. Subtracting the surrogate from either value is uninformative because the expectation used for the update held the individual distributions fixed.
+
+After seven iterations the maximum scaled change was 0.0000387, below the specified 0.0001. The stage stopped at `fixed_point` with typical clearance 5.05325 L/h and a `LaplaceContinuous` evaluation of −197.329306. The direct marginal fit gave 5.05418 L/h and −197.329445. Even in a case with this much agreement the two stopping tests concern different derivatives. A fixed point of the approximate update is sufficient to complete the recovery stage. A marginal estimate requires the convergence assessment of the marginal fit.
+
+[Chapter 17](https://mantra-opnca.github.io/mantra-book/monte-carlo.html#sec-monte-carlo-5) changes the calculation of the conditional moments by using weighted draws. The first clearance update there is close enough to compare digit by digit.
+
 ## Estimate transfer and the final stage of a fitting pipeline {#sec-staged-estimation-5}
 
 The [pipeline request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/estimation/pipeline.json) names two stages. The first uses `FirstOrderGaussianContinuous` and the second uses `LaplaceContinuous` with `rtr`. The `from` field in the second stage identifies the first stage as the source of parameter estimates.
