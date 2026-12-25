@@ -47,6 +47,10 @@ subprocess.run([sys.executable,'examples/investigations/evidence.py',
                 *(['--source',str(source)] if source.is_dir() else [])],check=True)
 subprocess.run([sys.executable,'examples/aggregate/check.py','--arithmetic',
                 *(['--source',str(source)] if source.is_dir() else [])],check=True)
+for comparison in ('check_oral','check_alternatives','visits'):
+    subprocess.run([sys.executable,f'examples/comparisons/{comparison}.py','--arithmetic'],check=True)
+subprocess.run([sys.executable,'examples/comparisons/evidence.py',
+                *(['--source',str(source)] if source.is_dir() else [])],check=True)
 if binary:
     from catalog import check_binary
     check_binary(binary,source if source.is_dir() else None)

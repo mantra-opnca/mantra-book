@@ -35,6 +35,26 @@ At the peak, the oral concentration simplifies to $(D/V)\exp(-kt_{\max})$ for th
 
 The ratio of the two concentrations at a common time is yet another quantity. At 1 hour the test formulation is still relatively early in absorption. At a sufficiently late time both curves are dominated by elimination. Agreement or disagreement of the observed concentrations at a single sampling time cannot establish agreement of the peaks.
 
+### Checking the pairing with total exposure
+
+The simplicity of the area calculation makes it a useful check on a considerably more complicated simulation. Suppose the model on the log scale contains a treatment coefficient $\beta_F$ and an occasion effect $u$ on bioavailability. For the same virtual participant, give the same amount under test and reference and hold the period and sequence effects at the reference levels. The log ratio of total areas is then
+
+$$
+\log(A_T/A_R)=\beta_F+u_T-u_R.
+$$
+
+Clearance cancels, even though different virtual participants have different clearances. With a shared occasion effect the ratio must be $\exp(\beta_F)$ in **every pair** at a given draw of the population parameters. A scatter of ratios in this experiment would give us reason to examine the simulation before spending any time on the confidence limits.
+
+The MANTRA crossover study compares this prediction with the calculated ratios. With shared occasion effects, the geometric mean ratio agreed with the exponential of the coefficient to within $2.3\times10^{-11}$. Drawing the effects independently gave discrepancies as large as 0.0508. With independent, identically distributed normal occasion effects of SD $\omega$, the variance of the mean log ratio over $N$ independent pairs is $2\omega^2/N$ conditional on the population parameters. For $\omega=0.1$ and 50 pairs the standard deviation is 0.02. Repeating the calculation with four times as many pairs halves that standard deviation. The shared calculation has no such contribution for total area.
+
+The appropriate pairing depends on the contrast. Sharing the effects isolates the change in formulation under identical occasion conditions. Independent effects describe administrations on separate occasions under the specified model. In `mantra mie-be` a population calculation with occasion effects requires the choice in `iov_pairing`. The third option, `zero`, omits the occasion effects. For total area in this model, sharing and setting to zero give the same ratio even though the individual areas can differ. Agreement of ratios alone cannot establish which option was used.
+
+### Reconstructing one draw
+
+Set `report_subject_metrics` in the analysis request and examine one population draw. Check the count of complete test and reference pairs and the failure counts. For a complete draw, compute the difference of the two log peaks in each pair, average those differences and exponentiate. For draw zero in the validation comparison this gives 0.837245. The ratio of arithmetic means is 0.838089. A report rounded to two decimal places would give 0.84 either way.
+
+A third calculation is sometimes tempting when the simulated profiles are already available for plotting. Average the concentrations at each time and read the peak of each mean curve. A participant with rapid absorption may have passed the peak before another reaches it. In an independent calculation with 200 virtual participants and independent occasion effects on bioavailability, the ratio of peaks of the mean curves was 0.85699. The geometric mean of individual peak ratios was 0.85602. Even a perfectly smooth plot of the mean profiles cannot establish the latter quantity. Saving the paired metrics makes the comparison possible without another fit or a search for the peaks on a plotting grid.
+
 ## Design alternatives {#sec-bioequivalence-3}
 
 The simulated study had 24 participants and ten samples per period. The `LaplaceContinuous` fit converged. The estimated formulation coefficient on log bioavailability was $-0.1478$, corresponding to a ratio of 0.863. Two qualified uncertainty calculations from the same fit provided 1,000 draws each.

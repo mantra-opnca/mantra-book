@@ -111,6 +111,33 @@ For a valid nonnegative integrand a zero contribution has a precise meaning. It 
 
 Let $\hat L$ be an unbiased likelihood estimate with variance $v$ and mean $L>0$. A second-order expansion of $\log\hat L$ around $L$ gives an approximate bias of $-v/(2L^2)$. This explains how a small bias can accumulate over participants when log likelihood contributions are summed. For highly variable weights the Taylor expansion itself can be unreliable.
 
+### Choosing the number of draws for an evaluation
+
+In comparing two parameter vectors we usually have some idea of the difference in negative log likelihood that could affect the interpretation. A simulation error of 0.1 may be of little consequence in choosing between two starting points. It is appreciable if the expected difference is 0.02. We can use a pilot evaluation to choose a budget before interpreting that difference.
+
+For the starting parameters of the oral model, the [three requests](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) vary only the number of draws in `is.json`. Each uses a Student proposal with four degrees of freedom and zero population updates. From the book root run
+
+~~~sh
+python3 examples/comparisons/alternatives.py work/integration
+mantra fit examples/oral/model.json examples/oral/events.json \
+  --optimizer importance-sampling \
+  --population-objective importance-sampling-continuous \
+  --importance-request work/integration/is4096.json \
+  --output evaluation.json
+~~~
+
+| Draws per participant | Estimated negative log likelihood | Monte Carlo SE |
+|--:|--:|--:|
+| 256 | 2,862.622 | 0.0848 |
+| 1,024 | 2,862.573 | 0.0419 |
+| 4,096 | 2,862.569 | 0.0209 |
+
+All three `ImportanceSamplingContinuous` evaluations were qualified. Each included 30 participants, with no failed or zero-weight draws. The shared seed makes these a budget comparison. They are unsuitable as three independent replicates for estimating the error.
+
+Under the approximation that variance is inversely proportional to the number of draws, an SE of 0.01 would require about $256(0.0848/0.01)^2=18{,}409$ draws per participant. For the difference of two independent evaluations with the same precision, the variance doubles. Achieving 0.01 for the difference would therefore require about twice that budget **at each point**.
+
+The individual standard errors in `payload.result.subjects` help decide whether such an increase is sensible. A sum dominated by one participant suggests examining the proposal and effective sample size for that participant. The square-root calculation extrapolates the performance of the pilot. It cannot account for an important region missed by every pilot draw.
+
 ## Ascent criterion for importance-sampling EM {#sec-monte-carlo-5}
 
 In importance-sampling EM, weighted draws also supply conditional moments for the population update. An apparent improvement in the EM surrogate can result from sampling error. Evaluating the proposed and original parameters on the same draws reduces the variability of the difference.

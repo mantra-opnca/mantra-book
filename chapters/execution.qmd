@@ -24,6 +24,38 @@ mantra job status "trial/jobs/$job"
 
 A status query can succeed for a failed job. Read the state in the response when preparing a run table.
 
+### A run table for unattended analyses
+
+Consider an automated table of clearance estimates for every completed job in the exercise. The row for the single iteration would look quite plausible. The estimate is 4.001 L/h, close to the starting value of 4 L/h. The estimates document is readable, the process returned zero and the attempt has a run identifier. The `LaplaceContinuous` negative log likelihood at that point is 2528.17, compared with $-197.33$ at the selected estimate. A rule that checked only the availability of a number would admit a very poor result.
+
+An alternative is to begin with the attempts and retain one line per attempt, including the reason when a result cannot be used. From the exercise directory retrieve the table from the imported copy so that additional jobs submitted to `trial` do not enter this calculation.
+
+~~~sh
+mantra project runs --project reopened > attempts.json
+~~~
+
+~~~python
+import json
+from collections import Counter
+
+with open("attempts.json") as f:
+    rows = json.load(f)["rows"]
+counts = Counter()
+for row in rows:
+    result = row.get("result") or {}
+    state = (row["execution_state"], row.get("scientific_status"),
+             result.get("converged"))
+    counts[state] += 1
+    print(row["attempt_id"], row["view_names"], state)
+print(counts)
+~~~
+
+Four of the six attempts completed with scientific status `success` and convergence. One completed with status `partial` and failed the convergence test. One job failed before a fit result was available. Leaving the last entry as missing for the failed job makes it possible to distinguish a rejected request from an optimizer that stopped short. Increasing the iteration limit would have no bearing on the rejected request.
+
+Even the four converged results require some care. Restricting attention to the corrected view leaves three. Two are executions of the same calculation. To see which two, group the rows by `fingerprint`. The fit from the prespecified start and the four-thread repeat have different attempt and analysis identifiers but the same fingerprint. There are five distinct fingerprints in all.
+
+In forming this identifier MANTRA includes the effective events, model, requests, resolved arguments, engine and schema versions, and numerical mode. Thread count and presentation options are omitted. This gives a useful division of labor. We can locate two attempts that ought to agree by looking at the fingerprints, then compare the actual estimates to test agreement. For the report, the decision in Chapter 28 still determines which execution supplied the numbers. Selecting one arbitrary row per fingerprint could substitute the timing run for the one the analyst examined.
+
 ## Agent proposals and review {#sec-execution-2}
 
 On a short fit it is reasonable to look at the iteration record before proposing a change in the stopping criteria. An agent configured for the terminal workspace can propose `details` for the selected fit. The proposal includes an argument and a rationale. At this point the user can inspect the selected attempt and decide whether the suggestion applies to the run in question.

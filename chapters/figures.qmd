@@ -70,6 +70,28 @@ To support a statement about the location of the predictive distribution, add th
 
 A reader interested in dose correction needs yet another display. A pair of observed profiles gives no visual evidence of the change. A table giving the recorded dose, typical clearance, number of scored observations and source view for each analysis shows both the change and the quantities that remained fixed.
 
+### Adding a predictive check to the report
+
+In `panels.json` the list of omitted plots includes `vpc`. The fit supplies predictions and residuals for the participants in the study. To draw an interval for the median concentration in repeated samples of 30 participants we also need repeated samples. This is a useful reason to examine the omitted plots even when every plot requested for rendering has been produced.
+
+The [report exercise](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons/restore.py) imports the archive from Chapter 28 into a separate directory called `predictive`. From the book directory, run the following command once on the original exercise.
+
+~~~sh
+python3 examples/comparisons/restore.py .build/lesson
+~~~
+
+The script obtains the attempt recorded in `selected` and retrieves the fitted estimates. A simulation step uses those estimates with the corrected view, 200 replicates and seed 87. We keep the fitted population parameters fixed so that the variation among studies reflects the repeated sampling of participants and concentrations under the fitted model. In particular, no study contributes a new estimate of the population clearance to this calculation.
+
+The script passes the two attempt identifiers to `mantra project starter-plotset` as `--fit` and `--simulation`. The document supplied with `--vpc-request` specifies six distinct times and the 10th, 50th and 90th percentiles used in Chapter 13. Compare `extended.json` with `panels.json`. The added plot refers to both sources. With `mantra project render-plotset` we can select just this plot by name, leaving the original panels and the archived report alone.
+
+![Visual predictive check exported by MANTRA for the corrected oral study. Concentration (DV) is in mg/L. Solid lines connect observed percentiles at the six visits. The bands give pointwise central 90% intervals for each percentile across 200 simulated studies.](assets/project-vpc.svg){#fig-project-vpc fig-alt="At 12 hours the observed tenth percentile lies near the lower edge of the band. The observed median and ninetieth percentile are close to the centers of the corresponding bands."}
+
+At 12 hours the observed 10th percentile was 0.145 mg/L. Across the simulated studies the median of the 200 estimates of that percentile was 0.210 mg/L, with a central 90% interval from 0.137 to 0.283 mg/L. The observation lies only 0.008 mg/L above the lower limit. The lower blue band describes the variability in estimating a low percentile from 30 participants. We would hardly expect 90% of the individual concentrations to fall in that band.
+
+In this example all 18 observed percentiles fall within the corresponding bands. Several percentiles involve the same participants, and all six visits follow the same dose. Counting the 18 comparisons as independent tests would overlook both sources of dependence. For a report concerned with low concentrations late in the interval, the numerical comparison at 12 hours is more informative than the number of points inside the bands.
+
+The exercise exports `vpc.svg` and verifies the export against the new figure record. A fresh execution has a different identifier in the footer. The check against the illustration in the book compares the graphical elements separately, so that a change in the plotted concentrations can be distinguished from a change in the record of the run.
+
 ## Verification and archival of the analysis {#sec-figures-4}
 
 The project records the source run, specification, resolved theme, rendering details and exported files for each figure. The example exports the PNG corresponding to the corrected fit as `panel.png`. To check that file against the imported project, substitute the complete figure identifier printed in `report.md` for `FIGURE`.

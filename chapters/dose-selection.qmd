@@ -120,6 +120,35 @@ A grid of 5 mg increments from 5 to 120 mg gives 24 choices. The common decision
 
 A small change in clearance can leave a grid choice fixed until the preferred amount jumps to a neighboring value. MANTRA refuses a differential covariance for enumeration. The frequencies, costs and regrets remain interpretable. No hard constraints were specified in this comparison. Where a constraint applies, establish feasibility before comparing the losses of the alternatives.
 
+### The cost of rounding a dose
+
+The tie between 75 and 80 mg is worth examining in some detail. Nine votes apiece tells us little about what a decision in favor of either amount would cost. We can recover that information even from the continuous optimum and the average regret given above.
+
+Put $x=\log D$ and $x_w=\log D_w$, expressing all amounts in mg. On expanding the squared difference about the mean $\bar x$ we obtain
+
+$$
+\frac{1}{20}\sum_w(x-x_w)^2 =
+\frac{1}{20}\sum_w(\bar x-x_w)^2+(x-\bar x)^2.
+$$
+
+The cross product vanishes because the deviations from the mean sum to zero. The first term, 0.001469, is the cost that remains even when the dose can be measured to arbitrary precision. The second term is the additional cost of dispensing a particular amount. Each entry in the middle column below requires just one calculation, $[\log(D/76.6589)]^2$.
+
+| Amount (mg) | Additional loss | Mean loss |
+|--:|--:|--:|
+| 70 | 0.008257 | 0.009726 |
+| 75 | 0.000479 | 0.001948 |
+| 80 | 0.001820 | 0.003289 |
+
+The 80 mg amount incurs nearly four times the **additional** loss of 75 mg. Reporting a fourfold difference in total loss would considerably overstate the case. The total includes the variability in log target amounts common to both choices.
+
+We can also determine how much the analysis would have to change before we preferred a different tablet count. Equal loss for 75 and 80 mg requires a midpoint on the log scale, or $\sqrt{75\times80}=77.46$ mg. The corresponding lower boundary is 72.46 mg. The common optimum of 76.66 mg lies less than 1 mg from the upper boundary. A small change in the exposure target could therefore change the selected amount while making very little difference to the value of the criterion.
+
+### Checking the decision across parameter draws
+
+With `mantra design`, specify the available amounts for enumeration and set `robustness.reoptimize_per_world` in the request. The same search is applied to each realization of the population parameters. In `reoptimization.worlds` compare the cost of 75 mg with the cost at the best **available** amount in that realization. The difference should be zero in each realization in which 75 mg was selected. A patient needing 76 mg in the continuous calculation could still have zero regret on this grid.
+
+The distinction affects the interpretation of a sensitivity analysis. If the concern is the expense of supplying a finer range of strengths, the continuous comparison above is useful. If the concern is choosing the wrong strength from the available stock, the calculation on the grid is appropriate. MANTRA also reports violations of hard constraints under reoptimization. A small increase in average loss would be little consolation if one of the alternatives regularly violated a prespecified exposure limit.
+
 ## Evaluation with fresh draws {#sec-dose-selection-5}
 
 In the MANTRA fresh-draw validation study, 12 simulated participants each received two equal amounts 12 hours apart. Clearance and volume varied between participants. For a first-day target of 40 mg h/L, integration over both random effects gave $E(\log A)=-0.019471$ in the stated units and an optimum of 40.786 mg per dose.

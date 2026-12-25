@@ -154,6 +154,25 @@ Using the typical clearance gives an 8-hour concentration of 0.93 mg/L, whereas 
 
 Given the effort involved in collecting and assaying a sample, moving the prediction by 0.022 mg/L may seem a relatively modest return. P01 did, however, have samples at both 4 and 12 hours. Predicting the 8-hour concentration for a participant from whom no other samples had been obtained would be a considerably different exercise.
 
+### Reporting exposure for a participant and for a population
+
+Suppose a colleague asks for the area under the concentration-time curve (AUC) after 100 mg. In this model the total area, including the part after the last sample, is the absorbed amount divided by clearance. Even if we agree on the dose and extent of absorption, three different answers can be obtained from `fit.json`.
+
+For a participant with typical clearance the area is $100/5.054=19.79$ mg h/L. Substituting the estimated clearance of 4.426 L/h for P01 gives 22.59 mg h/L. To estimate the total exposure across a large group of new participants we would like the arithmetic mean of the individual areas multiplied by the number of participants.
+
+Consider two people with log clearance deviations of $+0.2$ and $-0.2$. The first has 82% of the typical area and the second has 122%. The gain for one exceeds the loss for the other. Averaging over the entire normal distribution of deviations with variance $\omega^2$ gives
+
+$$
+E(\mathrm{AUC})=\frac{100}{CL}E[\exp(-\eta)]
+=\frac{100}{CL}\exp(\omega^2/2).
+$$
+
+With the fitted variance of 0.04164, the resulting mean area is 20.20 mg h/L. The value 19.79 is the median. The distinction is small in this study. With an SD of 0.7 for log clearance the mean would exceed the median by about 28%.
+
+The [oral study calculations](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) use the clearance and variance from `model` in the fit result. The conditional deviation for P01 comes from the entry for that participant in `population_evaluation.subjects`. The variance is enough for the population calculation. We have no need to estimate the clearance of each prospective participant.
+
+For this example we can integrate the concentration curve without choosing a sampling schedule. Chapter 6 uses `mantra metrics` to calculate area over a specified interval. An area through 12 hours and a total area answer different questions even for a participant whose clearance is known exactly.
+
 ## Predicting a concentration before collection {#sec-prospective}
 
 Consider a slightly different use of the same study. Suppose the results for P01 through P24 are available and the last six participants have just attended the 4-hour visit. We would like to predict the concentration at 8 hours in each of these six people. The estimate obtained by removing one measurement from the full dataset is unsuitable for this purpose. Among other things it uses a measurement taken four hours after the proposed prediction time.

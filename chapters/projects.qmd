@@ -27,6 +27,36 @@ An analysis identifies a command and the exact inputs. An attempt records one ex
 
 A separate operation, `project transfer`, initializes a revision from a fit. Shared parameters can receive estimated values, with an explicit mapping when identifiers differ. For example, a peripheral compartment added to the model requires starts for the additional parameters. The transfer record identifies the values supplied by the fit and those left at the declared starts. Starting from an estimate imposes no prior on the new fit.
 
+### Separating a correction from a change in the model
+
+An analyst reviewing the original fit might have had good reason to investigate a more complicated model for variability. The fitted residual SD was 0.323 mg/L. In the corrected analysis it was 0.057 mg/L. Omitting the original result from the project would leave a fairly mysterious request to investigate the residual model.
+
+Before making that change, reproduce the two columns below. Read `original.json` and `fit.json` in the exercise directory. Each gives an attempt identifier. The following commands retrieve the estimates from the imported project, so no access to the original working directories is needed.
+
+~~~sh
+for run in original fit
+do
+  id=$(python3 -c 'import json,sys
+print(json.load(open(sys.argv[1]))["attempt_id"])' "$run.json")
+  mantra project artifact --project reopened "$id" \
+    --kind fit_estimates > "$run-estimates.json"
+done
+~~~
+
+| Quantity | Received | Corrected |
+|:--|--:|--:|
+| Dose recorded for P01 (mg) | 1,000 | 100 |
+| Concentrations | 180 | 180 |
+| Typical clearance (L/h) | 5.992 | 5.054 |
+| Between-participant variance in log clearance | 0.51727 | 0.04164 |
+| Additive residual SD (mg/L) | 0.32314 | 0.05693 |
+
+The first two rows describe the inputs. In each estimates document, find `CL` and `SD` by identifier in `model.parameters`. The remaining estimate is the single diagonal entry in the covariance block for `etaCL` under `model.random_effects`. Taking the square root gives a between-participant SD of 0.719 on the received data and 0.204 on the corrected data.
+
+The change in typical clearance looks modest beside the change in the variance. The model permits a participant with high clearance and attributes some of the discrepancy to that source. Altering clearance alone cannot undo a tenfold error in the amount at every sampling time. The residual variance also increases. Adding flexibility to the error model on the strength of the first fit could have made a transcription problem considerably harder to recognize.
+
+In `mantra project stale`, the replacement analysis is found by computing the fingerprint expected after substituting the corrected view. Keeping the revision and the estimation request fixed gives this comparison a useful interpretation. Changing the starting clearance at the same time would leave some doubt as to which change mattered. The separate fit from the alternate start addresses precisely that concern.
+
 ## Recording comparisons and decisions {#sec-projects-3}
 
 The command `mantra project runs --project trial` lists the attempts. A comparison between the corrected and erroneous data gives the ranking verdict `incompatible`. Matching sample counts do not establish that the same data entered the likelihood.

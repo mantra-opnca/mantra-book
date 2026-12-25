@@ -87,6 +87,41 @@ The selected times are given to a fraction of a minute. The precision is useful 
 
 Moving only the first visit of the original schedule from 2 hours to 1 hour recovers most of the gain. Moving it as far as half an hour loses some of that gain. A sample taken immediately at dosing would have zero sensitivity to all three parameters for this oral model. Earlier is useful only while the absorption process has had sufficient time to affect the measured concentration.
 
+### The cost of missing a visit
+
+Suppose we elect to collect the samples at 1, 4 and 12 hours. The research unit can accommodate only 24 of the 30 participants at the last collection. We could arrange transportation for six participants or spend the same money to ensure complete attendance at one of the other visits. There is a peculiarity of the D criterion in this example that makes the choice rather interesting.
+
+Let $n_1,n_2,n_3$ be the numbers of observations at the three times. Under the conditional calculation above, the information in the three log parameters is
+
+$$
+G=J^\mathsf{T}\operatorname{diag}(n_1,n_2,n_3)J/\sigma^2.
+$$
+
+Since $J$ is square, the determinant is proportional to $n_1n_2n_3$. Losing six observations at any one visit multiplies the determinant by $24/30$. The relative D-efficiency is $0.8^{1/3}=0.928$ in all three cases. We can distinguish the visits by examining the diagonal of $G^{-1}$.
+
+| Samples omitted | Log clearance | Log volume | Log absorption rate |
+|:--|--:|--:|--:|
+| None | 0.01198 | 0.01208 | 0.02307 |
+| Six at 1 h | 0.01199 | 0.01208 | 0.02403 |
+| Six at 4 h | 0.01199 | 0.01299 | 0.02436 |
+| Six at 12 h | 0.01336 | 0.01263 | 0.02364 |
+
+: Local standard errors from the expected information conditional on zero individual effect. Each calculation estimates all three parameters.
+
+For clearance the last visit merits considerable attention. Losing six of those samples increases the approximate standard error by 11.5%. For the absorption rate the largest increase occurs on losing six samples at **4 hours**. The concentration near 1 hour is sensitive to absorption, but the 4-hour measurement helps separate absorption from distribution. The variance calculation allows the estimates of all three parameters to change together.
+
+The [visit comparison](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) prepares four proposed event schedules, computes the sensitivities from the oral equation and checks every matrix entry against `mantra geometry`. From the book directory, the following commands reproduce the calculation and retrieve the last matrix independently.
+
+~~~sh
+python3 examples/comparisons/visits.py work/visits
+mantra geometry examples/oral/model.json work/visits/omit-12.json \
+  --request examples/investigations/path.json --output work/visits/late.json
+~~~
+
+The matrix is in `information.values`. The same information calculation can be applied to the schedule the clinic can accommodate after `mantra design-sampling` has supplied a set of candidate times. There is no need to optimize again to evaluate a particular compromise.
+
+Here we have reduced the *planned* numbers of observations. If the six missing late samples belong to participants who left because of an adverse reaction, a smaller count can be the least of our concerns. The relation between exposure and withdrawal then matters for estimation as well as for planning (Chapter 21).
+
 ## Robust and Bayesian designs {#sec-experimental-design-4}
 
 The optimal time for an early sample depends on how rapidly the drug is absorbed. One can specify several plausible parameter sets and evaluate each candidate schedule under all of them. The same schedule must be used across the parameter sets if the visits are to be fixed before the study.

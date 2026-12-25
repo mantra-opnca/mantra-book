@@ -88,3 +88,27 @@ Before accepting the correction, compare records by participant, source row and 
 In this example there should be exactly one numerical change to a dose, from 1,000 to 100 mg. The five observed values, the exclusion reason and the converted limit should agree. Two conversions with twelve output records apiece can still differ in any of these details. The checks in [the binding exercise](https://github.com/mantra-opnca/mantra-book/blob/main/examples/records/check.py) also include an ambiguous input so that a successful conversion of every file would itself be a failed test.
 
 Chapter 28 applies the same tenfold error to the complete study. Only one person has the incorrect dose there. The invariance under rescaling every dose is lost, and parameter estimates for the entire population can change.
+
+### An error that passes the data checks
+
+We can separate the consequences of two transcription errors by fitting the [complete oral study](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) three times. Keep the 180 measured concentrations unchanged. In the second file double every recorded dose. In the third start again from the correct file and change the dose for P01 alone to 1,000 mg. Each file contains one positive oral dose per participant. The event times, units and observation states are valid in all three.
+
+| Recorded doses | Typical clearance (L/h) | Volume (L) | Residual SD (mg/L) |
+|:--|--:|--:|--:|
+| 100 mg throughout | 5.054 | 25.01 | 0.0569 |
+| 200 mg throughout | 10.108 | 50.02 | 0.0569 |
+| 1,000 mg for P01 only | 5.992 | 23.20 | 0.3231 |
+
+All three `LaplaceContinuous` fits converged with 30 of 30 participants evaluated. The first two gave the same negative log likelihood to six decimal places. The dose divided by volume and the clearance divided by volume agreed in the two fits. These ratios determine the scale and rate of decline of the predicted concentrations at a given absorption rate. No inspection of the residuals can reveal the common error.
+
+In the last analysis the conditional clearance estimate for P01 was about 230 L/h. The fitted variance of log clearance increased from 0.0416 to 0.5173. A single dose error therefore affected the distribution used to predict clearance for a participant with no measurements. The uncertainty calculation at the fitted point was qualified. The numerical checks on that calculation have no access to the dispensing record.
+
+Run the following from the book root with a new output directory.
+
+~~~sh
+python3 examples/comparisons/oral.py work/doses
+mantra validate-data work/doses/dose.json
+mantra validate-data work/doses/twice.json
+~~~
+
+Compare the dose records with `full.json` and the corresponding results in `dose-fit.json`, `twice-fit.json` and `full-fit.json`. The script also writes other comparisons used in later chapters. The binding report from `mantra bind-data` gives us a way to trace the discrepancy back to a particular row. For a common error, reconciliation of the recorded units and amounts with an independent source may be the only evidence that anything is wrong.

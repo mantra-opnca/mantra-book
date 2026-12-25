@@ -43,6 +43,24 @@ A pair of parameter changes that cancels at one time therefore need not cancel a
 
 The figure repeats the differentiation after fitting the training sample. The time of maximum absolute sensitivity to absorption occurs appreciably earlier than the time of maximum concentration. A design concentrated near the peak can estimate peak height well and still give little evidence about the speed of the initial rise.
 
+### Fitting studies with the same number of samples
+
+Suppose the cost of a visit limits the study to 90 concentrations in 30 participants. The [oral study comparison](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) retains three measurements per person from the original study. One schedule covers the rising portion of the curve and the peak. A second covers the decline. A third includes a sample from each region. All measurements common to two schedules are exactly the same.
+
+| Times (h) | $CL$ (L/h) | $k_a$ (per h) | SE of $\log CL$ | SE of $\log k_a$ |
+|:--|--:|--:|--:|--:|
+| 0.5, 1, 2 | 4.46 | 1.53 | 0.133 | 0.060 |
+| 4, 8, 12 | 5.34 | 0.97 | 0.046 | 0.156 |
+| 0.5, 2, 8 | 5.06 | 1.44 | 0.038 | 0.013 |
+
+Each `LaplaceContinuous` fit converged with no failed participants. The local standard errors use the observed Hessian of that objective after accounting for the conditional modes, with all five coordinates free. The first three coordinates are log clearance, log volume and log absorption rate. Residual SD and the random effect SD also use logarithmic coordinates.
+
+For very small $t$, the oral concentration is approximately $D k_a t/V$. A 1% increase in volume and a 1% increase in absorption rate have nearly opposite effects on the early concentration. In the fit ending at 2 hours the estimated correlation of the two log parameter estimates was 0.993. A precise estimate of the ratio can coexist with considerable uncertainty about the numerator and denominator.
+
+In `early-fit.json` the names in `uncertainty.coordinate_matrix_summary.parameters` give the order of the rows of the covariance matrix. Divide the entry for log volume and log absorption rate by the geometric mean of the two diagonal entries. Repeating this calculation in `spread-fit.json` gives 0.829. This is a correlation of **estimates**. The individual model contains no random effect on either of those two parameters.
+
+The comparison uses one realization of the measurement errors. Deciding when to collect samples in a new study requires an expectation over possible observations or a repeated simulation, as in Chapter 24.
+
 ## Expected and observed information under declared charts and random-effect treatments {#sec-identifiability-3}
 
 Write $s_j$ for the column of three sensitivities at time $t_j$. With independent additive normal errors of known SD $\sigma$, the expected information for the three log parameters conditional on a zero random effect is

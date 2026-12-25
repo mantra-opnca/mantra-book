@@ -116,6 +116,37 @@ In the [P25 calculation](https://github.com/mantra-opnca/mantra-book/blob/main/e
 
 Averaging the concentration gives 1.1283 mg/L. Averaging the squared difference from 1.1283 and adding the residual variance gives a predictive SD of 0.0759 mg/L. The probability density for an actual result requires averaging a normal density at each clearance, which in general gives a different answer from using a single normal density with these two moments.
 
+### The effect of quadrature on an estimate
+
+A comparison at a single parameter vector can be misleading. Suppose two approximations to a negative log likelihood differ by 0.2 at every point. A table of objective values would show a reproducible discrepancy. The minimizers, the curvatures and every likelihood ratio calculated within an approximation would agree exactly. A smaller discrepancy with a steep slope near the minimum can matter considerably more.
+
+Let $F$ denote the first objective and $F+d$ the second. For a small displacement $h$ from a stationary point $\hat x$ of $F$, the stationarity equation for the second objective gives, to first order in the perturbation,
+
+$$
+0\simeq \nabla^2 F(\hat x)h+\nabla d(\hat x).
+$$
+
+Even a small gradient of the discrepancy can move the estimate along a direction in which $F$ has little curvature. We can examine the effect without differentiating the numerical error.
+
+Fit the oral study under both objectives. Then evaluate **each fitted point under each objective**. The [comparison script](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) puts the two fitted models in separate packages and uses `mantra evaluate-population` on the original events. From the book root, one of the four evaluations can be repeated as follows.
+
+~~~sh
+python3 examples/comparisons/oral.py work/grid
+mantra evaluate-population work/grid/full-estimate.json \
+  work/grid/full.json --agq-nodes 7
+~~~
+
+The second objective is `AdaptiveGaussHermiteContinuous` with seven nodes in the one random effect, centered at the conditional mode and scaled by the inverse square root of the observed conditional Hessian. Both fits converged and all four evaluations included all 30 participants.
+
+| Point estimated by | `LaplaceContinuous` | Seven-node rule |
+|:--|--:|--:|
+| `LaplaceContinuous` | −197.32944480 | −197.33344165 |
+| Seven-node rule | −197.32944469 | −197.33344175 |
+
+Across a row the difference in negative log likelihood is about 0.004. Within a column the loss on using the other estimate is about $10^{-7}$. Typical clearance rounded to 5.054 L/h under both objectives. The extra digits in the table distinguish these two comparisons. They would be difficult to justify in reporting a clearance estimate.
+
+The `marginal_approximation` entry in the quadrature evaluation records the rule used to position the grid. Repeating this comparison for a model with two highly correlated effects requires specifying the orientation as well as the number of nodes. Agreement here tells us about the location of the fitted point in this study. It provides no error bound for the tails of a likelihood profile.
+
 ## Expected conditional curvature {#sec-marginal-likelihood-5}
 
 For independent normal measurements with constant variance $\sigma^2$, write $f_j$ for the prediction at sample $j$ and use primes for derivatives with respect to a scalar random effect. The contribution of that measurement to the observed conditional curvature is

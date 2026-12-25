@@ -103,8 +103,31 @@ For illustration, let the two risks have SDs across histories of 0.10 and 0.12 w
 
 When estimating that second uncertainty, draw whole participants with replacement within the specified baseline strata. Under `pop_pk: refit` each bootstrap sample requires another population fit, imputation of interval exposures, nuisance fits and integration of risks. The percentile limits use successful repetitions. Reporting the number attempted and the failure stage alongside those limits distinguishes an unstable pharmacokinetic fit from a problem fitting the transition or the hazard.
 
+### Holding the imputed exposures fixed
+
+Consider a participant selected twice in a bootstrap sample. The concentration measurements are identical on both occasions. Even so, the estimated exposure for this participant need not agree with the estimate in the original study. Resampling the other participants changes the population parameter estimates and hence the extent of shrinkage toward the population prediction. When the concentrations are sparse this can be an appreciable source of uncertainty. Refitting the pharmacokinetic model is also one of the more expensive steps in the calculation.
+
+In the sparse pharmacokinetic example in the MANTRA causal exposure-response study, each of 250 simulated trials had 200 participants. We can compare two analyses using 200 bootstrap samples per trial. Both analyses completed in all 250 trials. The mean width of the nominal 95% interval for the difference in risks at exposures 2 and 1 was 20.6 percentage points with either approach. Coverage of the risk difference for the participants in the trial was 93% with refitting and 94% with fixed imputation.
+
+It would be difficult to recommend an approach on the strength of that one percentage point. At 94% coverage, the binomial standard error over 250 trials is about 1.5 percentage points for a single proportion. A comparison of the two methods on the same trials would require the number and direction of discordant results. The distinction between *similar* and *adequate* coverage is especially important here. Neither method met the original coverage requirement across all the simulated settings. Both met a criterion widened by two percentage points at each end. Report which criterion was applied when using these results to justify a choice.
+
 ### Interpreting a sensitivity analysis
 
 If a weekly grid and a daily grid lead to materially different risk differences, compare the exposure definitions first. A weekly average of 1 permits a high concentration for part of the week followed by a prolonged interruption. A daily average of 1 in every interval does not permit the same history. The two interventions can therefore differ even in the absence of numerical error.
 
 Compare support at each interval and the number remaining under observation. Examine the Monte Carlo standard error of each contrast and the number of unsuccessful bootstrap samples. A more precise simulation of the weekly intervention cannot resolve a discrepancy in the interventions themselves. In reporting the result, include the horizon, the interval length, the population being averaged over and the order of subtraction.
+
+For a numerical example, consider the simulated study in which a low biomarker value interrupts dosing. With one interval per dosing opportunity, the estimated risks averaged 47.76% and 63.91% at exposures 1 and 2 across 250 trials, with no failed analyses. The difference of 16.15 percentage points was close to the mean of 16.43 points under the simulated interventions.
+
+Combining two dosing intervals and retaining the biomarker at the beginning of each longer interval gave the following changes. The last column is obtained by subtracting the first shift from the second.
+
+| Mechanism | Shift at 1 | Shift at 2 | Shift in risk difference |
+|:--|--:|--:|--:|
+| Biomarker affects dosing | $+1.53$ | $-14.35$ | $-15.88$ |
+| Biomarker affects clearance | $+2.85$ | $-19.85$ | $-22.70$ |
+
+: Mean change in percentage points on the two-unit grid relative to the unit grid.
+
+In the dosing example the estimated difference on the coarser grid was therefore about **0.27 percentage points**. The biomarker read halfway through a long interval could account for an interruption in the second half. The coarser analysis loses that ordering. The transition and hazard models specified over two units also depart from the laws used to generate the data. The numerical comparison measures the combined consequences.
+
+In the `mantra causal-er` request put the intended analysis first in `grids` and give the second set of boundaries the same final time. The report supplies changes from the first grid in `grid_sensitivity`. Multiply `acerc_shift` by 100 for percentage points and check the subtraction against `contrast_shift` for the same ordered pair of exposures. Examining only the contrast could obscure equally large shifts in both risks.

@@ -77,6 +77,26 @@ For clearance the estimate from one step, $u/I_e$, was 0.659. The request specif
 
 For a larger set of candidates it may be impractical to refit every combination. In `mantra search-covariates`, COSSAC uses samples from the conditional distributions of individual parameters to prioritize covariate relationships for testing. MANTRA implements the covariate step of SAMBA by fitting regression models to sampled individual parameters. See [Ayral and colleagues (2021)](https://doi.org/10.1002/psp4.12612) and [Prague and Lavielle (2022), equation 5](https://doi.org/10.1002/psp4.12742). In either case the candidate set determines which relationships can be selected. Two highly correlated measures of body size can give similar fits and rather different selections from sample to sample.
 
+### Repeating the screen at a different reference weight
+
+If changing the reference weight changes the conclusion of a screen, we ought to be able to explain why. Consider the null model in which $\beta=0$. The derivative of log clearance with respect to the candidate coefficient is $\log(W/70)$. Replacing 70 by 50 adds the constant $\log(70/50)$ to the derivative for every participant. Precisely the same constant shift in log clearance can be obtained by changing the intercept.
+
+At the null maximum the intercept score is zero to the accuracy of the optimization. Adding a multiple of that score to the candidate score has little effect. The *unadjusted* curvature can change substantially, however. Projecting away the directions available to the nuisance parameters removes the added intercept direction. This is a useful numerical test of the adjustment introduced above.
+
+For this test we set aside the last six participants for Chapter 15. The null `LaplaceContinuous` fit and both screens use only P01 through P24. The [comparison script](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) creates two copies of the candidate request. The following commands reproduce one of the screens from the book root.
+
+~~~sh
+python3 examples/comparisons/alternatives.py work/screen
+cd work/screen
+mantra screen-covariates ../../examples/oral/model.json train.json \
+  --fit-result null-fit.json --request reference50.json \
+  --output repeat.json
+~~~
+
+Compare `screen50.json` with `screen70.json`. For clearance the efficient score was 9.6282 in both analyses. The unadjusted $p$-value was 0.01228 and the Holm-adjusted value was 0.02456 in each. The two confirmatory refits of the clearance candidate gave the same exponent, 0.42747. The term `confirm` in the report identifies an actual refit. The observations are still the ones used to choose the candidate.
+
+At 70 kg the fitted typical clearance was 5.282 L/h. At 50 kg the same relationship gives $5.282(50/70)^{0.42747}=4.574$ L/h. A request with the intercept fixed at a numerical value at both reference weights would break this argument. So would an informative prior placed on the new intercept without transforming the joint prior. Comparing the resolved terms of the candidates in the two reports is a quick way to check which scientific relationship was actually screened.
+
 ## Full random-effects models (FREM) {#sec-covariates-4}
 
 A full random-effects model (FREM) describes the joint distribution of the covariates and the random effects. For a single continuous covariate let $z=\log(W/70)$ and let $\eta$ describe the deviation in log clearance before conditioning on weight. Assume a joint normal distribution with means $\mu_z$ and zero, variances $\sigma_z^2$ and $\omega^2$, and covariance $c$. Then

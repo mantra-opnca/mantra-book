@@ -24,6 +24,28 @@ $$
 
 At a stationary point the second term vanishes. Near a starting value it can be substantial. Even a Newton step computed with an exact derivative can give a different trial point after changing coordinates. A benefit of the logarithmic chart is that every finite, representable step giving a finite positive exponential respects positivity.
 
+### Starting from equivalent models
+
+A useful control for an optimizer comparison is a pair of problems for which we know exactly how the answers should be related. In Chapter 2 we doubled every dose while leaving all concentrations unchanged. Doubling typical clearance and volume at the same time preserves the concentration profile for **every** value of the random effect. The conditional mode and the integrated contribution of each participant are therefore unchanged.
+
+On the logarithmic chart the change in the two structural parameters is a translation by $\log 2$. Write $F_D$ for the `LaplaceContinuous` negative log likelihood at dose $D$, and let $x$ and $y$ denote log clearance and log volume. Suppressing the unchanged coordinates,
+
+$$
+F_{200}(x+\log 2,y+\log 2)=F_{100}(x,y).
+$$
+
+We can check the effect of translating the start separately from the effect of translating the solution. The [three fits](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) used the same Riemannian trust-region optimizer on one thread.
+
+| Dose (mg) | Start for $CL,V$ | First recorded objective | Iterations |
+|--:|:--|--:|--:|
+| 100 | 4 L/h, 30 L | 2,528.17 | 17 |
+| 200 | 4 L/h, 30 L | 2,883.31 | 26 |
+| 200 | 8 L/h, 60 L | 2,528.17 | 17 |
+
+All three fits converged to −197.329445 with no failed subjects. Compare the first entry in `iterations` for `full-fit.json` and `scaled-fit.json`. It describes the result of the first iteration. For the original study the objective *before* that iteration was 2,862.58, obtainable separately with `mantra evaluate-population`.
+
+Why did the second fit take nine extra iterations? Relative to the data, the starting concentration was twice as high. The command received the same numbers for the starting parameters but began at a different place on the objective surface. A benchmark based on matching initial parameter values alone would have attributed the extra work to a change in dose. Comparing the implied initial predictions with `mantra simulate` can reveal the discrepancy before either optimization is run.
+
 ## Gradients, search directions and step selection {#sec-optimization-2}
 
 Let $g$ denote the gradient in the selected coordinates and $s$ a proposed change. To first order, the predicted change in the objective is $g^\mathsf{T}s$. Even if this quantity is negative, there is no assurance that taking the proposed step decreases the objective. The error of the linear approximation generally increases as we move away from the point at which the gradient was calculated.

@@ -9,6 +9,8 @@ version=subprocess.check_output(["mantra","--version"],text=True).strip().replac
 items=json.loads(Path("contents.json").read_text())
 appendices_only='--appendices' in sys.argv
 if not appendices_only:
+    for check in ('check_oral','check_alternatives','visits','restore','evidence'):
+        subprocess.run([sys.executable,f'examples/comparisons/{check}.py'],check=True)
     subprocess.run([sys.executable,'examples/longitudinal/check.py'],check=True)
     subprocess.run([sys.executable,'examples/geometry/check.py'],check=True)
     subprocess.run([sys.executable,'examples/investigations/check.py'],check=True)

@@ -48,6 +48,34 @@ If 0.7 is a response threshold, the fractions above it are one third, one half a
 
 An additional concern arises when a small number of virtual patients carry almost all the weight. The reciprocal sum of squared normalized weights is 3, 2 and 1 in these examples. Generating a thousand copies by resampling the third cohort would still represent only one distinct response.
 
+### Predicting a response withheld from the weighting
+
+Suppose the available summaries include the median equilibrium concentration of the complex. If that median is 2 nmol/L, one way to reproduce the summary is to arrange for approximately half the population to have a concentration of 2 nmol/L or less. Each virtual patient contributes a zero or a one, determined once from the simulated concentration. For weights $w_i$ summing to one, a candidate population gives the fraction
+
+$$
+\sum_i w_i\,\mathbf{1}\{C_i\leq 2\}.
+$$
+
+This simple change of variable makes a quantile target much like a mean target. We can try many sets of weights without repeating the experiments. In `mantra qsp vpop` the target value in this calculation is 0.5. The standard error must be on the probability scale. An error of 0.1 nmol/L on the estimated median would have quite different implications for a narrow and a broad distribution of complex concentrations. For 120 independent observations and a *fixed* threshold with probability 0.5, the binomial standard error of the fraction is about 0.046.
+
+There is a fairly stringent test of this approach in the MANTRA virtual population study. Here the ligand and receptor form a complex in a closed system. Both free concentrations can change. The cohort calculation starts with 500 candidate pairs of association and dissociation rate constants. An affinity restriction and limits on equilibrium and peak complex concentrations determine eligibility. The targets come from a separate simulated population. The same eligible candidates are available for two attempts at matching the targets.
+
+One weighting uses only equilibrium summaries, including quartiles. A second adds a response at 0.75 hours following a dose given at 0.5 hours. The response at the 3-hour observation is reserved for assessment. Expressing the discrepancy as the predicted value minus the target, divided by the target standard error, gives the following results.
+
+| Information used in weighting | Discrepancy at 3 hours |
+|:--|--:|
+| Equal weights on eligible candidates | $-3.19$ |
+| Equilibrium summaries | $-1.53$ |
+| Equilibrium and early response | $-2.11$ |
+
+Including the early measurement made the late prediction worse. This may seem surprising in view of the ambiguity of the rate constants at equilibrium. A time course on *one patient* helps us separate the two rate constants. Matching one more summary across patients leaves considerable freedom in the joint distribution of the constants. Even an accurate solution of the weighting problem offers no assurance of improved predictions at every other time.
+
+### A larger dose in the same virtual patients
+
+For an intervention comparison, keep the weights from the second calculation fixed. With `mantra qsp simulate --vpop` the same patient can be simulated at equilibrium and under a 6 nmol dose. At 0.75 hours the weighted mean increase in complex concentration was 0.1346 nmol/L. The median increase was 0.1278 and the 5th and 95th percentiles were 0.0270 and 0.2958 nmol/L.
+
+To obtain those percentiles, subtract the equilibrium value from the dosed value **within each virtual patient**, order the differences and accumulate the weights in that order. A patient near the upper end of the equilibrium distribution may have little remaining capacity to bind ligand. Subtracting the two 95th percentiles would pair observations by rank and could easily pair different patients. The paired output from MANTRA preserves the link between the two experiments even when the order changes.
+
 ## Surrogate screening and approximate Bayesian computation {#sec-systems-pharmacology-4}
 
 A costly simulation can make it attractive to predict which candidates are likely to satisfy the plausibility rules. The research command `qsp surrogate-cohort` uses a Gaussian process to estimate the distance from a rule boundary. A separate set of candidates is both screened and simulated directly. Of particular interest are the plausible candidates the screen would reject. A candidate rejected by the surrogate has no direct simulation result to establish implausibility.

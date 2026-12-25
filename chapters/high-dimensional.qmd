@@ -37,6 +37,30 @@ In a proximal gradient calculation $z$ results from a step on the differentiable
 
 The scale of the predictor matters because the cost is attached to a coefficient. Multiplying a predictor by ten and dividing the coefficient by ten preserves the prediction and reduces a fixed absolute penalty by a factor of ten. A defensible grouping includes a convention for centering, scale and the weight assigned to each group.
 
+### Selection along a penalty path
+
+Run the [penalty comparison](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) from the book root with `python3 examples/comparisons/alternatives.py work/penalties`. The five requests use the same 24 training participants and the same two groups. Each optimization starts at the original package values. The six participants reserved for prediction have no role in choosing the examples below.
+
+| $\lambda$ | Weight exponent | Proxy exponent | Sum | Negative log likelihood |
+|--:|--:|--:|--:|--:|
+| 0.1 | 1.098 | −0.717 | 0.381 | −165.508 |
+| 1 | 0.391 | 0 | 0.391 | −165.114 |
+| 5 | 0.236 | 0 | 0.236 | −164.644 |
+| 15 | 0 | 0 | 0 | −162.875 |
+| 30 | 0 | 0 | 0 | −162.875 |
+
+All five `lasso(LaplaceContinuous)` fits satisfied the proximal stopping rule. The final column is `group_lasso.components.likelihood`, excluding the penalty. It gives the fit to the training observations at each penalized estimate. A minimum of that column would be a poor criterion for choosing the penalty. The least shrinkage has the greatest freedom to improve the training fit.
+
+Why do two large coefficients disappear with so little change in the likelihood? Write $x=\log(WT/70)$ and $z=\log(SIZE/70)$. The contribution to log clearance can be written as
+
+$$
+b_W x+b_S z=(b_W+b_S)x+b_S(z-x).
+$$
+
+The sum multiplies the general measure of size. The second coefficient multiplies the discrepancy between two closely related measurements. If both measures double together, the predicted clearance ratio is 1.303 at $\lambda=0.1$ and 1.311 at $\lambda=1$. If only weight doubles, the first fit predicts a ratio above two. Such a contrast has little support in the training data.
+
+The `zeroed` entry for each group distinguishes the exact solution at zero from a coefficient printed with too few digits. The group norms and optimality residuals allow the analyst to check why a block stopped moving. The disappearance of the proxy at one penalty provides little evidence that the proxy would be unnecessary in a population where the two measures disagree more often.
+
 ## Bayesian grouped shrinkage {#sec-high-dimensional-2}
 
 An alternative is to estimate a distribution for the coefficients under a prior favoring small effects. In a regularized horseshoe prior a global scale controls the extent of shrinkage across groups. Local scales permit some groups to have appreciable effects, with the slab limiting the spread for large local scales. A Bayesian group LASSO uses another mixing distribution for the group scales.

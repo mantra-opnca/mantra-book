@@ -52,6 +52,22 @@ The second term vanishes for a constant variance. With proportional error it nee
 
 For independent additive and proportional errors with $a=0.06$ mg/L and $b=0.10$, the contributions to variance are equal at $\mu=a/b=0.6$ mg/L. At that concentration the combined SD is 0.0849 mg/L. Adding the SDs gives 0.12 mg/L, corresponding to twice the variance. A check at a single concentration far above the crossover can easily miss this difference.
 
+### The contribution of one unexpected result
+
+An assay result 0.50 mg/L above a fixed prediction is 6.25 SDs from the center under the additive error model with SD 0.08 mg/L. Relative to a result at the prediction, the increase in negative log density is $6.25^2/2=19.53$. Doubling the SD reduces the increase to 4.88. There is a cost to making that change, even for a result that agrees exactly with the prediction. The density at the center falls by half.
+
+For $n$ independent normal observations with common SD $\sigma$ and fixed predictions, write $S$ for the sum of squared discrepancies. The change in negative log likelihood on doubling the SD is
+
+$$
+n\log 2-\frac{3S}{8\sigma^2}.
+$$
+
+Consider six observations of which five agree exactly with the predictions and one differs by 0.50 mg/L. At $\sigma=0.08$ the change is $4.16-14.65=-10.49$. If the same single discrepancy occurred among 180 otherwise exact observations, the change would be $124.77-14.65=110.12$. The preference reverses. An error parameter shared across participants is estimated from all the observations to which it applies.
+
+In the [oral study comparison](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) we added 0.50 mg/L to the 8-hour observation for P01 and refitted all five parameters under `LaplaceContinuous`. The residual SD increased from 0.0569 to 0.0633 mg/L and the conditional clearance estimate for P01 fell from 4.426 to 3.887 L/h. The fitted curve itself moved toward the observation.
+
+With `mantra evaluate-population` we can change the residual parameter at specified structural and variability parameters and repeat the individual integrations. With `mantra fit` we can also let the population estimates move. Neither calculation holds the individual predictions fixed as in the six-observation exercise. Chapter 13 examines the changes in the residuals at the visits where the measurements were left alone.
+
 ## Log-scale predictions and censoring {#sec-observation-models-3}
 
 Under `log_normal`, the logarithm of a positive observation is normally distributed about $\log\mu$ with variance $s^2$. Consequently $\mu$ is the median on the original scale and the arithmetic mean is $\mu\exp(s^2/2)$. The negative log density on the original scale includes $\log y$ from the change of variable. Although this term is constant with respect to the fitted parameters, it matters when comparing densities expressed on different scales.

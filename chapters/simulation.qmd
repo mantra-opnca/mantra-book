@@ -57,6 +57,24 @@ For a linear model, consider simulating the effect of a 10% increase in dose on 
 
 This is an extreme example of the benefit of common random numbers for computing a contrast. It does not establish that a clinical comparison of two independent arms has the precision of a crossover. To simulate the sampling variation of an actual parallel-group study the two groups must contain different individuals. To estimate the difference between two model predictions more precisely we can deliberately pair the draws. Reporting just the seed leaves the pairing unspecified.
 
+### Comparing two doses in the same simulated participants
+
+Consider a simulation of the difference between the 8-hour concentrations after 100 and 200 mg. In the linear oral model the concentration for a given clearance doubles when the dose doubles. If the two groups contain different people, variability in clearance contributes to the contrast through both groups. For a crossover with constant clearance, much of that variability is common to the two periods.
+
+The [paired simulations](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) use the same subject identifiers, record numbers, seed and replicate counts. The only change in the second event file is the amount administered. Run the following commands from the book root.
+
+~~~sh
+python3 examples/comparisons/oral.py work/pair
+mantra simulate examples/oral/model.json work/pair/twice.json \
+  --seed 178 --replicates 2 --threads 1 --output higher.json
+~~~
+
+Match the records of `higher.json` to `full-sim.json` in `work/pair` by replicate, participant and source row. For P01 in replicate 0 the predictions were 1.21148 and 2.42296 mg/L. The simulated observations were 1.21493 and 2.42642 mg/L. Subtracting the two observations gives the difference in predictions to rounding. The additive assay error was the same in both simulations. The check covers all 360 matched pairs.
+
+This pairing is useful for estimating a change in expected concentration. It would be a poor representation of two independent assays in a crossover trial. With independent errors of SD 0.08 mg/L, the conditional SD of the difference due to assay error alone is $\sqrt{2}(0.08)=0.113$ mg/L. The paired calculation removes that component entirely.
+
+For an actual two-period design, include the two administrations and the two distinct samples in one participant history. Specify between-occasion variability if the individual parameters can change between periods. The random stream used to compare two designs and the dependence between measurements within a design have different purposes. Matching the seed addresses the former. The event history and random effects address the latter.
+
 ## Output traces and derived events {#sec-simulation-4}
 
 In some instances the quantity of interest is the amount remaining at the site of absorption, which was never sampled. An output trace specifies the quantity and the times at which it is to be calculated. In `mantra outputs` the schedule can follow event records or specify additional times, including a regular grid. There is no need to add fictitious concentration measurements to the study.

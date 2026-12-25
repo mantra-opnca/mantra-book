@@ -16,6 +16,42 @@ For a sequential analysis the pharmacokinetic calculation supplies the input to 
 
 A composition document in MANTRA connects an output of one model to a declared input of another. The `mantra compose` command compiles the connected models into a single package and records the origin of the components. An exposure summary such as an area over a specified interval can also be used when the response model actually calls for that summary. The analysis stage for a sequential calculation is specified separately.
 
+### Using the concentration history twice
+
+Consider a participant whose concentrations are consistently lower than predicted from the dose. A small response would be quite consistent with ordinary sensitivity to the drug at these concentrations. Without the concentration measurements we might have attributed the small response to unusually low sensitivity. It matters, therefore, just what is meant by fixing the pharmacokinetics.
+
+In a sequential analysis we can hold the population clearance, volume and variance parameters at the estimates from the concentration data and still use the individual concentrations when fitting the response. For individual pharmacokinetic effects $u$ and pharmacodynamic effects $v$, consider the factorization
+
+$$
+p(y_C,y_B)=p(y_C)\int p(y_B\mid u,v)\,p(u\mid y_C)\,p(v)\,du\,dv.
+$$
+
+Here the two sets of effects are independent a priori, the concentration model is unaffected by response and the observations are conditionally independent given the effects. The parameters have been suppressed. Once the population pharmacokinetic parameters are fixed, the first factor is constant with respect to the response parameters. The distribution of $u$ in the integral still depends on the individual concentrations. Fitting both endpoints with those population parameters held gives us a particularly convenient way to make use of that dependence. There is no need to save a distribution for every patient.
+
+The sequential methods compared by Zhang, Beal and Sheiner are distinguished in MANTRA by the information carried into this calculation. The `ppp_and_d` stage retains both sets of observations as above. With `ppp`, the pharmacokinetic observations are marked excluded and the distribution of $u$ entering the response analysis is the population distribution. With `ipp`, we substitute the individual conditional mode for $u$. This retains the indication of low exposure but treats the estimate as known. One concentration and seven concentrations could give the same mode with quite different precision.
+
+The `ippse` approach of Lacroix, Friberg and Karlsson allows for that difference. MANTRA uses $u=\hat u+Lz$, where $z$ has a standard normal distribution and $LL^\mathsf{T}$ is the inverse conditional Hessian from the concentration analysis. This Gaussian approximation allows more variation about a poorly determined mode. Uncertainty about the population parameters held fixed is a separate matter.
+
+Given the composition, source packages, events and pharmacokinetic fit, `mantra compose-stage` prepares the model, events and held parameters for `mantra fit` and records the choices in a stage document. The original models can be used for each analysis. Check the handling of the concentration records in the stage before interpreting the result. Adding the concentrations as observations to an analysis that already uses a conditional distribution calculated from those same observations would count the data twice.
+
+### Precision of potency and of the variance in potency
+
+In the MANTRA model composition study, 100 simulated studies of 40 participants had seven concentrations and seven responses per participant after a 200 mg dose. For a delayed $E_{\max}$ response, each of the following analyses converged in all 100 studies.
+
+| Analysis | Typical $EC_{50}$ | Variance of the effect on $EC_{50}$ | Equilibration rate |
+|:--|--:|--:|--:|
+| Simultaneous | 6.5% | 26.9% | 2.2% |
+| PPP&D | 6.5% | 26.9% | 2.2% |
+| PPP | 6.5% | 37.7% | 3.7% |
+| IPP | 6.5% | 27.1% | 2.2% |
+| IPPSE | 6.5% | 27.0% | 2.2% |
+
+: Relative root mean squared error of the estimates in the effect-compartment study.
+
+Had we compared only typical potency, we might reasonably have wondered why anyone went to the trouble of retaining the individual concentration information. For the variance, the error under PPP was about 40% larger than under simultaneous estimation. The distinction between fixing the individual modes and allowing for uncertainty about them was quite small here. A study with only a trough concentration per participant would warrant a separate comparison.
+
+The comparison concerns recovery of the same parameters from simulated data. Ranking the stages by the reported likelihood would compare different observations or conditioning assumptions. In an autoinduction model the enzyme response changes clearance itself. Even a perfectly measured trajectory from an uncoupled model would then be the wrong input. MANTRA refuses a sequential stage across this feedback connection.
+
 ## Joint exposure and time-to-event models {#sec-joint-models-2}
 
 Let $h_i(t)$ be the hazard of the adverse event given the individual effects. For a participant observed from time zero, the probability of remaining event free through $t$ is

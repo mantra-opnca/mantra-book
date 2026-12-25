@@ -136,3 +136,21 @@ All 30 participants were evaluated in both calculations without a failed draw. T
 The independently evaluated negative log likelihood estimates differ by 4.614. If the two errors were independent, a standard error for the difference would be $\sqrt{0.042^2+0.042^2}=0.0594$. Using matched streams requires a covariance term. Even without the covariance, the sum of the two marginal standard errors, 0.084, gives an upper bound on the standard deviation of the difference when the reported standard errors are taken as given.
 
 This comparison is conditional on the two parameter vectors. It says nothing about how often a repeat of the training procedure would reach either neighborhood. To investigate that question, repeat training from specified starts with independent training draws, and evaluate each returned model using the same evaluation protocol. Record failures to meet the stationarity criterion before looking at the evaluation scores. Selecting only the best evaluated stages would conceal how reliably the training method produces a useful model.
+
+### Spending more on each gradient evaluation
+
+One explanation for a disappointing variational fit is that the expectation in the training criterion was calculated with too few draws. A second is that the optimizer stopped far from a stationary point of even that approximate criterion. We can vary the former while keeping the number of optimization steps fixed.
+
+The [budget comparison](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) starts from `vi.json` with a separate structured Gaussian distribution for each participant. It uses the same starting parameters, seed, learning rate schedule and 100 iterations for each fit. Only `draws` changes. The separate evaluation of the negative bound uses 128 draws. Each reported model is also evaluated with the same 1,024-draw `ImportanceSamplingContinuous` request.
+
+| Training draws | Training criterion | Separate negative bound estimate | Estimated negative log likelihood |
+|--:|--:|--:|--:|
+| 4 | 162.40 | 154.01 | −148.609 |
+| 16 | 161.03 | 153.22 | −148.616 |
+| 64 | 160.56 | 152.97 | −148.618 |
+
+Each `GaussianVariationalBound` run reached the budget without stationarity. No trial failed. The three importance evaluations were qualified and included all 30 participants. The largest difference in the last column was about 0.010. The Monte Carlo standard error of each separate likelihood evaluation was about 0.042. Shared draws can reduce error in a difference, so these marginal standard errors alone cannot establish a ranking.
+
+Increasing the number of training draws sixteenfold moved the typical clearance estimate from 5.1116 to 5.1101 L/h. At least for this start and schedule, extra precision at each step did little to change the returned population model. A comparison of longer optimization schedules would address a different question.
+
+In `payload.result`, `training_objective` and `objective` distinguish the criterion seen by the optimizer from the bound evaluated on separate draws. For the last column the script copies only `model` into the package supplied to the importance evaluator. The individual Gaussian approximations guide variational estimation. Carrying them over as if they were observations in the new analysis would change the quantity being compared.

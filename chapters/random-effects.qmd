@@ -67,6 +67,22 @@ With $\omega=0.20$ and $Z=-0.30$, a measurement SD of 0.10 gives a conditional m
 
 One consequence is easily missed when reviewing a histogram of individual estimates. If all participants have the same $s$, the variance of the conditional means across repeated participants is $\omega^4/(\omega^2+s^2)$. The difference from $\omega^2$ is the conditional variance above. Estimating between-participant variance by the variance of individual estimates alone omits this contribution.
 
+### An individual estimate on two scales
+
+The most likely log clearance deviation for P01 in the fit to all 30 participants was $-0.13261$. The corresponding clearance was $5.0542\exp(-0.13261)=4.426$ L/h. Should this be described as the most likely clearance?
+
+Consider two small intervals of equal width on the log scale. The interval at the larger clearance spans more L/h. Transforming the location of the maximum of a density therefore need not give the maximum of the transformed density. Suppose the conditional distribution of $\eta$ is approximately normal with mode $m$ and variance $s^2$. For $x=CL\exp(\eta)$, the conditional density in units of L/h is proportional to
+
+$$
+\frac{1}{x}\exp\left[-\frac{\{\log(x/CL)-m\}^2}{2s^2}\right].
+$$
+
+Differentiating the log density with respect to $\log x$ gives a maximum at $CL\exp(m-s^2)$. The median is $CL\exp(m)$ and the arithmetic mean is $CL\exp(m+s^2/2)$. All three use the same conditional distribution.
+
+For this one-effect model MANTRA reports enough information to check the size of the distinction without fitting three models. Find P01 in `population_evaluation.subjects` of the [oral fit](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons). The single value in `eta` gives $m$. The `hessian_log_determinant` is 7.4432. With just one effect the exponential of this number is the conditional curvature, giving $s^2=\exp(-7.4432)=0.000585$ by local normal approximation. The mode on the clearance scale is about 0.003 L/h below the transformed mode. With a conditional SD of 0.30 the ratio of the two would be $\exp(-0.09)=0.914$.
+
+The conditional distribution in the oral model need not be normal. Also, with several effects the determinant is a product of eigenvalues. Taking the reciprocal cannot give the variance of any particular effect. Chapter 7 uses integration when the quantity required is a conditional expectation.
+
 ## Covariance factors, block structures and shared parameters {#sec-random-effects-4}
 
 Allowing volume to vary as well introduces a choice regarding the relationship between clearance and volume. For example, let the random effects on log clearance and log volume have SDs of 0.30 and 0.20 and a correlation of 0.50. In that order the covariance matrix $\Omega$ and a lower triangular factor $B$ satisfying $BB^\mathsf{T}=\Omega$ are

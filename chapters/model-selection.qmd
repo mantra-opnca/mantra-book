@@ -56,6 +56,37 @@ If the intended use is prediction before any sample has been collected, the appr
 
 An instructive consequence is that a model can improve the forecast of a later concentration without improving the fit to early samples. A scoring rule that includes all six concentrations and one that conditions on four of them need not choose the same model. State the prediction time before constructing the validation set.
 
+### Scoring the six participants reserved in Chapter 14
+
+For the weight study we can compare a model with a weight effect on clearance and one without it. Fit both to the first 24 participants. For each of the remaining six we know the body weight and dose before observing any concentrations. The intended prediction is the joint distribution of all six concentrations for that person.
+
+From the book root, the [comparison script](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) writes the training data, the withheld data and both fits. The following command repeats the evaluation of the weight model.
+
+~~~sh
+python3 examples/comparisons/alternatives.py work/prediction
+cd work/prediction
+mantra held-out-density weight.json held.json \
+  --fit-result weight-fit.json --request predict.json \
+  --output repeat.json
+~~~
+
+The estimand `PlugInHeldOutDensity` holds the population estimates fixed. MANTRA places a proposal for the individual effect near the conditional mode using the withheld profile. It may seem peculiar to use the answer in making a prediction. The mode determines where the integrand is sampled. The importance weight divides by the proposal density, so the distribution over which we integrate is still the population distribution. Substitution of the mode as if the individual clearance were known would answer a different question.
+
+| Participant | Without weight | With weight | Change in log density |
+|:--|--:|--:|--:|
+| P25 | 7.797 | 7.675 | −0.123 |
+| P26 | 1.972 | 1.211 | −0.762 |
+| P27 | 4.190 | 4.273 | 0.083 |
+| P28 | 3.789 | 4.730 | 0.941 |
+| P29 | 6.450 | 6.409 | −0.041 |
+| P30 | 6.678 | 6.794 | 0.116 |
+
+Changes were calculated before rounding. Both reports were qualified. Each participant contributed 4,096 draws from a Student proposal with four degrees of freedom. The lowest effective sample size exceeded 3,800. The sums were 30.877 and 31.091, each with Monte Carlo standard error about 0.009.
+
+The gain of 0.214 is large relative to the integration error. Is it also large relative to the variation between participants? Let $d_i$ denote a paired difference in the last column. Estimating the variance of the sum by six times the sample variance of $d_i$ gives a standard error of 1.34, conditional on the two training fits. Dropping P28 alone would reverse the sign of the sum.
+
+The report provides the individual contributions needed for the paired calculation. Adding the two reported variances over subjects would lose the pairing. Increasing the number of importance draws would give a more accurate comparison for these six people. Greater precision about predictive performance in the population requires more independent people. The small adjusted $p$-value in the training study gives no assurance of a large gain in this particular prediction exercise.
+
 ## Simulation-based calibration of discrimination rules {#sec-model-selection-5}
 
 Suppose we elect to introduce a peripheral compartment only if $F_A-F_B>2$. A smaller improvement leaves the question open. This rule can return a preference for B or an indeterminate result. A failed fit prevents the comparison altogether.

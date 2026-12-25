@@ -126,6 +126,23 @@ At 4 hours, 21 of the 30 observed concentrations exceeded the individual predict
 
 A useful distinction here is whether the same participants tended to have a positive residual at 4 hours and a negative residual at 12 hours. Thirteen participants had this pattern. Marginal percentiles give no indication of which observations belong together. A plot of paired residuals, or a comparison of the change in concentration within participants over this interval, retains that information.
 
+### A residual at a visit where nothing changed
+
+The observation at 12 hours in P01 was 0.532 mg/L. We kept that observation and every other observation except the one at 8 hours. In the [comparison from Chapter 5](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) we increased the 8-hour measurement by 0.50 mg/L and repeated the `LaplaceContinuous` fit. Both fits converged with all 30 participants evaluated.
+
+| Time (h) | Original individual prediction | Revised prediction | Revised residual |
+|--:|--:|--:|--:|
+| 2 | 2.937 | 3.020 | −0.073 |
+| 4 | 2.236 | 2.393 | −0.103 |
+| 8 | 1.110 | 1.296 | 0.276 |
+| 12 | 0.547 | 0.697 | −0.165 |
+
+Concentrations and residuals are in mg/L. At 8 hours the individual prediction absorbed 0.186 mg/L of the 0.50 mg/L change. The original residual was −0.038 mg/L. Adding the remaining 0.314 mg/L gives the revised residual of 0.276 mg/L. At 12 hours the prediction increased by 0.150 mg/L and the measurement stayed fixed. The entire change in prediction appeared in the residual with the opposite sign.
+
+The individual weighted residuals at 8 and 12 hours were 4.36 and −2.61 in the revised fit. A rule flagging absolute values above two would direct attention to both samples. Only one had been altered. With more extreme shrinkage of the clearance deviation toward zero, less of the discrepancy might be transmitted to neighboring visits through the fitted clearance.
+
+In `diagnostics.residuals` match the two reports by `subject` and `source_row`, check the time and observation, and compare `ipred` before looking at `iwres`. The predicted concentration and the denominator of the weighted residual both change in a refit. The residual table retains the pieces needed to distinguish these effects. Ordering the rows by absolute residual alone would separate observations that are best investigated together.
+
 ## Withheld observations and forecast errors {#sec-forecast-errors}
 
 Return to the six participants reserved in Chapter 1. For each person the fitted population distribution was updated with the four results through 4 hours. The next table compares the measurement with the conditional mean, dividing the difference by the predictive SD including residual variation. The population estimates are fixed throughout.

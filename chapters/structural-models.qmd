@@ -102,6 +102,30 @@ In the oral example the dose changes the depot amount from 0 to 100 mg. A second
 
 A scheduled administration can be specified before the calculation begins. If a rescue dose is conditional on the simulated response, the time of administration may differ between participants. MANTRA model events allow the condition and action to be specified in the model. In assessing such a simulation, the realized administrations are as pertinent as the subsequent responses.
 
+### A second administration during absorption
+
+In a copy of the study we gave P01 an additional 100 mg at 4 hours, immediately after collecting the sample. At the starting values $k_a=1$ per hour and $CL/V=4/30$ per hour, about $100\exp(-4)=1.83$ mg remained at the absorption site immediately before the dose. Immediately afterwards the amount was 101.83 mg. The central amount was continuous across the administration.
+
+For a linear model we can calculate the entire profile from the single-dose response $C(t)$. At 8 hours the contribution from the first dose is $C(8)$. The second dose has been present for 4 hours and contributes $C(4)$. Thus
+
+$$
+C_{\mathrm{total}}(8)=1.3224+2.1859=3.5083\ \mathrm{mg/L}.
+$$
+
+At 12 hours the contribution from the second dose is exactly the 8-hour contribution from the first. This gives a check on the time origin of each dose that is more informative than visual inspection of a smooth curve.
+
+The following commands use the [study generator](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) from the book root.
+
+~~~sh
+python3 examples/comparisons/oral.py work/second-dose
+mantra simulate examples/oral/model.json \
+  work/second-dose/repeat.json --output repeated.json
+~~~
+
+The file `repeat.json` has an additional administration and an explicit order on the 4-hour sample and dose. Compare `prediction` for P01 at 4, 8 and 12 hours with 2.1859, 3.5083 and 2.0989 mg/L. P02 provides a useful control. The addition to the history of P01 should have no effect on the predictions for P02. The stored measurements still belong to the single-dose experiment. They have no role in assessing the adequacy of the second regimen.
+
+With saturable elimination the amount remaining from the first dose affects elimination after the second. Applying both administrations to the same evolving state still describes the proposed experiment. Adding two separately simulated profiles would solve a different set of equations. Placing the administration history in the events makes it possible to use the same experiment when changing the elimination model.
+
 ## Analytical solutions, matrix exponentials and numerical integration {#sec-structural-models-6}
 
 For the one-compartment model the analytical solution in Chapter 1 can be evaluated at each sample time. For a linear system with a constant coefficient matrix $K$ and amount vector $A$, the solution over an interval of length $h$ without input is $A(t+h)=\exp(Kh)A(t)$. The coefficients can be updated at a known boundary, provided the amounts at that boundary are accounted for.

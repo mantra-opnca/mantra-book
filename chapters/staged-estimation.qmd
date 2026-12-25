@@ -135,3 +135,24 @@ The transfer is limited to the estimates written into the model package. The sec
 A practical way of checking a pipeline is to extract three sets of numbers. Record the original package values, the terminal values of the preliminary stage and the initial values read by the final stage. A parameter present in both stages may still be held or explicitly excluded from transfer. For a covariance block, check the effect identifiers and variances as well as the numerical entries. The number 0.20 has a different consequence if it denotes an SD in one table and a variance in another.
 
 A lower terminal value of a first-order objective cannot establish that the transferred start improves the marginal objective. Evaluate the intended final objective once at each start on the same data, retaining any unsuccessful conditional searches. The comparison then describes the starting points under a common criterion. The final estimate still depends on the fit that follows.
+
+### Measuring the improvement after transfer
+
+The first stage has a practical attraction. For the Gaussian linearization we can work with the covariance of a vector of concentrations. In the marginal stage a change in the population parameters can require solving 30 conditional optimization problems again. A cheap preliminary estimate would be useful if it brought the second stage close to a solution. Comparing the reported values of the two different objectives cannot tell us whether it did.
+
+Open `pipeline.json` in the [comparison output](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons). For the destination stage, `transfer_in.source_stage` identifies `linear`. The transfer includes a clearance of 4.752 L/h, a residual SD of 0.05692 mg/L and a **variance** of 0.04452 for the log clearance deviation. The corresponding SD is 0.2110. Entering 0.04452 as a standard deviation would reduce the variance to 0.00198 before the second stage even started.
+
+The example takes the model from each result header and evaluates both packages against the same events. The following commands start at the book root.
+
+~~~sh
+python3 examples/comparisons/oral.py work/stages
+cd work/stages
+mantra evaluate-population FirstOrderGaussianContinuous.json full.json
+mantra evaluate-population LaplaceContinuous.json full.json
+~~~
+
+The file names identify the estimators that supplied the parameter values. Both commands here evaluate `LaplaceContinuous`. The resulting negative log likelihoods were −192.9900 and −197.3294. The original package gave 2,862.5765. The linearization removed most of the initial discrepancy on this scale. The remaining decrease of 4.3395 was accompanied by a change of about 6% in typical clearance.
+
+The contributions from individual participants are instructive. Match `subjects` by identifier and subtract the final `laplace_nll` from the preliminary value under the same objective. Seventeen differences were positive. The largest, 1.2444, was for P28. The most negative was −0.8900. Every conditional search converged at both points. It would be unreasonable to require an improvement for every participant when estimating common parameters.
+
+This comparison tells us what was gained by continuing estimation. To decide whether staging saved time we would also need a direct marginal fit, the cost of the preliminary stage and comparable stopping rules. A large initial decrease alone provides little evidence of a computational saving.

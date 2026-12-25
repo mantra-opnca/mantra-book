@@ -64,6 +64,36 @@ Omitting the covariance gives 0.01296. A larger volume lowers the early concentr
 
 For comparison, total area under the typical concentration curve after a completely available dose is $D/CL$. Only the marginal variance of log clearance enters the variance of log area. For 100 mg the estimated area is 19.79 mg h/L. Multiplication by $\exp(\pm1.96\times0.03762)$ gives approximately 18.38 to 21.30 mg h/L. The interval describes area at the typical clearance.
 
+### The time of the maximum
+
+A somewhat different consequence of the covariance appears when estimating the time of the peak. In the single-dose oral model let $k=CL/V$ and $a=k_a$. Setting the derivative of the concentration to zero gives
+
+$$
+T=\frac{\log(a/k)}{a-k}.
+$$
+
+For the typical profile in the complete study $T=1.608$ hours. At this point the concentration changes very little for a small change in time. The time of the maximum can nevertheless change appreciably when a rate changes.
+
+Differentiating with respect to the logarithms of the rates gives
+
+$$
+g_k=\frac{kT-1}{a-k},\qquad
+g_a=\frac{1-aT}{a-k}.
+$$
+
+As a check, $g_k+g_a=-T$. Multiplying both rates by the same factor compresses the time scale by that factor. For the log clearance, log volume and log absorption rate coordinates in the fit report the gradient is $(g_k,-g_k,g_a)$. The other two entries are zero for the typical profile. The covariance of the three structural estimates already allows for estimating both variance parameters.
+
+Using the observed `LaplaceContinuous` covariance in `uncertainty.coordinate_matrix_summary` gives the following delta-method results for the [schedules in Chapter 11](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons). The last column discards all off-diagonal entries as a diagnostic calculation.
+
+| Samples | Peak time (h) | SE (h) | SE from diagonal alone (h) |
+|:--|--:|--:|--:|
+| All six | 1.608 | 0.023 | 0.025 |
+| Through 2 h | 1.620 | 0.036 | 0.099 |
+| From 4 h | 2.005 | 0.176 | 0.198 |
+| 0.5, 2 and 8 h | 1.591 | 0.023 | 0.025 |
+
+In the early schedule the derivatives with respect to log volume and log absorption rate have opposite signs. The estimates tend to move together. Omitting the covariance gives nearly three times the standard error. The early measurements locate the peak rather well despite the difficulty in estimating several parameters separately. In the late schedule every sample falls after the estimated maximum. The peak time depends on extrapolating the fitted curve back toward the dose.
+
 ### Returning to the reported scale
 
 Write the natural parameters as $\theta=T(x)$ and let $J$ be the derivative of $T$ at $\hat x$. To first order, a perturbation $v$ moves the natural parameters by $Jv$. Consequently

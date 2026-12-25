@@ -14,6 +14,38 @@ The step at iteration 4 reached the boundary of the region. A larger region was 
 
 For comparison, the last two reported values from this fit agreed to four decimal places despite an accepted step. At the last iteration the gradient norm was approximately $4.0\times10^{-7}$. In interpreting a small change it is helpful to know whether a step was taken and which stopping criterion was met.
 
+### Three meanings of a successful calculation
+
+A small study is convenient for examining a stopped run because we can afford to repeat the entire fit. The following [two-iteration example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) uses the oral model from the book root.
+
+~~~sh
+mantra fit examples/oral/model.json examples/oral/events.json \
+  --threads 1 --max-iterations 2 --output stopped.json
+~~~
+
+The first two iterations reduced the `LaplaceContinuous` negative log likelihood from 2,862.58 to 1,968.18. All 30 participants were evaluated and there were no failed subjects. The last gradient norm was 248.86. The field `converged` was false.
+
+The uncertainty section is particularly easy to misread in this example. There is a numerical standard deviation of 0.0433 for log clearance in `uncertainty.parameter_summaries`. The corresponding value at the completed fit is 0.0376. Both numbers look plausible. The first comes from a calculation whose `qualification.metric` is `regularized_indefinite`. The curvature at the stopped point has a negative direction. A matrix made invertible by changing that curvature cannot establish the precision of an estimate at a minimum.
+
+For a table assembled from many fits, read the following entries together.
+
+~~~python
+import json
+from pathlib import Path
+
+fit = json.loads(Path("stopped.json").read_text())
+population = fit["population_evaluation"]
+report = fit.get("uncertainty")
+print(population["evaluated_subjects"], population["failed_subjects"])
+print(fit["converged"])
+if report:
+    print(report["qualification"]["qualified"])
+else:
+    print("No uncertainty report")
+~~~
+
+The counts describe whether the data could be evaluated at the reported point. The convergence flag describes the termination of the population search. The last line concerns the uncertainty calculation. The example of the erroneous dose in Chapter 2 passed all three checks. The two-iteration example passed only the first. In a simulation study both attempts belong in the denominator, with quite different reasons for examining the results.
+
 ## Conditional mode searches and start dependence {#sec-convergence-2}
 
 In a marginal analysis a trial value of the population parameters entails an optimization for each participant. A small gradient in the population parameters is difficult to interpret if the conditional modes used in calculating the gradient are poorly determined.

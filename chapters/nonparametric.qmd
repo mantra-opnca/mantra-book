@@ -200,3 +200,20 @@ The script writes the training records, fitted model, support distributions and 
 The root mean squared errors were 0.061 and 0.072 mg/L for the Gaussian and discrete distributions, respectively. P29 illustrates the danger of choosing a distribution on the basis of the most striking individual prediction. The discrete prediction missed by only 0.001 mg/L for P29 and by 0.119 mg/L for P27.
 
 The two distributions also differ in predictive spread. For P27 the predictive SDs were 0.069 and 0.096 mg/L. Despite the slightly larger absolute error, the discrete distribution assigned a higher density to the observed result. Averaging the log predictive densities over all six participants gave 1.342 under the Gaussian distribution and 0.976 under the discrete distribution, with concentrations expressed in mg/L. With six independent profiles, the difference is a useful example of how to make the comparison. Establishing a preference for one distribution across studies requires substantially more information.
+
+### How many support points contribute to a prediction?
+
+For P25, consider the discrete population fitted to the first 24 profiles. Each support point specifies a clearance and therefore an entire curve of expected concentrations. Between visits we can retain a vector of probabilities over the support. For a fixed clearance within a participant, the next observation multiplies each probability by the density of that observation at the corresponding prediction. Renormalization gives the starting probabilities for the next visit.
+
+A convenient description of concentration of the weights is $1/\sum_j p_j^2$. For $k$ equal weights it gives $k$. A single point with probability close to one gives a value close to one regardless of the number of points in the population model. This describes the distribution for one participant. It is unrelated to the number of participants available to estimate the population distribution.
+
+| History for P25 | Mean clearance (L/h) | SD (L/h) | Largest probability | Equivalent number of equally weighted points |
+|:--|--:|--:|--:|--:|
+| Before sampling | 5.157 | 1.093 | 0.292 | 6.53 |
+| 30 minutes | 5.330 | 1.049 | 0.270 | 6.41 |
+| Through 4 hours | 4.484 | 0.062 | 0.984 | 1.03 |
+| Through 8 hours | 4.483 | 0.066 | 0.982 | 1.04 |
+
+The [calculation](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) uses the frozen support from the training study and the no-transition recursion underlying `mantra imm`. The first result leaves several clearances plausible. By 4 hours the conditional SD is only 0.062 L/h. That precision depends on which clearances are available. A participant with a true clearance between adjacent points can accumulate nearly all the probability at the nearer point.
+
+The slight increase in SD after the 8-hour sample is permissible. A measurement can restore probability to an alternative that seemed unlikely. Deleting low-probability points after every visit would prevent such a recovery. The calculation also explains the value of retaining the support distribution separately from a table of individual means. A mean and SD at 4 hours cannot reconstruct the likelihood assigned to each possible 8-hour result. Only the row through 4 hours describes the available information immediately before that result was collected.

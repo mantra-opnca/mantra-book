@@ -59,6 +59,30 @@ The weighted mean on the log scale corresponds to about 5.006 L/h upon exponenti
 
 This is a marginal normal approximation using a standard error from the likelihood. The mode with respect to natural units additionally depends on the reference measure, and a joint calculation permits the other population parameters to move. For that reason agreement with this one-dimensional calculation is a check of scale rather than a numerical acceptance criterion for the MAP estimate.
 
+### Varying the precision of one source of prior information
+
+Consider three colleagues who all give 4 L/h as the prior median for typical clearance. They disagree about the relevance of the previous study. One would be surprised by a value outside 3.6 to 4.4 L/h. Another considers an approximately twofold difference in either direction quite plausible. For a lognormal prior with geometric SD $g$, a central 95% interval is
+
+$$
+4\exp\{\pm1.96\log g\}.
+$$
+
+At $g=1.05$ the limits are 3.64 and 4.40 L/h. At $g=2$ they are 1.03 and 15.56 L/h. This is variation in our assessment of the **population** clearance. The separate prior on variation between participants is unchanged.
+
+The [prior sensitivity calculation](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) changes only the geometric SD of the clearance factor in `prior.json`. All factors retain the same reference measures. The three `map(LaplaceContinuous)` fits converged.
+
+| Geometric SD | Clearance (L/h) | Variance of log clearance between participants | Likelihood contribution |
+|--:|--:|--:|--:|
+| 1.05 | 4.536 | 0.0595 | −193.586 |
+| 1.20 | 4.989 | 0.0500 | −197.048 |
+| 2.00 | 5.042 | 0.0499 | −197.101 |
+
+The last column is the negative log likelihood component at each MAP estimate. Read `population_prior.components.likelihood` in the fit result. When the prior changes, both the penalty for moving away from the prior center and the normalizing constant can change. Comparing the total MAP objectives as if they were likelihoods for the same observations would include both changes.
+
+At the narrowest prior the likelihood cost relative to the fit without a prior is about $-193.586-(-197.329)=3.743$. Some of the discrepancy can be accommodated by allowing a wider distribution of individual clearances. The increase in fitted variability is therefore relevant to the prior assessment. A comparison confined to the parameter named in the factor would miss it.
+
+MANTRA stores the prior separately from the population model. The same prior document can be used for `mantra prior predictive` before fitting. For these three choices an informative comparison would include the distribution of the **study mean** concentration across simulated studies and the dispersion within each study. Pooling all simulated concentrations would obscure the difference between uncertainty about a common parameter and variation among participants.
+
 ## Joint posterior sampling with NUTS and Metropolis-within-Gibbs {#sec-bayesian-inference-4}
 
 The target `BayesianJointContinuous` includes the individual random effects as unknowns. When sampling in the fitted chart, each natural-scale density requires the Jacobian described above. The NUTS sampler uses standardized effects $w_i$ with $\eta_i=B w_i$ and $BB^\mathsf{T}=\Omega$. The Metropolis-within-Gibbs sampler uses the centered effects. Both target the joint posterior.
