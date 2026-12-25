@@ -1,0 +1,16 @@
+{
+  "schema_version": "mantra.nca-check-request/v1alpha1",
+  "endpoint": "DV",
+  "time": "actual",
+  "profiles": {"doses": "first", "end": {"kind": "last_record"}},
+  "metrics": [{"metric": "cmax", "provider": "mantra"}, {"metric": "tmax", "provider": "mantra"}],
+  "integration": "linear_trapezoid",
+  "blq": {"predose": "exclude", "postdose": "exclude", "terminal": "exclude"},
+  "iv_bolus_c0": "none",
+  "statistics": [{"kind": "quantile", "probability": 0.5}],
+  "quantile_type": "type7",
+  "interval": 0.9,
+  "minimum_profiles": 5,
+  "design_assumptions": "single oral dose and six common sampling times from 0.5 to 12 hours",
+  "failure_policy": "keep_in_denominator"
+}

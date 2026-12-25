@@ -1,11 +1,80 @@
+Consider two proposals for reducing the number of samples in the oral study. In the first, five participants provide the full concentration profile. In the second, all 30 participants provide a single sample at 8 hours. Each proposal requires 30 assays. At 8 hours the concentration is quite sensitive to clearance and relatively insensitive to the absorption rate constant. If the primary interest is in clearance there is some appeal to the second proposal.
+
+Suppose, however, that we also need to estimate the volume and absorption rate constant. Even with arbitrarily precise measurements of the concentration at 8 hours in a typical participant, there would be considerable difficulty in estimating three parameters from a single number.
+
 ## Structural identifiability {#sec-identifiability-1}
+
+It is useful to consider how much could be learned from a continuous concentration profile measured without error. For a single oral dose $D$ with complete absorption and $k=CL/V$, the prediction for the typical participant is
+
+$$
+C(t)=\frac{D k_a}{V(k_a-k)}\{\exp(-kt)-\exp(-k_a t)\}.
+$$
+
+Exchanging the two rate constants changes the signs of both the denominator difference and the difference between the exponentials. To keep the coefficient unchanged we also need to preserve $k_a/V$. This can be done by setting $V'=Vk/k_a$ and $k_a'=k$. Clearance is unchanged since $V'k_a=Vk$.
+
+At the starting values, one solution has a volume of 30 L, an absorption rate constant of 1 per hour and an elimination rate constant of $4/30$ per hour. The other has a volume of 4 L and the two rates reversed. An additional sample at any time after the same oral dose would give exactly the same prediction under either solution. The ambiguity concerns the typical profile. Varying clearance between participants while holding absorption constant imposes an additional constraint on the population model.
+
+Structural identifiability concerns the parameters determined by ideal observations under a specified input. A parameter can be locally identifiable if there is a unique solution in a neighborhood of the parameter value, even when a second solution exists some distance away. For supported `generic_ode` models, `mantra structural-identifiability` assesses local identifiability from derivatives of the outputs with respect to time. The request specifies the input and can include unknown initial conditions. Random effects are fixed at zero. The analytical argument above concerns global ambiguity and requires no numerical rank test.
 
 ## Local sensitivities and practical identifiability {#sec-identifiability-2}
 
+A convenient measure of sensitivity is the derivative of concentration with respect to the logarithm of a parameter. A small relative change of 1% in that parameter changes the concentration by approximately 0.01 times the derivative. Evaluating the analytical solution at the starting values gives the following sensitivities in mg/L.
+
+| Time (h) | Log clearance | Log volume | Log absorption rate constant |
+|--:|--:|--:|--:|
+| 0.5 | −0.045 | −1.220 | 0.972 |
+| 2 | −0.412 | −2.013 | 0.668 |
+| 8 | −1.208 | −0.114 | −0.193 |
+| 12 | −1.123 | 0.346 | −0.119 |
+
+At 8 hours a 1% increase in clearance decreases the prediction by approximately 0.012 mg/L. At 30 minutes the corresponding decrease is less than 0.0005 mg/L. Although clearance has little effect on the early sample, that sample helps distinguish a change in clearance from a change in volume.
+
 ## Expected and observed information under declared charts and random-effect treatments {#sec-identifiability-3}
+
+Write $s_j$ for the column of three sensitivities at time $t_j$. With independent additive normal errors of known SD $\sigma$, the expected information for the three log parameters conditional on a zero random effect is
+
+$$
+I_0=\sum_j s_j s_j^\mathsf{T}/\sigma^2.
+$$
+
+The expectation is over the measured concentrations. This calculation uses the analytical concentration model directly and holds the residual SD at 0.08 mg/L. The measured concentrations enter neither the sensitivities nor the weights. We can therefore compare schedules before collecting samples.
+
+For comparison, the observed Hessian of `LaplaceContinuous` at the fitted point uses the actual measurements. It includes the dependence of the conditional modes and the integration correction on the parameters. The full Hessian in Chapter 12 also includes coordinates for the two sources of variation. Inverting $I_0$ would answer a different question about precision.
 
 ## Rank and weak directions {#sec-identifiability-4}
 
+Each term in $I_0$ has rank at most one. With a common dose and the same sample time for everyone, the 30 terms are identical. Multiplication by 30 increases the single positive eigenvalue and leaves two directions without information.
+
+~~~sh
+cd examples/oral
+mantra identifiability model.json events.json \
+  --request ../inference/design.json --output design-result.json
+~~~
+
+For the complete design the three eigenvalues in `points[0].spectrum` were 61,224, 16,356 and 2,186. Retaining the six sampling times in just five participants divides all three values by six. Using the 8-hour sample alone in 30 participants gave one eigenvalue of 7,081 and two numerical zeros. The [calculation](https://github.com/mantra-opnca/mantra-book/tree/main/examples/inference) constructs the reduced schedules separately.
+
+The result `locally_identified_at_tested_points` for the full design is quite consistent with the two solutions for the oral profile. Furthermore, the rank calculation at a zero random effect cannot establish whether the distribution of the concentrations in a population with variable clearance would distinguish the solutions.
+
 ## Objective surfaces, curvature and geodesics {#sec-identifiability-5}
 
+A small positive eigenvalue indicates a direction in which the local quadratic approximation changes slowly relative to other directions in the chosen coordinates. The corresponding eigenvector specifies a combination of parameter changes. Varying one parameter at a time can easily miss such a combination.
+
+One way of examining a weak direction is to evaluate the objective along a line through the estimate. The other coordinates are fixed on a slice. On a profile, the remaining free coordinates are reestimated at every value of the parameter of interest. For a minimized objective, allowing this reestimation can only lower or preserve the value obtained on the slice if the conditional minimum is found.
+
+With a position-dependent information metric, a straight line in the chosen chart need not be locally shortest. A geodesic follows the metric as the parameters change. The curvature calculation in `mantra geometry` reevaluates the selected metric at nearby points. Loss of positive definiteness along a path can prevent completion even when the metric at the fitted point is well determined.
+
 ## Approximation adequacy {#sec-identifiability-6}
+
+A flat objective also makes the distinction between an error in the value and an error in the slope particularly relevant. A constant error in the objective leaves the minimum unchanged. A small error in the slope can move a minimum appreciably along a weak direction.
+
+~~~sh
+mantra fit model.json events.json --threads 1 --output fit.json
+mantra laplace-adequacy model.json events.json --fit fit.json \
+  --agq-nodes 7 --output adequacy.json
+~~~
+
+For all 30 participants combined, the predicted increase in log likelihood from the leading correction to `LaplaceContinuous` was 0.0039970. The correction uses third and fourth derivatives at the conditional modes. See [Shun and McCullagh (1995)](https://doi.org/10.1111/j.2517-6161.1995.tb02060.x) for the expansion of multidimensional integrals.
+
+At the same fitted point, `AdaptiveGaussHermiteContinuous` with seven nodes per dimension gave an increase of 0.0039969. The grid was centered at each conditional mode and scaled using the lower Cholesky factor of the inverse observed conditional Hessian. Both evaluations included all 30 participants. The agreement concerns the value at one point. Assessing the difference in estimated clearance requires fitting the model under both approximations.
+
+Repeating the fit with `--agq-nodes 7` gave a typical clearance of 5.0541744 L/h compared with 5.0541753 L/h for `LaplaceContinuous`. Both fits converged with all 30 participants. For the precision with which clearance can be estimated in this study, the difference is negligible.

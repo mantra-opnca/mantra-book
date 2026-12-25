@@ -1,9 +1,57 @@
+The estimated typical clearance in the oral study was 5.054 L/h. The estimated SD of log clearance between participants was 0.204. Under the fitted model, the central 95% of individual clearances lie between $5.054\exp(-1.96\times0.204)$ and $5.054\exp(1.96\times0.204)$ L/h, or approximately 3.39 to 7.54 L/h.
+
+A confidence interval for typical clearance ought to be considerably narrower. We have 30 participants from whom to estimate the center of the distribution. If we knew the clearance of every participant, the standard error of the mean log clearance would be approximately $0.204/\sqrt{30}=0.0372$. In practice we estimated clearance from six concentrations per participant.
+
 ## Assumptions of covariance estimators {#sec-uncertainty-1}
+
+For a quadratic negative log likelihood in a single parameter, a change of one standard error from the minimum increases the objective by approximately one half when the usual large sample likelihood approximation applies. In several dimensions we also need to consider which other parameters are estimated. For a full observed Hessian $H$ in the fitted chart, the local covariance estimate is $H^{-1}$. The first diagonal entry of the inverse generally differs from the reciprocal of the first diagonal entry of $H$.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --threads 1 --output fit.json
+mantra uncertainty model.json events.json --fit-result fit.json \
+  --draws 200 --d-ofv --output uncertainty.json
+~~~
+
+Here the observed Hessian is that of `LaplaceContinuous`, evaluated at the estimates with random effects integrated by the Laplace approximation. The five coordinates are the logarithms of clearance, volume, absorption rate constant and residual SD, and the log of the Cholesky factor of the random-effect variance. With one random effect the last coordinate is simply the log of the between-participant SD.
+
+The standard error for log clearance in `parameter_summaries` was 0.03762, quite close to the calculation assuming known individual clearances. Applying the derivative of the exponential function gives a standard error of $5.054\times0.03762=0.190$ L/h for clearance. Transforming the endpoints of a symmetric interval on the log scale gives an approximate 95% confidence interval of 4.69 to 5.44 L/h. The calculation assumes that a quadratic approximation in the fitted chart is adequate over this range.
 
 ## Spectrum, stationary reference and regularization {#sec-uncertainty-2}
 
+With two exactly redundant parameters there is a direction in which the data provide no information. Adding a small number to the diagonal of a singular matrix makes inversion possible in this example. If the number added is $r$, the resulting variance along the unidentified unit direction is $1/r$. Reducing the number by a factor of ten increases that variance tenfold without changing a single observation.
+
+The `metric_spectrum` entry describes the matrix before regularization. For the oral study there were five positive directions and no negative or numerically zero directions. The effective relative ridge was zero. MANTRA first attempts the factorization without a ridge. A rank deficient matrix can pass a numerical factorization by a very small margin. In that case the rank assessment still precludes a qualified covariance estimate.
+
+Observed curvature in a nearly flat direction can be particularly sensitive to the precision of the conditional mode calculations and the location of the fitted point. MANTRA compares the observed Hessian with a reference calculated using tighter mode tolerances and a local refinement restricted to changes within the numerical error of the objective. When curvature cannot be resolved, the report records the uncertainty in the rank decision. A covariance obtained after regularization remains available with the reason for withholding qualification.
+
 ## Qualification of structured and censored analyses {#sec-uncertainty-3}
+
+For participants sharing a random effect, observations in different participants may provide much the same information about that effect. Consider ten measurements made at one laboratory and ten measurements made at ten laboratories. The precision of the estimate of between-laboratory variability depends on the number of laboratories represented. The calculation must preserve the grouping used for the likelihood.
+
+Censoring can also affect the interpretation of an expected information calculation. Knowing that a concentration is below 0.1 mg/L provides less information than observing the concentration. An expected information approximation that gives the record the weight of a measured concentration can understate uncertainty. MANTRA reports the number of affected records and withholds qualification for that approximation. The observed Hessian calculation for the oral study used 180 measured concentrations and no censored values.
 
 ## Parameter draws and changes in objective value {#sec-uncertainty-4}
 
+The `--draws` option in the example generates 200 population parameter vectors from the local normal approximation in the fitted chart. The vectors are mapped back to the natural scale. For each vector $\theta_b$, `--d-ofv` requests a new evaluation of the same negative log likelihood $F$ and reports
+
+$$
+\mathrm{dOFV}_b=2\{F(\theta_b)-F(\hat\theta)\}.
+$$
+
+For the first draw $F$ increased from −197.3294 to −195.4938, giving a dOFV of 3.6714. Under an exactly quadratic objective with draws from the corresponding inverse curvature, this statistic is the squared length of a vector of five independent standard normal variables. The reference distribution is therefore chi-squared with five degrees of freedom.
+
+All 200 evaluations succeeded. None gave a smaller objective than the fitted value. The largest amount by which the reference cumulative probability exceeded the empirical cumulative probability was 0.071. The allowance for this one-sided check was 0.107. The report was qualified. The comparison can detect draws that extend too far into regions of poor fit. A distribution concentrated very close to the fitted point could also pass this one-sided check.
+
 ## Sampling importance resampling and coverage {#sec-uncertainty-5}
+
+Sampling importance resampling (SIR) provides another way to use repeated evaluations of the objective. For proposals on the natural scale from a density $q$, each candidate receives a weight proportional to $\exp(-\mathrm{dOFV}/2)/q(\theta_b)$. A region sampled frequently under the proposal therefore needs less weight per candidate for a given likelihood. [Dosne and colleagues (2016), equation 1](https://doi.org/10.1007/s10928-016-9487-8) describe this calculation for nonlinear mixed-effects models.
+
+~~~sh
+mantra sir model.json events.json --fit-result fit.json \
+  --threads 1 --output sir.json
+~~~
+
+In this example the proposal used the fitted block covariance, with no adaptation. The fitted point remained fixed throughout. All 2,000 candidates in two iterations were evaluated successfully. Resampling with replacement in the last iteration gave 400 vectors from 293 distinct candidates. The 2.5th and 97.5th percentiles for clearance were 4.74 and 5.46 L/h.
+
+The modest difference from the interval based on log clearance has to be viewed in light of the number of resamples and the repeated use of some candidates. To estimate coverage, one would simulate separate studies with known population parameters, refit each study and count how often the interval contained the generating value. Failed fits and studies for which no interval could be estimated belong in that report. Repeating the resampling of a single study provides no estimate of that frequency.

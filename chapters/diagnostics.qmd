@@ -1,9 +1,68 @@
+For P01 the sign of the residual at 8 hours depends on which prediction we use. The measured concentration of 1.072 mg/L was higher than the prediction for a typical participant and lower than the individual prediction. The same measurement could therefore appear on either side of the line of identity in two quite conventional goodness of fit plots.
+
 ## Observed and predicted values {#sec-diagnostics-1}
+
+The `diagnostics.residuals` array in the fit result contains one entry for each observation in the oral study. For the record at 8 hours in P01 the predictions and residuals were as follows.
+
+| Prediction | Concentration (mg/L) | Observed minus predicted (mg/L) |
+|:--|--:|--:|
+| Typical (`pred`) | 0.9266 | 0.1452 |
+| Individual (`ipred`) | 1.1096 | −0.0378 |
+
+The typical prediction was calculated with the random effect set to zero. The individual prediction was calculated at the conditional mode given the observations for P01. Since clearance enters the concentration equation nonlinearly, averaging the predictions over the distribution of clearance generally gives a third value.
+
+A plot against the typical predictions is particularly easy to interpret in this study. With one dose and no covariates there are only six distinct typical predictions. At each time the vertical spread includes the effects of differences in clearance between participants and residual error. The individual predictions already account for much of the variation in clearance.
 
 ## Residuals, individual effects and shrinkage {#sec-diagnostics-2}
 
+The additive residual SD was estimated as 0.05693 mg/L. Dividing the individual residual by this value gives an individual weighted residual (`iwres`) of −0.664. The prediction used in this calculation depends on the concentration being assessed. In Chapter 1 we saw that the prediction increased to 1.132 mg/L when the concentration was omitted. Even under the correct model we should expect some reduction in the spread of individual residuals as a consequence of fitting.
+
+In the oral study the SD of the 180 individual weighted residuals was 0.916. Expressing the reduction relative to one as a percentage gives an estimate of epsilon shrinkage of 8.4%. For conditional weighted residuals (`cwres`) MANTRA uses a linearization at the individual mode and accounts for covariance among measurements. A conditional weighted residual cannot generally be recovered by dividing the residual from one sample by the assay SD.
+
+A related comparison for clearance uses the SD of the estimated random effects across participants. The estimate of shrinkage on the SD scale is
+
+$$
+100\left(1-\frac{\operatorname{SD}(\hat\eta_i)}{\hat\omega}\right)\%.
+$$
+
+For clearance the empirical SD was 0.2059 and the fitted population SD was 0.2040. The resulting estimate of shrinkage was −0.92% using the unrounded values. A small negative estimate is quite possible in a sample of 30 participants. In a sparsely sampled study substantial positive shrinkage can make a relationship between the individual estimates and a covariate difficult to detect.
+
 ## Visual predictive checks {#sec-diagnostics-3}
+
+For a visual predictive check we simulate repetitions of the study under the fitted model. The comparison is particularly straightforward here because the samples were scheduled at the same times for everyone.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --threads 1 --output fit.json
+mantra simulate model.json events.json --fit fit.json \
+  --replicates 200 --seed 87 --output simulated.json
+mantra vpc model.json events.json --fit fit.json \
+  --simulation simulated.json --request ../inference/vpc.json \
+  --output check.json
+~~~
+
+The simulation uses fixed population estimates. Each replicate includes new individual effects and new residual errors. For each time we calculate the 10th, 50th and 90th percentiles of the concentrations in each replicate of 30 participants. For example, at 8 hours we have 200 estimates of the median. Pooling the 6,000 concentrations at that time would give only one estimate of the median and no indication of how much the median varies between studies. [Karlsson and Holford (2008)](https://www.page-meeting.org/?abstract=1434) describe the calculation of intervals across replicate percentiles.
+
+![Visual predictive check for the oral study. Circles show the observed 10th, 50th and 90th percentiles from top to bottom at each time. Horizontal bars span the central 90% of the corresponding percentiles from 200 simulated studies. A vertical tick marks the median across studies.](assets/predictive.svg){#fig-predictive fig-alt="At all six sample times the three observed percentiles fall inside the corresponding simulation intervals. The spread between the tenth and ninetieth percentiles increases from half an hour to eight hours."}
+
+At 8 hours the median observed concentration was 0.890 mg/L. The median of the simulated medians was 0.925 mg/L and the central 90% ranged from 0.823 to 1.026 mg/L. All 200 studies contributed to every interval. Each interval applies to one percentile at one time. Several percentiles from the same profiles are correlated.
 
 ## Noncompartmental checks {#sec-diagnostics-4}
 
+A comparison of the peak concentrations requires keeping the samples from each participant together. Taking the maximum of the six population medians can give a different answer from taking the median of 30 individual maxima. The times of the maxima need not coincide.
+
+~~~sh
+mantra nca-check model.json events.json --fit fit.json \
+  --simulation simulated.json --request ../inference/nca.json \
+  --output peaks.json
+~~~
+
+The request uses the MANTRA provider and the actual sample times. All 30 observed profiles and all 6,000 simulated profiles had an estimable maximum. The median observed maximum was 2.839 mg/L. The central 90% of the simulated medians ranged from 2.765 to 2.893 mg/L.
+
+The median time of the maximum was 2 hours in the observed study and in every one of the 200 simulations. Three participants had the highest measured concentration at 1 hour and the other 27 at 2 hours. There was no sample between those times. Even fairly substantial variation in the time of the peak could go undetected by this comparison.
+
 ## Interpretation of systematic discrepancies {#sec-diagnostics-5}
+
+At 4 hours, 21 of the 30 observed concentrations exceeded the individual predictions. At 12 hours only 12 did so. The corresponding mean individual residuals were 0.016 and −0.018 mg/L. Neither discrepancy was particularly conspicuous in the visual predictive check.
+
+A useful distinction here is whether the same participants tended to have a positive residual at 4 hours and a negative residual at 12 hours. Thirteen participants had this pattern. Marginal percentiles give no indication of which observations belong together. A plot of paired residuals, or a comparison of the change in concentration within participants over this interval, retains that information.
