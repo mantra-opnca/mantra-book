@@ -21,7 +21,7 @@ The event document declares weight as a numeric covariate in kg, bounded between
 For a reference weight of 80 kg the same relationship can be written as
 
 $$
-CL_i=CL_{80}(W_i/80)^{\beta}\,\exp(\eta_i),\qquad
+CL_i=CL_{80}\exp(\eta_i)(W_i/80)^\beta,\qquad
 CL_{80}=CL_{70}(80/70)^\beta.
 $$
 
