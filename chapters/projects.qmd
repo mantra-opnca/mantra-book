@@ -1,9 +1,71 @@
+The population clearance estimate for the oral study was 5.054 L/h. With a single change to the dose record for P01, the estimate was 5.992 L/h. Both fits converged. Both included 180 concentrations from the same 30 participants, and every concentration was identical in the two analyses.
+
+We introduced the transcription error from Chapter 2 into the study of Chapter 1 by recording 1,000 mg for P01 in place of 100 mg. The model specification alone gives no indication which analysis a table of estimates describes. To reproduce the table we need the data used for that particular fit.
+
 ## Project discovery, revisions and data views {#sec-projects-1}
+
+A MANTRA project stores the data, model revisions and records of the analyses in a directory. The [worked example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/workflow) creates a project, fits the models in this chapter and prepares the report in Chapter 30. From the book directory, choose an unused name for the exercise.
+
+~~~sh
+mkdir -p .build
+python3 examples/workflow/check.py .build/lesson
+cd .build/lesson
+mantra project find . --max-depth 1
+~~~
+
+The output includes `trial` and an imported copy, `reopened`. Both open. For comparison the example also places a copy of the project header with an unrecognized layout number in `unsupported`. The entry for that directory has `opens` set to false and gives the reason. Discovery can succeed even when one of the projects cannot be read.
+
+The name `base` refers to the original model revision. A second revision, `alternate`, changes the starting clearance from 4 to 5 L/h. Both specify the same structural and observation models. Changing the starting value is a recorded transformation. A revision identifier continues to refer to that particular package even if a name is reassigned.
+
+The data artifact contains the events. A view specifies which data an analysis reads. A view can include the entire artifact, omit a participant for a stated reason or mark a particular observation as excluded. An excluded observation retains the measured value and the reason for exclusion. Correcting a dose requires a corrected record.
 
 ## Lineage, stale results and estimate transfer {#sec-projects-2}
 
+The example registers the erroneous data under `received` and runs the first fit on that view. Registration of the corrected events identifies the view being superseded and gives the reason for correction. At this point `mantra project stale --project trial` reports one analysis requiring recomputation.
+
+An analysis identifies a command and the exact inputs. An attempt records one execution. A second attempt with unchanged inputs cannot resolve a discrepancy in the dose record. Running the original analysis on `corrected` supplies the matching calculation and the staleness report changes to `recomputed`. The original estimate of 5.992 L/h remains available.
+
+A separate operation, `project transfer`, initializes a revision from a fit. Shared parameters can receive estimated values, with an explicit mapping when identifiers differ. For example, a peripheral compartment added to the model requires starts for the additional parameters. The transfer record identifies the values supplied by the fit and those left at the declared starts. Starting from an estimate imposes no prior on the new fit.
+
 ## Recording comparisons and decisions {#sec-projects-3}
+
+The command `mantra project runs --project trial` lists the attempts. A comparison between the corrected and erroneous data gives the ranking verdict `incompatible`. Matching sample counts do not establish that the same data entered the likelihood.
+
+For the corrected view we recorded four candidates in a comparison named `choices`.
+
+| Request | Result |
+|:--|:--|
+| Start at 4 L/h | Converged, clearance 5.054 L/h |
+| Start at 5 L/h | Converged, clearance 5.054 L/h |
+| Limit the fit to one iteration | Stopped without convergence |
+| Request `nuts` as a marginal fit | Failed before estimation |
+
+The comparison counted three results and one failure. Of the three results, only two satisfied the convergence criterion. Both gave a `LaplaceContinuous` objective of $-197.329445$ to six decimal places. We selected the fit from the prespecified start. Agreement between starts provides a check on optimization over this range. Both fits could be equally affected by a misspecified model.
+
+The decision named `selected` records the chosen attempt, the comparison, the criterion and the reason. The additional run on four threads in Chapter 29 checks reproducibility and lies outside this comparison.
 
 ## Interoperation with R {#sec-projects-4}
 
+An R session can resolve the same decision after import. Run the following from the exercise directory with the MANTRA R package installed.
+
+~~~r
+library(mantra)
+d <- mantra_project_show(project = "reopened", id = "selected")
+attempt <- d$manifest$outcome$attempt_id
+fit <- mantra_project_artifact(project = "reopened",
+                               id = attempt, kind = "fit_estimates")
+fit$converged
+fit$objective
+~~~
+
+The result is `TRUE` and approximately $-197.3294$. Obtaining the attempt identifier from the decision avoids a search for a similar objective value. Even six decimal places would leave two candidates in this example.
+
 ## Import, export and verification {#sec-projects-5}
+
+The example exports the project to `archive` and imports the archive into `reopened`. To repeat the verification on the imported copy, run
+
+~~~sh
+mantra project verify --project reopened --rederive
+~~~
+
+The report gives a validity assessment and lists the records checked. The imported project includes the correction and the unsuccessful attempts. A reader interested in the 5.992 L/h estimate can therefore recover the input that produced it and see why the estimate was excluded from the report.

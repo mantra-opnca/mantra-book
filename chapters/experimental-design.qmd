@@ -1,9 +1,60 @@
+Reducing the oral study to three samples per participant need not mean collecting half as much useful information about every parameter. At 4, 8 and 12 hours the concentrations are sensitive to clearance. None of these times is particularly convenient for estimating the rate of absorption.
+
+For this example we retained all 30 participants and allowed three visits in the 24 hours after the dose. The proposed schedule was 2, 4 and 12 hours. We used the original model values to plan the study, including a volume of 30 L and an absorption rate constant of 1 per hour.
+
 ## Design variables and information criteria {#sec-experimental-design-1}
+
+For the three log structural parameters, let $G$ denote the sum of the expected information contributions derived in Chapter 11. The expectation is over independent normal observations conditional on zero random effect. The additive residual SD is 0.08 mg/L. This local approximation uses neither the measured concentrations nor integration over individual clearance.
+
+The D criterion is $\Phi_D=\log\det G$. Since the determinant is the product of the eigenvalues, a design that leaves one direction completely uninformed cannot be rescued by a large eigenvalue in another direction. In this analysis a singular design is reported as unevaluable.
+
+For a comparison involving $p$ parameters the relative D-efficiency of a baseline design with respect to a selected design is
+
+$$
+\exp\{(\Phi_{\rm baseline}-\Phi_{\rm selected})/p\}.
+$$
+
+The criterion reflects the joint uncertainty in the selected parameters. If clearance alone determines the intended application, a criterion based on the variance of log clearance after accounting for estimation of the other parameters may be more appropriate.
 
 ## Sampling schedules, groups and allocation {#sec-experimental-design-2}
 
+For $n_g$ independent participants following schedule $g$ with mean information $M_g$ per participant, the design information is $\sum_g n_g M_g$. Different groups can therefore contribute to different combinations of parameters. A group providing only early samples may have a singular information matrix and still be useful in a combined design.
+
+If the allocation is optimized as a proportion, the resulting group sizes may be fractional. Rounding two groups of 7.5 independently to eight gives 16 participants where 15 were available. The selected integer allocation needs a separate evaluation, including any minimum group size and visit constraints.
+
 ## Constraints and optimization {#sec-experimental-design-3}
+
+For three ordered times there are four positive gaps, including the time from the last sample to the end of the design interval. Representing each of the first three gaps by the log ratio to the last gap permits unconstrained changes in these coordinates while preserving the order. Requiring visits at least an hour apart would further reduce the time available to distribute among the gaps.
+
+~~~sh
+cd examples/applications
+python3 design.py planned
+mantra design-sampling ../oral/model.json planned/three.json \
+  planned/design.json --threads 4 --output times.json
+~~~
+
+The [design request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/applications/design.py) uses four starting schedules. The criterion increased from 25.685 to 26.729. The selected times were 0.858, 3.532 and 11.789 hours. The baseline efficiency was $\exp\{(25.685-26.729)/3\}=0.706$.
+
+The precision of these times describes the numerical result. A protocol specifying samples at 51.5 minutes and 3 hours 32 minutes would suggest rather more confidence in the absorption rate than the example warrants. A practical schedule can be entered as a separate design and evaluated at the actual intended times.
 
 ## Robust and Bayesian designs {#sec-experimental-design-4}
 
+The optimal time for an early sample depends on how rapidly the drug is absorbed. One can specify several plausible parameter sets and evaluate each candidate schedule under all of them. The same schedule must be used across the parameter sets if the visits are to be fixed before the study.
+
+For a Bayesian calculation with weights $p_k$, the average of the log determinants is $\sum_k p_k\log\det G_k$. Taking the log determinant of $\sum_k p_k G_k$ gives a different utility. In one dimension with equal weights and information values of 1 and 9, these correspond to the logarithms of 3 and 5, respectively. A worst-case criterion would focus on the information of 1.
+
+The parameter distribution used to choose a schedule is also distinct from any prior used in estimation. An analyst can account for uncertainty about absorption in planning and fit the resulting study by maximum likelihood.
+
 ## Simulation-estimation studies {#sec-experimental-design-5}
+
+The request includes 20 simulated studies per schedule. The simulations draw individual effects and residual errors, with common random numbers for the paired designs. Each study is fitted from displaced starting values. All 40 fits converged and all 40 covariance calculations succeeded.
+
+| SD across estimates | Proposed times | Selected times |
+|:--|--:|--:|
+| Log clearance | 0.0610 | 0.0609 |
+| Log volume | 0.0142 | 0.0129 |
+| Log absorption rate constant | 0.0448 | 0.0244 |
+
+Much of the apparent benefit of the earlier sample concerns absorption. The variability of the clearance estimates was practically unchanged. With a between-participant SD in log clearance of 0.30, even knowing the clearance of all 30 participants would leave a standard error of about $0.30/\sqrt{30}=0.055$ for the population mean on the log scale.
+
+The design calculation at zero random effect does not include this contribution. In MANTRA an alternative is to simulate participants and evaluate the expected outer product of the `LaplaceContinuous` score in the specified population chart, integrating individual effects by the Laplace approximation in each score calculation. Independent draws at the chosen design help assess the variability of the numerical criterion. Twenty paired studies give only a preliminary comparison of the sampling variability of the estimates.

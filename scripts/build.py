@@ -25,6 +25,8 @@ subprocess.run([sys.executable,'examples/inference/predictive.py'],check=True)
 subprocess.run([sys.executable,'examples/selection/check.py','--arithmetic'],check=True)
 subprocess.run([sys.executable,'scripts/code_palette.py'],check=True)
 subprocess.run([sys.executable,'examples/advanced/check.py','--arithmetic'],check=True)
+subprocess.run([sys.executable,'examples/applications/check.py','--arithmetic'],check=True)
+subprocess.run([sys.executable,'examples/workflow/check.py','--arithmetic'],check=True)
 subprocess.run([sys.executable,'scripts/evergreen.py'],check=True)
 subprocess.run([sys.executable,'scripts/test_reviews.py'],check=True)
 revision=os.environ.get('GITHUB_SHA') or subprocess.run(['git','rev-parse','--verify','HEAD'],capture_output=True,text=True).stdout.strip() or 'preview'
@@ -53,11 +55,11 @@ toc: false
 Population Modeling and Inference *with MANTRA*
 :::
 
-[Download the working PDF](mantra-book.pdf) · [Chapter 1](introduction.qmd) · [Review status](review.qmd)
+[Download the working PDF](mantra-book.pdf) · [Part I](part-1.qmd) · [Chapter 1](introduction.qmd) · [Review status](review.qmd)
 
 {preface}
 """)
-index=['# Review status {.unnumbered}',stamp,'A draft can be read before human review. A successful run of a worked example only establishes that the recorded checks passed. The linked issues describe the remaining work.']
+index=['# Review status {.unnumbered}',stamp,'A draft can be read before human review. “Example arithmetic checked” refers to calculations in the text. “Example reproduced” identifies a run with MANTRA. Neither designation implies independent replication of a cited validation study. The linked issues describe the remaining work.']
 contents=[]
 print_toc=[]
 print_chapters=[]
@@ -87,8 +89,12 @@ for i,item in enumerate(items):
     checks="No example checked"
     record=reviews['examples'].get(key)
     if record:
-        checks=("Example reproduced with "+record['version'] if
-                fingerprint(key)==record['digest'] else "Example changed, rerun pending")
+        if fingerprint(key)!=record['digest']:
+            checks="Example changed, rerun pending"
+        elif record.get('kind')=='arithmetic':
+            checks="Example arithmetic checked"
+        else:
+            checks="Example reproduced with "+record['version']
     note=f"**{stage}** · {human} · {checks}"
     issue=f"https://github.com/{REPO}/issues/{item['issue']}"
     index.append(f"[{code}. {chapter}]({key}.qmd) · [Issue {item['issue']}]({issue})  \n{note}")
@@ -118,6 +124,7 @@ format:
         #show heading: set text(fill: rgb("#124f4e"))
         #show raw.where(block: false): set text(fill: rgb("#005f59"))
         #show raw.where(block: true): set block(breakable: false)
+        #show table: set block(breakable: false)
         #set par(leading: 0.75em)
 execute:
   enabled: false

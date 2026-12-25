@@ -1,7 +1,53 @@
+Correcting the dose for P01 changes the fitted clearance and leaves every point on a graph of observed concentration against time in exactly the same position. A reader comparing two copies of the graph could reasonably conclude that either one would do. The distinction becomes important as soon as the caption identifies a fit or the graph includes individual predictions.
+
+The project from Chapter 28 contains the two analyses and the records needed to distinguish the figures. The file `report.md` in the exercise directory gives a short example of how to refer to one of them.
+
 ## Figure specifications, themes and rendering {#sec-figures-1}
+
+A plot specification describes the data and graphical elements to be drawn. A theme supplies choices such as the colors of points and the background. Rendering combines this information with the dimensions of the page and the output format. These choices can affect interpretation. A series of overlapping symbols that appears as a dark band on a small page may resolve into individual observations at a larger size.
+
+In the oral study all participants were sampled at the same six times. The observations panel uses open circles, with time in hours on the horizontal axis and concentration in mg/L on the vertical axis. The highest measured concentration occurred at 2 hours. The dense group of points at 1 hour gives little indication that 30 observations are present. Giving the sample size in the caption avoids asking the reader to count overlapping symbols.
+
+The exported panel uses black outlines on a light background. For a comparison with several groups, examine a grayscale copy at the intended size. If two symbols differ only in hue, changing the shape of one can preserve the distinction when printed.
 
 ## Starter plotsets and figure provenance {#sec-figures-2}
 
+A plotset specifies a group of figures that can be built from named sources. Run `mantra project starter-kinds` to see the available starting points and required inputs. For `fit-diagnostics` a fit is required. The visual predictive check also requires a simulation and a request specifying the check.
+
+From the exercise directory the following commands write and validate a new specification for the selected fit. The supplied script has already registered the equivalent specification as `panels`.
+
+~~~sh
+fit=$(python3 -c 'import json; print(json.load(open("fit.json"))["attempt_id"])')
+mantra project starter-plotset --project trial \
+  --fit "$fit" --output inspect.json
+mantra project validate-plotset --project trial inspect.json
+mantra project render-plotset --project trial panels \
+  --plot observations
+~~~
+
+Validation checks the source declarations, builder arguments and theme. Rendering the full set in this example produced nine figures, including the observations, conditional weighted residuals against time and a normal quantile plot of those residuals. The message about the omitted visual predictive check identifies the missing simulation inputs. The residual plots alone provide no estimate of predictive coverage.
+
+For an unchanged source and specification the repeated observations panel gives `unchanged`. In the [example script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/workflow/check.py) a second rendering binds the source named `fit` to the attempt on the erroneous data. The recorded attempt and figure identifier both change. Retrieving a figure by the title *Observations* would leave the source in doubt.
+
 ## Assembly of a study report {#sec-figures-3}
 
+A study report can begin with the population, intervention, observation schedule and analysis, followed by the result and the evidence for interpreting it. For example, the following paragraph describes the corrected fit.
+
+> Thirty simulated participants each received a single oral dose of 100 mg. Concentrations were measured six times over 12 hours. A one-compartment model with first-order absorption and lognormal between-participant variability in clearance was fitted to the 180 observations by minimizing the `LaplaceContinuous` objective. Both starting values gave a population clearance estimate of 5.054 L/h to three decimal places.
+
+The second start checks sensitivity to initialization. It supplies no replication of the study. An estimate of precision belongs with the uncertainty calculation in Chapter 12. The caption for the observations panel should also distinguish the recorded maximum from an estimate of the peak of a continuous curve.
+
+The short report includes the one-iteration result and the rejected request separately. Beside the caption it identifies the decision, attempt and figure. The alternative text describes the range of sampling times and the time of the highest observation. A reader who cannot see the plot can still follow the comparison.
+
 ## Verification and archival of the analysis {#sec-figures-4}
+
+The project records the source run, specification, resolved theme, rendering details and exported files for each figure. The example exports the PNG corresponding to the corrected fit as `panel.png`. To check that file against the imported project, substitute the complete figure identifier printed in `report.md` for `FIGURE`.
+
+~~~sh
+mantra project verify-figure --project reopened FIGURE \
+  --file panel.png
+~~~
+
+Verification of the file against the figure record and verification of the source against the decision answer separate questions. An intact copy of the panel from the original data passes a file check against the original figure. The source attempt would still disagree with the selected attempt in the report.
+
+Retain the report and exported panel with the project archive. Opening the archive in a separate directory permits a final check of the result in the first paragraph. Starting from the decision, a reader can retrieve the fit, identify the dose given to P01 and recover the clearance estimate without relying on a file name or the appearance of the graph.

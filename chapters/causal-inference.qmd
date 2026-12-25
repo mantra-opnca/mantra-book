@@ -1,7 +1,46 @@
+In a study with dose interruptions, a low biomarker value at a visit can explain why a participant received little drug over the following week. The same value may predict an event during that week. If exposure also affects the biomarker, the value measured at the visit lies on a pathway from earlier exposure to the event.
+
+Comparing participants with high and low average exposure ignores the circumstances of the interruption. Including every biomarker measurement as a covariate in a single regression can remove part of the effect of interest. The parametric g-formula offers a way to account for the sequence in which these observations arise. [Keil et al. (2014)](https://doi.org/10.1097/EDE.0000000000000160) give a worked example for time-to-event data.
+
 ## Interventions and estimands {#sec-causal-inference-1}
+
+Let $e$ denote a specified average exposure in one interval. The average causal exposure-response curve of [Braniff (2026)](https://doi.org/10.1002/psp4.70346) gives the risk $\psi(e)$ of an event by the end of follow-up if exposure were set to $e$ in every interval. MANTRA averages over the observed distribution of baseline characteristics and initial mediator values, giving each participant equal weight. The contrast from 1 to 2 is $\psi(2)-\psi(1)$.
+
+The intervention fixes exposure. Administering a common dose could produce quite different exposures among participants. Even for one participant, a brief peak and a nearly constant concentration can give the same interval average. A causal interpretation requires that these versions of exposure be equivalent for the outcome under study. Repeating the analysis on a finer interval grid helps assess sensitivity to that assumption.
+
+Exchangeability requires sufficient information in the measured history to account for common causes of exposure and outcome. The analysis also requires consistency, adequate support for the intervention, suitable models and defensible assumptions about measurement error and censoring. The report records the declarations. The fit cannot establish them.
 
 ## Exposure construction and factorization {#sec-causal-inference-2}
 
+The command `mantra causal-er MODEL EVENTS REQUEST --fit FIT --output REPORT` uses a population pharmacokinetic fit for the specified model. For each observed interval MANTRA integrates the predicted concentration at the individual conditional mode and divides by the interval length. A dose at the left boundary contributes to that interval. A dose at the right boundary belongs to the following interval.
+
+Consider a biomarker measured before dosing. The transition model for the second visit can use the first exposure and the first biomarker value. Specifying exposure during the second interval as a predictor of this measurement is an error. In contrast, the event probability during the second interval can depend on both the second exposure and the biomarker measured at the second visit.
+
+Under the intervention, the fitted transition model supplies simulated biomarker values after the first visit. For one simulated history let $q_j$ be the fitted probability of an event in interval $j$ conditional on remaining at risk. The probability of an event by interval $m$ is
+
+$$
+1-\prod_{j=1}^m (1-q_j).
+$$
+
+If $q_1=0.10$ and $q_2=0.20$, 90% remain at risk at the second visit. The cumulative risk is $0.10+0.90(0.20)=0.28$. MANTRA averages these probabilities over simulated histories and participants. Sampling a separate event indicator would add Monte Carlo error.
+
 ## Positivity {#sec-causal-inference-3}
 
+A concentration commonly observed after an uninterrupted dose may be entirely absent after a low biomarker measurement. The study-wide concentration range gives little indication of this problem.
+
+For each interval and exposure level MANTRA divides simulated values of the first mediator into quantile strata. In each stratum it counts observed participants at risk with exposure within a specified bandwidth of the intervention. An empty stratum is `unsupported` and a count below the specified minimum is `sparse`. A level outside the observed interval range is `extrapolation_dominated`. The most adverse assessment across intervals appears with the level. Increasing the number of simulated histories cannot add observations to an empty stratum.
+
 ## Monte Carlo approximation and statistical uncertainty {#sec-causal-inference-4}
+
+The same random innovations generate the mediator histories at both exposure levels. With repeated histories per participant, the variation in paired risks measures the integration error conditional on the fitted models and observed baselines. Sampling uncertainty also arises from estimating the models. A subject bootstrap can repeat the pharmacokinetic fit, exposure calculation, transition and hazard fits and risk calculation. With `fixed_imputation` the exposures remain fixed and the bootstrap omits uncertainty from pharmacokinetic estimation.
+
+In the MANTRA causal exposure-response validation, an independent simulator supplied the counterfactual risks. Each scenario comprised 250 studies with 200 participants per study. No analysis failed in either set.
+
+| Mechanism affecting exposure | Reference difference | Mean estimate | Root mean squared error |
+|:--|--:|--:|--:|
+| Dose interruption | 16.43 | 16.15 | 5.80 |
+| Biomarker-dependent clearance | −14.54 | −14.43 | 4.65 |
+
+: Risk differences from exposure 1 to 2 and estimation errors in percentage points.
+
+In the interruption scenario the estimated risks averaged 47.76% and 63.91%. Freezing the biomarker at the first measurement throughout follow-up reduced the estimated difference to 5.53 percentage points. That calculation suppresses the biomarker response to exposure, even in a study where the initial biomarker is measured without error.

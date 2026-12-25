@@ -1,0 +1,25 @@
+{
+  "schema_version": "mantra.execution-profile/v1alpha1",
+  "name": "offline",
+  "transport": {
+    "kind": "command",
+    "argv": [
+      "false"
+    ]
+  },
+  "site": {
+    "staging_root": "/unused",
+    "mantra": "mantra",
+    "timeout_seconds": 5
+  },
+  "manager": {
+    "kind": "batch",
+    "name": "illustration",
+    "submit": "false {script}",
+    "submit_id_pattern": "^([0-9]+)",
+    "status": "false {manager_id}",
+    "status_map": {
+      "RUNNING": "running"
+    }
+  }
+}

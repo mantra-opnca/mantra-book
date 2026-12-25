@@ -1,11 +1,57 @@
+Suppose that at equilibrium one third of a receptor is occupied at a free ligand concentration of 1 nmol/L and two thirds at 4 nmol/L. These measurements are sufficient to estimate a dissociation constant in a simple binding model. They tell us remarkably little about how long it takes to reach equilibrium.
+
+The distinction becomes important if the purpose of the model is to predict the response to a brief pulse of ligand. Two models that reproduce the equilibrium observations exactly can give very different predictions for the pulse.
+
 ## Reactions, equilibria and experimental protocols {#sec-systems-pharmacology-1}
+
+For a fixed concentration $L$ and a constant total number of receptors, let $b$ be the fraction occupied. Under reversible binding,
+
+$$
+\frac{db}{dt}=k_{\rm on}L(1-b)-k_{\rm off}b.
+$$
+
+Setting the derivative to zero gives $b_{\rm eq}=L/(L+K_D)$ with $K_D=k_{\rm off}/k_{\rm on}$. Each observation gives $K_D=L(1-b)/b=2$ nmol/L. Doubling both rates preserves this result and halves the time needed to reach any given fraction of the equilibrium response from zero.
+
+A quantitative systems pharmacology (QSP) protocol in MANTRA identifies the experiments, conditions, interventions and observations. For the example the two concentrations define two conditions with common kinetic parameters. The model contains no random effect. A replicate is an experimental unit and the measurements are supplied separately from the protocol.
+
+Simulating a long preincubation is one way of constructing an initial state. The `equilibria` entry in the trajectories reports scaled residual rates of change for a declared equilibration. A small change in occupancy can coincide with appreciable changes in an unmeasured downstream state. Checking the residual for that state is particularly important when the subsequent intervention depends on it.
 
 ## Deterministic calibration, profiles and sensitivity {#sec-systems-pharmacology-2}
 
+For observations $y_j$ and predictions $b_j$, an identity-scale `WeightedResidualCost` is $\tfrac12\sum_j w_j(y_j-b_j)^2$. With any positive weights the fitted cost for the two idealized equilibrium observations is zero along the entire line $k_{\rm off}=2k_{\rm on}$ when the rates are expressed in the chosen units.
+
+With `DeterministicMechanisticLikelihood` the request specifies a measurement distribution. For independent normal measurements of known SD, inverse variance weights give the same minimizer after the addition of the normalizing constants. If the SD is estimated, dropping the constants that depend on the SD changes the problem.
+
+The command `mantra qsp profile` holds a parameter at a sequence of values and reestimates the remaining free parameters. Profiling the association rate in our example would reveal a flat cost as long as the corresponding dissociation rates are allowed. The local sensitivities have the same limitation. Multiplying both rates by the same factor has zero effect on equilibrium occupancy.
+
 ## Virtual patients and population weighting {#sec-systems-pharmacology-3}
+
+A virtual patient in this setting is a set of mechanistic parameter values. The bounds and sampling distribution used to generate the cohort matter. A uniform distribution on the log rate gives equal probability to equal fold changes, so the interval from 0.1 to 1 receives the same weight as the interval from 1 to 10.
+
+The `mantra qsp cohort` calculation evaluates candidates under the protocol and records outcomes in a ledger. A plausibility rule might require occupancy to fall within an experimental range at a specified time. The `qsp vpop` calculation assigns weights to the cohort to reproduce declared population summaries.
+
+If nearly all the weight is assigned to a few candidates, apparently good agreement with the summaries may depend on a very small portion of the simulated cohort. In the binding example even perfect agreement with the two equilibrium means would leave the distribution of association rates largely dependent on how the candidates were generated.
 
 ## Surrogate screening and approximate Bayesian computation {#sec-systems-pharmacology-4}
 
+A costly simulation can make it attractive to predict which candidates are likely to satisfy the plausibility rules. The research command `qsp surrogate-cohort` uses a Gaussian process to estimate the distance from a rule boundary. A separate set of candidates is both screened and simulated directly. Of particular interest are the plausible candidates the screen would reject. A candidate rejected by the surrogate has no direct simulation result to establish implausibility.
+
+For approximate Bayesian computation, a discrepancy between simulated and observed summaries determines acceptance under a specified tolerance. The research analysis `qsp abc` concerns a single patient's measurements. A small tolerance on equilibrium occupancy alone would still accept a wide range of kinetic rates. The choice of summaries can be more consequential than the final tolerance.
+
 ## Model reduction and held-out experiments {#sec-systems-pharmacology-5}
 
+For a brief exposure the solution from zero occupancy is
+
+$$
+b(t)=b_{\rm eq}\{1-\exp[-(k_{\rm on}L+k_{\rm off})t]\}.
+$$
+
+Reserve an experiment at 2 nmol/L after one minute. With an association rate of 0.1 L/(nmol min) and a dissociation rate of 0.2 per minute, the full prediction is 0.165. Increasing both rates tenfold gives 0.491. The equilibrium reduction gives 0.500 in either case.
+
+This [analytical comparison](https://github.com/mantra-opnca/mantra-book/blob/main/examples/applications/check.py) illustrates why an experiment held out for reduction should test the time scale of interest. In MANTRA, `reduce trace` follows a direction of weak sensitivity toward a boundary of the prediction manifold. The `reduce limit` calculation constructs a smaller model and assesses the specified predictions on held-out experiments. [Transtrum and Qiu (2014)](https://doi.org/10.1103/PhysRevLett.113.098701) describe the manifold boundary approximation method.
+
 ## Spatial refinement and limits of differential-equation support {#sec-systems-pharmacology-6}
+
+The calculation assumes that ligand concentration is uniform and held constant. For diffusion across a layer, a declared one-dimensional reaction-diffusion field can be discretized into a system of ordinary differential equations. The spacing of the mesh and the conditions at both ends of the layer then enter the prediction.
+
+The `spatial-refinement` check compares results across meshes. An acceptable change in the mean concentration across the layer need not imply an acceptable change at a receptor near the boundary. The output used for the check should be the one used to interpret the experiment. Refining the mesh cannot compensate for an inappropriate boundary condition.

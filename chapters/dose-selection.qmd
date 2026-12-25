@@ -1,9 +1,60 @@
+A single dose of 100 mg and two doses of 50 mg given 12 hours apart produce the same total area under the concentration-time curve in the oral model. By 24 hours, however, less of the second 50 mg dose has been eliminated. A comparison based on exposure during the first day can lead to a different choice from a comparison based on total exposure.
+
+For this calculation the first dose is given at time zero, with no drug present before dosing. All amounts and targets in the example refer to the simulated compound.
+
 ## Exposure and response targets {#sec-dose-selection-1}
+
+With complete absorption, first-order elimination and no further doses, the area from dosing to time $t$ for an amount $D$ is
+
+$$
+A(t,D)=\frac{D k_a}{V(k_a-k)}
+\left(\frac{1-e^{-kt}}{k}-\frac{1-e^{-k_a t}}{k_a}\right),
+\qquad k=CL/V.
+$$
+
+The limit as $t$ increases is $D/CL$. For the divided dose, the area of interest is $A(24,50)+A(12,50)$. We evaluated both schedules at a volume of 30 L and an absorption rate constant of 1 per hour, without residual error.
+
+| Clearance (L/h) | Single dose | Divided dose |
+|--:|--:|--:|
+| 3 | 29.97 | 26.08 |
+| 4 | 23.82 | 21.50 |
+| 5 | 19.56 | 18.16 |
+
+: Area during the first 24 hours in mg h/L at three specified clearances.
+
+At an exposure target of 22 mg h/L, the divided dose comes closer for a clearance of 4 L/h. At 5 L/h the single dose comes closer. The ranking depends on the distribution of clearance even though dose proportionality holds at every clearance.
 
 ## Amounts, intervals and banded policies {#sec-dose-selection-2}
 
+The command `mantra design MODEL EVENTS REQUEST` evaluates decisions against a model and a template of events. An amount can apply to all doses, doses with a particular tag or doses for specified participants. Selecting the second dose by tag makes the intended change unambiguous if the data are sorted by participant and time. Two changes to the same field of the same dose are an error.
+
+For the comparison above we can supply two event schedules. When the number of doses is fixed and the interval is chosen from a list, MANTRA evaluates the allowed intervals directly. A choice of 12 or 24 hours gives no authority to administer a dose at 18 hours.
+
+An `ordered_bands` policy assigns an amount to each interval of a numeric covariate such as weight. If the loss is additive over participants, dynamic programming can compare contiguous partitions subject to a minimum band size and, when required, monotone amounts. A limit on the proportion exceeding a threshold in the study as a whole couples the bands and requires a different search.
+
 ## Multiple criteria and trade-offs {#sec-dose-selection-3}
+
+Suppose that eight of ten simulated participants meet an area target and eight meet a peak constraint. If the same two participants miss both targets, joint attainment is 80%. If four different participants miss one each, it is 60%. MANTRA evaluates both conditions within each realization. A failed evaluation remains in the denominator and cannot count as attainment. A mean loss that requires the missing value cannot be evaluated for that candidate.
+
+A hard constraint excludes a candidate from the feasible set. A soft constraint adds a penalty whose scale and weight determine the cost of a violation. A lexicographic comparison gives priority to the first criterion, with the second resolving ties. When a trade-off is difficult to quantify, a Pareto comparison identifies alternatives for which an improvement in one criterion entails a loss in another.
 
 ## Sensitivity and uncertainty {#sec-dose-selection-4}
 
+With linear kinetics, write $A$ for exposure per unit amount under a fixed schedule and $T$ for the target. For positive exposure, the population mean squared log error is
+
+$$
+E\{[\log(DA/T)]^2\} =
+\operatorname{Var}(\log A)+[\log D+E(\log A)-\log T]^2.
+$$
+
+The minimum occurs at $D^*=T\exp\{-E(\log A)\}$. Changing the amount translates the distribution of log exposure. None of the variance term can be removed by choosing one amount for everyone.
+
+A smooth loss of this kind permits a gradient calculation. An attainment count changes by a jump when a realization crosses a bound. A scan of the allowed amounts gives a direct comparison in that case.
+
 ## Evaluation with fresh draws {#sec-dose-selection-5}
+
+In the MANTRA fresh-draw validation study, 12 simulated participants each received two equal amounts 12 hours apart. Clearance and volume varied between participants. For a first-day target of 40 mg h/L, integration over both random effects gave $E(\log A)=-0.019471$ in the stated units and an optimum of 40.786 mg per dose.
+
+The search with 250 draws per participant selected 41.154 mg. The validation repeated the evaluation at that amount on eight independent sets of draws. On the first set the loss was 0.43604. Reoptimizing on that set gave 40.619 mg and a loss of 0.43587. The difference, about 0.00017, agrees with the squared difference in log amounts predicted by the equation above.
+
+On that set, 20.63% of realizations fell between 80% and 125% of the target at the selected amount. A small loss relative to the best common dose can coexist with a low probability of attaining an exposure target.

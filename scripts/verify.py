@@ -52,6 +52,9 @@ for label in labels:
     labeled=[item for item in items if label in pages[item['key']+'.html'].source]
     assert pages['review.html'].source.count(label)==len(labeled),label
     assert text.count(label)==sum(item['stage']!='Outline' for item in labeled),label
+for label in ('Example arithmetic checked','Example reproduced with','Example changed, rerun pending'):
+    count = sum(label in pages[item['key']+'.html'].source for item in items if item['stage']!='Outline')
+    assert text.count(label)==count,(label,count)
 for item in items:
     page=pages[item['key']+'.html'].source
     assert sum(label in page for label in labels)==1,item['key']

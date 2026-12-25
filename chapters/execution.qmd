@@ -1,9 +1,61 @@
+The one-iteration fit in Chapter 28 has execution state `completed`. The scientific status is `partial` and the fit reports `converged` as false. The process finished the requested work. The budget allowed too little of that work to obtain an estimate satisfying the stopping rule.
+
+Compare the request to run the posterior sampler as a marginal fit. That job failed. There is an explanation of the failure in the attempt record and no marginal estimate to inspect. A count of completed jobs and a count of converged fits therefore differ even for this small project.
+
 ## Local jobs and the terminal interface {#sec-execution-1}
+
+To submit a step from a project, MANTRA records the request and starts a supervisor. The supervisor launches the analysis and records how the process ended. The command below creates a separate step in the local exercise from Chapter 28. Use an unused step name when repeating the exercise.
+
+~~~sh
+mantra project new-step --project trial inspect-short \
+  --view corrected --revision base --command fit -- \
+  --threads 1 --max-iterations 1
+mantra project submit --step trial/steps/inspect-short --wait
+~~~
+
+With `--wait` the command prints the attempt at the end of the run. Omitting the flag returns a receipt while the job runs. Closing the terminal that submitted a detached job leaves the supervisor running.
+
+The terminal workspace, `mantra ui trial`, provides a view of project results and a monitor for jobs. To inspect an individual job from the command line use the job identifier in the receipt. The [example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/workflow) also saves the attempt for the original one-iteration fit in `short.json`.
+
+~~~sh
+job=$(python3 -c 'import json; print(json.load(open("short.json"))["attempt_id"])')
+mantra job status "trial/jobs/$job"
+~~~
+
+A status query can succeed for a failed job. Read the state in the response when preparing a run table.
 
 ## Agent proposals and review {#sec-execution-2}
 
+On a short fit it is reasonable to look at the iteration record before proposing a change in the stopping criteria. An agent configured for the terminal workspace can propose `details` for the selected fit. The proposal includes an argument and a rationale. At this point the user can inspect the selected attempt and decide whether the suggestion applies to the run in question.
+
+For example, if the first proposal is to display details, `accept 1` dispatches that command once and records the source as `agent` in the journal. A proposal to submit another fit warrants a separate check of the data view, revision and iteration limit. The local exercise requires no agent. The distinction between a proposal and an executed command applies equally when the proposed action only displays a result.
+
 ## Remote execution profiles and site checks {#sec-execution-3}
+
+An execution profile describes how to reach a site, where to stage files, which executable to invoke and how to communicate with the job manager. The profile belongs to the execution of an analysis. Moving the fit to another machine gives no reason to alter the event times, the initial clearance or the approximation to the marginal likelihood.
+
+From the book directory, the following example deliberately fails the transport check. The transport consists of the local command `false`. No network connection is made.
+
+~~~sh
+mantra site check examples/workflow/offline.json
+~~~
+
+The command returns a failure status. The staging directory and the executable checks are `skipped`. There is no evidence here that the directory is unwritable or that the executable is missing. With a reachable site the remaining checks include the ability to start the supervisor and the availability of the commands specified for the manager.
 
 ## Progress, cancellation, recovery and retrieval {#sec-execution-4}
 
+The file `progress.jsonl` contains a sequence of events, including the start of the run and, for a successful execution, completion. A brief fit can finish before a periodic iteration update. Counting the iteration updates on screen would then underestimate the work. The fit result contains the optimization record.
+
+For a running job `mantra job attach JOB` follows the stream. A cancellation request is recorded separately from the exit status. When a supervisor disappears without recording the outcome, reconciliation can document the loss. The final state can remain unknown. For an uncertain submission to a remote manager, reconciliation looks up the job by name to avoid submitting the same work twice.
+
+For a remote job, `job sync` obtains the records and the status from the manager. A failed connection leaves the outcome unresolved. After the job ends, `job retrieve` checks each transferred file against the digest calculated at the site. A run bundle must also pass verification before being placed at the requested destination.
+
 ## Strict and relaxed reductions, thread invariance and performance measurement {#sec-execution-5}
+
+Consider adding the likelihood contributions of 30 participants. The calculation for participant 8 may finish before the calculation for participant 7. Accumulating the values in order of completion would make the rounding of a sum depend on how long the calculations took.
+
+In strict mode MANTRA accumulates in canonical index order. We repeated the corrected fit on four threads and compared the fit estimates with the one-thread result. After removing the declared thread count from the uncertainty runtime record, all fields agreed exactly. The selected estimate, the individual predictions and the diagnostics were included in the comparison.
+
+Relaxed mode uses a fixed pairwise tree for the population objective and associated derivatives. Grouping changes the rounding even at fixed parameter values. The MANTRA execution validation compares the objective, gradient and Hessian separately with strict reduction, using a tolerance of $10^{-12}$ relative to the largest absolute entry of each quantity. For the 15 of 20 audited fits that converged, the comparison of final objective values used an absolute tolerance of $10^{-6}$. The other five failed to converge in both modes.
+
+A timing comparison needs the same work in both runs. Record the number of participants, thread count, numerical mode, iteration counts and outcome beside elapsed time. A shorter run caused by an early failed evaluation tells little about the cost of evaluating all 30 participants.

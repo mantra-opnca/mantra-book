@@ -1,7 +1,50 @@
+Suppose that a sample is collected at 1 hour and again at 3 hours, and the fitted concentration reaches a maximum at 2 hours. The larger of the two observations and the peak of the fitted curve answer different questions. Residual error can even make the observed maximum higher than the predicted peak, despite the gap in sampling.
+
+This distinction matters in a crossover study if the two formulations differ in rate of absorption. A sampling schedule that locates the peak of the reference formulation closely may miss the peak of the test formulation in most participants.
+
 ## Study inputs and assumptions {#sec-bioequivalence-1}
+
+Consider a two-period crossover in which participants receive test followed by reference or reference followed by test. Each participant contributes observations under both formulations. A comparison within a participant removes a stable difference in clearance between participants, although a period effect can still influence the comparison.
+
+The MANTRA validation study reconstructs the single-model example of [Chen et al. (2024)](https://doi.org/10.1002/psp4.13216) with simulated data. A one-compartment oral model includes formulation, sequence and period effects on relative bioavailability $F$ and the absorption rate constant. Clearance, volume and absorption rate vary between participants. Bioavailability also varies between occasions.
+
+The analysis request identifies the series and levels corresponding to test, reference and study period. In a paired prediction, changing formulation while retaining the prescribed reference levels for other design effects isolates the formulation contrast. Comparing the first period with the second period for everyone would reverse the direction of the formulation contrast in one sequence.
 
 ## Bioequivalence analysis {#sec-bioequivalence-2}
 
+For the same amount $D$ and clearance, total exposure is $FD/CL$. The test-to-reference ratio of total exposures therefore reduces to $F_T/F_R$. The peak also depends on absorption rate. A ratio of bioavailabilities alone gives no corresponding prediction for the peak.
+
+For a positive metric $M$ such as peak concentration, let $M^T_{rj}$ and $M^R_{rj}$ denote values from paired residual-free trajectories for virtual participant $j$ under population parameter draw $r$. The geometric mean ratio in a population of size $N$ for that draw is
+
+$$
+G_r=\exp\left\{\frac{1}{N}\sum_{j=1}^N
+\log\frac{M^T_{rj}}{M^R_{rj}}\right\}.
+$$
+
+For example, suppose the reference values are 1 and 4 mg/L and the corresponding test values are 0.8 and 4 mg/L. The two ratios are 0.8 and 1.0. The geometric mean is 0.894. Dividing the mean test concentration by the mean reference concentration gives 0.96, largely reflecting the comparison in the second participant.
+
+The `typical` target fixes all random effects at zero. For a population target the paired trajectories share between-participant effects. Occasion effects can be set to zero, shared across the pair or drawn independently. In the last case a ratio for an individual includes variation between occasions even if the formulation effect is constant.
+
+In `mantra mie-be` the distribution of $G_r$ across parameter draws supplies the interval. The example uses interpolated type 7 quantiles at 5% and 95% and requires the entire interval for every primary metric to lie within 0.80 to 1.25. These limits and this calculation specify the decision procedure evaluated here.
+
 ## Design alternatives {#sec-bioequivalence-3}
 
+The simulated study had 24 participants and ten samples per period. The `LaplaceContinuous` fit converged. The estimated formulation coefficient on log bioavailability was $-0.1478$, corresponding to a ratio of 0.863. Two qualified uncertainty calculations from the same fit provided 1,000 draws each.
+
+| Typical participant | Geometric uncertainty | Sampling importance resampling |
+|:--|:--|:--|
+| Peak concentration | 0.8352 to 0.8880 | 0.8408 to 0.8946 |
+| Area through 24 hours | 0.8368 to 0.8900 | 0.8423 to 0.8965 |
+| Total area | 0.8369 to 0.8902 | 0.8425 to 0.8967 |
+
+: Central 90% intervals for test-to-reference ratios. Independent calculations from the analytical concentration curve checked each draw before calculation of the quantiles.
+
+Both analyses meet the specified rule. With independent occasion effects in the population calculation, the geometric uncertainty interval for the peak was 0.833 to 0.892. Pooling individual ratios across draws gave 0.749 to 0.991. The latter interval includes the dispersion of individual ratios, which can remain substantial even when a population average is precisely estimated.
+
 ## Simulation-based assessment and interpretation {#sec-bioequivalence-4}
+
+To compare sampling schedules, `mantra design-mie-be` simulates complete crossover studies and repeats the specified fit, uncertainty calculation and decision. The fraction meeting the rule at a boundary of the null hypothesis estimates the probability of a false declaration there. At an alternative such as 0.90 the fraction estimates power.
+
+A small validation exercise used three studies per design and true ratio. At 0.90 both a rich design with 12 participants and a sparse design with 24 gave two positive decisions in three attempts. One rich study had unqualified uncertainty. Reporting two successes in two analyses would omit that failure. At the lower boundary of 0.80 neither design gave a positive decision in three attempts.
+
+The exact 95% binomial interval for two successes in three attempts is approximately 0.094 to 0.992. The exercise checks how the procedure counts studies. It gives little basis for choosing a design or concluding that power exceeds 80%.

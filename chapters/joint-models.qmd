@@ -1,9 +1,53 @@
+Consider a study in which concentrations are collected until a participant withdraws because of an adverse event. A participant with high exposure may experience the event after the first few doses. If so, the participants with the longest concentration profiles may be precisely those with relatively low exposure. A good fit to the available concentrations would give little indication of what happened to the other participants.
+
+An analysis of the concentrations together with the event times requires specifying how the two outcomes are related. Recording both on the same row of a dataset would hardly settle the matter.
+
 ## Sequential and simultaneous model composition {#sec-joint-models-1}
+
+Suppose that a concentration $C_i(t)$ drives the production of a biomarker. For example, if exposure inhibits production, a possible equation for the biomarker is
+
+$$
+\frac{dB_i}{dt}=k_{\rm in}\frac{IC_{50}}{IC_{50}+C_i(t)}-k_{\rm out} B_i.
+$$
+
+The concentration needed on the right hand side is a function of time. A concentration measured at the end of the interval does not specify the input over the interval. Even a time average can be inadequate. With concentrations of zero and $2IC_{50}$ for equal lengths of time, the average fraction of production remaining is $(1+1/3)/2=2/3$. At the average concentration the fraction is $1/2$.
+
+For a sequential analysis the pharmacokinetic calculation supplies the input to the response analysis. A replay of a fitted trajectory treats the supplied trajectory as given. For a simultaneous analysis the two sets of observations can both inform the parameters governing concentration. This difference can be important for the participant with very few measured concentrations.
+
+A composition document in MANTRA connects an output of one model to a declared input of another. The `mantra compose` command compiles the connected models into a single package and records the origin of the components. An exposure summary such as an area over a specified interval can also be used when the response model actually calls for that summary. The analysis stage for a sequential calculation is specified separately.
 
 ## Joint exposure and time-to-event models {#sec-joint-models-2}
 
+Let $h_i(t)$ be the hazard of the adverse event given the individual effects. For a participant observed from time zero, the probability of remaining event free through $t$ is
+
+$$
+S_i(t)=\exp\left\{-\int_0^t h_i(u)\,du\right\}.
+$$
+
+An event observed at $t$ contributes the density $h_i(t)S_i(t)$. Follow-up ending without an event contributes $S_i(t)$ under independent censoring conditional on the model. With a constant hazard of 0.02 per day for 10 days, the latter probability is 0.819. The event density at day 10 is 0.0164 per day. Substituting a missing response for a censored event time would discard evidence of ten days of survival.
+
+A hazard depending on predicted concentration can link the clearance effect to both likelihood contributions. If the endpoints are independent conditional on that effect, multiply the conditional contributions before integrating over clearance. The concentration term in the objective decomposition is evaluated at the joint mode. Comparing it with a separate concentration fit requires remembering that the event time helped determine that mode.
+
+An adverse event and the end of observation need not be the same event. If a participant withdraws because of a symptom that also predicts the event, independent censoring requires particular scrutiny.
+
 ## Hidden Markov models and decoding {#sec-joint-models-3}
+
+For an intermittently assessed condition, a change of state may occur between visits. A hidden Markov model assigns probabilities to changes of state and to observations given the state. Suppose the probability of being in a symptomatic state just before an assessment is 0.2. A positive assessment has probability 0.8 in the symptomatic state and 0.1 otherwise. The probability of a positive assessment is 0.24. After a positive assessment the filtered probability of symptoms is $0.16/0.24=2/3$.
+
+If the probabilities of symptoms at the next visit are 0.7 after symptoms and 0.1 otherwise, the predicted probability for that visit is $0.7(2/3)+0.1(1/3)=0.5$. The next observation updates this probability in turn.
+
+In `mantra decode`, filtering uses observations up to the visit. Smoothing also uses subsequent visits. The Viterbi path maximizes the joint probability of a sequence. Selecting the most probable state separately at each visit need not give that path. Because a visit informs the distribution of states at subsequent visits, the likelihood of the sequence needs to be treated as a whole when attributing contributions.
 
 ## Item response models and composite scores {#sec-joint-models-4}
 
+A symptom questionnaire may have several ordinal responses at a visit. For an item with categories 0, 1 and 2 and probabilities 0.5, 0.3 and 0.2, the expected score under the identity mapping is 0.7. If the response is scored in reverse, the expectation is 1.3.
+
+For a sum of item scores, linearity of expectation permits summing these expectations even when the items are correlated. Calculating the probability that the total exceeds a threshold also requires the joint distribution. Two binary items each positive half the time have probability 0.25 of both being positive under independence. If the responses always agree, the probability is 0.5.
+
+MANTRA fits the item observations. A separate score definition specifies the mapping of categories and how to combine the items. The command `mantra score` applies that definition to assessments. Including the derived total as an additional independent observation alongside the items would count the same evidence twice.
+
 ## Classification of latent subpopulations {#sec-joint-models-5}
+
+A population mixture can describe a class that remains fixed for the participant throughout follow-up. The command `mantra classify` gives the class probabilities conditional on the observations under a fitted mixture. In the clearance example of Chapter 9 the class probability of 0.75 concerns the participant as a whole.
+
+For a persistent class, later observations may revise our assessment of which class a participant belongs to. For a changing disease state, the state at the later visit may itself differ. Distinguishing a change of opinion about a participant from a change in the participant is particularly important when the purpose of the analysis is to estimate a transition rate.

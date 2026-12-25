@@ -1,7 +1,57 @@
+At 8 hours the mean of the 30 observed concentrations in the oral study was 0.936 mg/L. Suppose a report contained just this mean, the sample size and the dose. We could still compare the result with a prediction from the individual model. The appropriate variance for the comparison requires considerably more thought than the mean.
+
 ## Individual observations and arm summaries {#sec-aggregate-data-1}
+
+For the moment assume that participants are sampled independently from the same population and that all were measured at 8 hours. With individual observations $Y_i$ of variance $V$, the variance of the arithmetic mean is $V/30$. The empirical SD of the concentrations was 0.288 mg/L, giving a standard error of 0.053 mg/L. The SD would be unavailable in the abbreviated report.
+
+The MANTRA event for an arm mean is an `aggregate_observation` with a declared sample size. One such record represents one reported statistic. Creating 30 records with the value 0.936 would imply that no variability at all was observed among the 30 concentrations.
+
+The summary also needs a scale. For a lognormal observation with log mean $\mu$ and log variance $\sigma^2$, the arithmetic mean is $\exp(\mu+\sigma^2/2)$. Exponentiating the reported mean of log concentrations estimates a geometric mean. Large samples do not eliminate the difference between the two quantities.
 
 ## Integration over a population {#sec-aggregate-data-2}
 
+Let $m(z,\eta)$ and $v(z,\eta)$ denote the conditional mean and variance of the observation given covariates $z$ and individual effects $\eta$. With shared study effects held fixed, the mean and variance for an individual sampled from the arm are
+
+$$
+\mu_A=E[m(z,\eta)],\qquad
+V_A=E[v(z,\eta)]+\operatorname{Var}[m(z,\eta)].
+$$
+
+The first contribution to the variance describes dispersion among observations at given covariates and individual effects. The second accounts for differences in expected concentrations between participants.
+
+For the oral example we used the starting parameters and integrated over the normal distribution of log clearance deviations. The [numerical calculation](https://github.com/mantra-opnca/mantra-book/blob/main/examples/applications/check.py) gives the following results.
+
+| Quantity at 8 hours | Value |
+|:--|--:|
+| Prediction at zero random effect | 1.322 mg/L |
+| Population mean | 1.320 mg/L |
+| Residual variance | 0.0064 (mg/L)² |
+| Variance of the individual predictions | 0.1213 (mg/L)² |
+| SD of an arm mean for 30 participants | 0.0653 mg/L |
+
+Using the typical prediction in place of the population mean makes little difference here. Using only the residual error gives an SD of $0.08/\sqrt{30}=0.0146$ mg/L for the mean. The resulting weight in an inverse variance analysis would be about 20 times as large as intended.
+
+A fixed roster of covariate values poses a slightly different problem. If the same 30 weights are used in every repetition, variability due to resampling weights disappears. Variability in clearance at a given weight remains. The population description distinguishes `fixed_roster` from `random_population`.
+
 ## Moments and aggregate likelihood contributions {#sec-aggregate-data-3}
 
+For one mean a Gaussian approximation gives the negative log likelihood contribution
+
+$$
+\frac12\left\{\log(2\pi V_A/n)+
+\frac{(\bar y-\mu_A)^2}{V_A/n}\right\}.
+$$
+
+The logarithmic term matters when changing a parameter changes $V_A$. Treating the reported mean as the only observation leaves very little evidence for disentangling several sources of variation.
+
+If the same people supplied the 4-hour and 8-hour samples, both means depend on the same individual clearances. Conditional on shared effects and with independent residual errors, the covariance between the means is the covariance of the two individual predictions divided by $n$. If the samples came from separate cohorts, this contribution is absent. With partial overlap we would need to know who contributed to both summaries. MANTRA requires a declared repeated-sampling structure and refuses unsupported overlap.
+
+In a meta-analysis, two arms of one study can also share study effects. A laboratory reporting concentrations systematically high in both arms can contribute considerable variation between studies while having little effect on a within-study ratio. Increasing the number of participants in each arm cannot remove this source of dependence.
+
 ## Simulation, estimation and research limitations {#sec-aggregate-data-4}
+
+The research commands `mantra aggregate moments` and `mantra aggregate evaluate` use the individual model and a separate population description. Numerical integration points represent the population distribution. Increasing the number of points improves numerical resolution without increasing the number of participants in the study.
+
+The approximate marginal objective `AggregateMomentGaussianNestedQuadrature` uses a Gaussian distribution for reported means with the integrated moments and nested quadrature over shared effects. A precise quadrature calculation can still give a poor approximation to the sampling distribution of a small, markedly skewed cohort. Simulating individual observations, forming the reported means and examining the resulting distribution is a direct check.
+
+For an endpoint without a specified mean and variance on the reported scale, the calculation is undefined. In particular, the mean of observed follow-up times in a censored study cannot be interpreted as a mean event time by applying the calculation above.

@@ -15,9 +15,16 @@ for directory, keys in [
     ('inference',['identifiability','uncertainty','diagnostics']),
     ('selection',['covariates','model-selection']),
     ('advanced',['bayesian-inference', 'monte-carlo', 'nonparametric', 'variational', 'high-dimensional']),
+    ('applications',['joint-models', 'aggregate-data', 'systems-pharmacology', 'experimental-design', 'dose-selection', 'causal-inference', 'bioequivalence']),
+    ('workflow',['projects', 'execution', 'figures']),
 ]:
     subprocess.run([sys.executable,'examples/'+directory+'/check.py'],check=True)
     for key in keys:
-        config["examples"][key]=dict(version=version,digest=fingerprint(key))
+        entry = dict(digest=fingerprint(key))
+        if directory == 'applications' and key != 'experimental-design':
+            entry['kind'] = 'arithmetic'
+        else:
+            entry['version'] = version
+        config["examples"][key] = entry
 if '--record' in sys.argv:
     path.write_text(json.dumps(config,indent=2)+'\n')
