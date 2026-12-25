@@ -31,7 +31,7 @@ For an unchanged source and specification the repeated observations panel gives 
 
 ## Assembly of a study report {#sec-figures-3}
 
-A study report can begin with the population, intervention, observation schedule and analysis, followed by the result and the evidence for interpreting it. For example, the following paragraph describes the corrected fit.
+A short account of the corrected analysis might read as follows.
 
 > Thirty simulated participants each received a single oral dose of 100 mg. Concentrations were measured six times over 12 hours. A one-compartment model with first-order absorption and lognormal between-participant variability in clearance was fitted to the 180 observations by minimizing the `LaplaceContinuous` objective. Both starting values gave a population clearance estimate of 5.054 L/h to three decimal places.
 
@@ -48,6 +48,6 @@ mantra project verify-figure --project reopened FIGURE \
   --file panel.png
 ~~~
 
-Verification of the file against the figure record and verification of the source against the decision answer separate questions. An intact copy of the panel from the original data passes a file check against the original figure. The source attempt would still disagree with the selected attempt in the report.
+A file from the original analysis passes verification against the original figure record. Compare the source attempt with the decision as well. That comparison reveals the dose discrepancy even when the points coincide.
 
-Retain the report and exported panel with the project archive. Opening the archive in a separate directory permits a final check of the result in the first paragraph. Starting from the decision, a reader can retrieve the fit, identify the dose given to P01 and recover the clearance estimate without relying on a file name or the appearance of the graph.
+Retain the report and panel with the archive. Starting from the decision in the imported project, a reader can retrieve the fit, identify the dose given to P01 and recover the clearance estimate.

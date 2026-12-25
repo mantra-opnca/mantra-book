@@ -140,7 +140,14 @@ execute:
 
 """+'\n\n'.join(print_toc)+'\n\n{{< pagebreak >}}\n\n'+'\n\n{{< pagebreak >}}\n\n'.join(print_chapters))
 def render(path,*args):
-    subprocess.run(['quarto','render',*args],cwd=path,check=True)
+    with subprocess.Popen(['quarto','render',*args],cwd=path,stderr=subprocess.PIPE,text=True) as child:
+        bad_math=False
+        for line in child.stderr:
+            sys.stderr.write(line)
+            if 'Could not convert TeX math' in line:
+                bad_math=True
+        if child.wait() or bad_math:
+            raise SystemExit('Quarto render or math conversion failed')
 check([*web.glob('*.qmd'),pdf/'mantra-book.qmd'])
 render(pdf,'mantra-book.qmd')
 shutil.copy(pdf/'mantra-book.pdf',web/'mantra-book.pdf')

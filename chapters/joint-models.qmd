@@ -7,7 +7,7 @@ An analysis of the concentrations together with the event times requires specify
 Suppose that a concentration $C_i(t)$ drives the production of a biomarker. For example, if exposure inhibits production, a possible equation for the biomarker is
 
 $$
-\frac{dB_i}{dt}=k_{\rm in}\frac{IC_{50}}{IC_{50}+C_i(t)}-k_{\rm out} B_i.
+\frac{dB_i}{dt}=k_{\mathrm{in}}\frac{IC_{50}}{IC_{50}+C_i(t)}-k_{\mathrm{out}} B_i.
 $$
 
 The concentration needed on the right hand side is a function of time. A concentration measured at the end of the interval does not specify the input over the interval. Even a time average can be inadequate. With concentrations of zero and $2IC_{50}$ for equal lengths of time, the average fraction of production remaining is $(1+1/3)/2=2/3$. At the average concentration the fraction is $1/2$.
