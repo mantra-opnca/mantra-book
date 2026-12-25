@@ -3,6 +3,7 @@ import json, os, shutil, subprocess, sys, datetime
 from pathlib import Path
 from reviews import review, fingerprint, REPO
 from figure import plot
+from evergreen import check
 
 root=Path(__file__).resolve().parents[1]
 os.chdir(root)
@@ -15,6 +16,7 @@ sys.path.insert(0,str(root/'examples/oral'))
 from generate import trial
 assert trial()==json.loads(Path('examples/oral/events.json').read_text())
 subprocess.run([sys.executable,'examples/oral/verify.py'],check=True)
+subprocess.run([sys.executable,'scripts/evergreen.py'],check=True)
 subprocess.run([sys.executable,'scripts/test_reviews.py'],check=True)
 revision=os.environ.get('GITHUB_SHA') or subprocess.run(['git','rev-parse','--verify','HEAD'],capture_output=True,text=True).stdout.strip() or 'preview'
 date=datetime.datetime.now(datetime.timezone.utc).date().isoformat()
@@ -76,7 +78,7 @@ for i,item in enumerate(items):
     body=Path('chapters',key+'.qmd').read_text()
     print_toc.append(f"{code}. {chapter} ({stage.lower()})")
     if stage=='Outline':
-        body=f"The planned sections are listed below. [Chapter plan and acceptance criteria]({issue}).\n\n"+body
+        body=f"[Scope and review criteria]({issue}).\n\n"+body
     elif stage in ['Draft','In review','Complete']:
         print_chapters.append(f"# {chapter}\n\n> {note}\n\n{body}")
     else:
@@ -112,6 +114,7 @@ execute:
 """+'\n\n'.join(print_toc)+'\n\n{{< pagebreak >}}\n\n'+'\n\n'.join(print_chapters))
 def render(path,*args):
     subprocess.run(['quarto','render',*args],cwd=path,check=True)
+check([*web.glob('*.qmd'),pdf/'mantra-book.qmd'])
 render(pdf,'mantra-book.qmd')
 shutil.copy(pdf/'mantra-book.pdf',web/'mantra-book.pdf')
 render(web)

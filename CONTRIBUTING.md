@@ -10,6 +10,10 @@ Ground every software claim in MANTRA source or documentation and applicable val
 
 Cite primary sources beside method claims and indicate the role of tutorials. Keep statistical targets separate from optimizers. Declare the expectation, chart, random-effect treatment and approximation of any information operator. Preserve all record states, failed subjects and failed replicates in the accounting. Do not infer equivalence across software from a method name. Use dollar delimiters for inline and display math.
 
+## Evergreen prose
+
+Describe the inputs a method accepts and the results it returns in the present tense. Keep release history and proposals in the issue tracker. Report the procedures and observations of a particular study in the past tense. Put version details in the evidence note. The prose check runs during every build and can also be run with `python3 scripts/evergreen.py`. It identifies common phrases in the source and the assembled chapters. Reviewers still check whether claims match the implementation and evidence.
+
 ## Scientific review
 
 The stage (Outline, Draft, In review or Complete) is independent of approval. A human reviewer reads the chapter, verifies the evidence and considers the interpretation. Only the owner or a scientific reviewer explicitly added by the owner to `approved_reviewers` in `reviews.json` can sign off. Changes to that list and the verification code require owner review.

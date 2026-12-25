@@ -10,7 +10,7 @@ $$
 CL_i = CL\exp(\eta_i), \qquad \eta_i \sim N(0,\omega^2).
 $$
 
-Setting $\eta_i$ to 0 gives the median of the clearance distribution. The arithmetic mean of this distribution is $CL\exp(\omega^2/2)$. A similar distinction applies to the predictions, since averaging the concentrations obtained for a number of participants with differing clearances will generally give a different result than calculating a concentration at the median clearance.
+Setting $\eta_i$ to 0 gives the median of the clearance distribution. The arithmetic mean of this distribution is $CL\exp(\omega^2/2)$. A similar distinction applies to the predictions, since averaging the concentrations obtained for a number of participants with differing clearances generally gives a different result than calculating a concentration at the median clearance.
 
 It is also necessary to specify how closely the observations are expected to approximate the individual predictions. For sample $j$ from participant $i$, an additive residual error was assumed,
 
@@ -44,7 +44,7 @@ At the beginning of absorption, the rate of change in concentration is $D k_a/V$
 
 ## Installation and command help {#sec-install}
 
-The calculations were performed with a development build of MANTRA 0.1.0. The book can be read and the simulated data regenerated without access to the executable. Repeating the estimation requires a compatible build of the MANTRA command line interface (CLI), which is distributed separately. The following commands are for a Unix shell with a compatible executable already available.
+The simulated data can be regenerated using Python. Repeating the estimation requires the MANTRA command line interface (CLI). For a Unix system, a compatible executable named `mantra` in the working directory can be installed for an individual user as follows.
 
 ~~~sh
 mkdir -p "$HOME/.local/bin"
