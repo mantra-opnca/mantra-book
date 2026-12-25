@@ -1,6 +1,5 @@
 """Reproduce Chapter 12 or check the deposited numerical evidence without MANTRA."""
 import argparse
-from bisect import bisect_right
 import json
 from math import sqrt, exp, log, pi, erf, isclose
 from pathlib import Path
@@ -33,6 +32,7 @@ def check_curve(report):
     assert report['counts']==dict(requested=n,evaluated=n,successful=n,failed=0)
     d=max(chi5(t)-j/n for j,t in enumerate(ordered))
     q=report['qualification']
+    assert q['d_ofv']['degrees_of_freedom']==len(report['coordinate_matrix_summary']['covariance'])==5
     near(q['d_ofv']['maximum_chi_square_cdf_excess_over_empirical'],d)
     near(q['d_ofv']['one_sided_dkw_allowance'],sqrt(log(100)/(2*n)))
     assert q['qualified']==(d<=sqrt(log(100)/(2*n)))
@@ -96,7 +96,7 @@ def reproduce(folder):
                 assert large['draws'][:200]==draws and len(large['draws'])==5000
                 row['large']=check_curve(large)
                 values=sorted(d['d_ofv'] for d in large['draws'])
-                row['counts_by_tenth']=[bisect_right(values,j/10) for j in range(201)]
+                row['ordered_dofv']=[round(v,7) for v in values]
 
     # Changing B, CL and V together preserves oral area but changes IV area.
     run(['mantra','fit',here/'fraction.json',oral/'events.json','--optimizer','lbfgs',
@@ -169,8 +169,13 @@ def verify(data):
     for i,method in enumerate(methods):
         small=data['five'][method]
         excess=small['large'][0]
-        grid=max(chi5(j/10)-n/5000 for j,n in enumerate(small['counts_by_tenth']))
-        assert grid<=excess+.000001 and excess-grid<.003
+        ordered=small['ordered_dofv']
+        assert len(ordered)==5000 and ordered==sorted(ordered) and ordered[0]>=0
+        near(max(chi5(x)-j/len(ordered) for j,x in enumerate(ordered)),excess,1e-7)
+        near(ordered[4749],[13.20,9.24,13.03,14.08][i],.005)
+        assert sum(x<=6 for x in ordered)==[3476,3888,3488,3254][i]
+        near(chi5(11.07049769),.95)
+        near(chi5(6),.6938,.00005)
         assert (excess<sqrt(log(100)/10000))==(i==1)
     profile=data['profile']
     rows=profile['values']

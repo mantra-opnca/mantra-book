@@ -1,4 +1,4 @@
-"""Draw the variance profile and the discrepancy from the chi-square reference."""
+"""Draw the variance profile and empirical dOFV quantiles against a chi-square reference."""
 import sys
 from math import log
 from check import chi5, read, here, snapshot, methods
@@ -55,13 +55,61 @@ chart('variance-profile','Increase in negative log likelihood','Change in log SD
       [(profile['threshold'],'95% threshold','middle')])
 
 
-def discrepancy(index):
-    counts=fit[methods[index]]['counts_by_tenth']
-    return [(j/10,chi5(j/10)-n/5000) for j,n in enumerate(counts)]
+def quantile_overlay():
+    # Ascending dOFV at j/n, with horizontal steps up to the next rank.
+    # Parameterize the continuous reference by dOFV to avoid a numerical inverse.
+    x=lambda p: 64+628*p
+    y=lambda v: 393-335*v/18
+    marks=['<svg xmlns="http://www.w3.org/2000/svg" width="720" height="465" viewBox="0 0 720 465">',
+           '<title>Ordered dOFV and the chi-square quantiles for five free parameters</title>',
+           '<rect width="720" height="465" fill="#fbfaf5"/>',
+           '<defs><clipPath id="axes"><rect x="64" y="57" width="629" height="337"/></clipPath></defs>',
+           f'<g font-family="sans-serif" font-size="17" fill="{ink}">']
+    def label(a,b,value,anchor='start'):
+        marks.append(f'<text x="{a:.2f}" y="{b:.2f}" text-anchor="{anchor}">{value}</text>')
+    def line(a,b,c,d,col,width=1,dash='none'):
+        marks.append(f'<path d="M{a:.2f} {b:.2f}L{c:.2f} {d:.2f}" fill="none" stroke="{col}" stroke-width="{width}" stroke-dasharray="{dash}"/>')
+    label(22,32,'dOFV')
+    label(377,451,'Cumulative probability','middle')
+    for i in range(11):
+        t=x(i/10)
+        line(t,393,t,398,ink)
+        label(t,420,f'{i/10:.1f}','middle')
+    for i in range(0,19,3):
+        line(64,y(i),692,y(i),'#c8d6d3' if i else '#627676')
+        label(51,y(i)+5,i,'end')
+    line(x(.95),58,x(.95),393,'#81959a',1.3,'2 4')
+    label(x(.95),43,'0.95','middle')
+    # Keep the two almost coincident affine traces distinguishable in print.
+    styles=[(0,'Observed, affine',blue,'none',3.4),
+            (2,'Expected, affine','#b78c27','5 5',2.3),
+            (1,'Observed, connection',teal,'none',2.9),
+            (3,'Expected, connection',rust,'10 3 2 3',2.9),
+            (None,'Chi-square (5 df)',ink,'9 6',2.7)]
+    marks.append('<g clip-path="url(#axes)">')
+    for idx,_,color,dash,width in styles:
+        if idx is None:
+            path='M'+' L'.join(f'{x(chi5(i/50)):.2f} {y(i/50):.2f}' for i in range(901))
+        else:
+            values=fit[methods[idx]]['ordered_dofv']
+            path=f'M{x(1/len(values)):.2f} {y(values[0]):.2f}'
+            for j,v in enumerate(values[1:],2):
+                path+=f'H{x(j/len(values)):.2f}V{y(min(18,v)):.2f}'
+                if v>=18:
+                    break
+        marks.append(f'<path d="{path}" fill="none" stroke="{color}" stroke-width="{width}" stroke-dasharray="{dash}" stroke-linejoin="round"/>')
+    marks.append('</g>')
+    marks.append('<rect x="76" y="66" width="270" height="154" fill="#fbfaf5"/>')
+    for j,(_,name,col,dash,width) in enumerate(styles):
+        b=85+j*29
+        line(90,b,131,b,col,width,dash)
+        label(143,b+6,name)
+    marks.append('</g></svg>')
+    file=here.parents[1]/'assets'/'draw-quantiles.svg'
+    content='\n'.join(marks)+'\n'
+    if '--write' in sys.argv:
+        file.write_text(content)
+    assert content==file.read_text(),file
 
-chart('draw-discrepancy','Reference probability minus observed fraction of draws','Change in objective (dOFV)',
-      (0,20),(-.1,.06),range(0,21,2),[-.1,-.08,-.06,-.04,-.02,0,.02,.04,.06],
-      [(24,'Observed, affine',blue,'7 4',discrepancy(0)),
-       (220,'Observed, corrected',teal,'none',discrepancy(1)),
-       (460,'Expected, corrected',rust,'11 4 2 4',discrepancy(3))],
-      [((log(100)/10000)**.5,'Allowance','start')])
+
+quantile_overlay()
