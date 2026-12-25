@@ -62,3 +62,9 @@ Check a primary source at the passage or equation that supports a claim. Credit 
 3. Compare the edited numbers, signs, units, equations and citations with the source and the previous draft. Run the example from a clean directory and inspect the data and report fields used in the prose.
 4. Run `python3 scripts/evergreen.py`. The check identifies common patterns in reader-facing text. It skips fenced commands and excludes this guide because it contains counterexamples. Preserve literal names and quotations when an edit would change their meaning.
 5. Inspect the phone layout and PDF for broken math, awkward page breaks and unhelpful references. Follow the [review procedure](../../CONTRIBUTING.md#scientific-review). Writing, editing and rerunning a chapter do not constitute human scientific approval.
+
+## Part epigraphs
+
+Choose a short passage that suggests a connection and leave the connection to the reader. Use the six entries in `epigraphs.json` in part order. Preserve the spelling, punctuation, line breaks in verse and emphasis in the cited edition. Include a link to that edition and a locator that works on paper. Check the speaker and the context in the work itself.
+
+To change a passage, save the HTML of the six cited editions in a temporary folder as `1.html` through `6.html`. Run `python3 scripts/epigraphs.py FOLDER` to match each quotation after the indicated anchor and refresh the verification record. Check the passages in context before committing. The ordinary offline build checks the record and the two rendered editions. A successful text match alone cannot establish attribution.

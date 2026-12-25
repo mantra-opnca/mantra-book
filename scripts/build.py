@@ -4,6 +4,8 @@ from pathlib import Path
 from reviews import review, fingerprint, REPO
 from figure import plot
 from evergreen import check
+import epigraphs
+epigraphs.verify()
 
 root=Path(__file__).resolve().parents[1]
 os.chdir(root)
@@ -58,6 +60,7 @@ index=['# Review status {.unnumbered}',stamp,'A draft can be read before human r
 contents=[]
 print_toc=[]
 print_chapters=[]
+part_index=0
 last=None
 for i,item in enumerate(items):
     key=item['key']
@@ -71,7 +74,12 @@ for i,item in enumerate(items):
         if i==30:
             contents.append("  appendices:")
         else:
-            contents.extend(['    - part: "'+part+'"','      chapters:'])
+            chapters=[(n,c) for n,c in enumerate(items,1) if c['part']==part]
+            filename='part-'+str(part_index+1)+'.qmd'
+            (web/filename).write_text(epigraphs.opening(part_index,part,chapters,True))
+            contents.extend(['    - part: '+filename,'      chapters:'])
+            print_chapters.append(epigraphs.opening(part_index,part,chapters,False))
+            part_index+=1
         last=part
     contents.append(('        ' if i<30 else '    ')+'- '+key+'.qmd')
     human=review(item,reviews)

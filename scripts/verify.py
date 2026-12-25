@@ -42,6 +42,11 @@ for i,item in enumerate(items):
 text=subprocess.check_output(['pdftotext',base/'mantra-book.pdf','-'],text=True)
 stamp=re.search(r'Working Draft · [0-9-]+ · [a-z0-9]+',pages['index.html'].source)[0]
 assert stamp in text and 'P01' in text and 'MANTRA' in text
+for number,entry in enumerate(json.loads(Path('epigraphs.json').read_text()),1):
+    opener=pages[f'part-{number}.html']
+    assert entry['url'] in opener.targets and 'class="epigraph"' in opener.source
+    assert entry['author'] in opener.source and entry['author'] in text
+    assert ' '.join(entry['quote'].replace('*','').split()) in ' '.join(text.split())
 labels=('Awaiting human review','Changed since review','Human reviewed')
 for label in labels:
     labeled=[item for item in items if label in pages[item['key']+'.html'].source]

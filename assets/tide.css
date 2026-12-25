@@ -109,3 +109,20 @@ main pre ::selection {background: var(--listing-selection); color: var(--listing
   main pre code.sourceCode span.at {white-space: nowrap}
   main .code-copy-outer-scaffold .code-copy-button {top: .55rem; right: .12rem}
 }
+
+/* Part openers */
+main .epigraph {
+  margin: clamp(2rem,6vw,4.25rem) 0;
+  max-width: 35em;
+}
+main .epigraph p:first-child {
+  font: italic clamp(1.38rem,2.4vw,1.78rem)/1.52 Baskerville,Georgia,serif;
+  color: var(--listing-command);
+  text-wrap: pretty;
+}
+main .epigraph p:first-child em {font-style: normal}
+main .epigraph p:last-child {font-size: .94rem}
+main .part-contents {border-top: 1px solid var(--listing-rule); padding-top: 1.3rem}
+main .part-contents p {margin-bottom:.6rem}
+main .part-contents a {text-decoration:none}
+main .part-contents a:hover {text-decoration:underline}
