@@ -1,11 +1,64 @@
+A concentration of 1,072 ng/mL was reported for P01 at 480 minutes. The concentration at 8 hours in Chapter 1 was 1.07 mg/L. Had the two numbers been read as concentrations in the same units, an otherwise unremarkable observation would probably have received a fair amount of attention.
+
+For this example the six concentrations were rounded to the nearest ng/mL. A predose sample was recorded as missing, the 12-hour sample was excluded because the tube was damaged, and a result below the lower limit of quantification was added at 24 hours. This gives a small table with most of the distinctions that need to be made even for a relatively simple PK analysis. The alterations are for illustration. The model in Chapter 1 was fitted to the original data.
+
 ## Subjects, records and units {#sec-study-data-1}
+
+The [source table](https://github.com/mantra-opnca/mantra-book/tree/main/examples/records) includes nine rows for one participant. The first two rows have the same participant identifier and the same time. There is thus a problem with using the combination of participant and time to identify a row, even before considering the possibility that two analytes may have been measured in the same sample.
+
+| Time (min) | Source entry | Interpretation |
+|--:|:--|:--|
+| 0 | S, no result | Predose sample missing |
+| 0 | D, 100 mg | Oral administration |
+| 30 to 480 | S, five results | Observed concentrations |
+| 720 | S, 532 ng/mL | Result excluded from the analysis |
+| 1,440 | S, limit of 100 ng/mL | Concentration below 0.1 mg/L |
+
+The conversion from minutes to hours applies to the sampling times as well as the dose time. Similarly, both the reported concentrations and the quantification limit are multiplied by 0.001. Converting the measurements alone would leave the upper bound for the last concentration at 100 mg/L, a fairly generous definition of an unquantifiable result in this study.
 
 ## CSV and CDISC ADPPK bindings {#sec-study-data-2}
 
+A data binding describes the correspondence between columns in the source and quantities used in an analysis. For example, `TYPE` is the event column in `binding.json`, with `S` identifying a sample and `D` identifying a dose. Whether a sample was obtained and whether the result was quantifiable are separate considerations, coded here in `MISS` and `BLQ`.
+
+From the root of the book repository the table can be converted to an event document with the following commands.
+
+~~~sh
+cd examples/records
+mantra bind-data corrected.csv --binding binding.json \
+  --output study.json --report-output report.json
+mantra validate-data study.json
+~~~
+
+The report includes the number and disposition of the source rows as well as the conversions applied. The event document is the input to an analysis, so the same analysis can be performed with data obtained from tables with quite different column names.
+
+For a table organized according to the Clinical Data Interchange Standards Consortium (CDISC) population PK analysis data structure (ADPPK), `bind-data` accepts an `--adppk-request`. The request specifies how to interpret the table, including the identity of the participant when subject numbers are reused across studies. The resulting profile and normalized table are processed by the ordinary binding procedure. A successful import establishes that the specified mapping could be applied. Compliance with the ADaM standard is reported as `not_evaluated`.
+
 ## Doses, infusions, sampling times, resets and simultaneous events {#sec-study-data-3}
+
+The predose sample was assigned order 0 and the dose order 1. For the first oral dose in this study the predicted central concentration immediately before and immediately after administration is zero. This makes the error of reversing the order particularly easy to overlook. For an intravenous bolus of amount $D$ into a volume $V$, the corresponding difference would be $D/V$.
+
+The file `tied.csv` assigns order 0 to both rows. Substituting this file in the binding command gives the diagnostic `duplicate explicit event order at time 0`. The order has to be established from the study records. Sorting on time alone leaves precisely the ambiguity that prompted the error.
+
+An infusion also has an end time. For example, 100 mg administered at 50 mg/h takes 2 hours. Providing the amount and rate specifies the duration, and a duration supplied as well must agree with these values. A reset, in contrast, changes the state from which the subsequent profile is calculated. A gap in sampling provides no indication that the drug present at the last sample has been removed.
 
 ## Observed, censored, missing and excluded records {#sec-study-data-4}
 
+The reported concentration at 12 hours remains available in the event file along with the reason for exclusion. In the analysis there is no concentration to fit at this time, just as there is none at the time of the missing predose sample. The distinction becomes relevant if the exclusion is reconsidered. For the predose sample there is no result to reinstate.
+
+At 24 hours there is information about the concentration even though the laboratory did not report a numerical value. For an assay with lower limit $L$, the event is $Y<L$. An analysis that uses the probability of this event can distinguish between two profiles predicting 0.03 and 0.30 mg/L at 24 hours. Deleting the record would remove that distinction. Substituting half the limit would introduce a measurement of 0.05 mg/L that was never made.
+
 ## Baseline covariates, trajectories and explicit imputation {#sec-study-data-5}
 
+Body weight (`WT`) is repeated on every row of the source table. In the binding it is declared as a numeric baseline measurement in kg, with missing values forbidden. The nine entries yield one value of 71 kg for P01.
+
+Creatinine clearance (`CRCL`) was recorded as 94 mL/min through 4 hours and 87 mL/min from 8 hours onward. This column was declared as a numeric series. Two events were generated, one at zero and one at 8 hours. At 8 hours the value of 87 mL/min applies to the sample on the same row.
+
+There is some latitude in the interpretation of a laboratory measurement made every few hours. If the change is assumed to have occurred gradually between 4 and 8 hours, linear interpolation would give 90.5 mL/min at 6 hours. Using the last recorded value would give 94 mL/min. The interpolation rule has to be specified if the model requires it. Estimating a trajectory from measurements subject to error is a further modeling decision, since the shape of the trajectory then contributes to the uncertainty in the analysis.
+
 ## Validation and correction of a data cut {#sec-study-data-6}
+
+The report for `corrected.csv` lists 12 records. Nine describe the dose and samples, one gives the baseline weight, and two describe the creatinine clearance series. Of the eight samples, five were observed, one was missing, one was excluded and one was censored.
+
+The [reproduction script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/records/check.py) also binds `received.csv`, in which the dose was entered as 1,000 mg. Both tables pass validation and the counts agree exactly. The amount in the second record differs by a factor of ten.
+
+For the linear model in Chapter 1, multiplying the dose by ten multiplies every predicted concentration by ten at fixed parameters. If all doses in a study were inflated by the same factor, multiplying both clearance and volume by ten would reproduce the original predictions exactly, since $CL/V$ and $D/V$ would be unchanged. A rather good fit could thus be obtained with rather poor estimates of both parameters.

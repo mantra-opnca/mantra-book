@@ -1,0 +1,32 @@
+{
+  "schema_version": "mantra.derived-metric-request/v1alpha3",
+  "target": {
+    "endpoint": "DV"
+  },
+  "trajectory": {
+    "kind": "continuous_prediction",
+    "window": {
+      "start": 0,
+      "end": 12
+    },
+    "event_side": "after"
+  },
+  "population": {
+    "kind": "typical"
+  },
+  "metrics": [
+    {
+      "id": "area",
+      "kind": "integral"
+    },
+    {
+      "id": "peak",
+      "kind": "maximum"
+    },
+    {
+      "id": "time",
+      "kind": "time_of_maximum",
+      "tie": "first"
+    }
+  ]
+}

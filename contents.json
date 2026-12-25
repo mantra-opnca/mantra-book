@@ -4,46 +4,100 @@
     "title": "Introduction to population pharmacometrics with MANTRA",
     "part": "I. Population models and study data",
     "stage": "Draft",
-    "issue": 2
+    "issue": 2,
+    "evidence": [
+      "assets/oral.svg",
+      "examples/oral/README.md",
+      "examples/oral/check.py",
+      "examples/oral/events.json",
+      "examples/oral/generate.py",
+      "examples/oral/model.json",
+      "examples/oral/results.json",
+      "examples/oral/verify.py"
+    ]
   },
   {
     "key": "study-data",
     "title": "Study data and event histories",
     "part": "I. Population models and study data",
-    "stage": "Outline",
-    "issue": 3
+    "stage": "Draft",
+    "issue": 3,
+    "evidence": [
+      "examples/records/README.md",
+      "examples/records/binding.json",
+      "examples/records/check.py",
+      "examples/records/corrected.csv",
+      "examples/records/received.csv",
+      "examples/records/tied.csv"
+    ]
   },
   {
     "key": "structural-models",
     "title": "Structural models",
     "part": "I. Population models and study data",
-    "stage": "Outline",
-    "issue": 4
+    "stage": "Draft",
+    "issue": 4,
+    "evidence": [
+      "examples/oral/events.json",
+      "examples/oral/model.json",
+      "examples/oral/results.json",
+      "examples/profiles/README.md",
+      "examples/profiles/check.py",
+      "examples/profiles/continuous.json",
+      "examples/profiles/sampled.json"
+    ]
   },
   {
     "key": "random-effects",
     "title": "Population parameters and random effects",
     "part": "I. Population models and study data",
-    "stage": "Outline",
-    "issue": 5
+    "stage": "Draft",
+    "issue": 5,
+    "evidence": [
+      "examples/oral/events.json",
+      "examples/oral/model.json",
+      "examples/oral/results.json",
+      "examples/profiles/README.md",
+      "examples/profiles/check.py",
+      "examples/profiles/continuous.json",
+      "examples/profiles/sampled.json"
+    ]
   },
   {
     "key": "observation-models",
     "title": "Observation models",
     "part": "I. Population models and study data",
-    "stage": "Outline",
-    "issue": 6
+    "stage": "Draft",
+    "issue": 6,
+    "evidence": [
+      "examples/oral/events.json",
+      "examples/oral/model.json",
+      "examples/oral/results.json",
+      "examples/profiles/README.md",
+      "examples/profiles/check.py",
+      "examples/profiles/continuous.json",
+      "examples/profiles/sampled.json"
+    ]
   },
   {
     "key": "simulation",
     "title": "Simulation and derived quantities",
     "part": "I. Population models and study data",
-    "stage": "Outline",
-    "issue": 7
+    "stage": "Draft",
+    "issue": 7,
+    "evidence": [
+      "examples/oral/events.json",
+      "examples/oral/model.json",
+      "examples/oral/results.json",
+      "examples/profiles/README.md",
+      "examples/profiles/check.py",
+      "examples/profiles/continuous.json",
+      "examples/profiles/sampled.json"
+    ]
   },
   {
     "key": "marginal-likelihood",
-    "title": "Marginal likelihood and its approximations",
+    "title": "Approximation of the marginal likelihood",
     "part": "II. Population estimation",
     "stage": "Outline",
     "issue": 8
@@ -176,7 +230,7 @@
   },
   {
     "key": "causal-inference",
-    "title": "Causal exposure–response analysis",
+    "title": "Causal exposure\u2013response analysis",
     "part": "V. Extensions and applications",
     "stage": "Outline",
     "issue": 27

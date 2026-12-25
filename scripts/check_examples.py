@@ -1,0 +1,19 @@
+"""Run the documented examples and optionally update only the numerical check records."""
+import json, os, sys, subprocess
+from pathlib import Path
+from reviews import fingerprint
+os.chdir(Path(__file__).resolve().parents[1])
+path=Path('reviews.json')
+config=json.loads(path.read_text())
+version=subprocess.check_output(["mantra","--version"],text=True).strip().replace('mantra ','MANTRA ')
+items=json.loads(Path("contents.json").read_text())
+for directory, keys in [
+    ('oral',['introduction']),
+    ('records',['study-data']),
+    ('profiles',['structural-models','random-effects','observation-models','simulation']),
+]:
+    subprocess.run([sys.executable,'examples/'+directory+'/check.py'],check=True)
+    for key in keys:
+        config["examples"][key]=dict(version=version,digest=fingerprint(key))
+if '--record' in sys.argv:
+    path.write_text(json.dumps(config,indent=2)+'\n')

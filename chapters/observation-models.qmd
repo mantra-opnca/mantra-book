@@ -1,9 +1,66 @@
+Two analysts might agree that an assay has an additive error of 0.08 mg/L and a proportional error of 10%, and still simulate noticeably different concentrations. At a predicted concentration of 0.8 mg/L the proportional component of the standard deviation (SD) is also 0.08 mg/L. Adding the two SDs gives 0.16 mg/L, whereas adding the variances and taking the square root gives 0.113 mg/L.
+
+The difference is consequential even if neither analyst intends to simulate anything. The assumed variance determines how much of a discrepancy between an observation and a prediction can reasonably be attributed to residual error.
+
 ## Conditional means and residual variance {#sec-observation-models-1}
+
+Let $\mu$ denote the concentration predicted for a participant at a particular time, conditional on the individual parameters. Under the additive normal model used for the oral example the conditional mean is $\mu$, and the variance $v$ is the square of the residual SD. For an observed concentration $y$ the contribution to the negative log likelihood is
+
+$$
+\frac{1}{2}\left[\log(2\pi v)+\frac{(y-\mu)^2}{v}\right].
+$$
+
+At the starting values, with the random effect set to zero, the predicted concentration for P01 at 8 hours is 1.3224 mg/L. The observed concentration was 1.0718 mg/L. Dividing the difference by 0.08 gives a standardized residual of about −3.13. This is a rather large discrepancy for a single sample, although we have made no allowance for differences in clearance between participants in this calculation.
+
+Increasing the SD to 0.16 halves the standardized residual. If the squared residual were the only term in the expression, an arbitrarily large SD would be an excellent choice. The log variance term increases with the SD even for an observation that agrees exactly with the prediction.
 
 ## Additive, proportional and combined error {#sec-observation-models-2}
 
+In MANTRA the normal observation laws specify how $v$ depends on the prediction. Let $a$ be the additive SD in concentration units and $b$ the dimensionless proportional coefficient.
+
+| Likelihood | Conditional variance |
+|:--|:--|
+| `additive_normal` | $a^2$ |
+| `proportional_normal` | $b^2\mu^2$ |
+| `combined_normal` | $a^2+b^2\mu^2$ |
+| `combined_sd_normal` | $(a+b\lvert\mu\rvert)^2$ |
+
+The variance in `combined_normal` is obtained for the sum of two independent centered errors. Expanding the last expression gives the additional term $2ab\lvert\mu\rvert$. The relative difference between the two variances is greatest where the additive and proportional contributions to the SD are equal, as in the example at the beginning of the chapter.
+
+At a prediction of zero, proportional error alone gives a variance of zero. A sample taken immediately before a first dose could therefore present a problem even if the measured concentration were exactly zero. The normal density in the calculation above requires a positive variance. Whether the predose measurement was quantifiable, whether an endogenous concentration is expected and whether the residual SD is appreciable near zero all bear on the model choice.
+
 ## Log-scale predictions and censoring {#sec-observation-models-3}
+
+Under `log_normal`, the logarithm of a positive observation is normally distributed about $\log\mu$ with variance $s^2$. Consequently $\mu$ is the median on the original scale and the arithmetic mean is $\mu\exp(s^2/2)$. The negative log density on the original scale includes $\log y$ from the change of variable. Although this term is constant with respect to the fitted parameters, it matters when comparing densities expressed on different scales.
+
+For a left-censored observation under the additive model, the relevant quantity is the probability that $Y$ falls below the lower limit $L$. With $\Phi$ denoting the standard normal cumulative distribution function, the probability is
+
+$$
+P(Y<L\mid\mu)=\Phi\left(\frac{L-\mu}{a}\right).
+$$
+
+Consider the 0.1 mg/L limit in Chapter 2 with $a=0.08$ mg/L. If $\mu=0.03$ mg/L, the probability is about 0.81. At $\mu=0.30$ mg/L it is 0.0062. Both predictions are possible, although the same laboratory report is about 130 times as likely under the first prediction. This is a comparison at two specified concentrations. No population parameters were fitted to the altered study.
+
+The built-in `additive_normal` likelihood accepts left censoring. The normal law in the `distribution` family also accommodates right and interval censoring. A binding can therefore describe a record accurately even when a particular endpoint likelihood cannot be used to analyze it.
 
 ## Discrete responses and custom likelihoods {#sec-observation-models-4}
 
+For a binary response with conditional probability $p$ of success, a success contributes $-\log p$ and a failure contributes $-\log(1-p)$. An outcome coded zero is informative, particularly for a prediction near one. A missing assessment contributes neither term.
+
+A built-in distribution specifies which parameters must be supplied by the model. A custom likelihood requires more work since a density for observed values alone may be insufficient for other analyses. For example, a censored observation requires a probability over a set of possible outcomes. The custom likelihood specification distinguishes the observed and censored negative log likelihoods, expected observation and information weight. Specifying a density does not by itself provide a procedure for generating observations.
+
 ## Multiple endpoints and mixed observation laws {#sec-observation-models-5}
+
+A concentration and a binary response collected at the same visit can both depend on individual clearance. If the measurements are independent given the random effect, the two negative log likelihood contributions can be added at that value of the effect. After averaging over clearance the measurements can be associated. Estimating clearance from the concentrations and then treating the estimate as known in a response analysis makes a different assumption about uncertainty.
+
+The distinction between a conditional contribution and a population objective also applies to the single endpoint in the oral study. To see the effect of changing the observation law alone, the residual SD can be doubled without changing any of the structural parameters.
+
+~~~sh
+cd examples/oral
+mantra model set-parameter model.json SD --value 0.16 \
+  --require compiles --output wider.json
+mantra evaluate-population model.json events.json
+mantra evaluate-population wider.json events.json
+~~~
+
+The `LaplaceContinuous` objective decreased from 2,862.58 to 657.68 at these two sets of parameter values. All 30 participants were evaluated in both cases and the conditional modes were recalculated. Yet the residual SD estimated in Chapter 1 was only 0.057 mg/L. When the absorption rate constant and volume are left at deliberately poor starting values, much of the discrepancy can be accommodated by a large residual error. There is considerably less need for that accommodation once the structural parameters have been estimated.

@@ -1,0 +1,99 @@
+{
+  "schema_version": "mantra.data-binding/v1alpha2",
+  "id": "oral-records",
+  "columns": {
+    "id": "PT",
+    "time": "MIN",
+    "evid": "TYPE",
+    "amt": "DOSE",
+    "dv": "CONC",
+    "mdv": "MISS",
+    "cens": "BLQ",
+    "lloq": "LIMIT",
+    "order": "SEQ",
+    "exclusion_reason": "EXCLUDE"
+  },
+  "event_codes": {
+    "S": "observation",
+    "D": "dose"
+  },
+  "mdv_mapping": {
+    "true_values": [
+      "1"
+    ],
+    "false_values": [
+      "0"
+    ]
+  },
+  "cens_mapping": {
+    "true_values": [
+      "1"
+    ],
+    "false_values": [
+      "0"
+    ]
+  },
+  "default_route": "extravascular",
+  "units": {
+    "time": {
+      "source_unit": "min",
+      "canonical_unit": "h",
+      "factor": 0.016666666666666666
+    },
+    "amount": {
+      "source_unit": "mg",
+      "canonical_unit": "mg",
+      "factor": 1
+    },
+    "concentration": {
+      "source_unit": "ng/mL",
+      "canonical_unit": "mg/L",
+      "factor": 0.001
+    },
+    "rate": {
+      "source_unit": "mg/h",
+      "canonical_unit": "mg/h",
+      "factor": 1
+    }
+  },
+  "covariate_columns": [
+    {
+      "column": "WT",
+      "declaration": {
+        "id": "WT",
+        "value": {
+          "type": "numeric",
+          "unit": "kg"
+        },
+        "missingness": {
+          "policy": "forbidden"
+        }
+      },
+      "unit_conversion": {
+        "source_unit": "kg",
+        "canonical_unit": "kg",
+        "factor": 1
+      }
+    }
+  ],
+  "series_columns": [
+    {
+      "column": "CRCL",
+      "declaration": {
+        "id": "CRCL",
+        "value": {
+          "type": "numeric",
+          "unit": "mL/min"
+        },
+        "missingness": {
+          "policy": "forbidden"
+        }
+      },
+      "unit_conversion": {
+        "source_unit": "mL/min",
+        "canonical_unit": "mL/min",
+        "factor": 1
+      }
+    }
+  ]
+}

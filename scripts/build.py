@@ -16,6 +16,7 @@ sys.path.insert(0,str(root/'examples/oral'))
 from generate import trial
 assert trial()==json.loads(Path('examples/oral/events.json').read_text())
 subprocess.run([sys.executable,'examples/oral/verify.py'],check=True)
+subprocess.run([sys.executable,'examples/profiles/check.py','--arithmetic'],check=True)
 subprocess.run([sys.executable,'scripts/evergreen.py'],check=True)
 subprocess.run([sys.executable,'scripts/test_reviews.py'],check=True)
 revision=os.environ.get('GITHUB_SHA') or subprocess.run(['git','rev-parse','--verify','HEAD'],capture_output=True,text=True).stdout.strip() or 'preview'
@@ -69,9 +70,11 @@ for i,item in enumerate(items):
         last=part
     contents.append(('        ' if i<30 else '    ')+'- '+key+'.qmd')
     human=review(item,reviews)
-    checks="Example reproduced with MANTRA 0.1.0" if key=="introduction" else "No example checked"
-    if key=="introduction" and fingerprint(key) != reviews.get('example_checked'):
-        checks="Example changed, rerun pending"
+    checks="No example checked"
+    record=reviews['examples'].get(key)
+    if record:
+        checks=("Example reproduced with "+record['version'] if
+                fingerprint(key)==record['digest'] else "Example changed, rerun pending")
     note=f"**{stage}** · {human} · {checks}"
     issue=f"https://github.com/{REPO}/issues/{item['issue']}"
     index.append(f"[{code}. {chapter}]({key}.qmd) · [Issue {item['issue']}]({issue})  \n{note}")
@@ -111,7 +114,7 @@ execute:
 
 # Contents of the working edition {{.unnumbered}}
 
-"""+'\n\n'.join(print_toc)+'\n\n{{< pagebreak >}}\n\n'+'\n\n'.join(print_chapters))
+"""+'\n\n'.join(print_toc)+'\n\n{{< pagebreak >}}\n\n'+'\n\n{{< pagebreak >}}\n\n'.join(print_chapters))
 def render(path,*args):
     subprocess.run(['quarto','render',*args],cwd=path,check=True)
 check([*web.glob('*.qmd'),pdf/'mantra-book.qmd'])

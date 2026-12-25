@@ -1,11 +1,79 @@
+At 2 hours the typical concentration calculated with the starting values in `model.json` is 2.425 mg/L. With a volume of 30 L this accounts for 72.76 mg of the 100 mg dose. It would be tempting to conclude that the remaining 27.24 mg had been eliminated. About half of it, however, has yet to be absorbed.
+
 ## Amounts, concentrations and mass balance {#sec-structural-models-1}
+
+Let $A_d$ denote the amount of drug at the absorption site, $A_c$ the amount in the central compartment and $A_e$ the cumulative amount eliminated. With complete bioavailability and first-order absorption and elimination, the rates of change are
+
+$$
+\frac{dA_d}{dt}=-k_a A_d,\qquad
+\frac{dA_c}{dt}=k_a A_d-CL\frac{A_c}{V},\qquad
+\frac{dA_e}{dt}=CL\frac{A_c}{V}.
+$$
+
+The three rates sum to zero. At 2 hours, $100\exp(-2)$ or 13.53 mg remains at the absorption site, leaving 13.71 mg eliminated. It is convenient to include $A_e$ for this calculation, although neither the predicted concentration nor either of the first two rates depends on it.
+
+The term “one compartment” may seem a little odd given the number of amounts involved. Only the central compartment is used here to describe the distribution of drug in the body. The absorption site describes how the dose gets there.
 
 ## Model authoring, inspection and model maps {#sec-structural-models-2}
 
+The structural map for the oral model identifies the route by which an amount enters the model and the quantities used to predict a measurement. Both views can be obtained from the book repository.
+
+~~~sh
+cd examples/oral
+mantra model show model.json --view map
+mantra model show model.json --view map --profile dependency
+~~~
+
+In the first matrix a row identifies the source of a relation and a column the destination. For example, the entry in the depot row and central column refers to a transfer at the rate `absorption * depot`. The central amount is divided by `volume` to give `central_concentration`. This is the quantity to which the observation model for `DV` is applied.
+
+In the dependency view, volume occurs twice. It relates the amount in the central compartment to the concentration, and it also enters the rate of elimination. This second dependence would be missed if a change in volume were simulated simply by rescaling a plot of concentration against time.
+
 ## Absorption, distribution and elimination {#sec-structural-models-3}
+
+To separate these effects, consider changing clearance while leaving the volume and the rate of absorption unchanged. The following edit writes a separate model with clearance increased from 4 to 8 L/h. Both simulations use the parameter values in the respective packages.
+
+~~~sh
+mantra model set-parameter model.json CL --value 8 \
+  --require compiles --output fast.json
+mantra simulate model.json events.json --output base.json
+mantra simulate fast.json events.json --output fast-predictions.json
+~~~
+
+| Time (h) | 4 L/h (mg/L) | 8 L/h (mg/L) |
+|--:|--:|--:|
+| 0.5 | 1.265 | 1.221 |
+| 1 | 1.951 | 1.809 |
+| 2 | 2.425 | 2.051 |
+| 4 | 2.186 | 1.481 |
+| 8 | 1.322 | 0.537 |
+| 12 | 0.777 | 0.185 |
+
+Doubling clearance more than halves the concentration at 12 hours, whereas the change at half an hour is less than 4%. The quantity that is halved exactly is the area under the concentration-time curve from zero to infinity. Integration of $dA_e/dt=CL\,C(t)$ gives $D=CL\int_0^\infty C(t)\,dt$ since the entire dose is eliminated over the full interval under these assumptions.
 
 ## Multiple compartments, routes and nonlinear kinetics {#sec-structural-models-4}
 
+Drug leaving the central compartment may also distribute to tissues and subsequently return. In a two-compartment model with peripheral amount $A_p$, peripheral volume $V_p$ and intercompartmental clearance $Q$, the net transfer to the peripheral compartment is
+
+$$
+Q\left(\frac{A_c}{V}-\frac{A_p}{V_p}\right).
+$$
+
+Subtracting this rate from the central equation and adding it to the peripheral equation leaves the mass balance unchanged. During the decline in plasma concentration the peripheral concentration may exceed the central concentration, in which case the net transfer reverses. Fitting an additional compartment on the basis of a gradual terminal decline alone would require some care, since prolonged absorption can also give a gradual decline.
+
+An intravenous bolus provides a useful comparison since the amount is introduced directly into the central compartment. The route specified on the dose has to correspond to an input declared by the model. Changing the route code in the event file cannot introduce a new input into an oral model.
+
+Saturable elimination presents a different problem. For a removal rate $V_{\max}C/(K_m+C)$, $V_{\max}$ is an amount per unit time and $K_m$ is the concentration at half that rate. At concentrations much lower than $K_m$, the apparent clearance is approximately $V_{\max}/K_m$. A study confined to these concentrations may be informative about the ratio even when the two parameters are poorly determined.
+
 ## Initial conditions, model events and state-dependent dosing {#sec-structural-models-5}
 
+In the oral example the dose changes the depot amount from 0 to 100 mg. A second dose at 2 hours would increase the depot amount from 13.53 to 113.53 mg, with no immediate change in central concentration. Starting the calculation at the second dose with empty compartments would therefore introduce two errors, one for the residual amount at the absorption site and one for the amount already in circulation.
+
+A scheduled administration can be specified before the calculation begins. If a rescue dose is conditional on the simulated response, the time of administration may differ between participants. MANTRA model events allow the condition and action to be specified in the model. In assessing such a simulation, the realized administrations are as pertinent as the subsequent responses.
+
 ## Analytical solutions, matrix exponentials and numerical integration {#sec-structural-models-6}
+
+For the one-compartment model the analytical solution in Chapter 1 can be evaluated at each sample time. For a linear system with a constant coefficient matrix $K$ and amount vector $A$, the solution over an interval of length $h$ without input is $A(t+h)=\exp(Kh)A(t)$. The coefficients can be updated at a known boundary, provided the amounts at that boundary are accounted for.
+
+With saturable elimination a single constant $K$ cannot describe the system. A set of ordinary differential equations (ODEs) can instead be specified in a `generic_ode` component and integrated numerically. A useful check on an ODE implementation is to substitute linear elimination and compare predictions with the analytical solution, particularly near dose times and when the absorption and elimination rate constants are nearly equal. In the latter case the two exponentials in the analytical expression are nearly identical, so even the calculation used as a reference requires some care.
+
+The [calculations for this example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/profiles) compare each of the six MANTRA predictions at both clearances with the solution calculated directly from the dosing history.

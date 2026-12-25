@@ -1,11 +1,69 @@
+The largest of the six predicted concentrations in Chapter 3 was 2.425 mg/L at 2 hours. If a sample had also been collected at 2 hours and 20 minutes, the maximum would have been slightly higher, despite the fact that nothing about absorption or elimination had changed. The time of the maximum is particularly sensitive to which of these two quantities is of interest, the maximum of a curve or the largest value at the sampling times.
+
 ## Simulation conditional on individual parameters {#sec-simulation-1}
+
+The simplest simulation for the oral example is obtained with `mantra simulate model.json events.json` in `examples/oral`. At each observation time the output includes the concentration in the data and the prediction calculated with the parameter values in the package. The prediction at 8 hours is 1.322 mg/L for all 30 participants, since each received the same dose, there are no covariate effects and the random effect is set to zero.
+
+The corresponding typical prediction in Chapter 1 was 0.927 mg/L. Both are correct for the parameters used. In particular, running `fit` and then `simulate` on the original package does not substitute the fitted estimates into the simulation. An analysis based on a fit must specify that source explicitly (e.g., `--fit fit.json`).
 
 ## Generated event histories and population simulation {#sec-simulation-2}
 
+A simulation on an existing event history is convenient when the intention is to reproduce the actual dosing and sampling pattern of a study. A history can also be constructed without a dataset. The request for `mantra generate-events` describes the subjects in each arm, the doses and sampling times and the covariate values. The resulting event document can be used in place of one obtained by binding a table. Generating events for a proposed design is distinct from weighting a cohort of virtual patients to reproduce observed population summaries.
+
+The following two simulations use the Chapter 1 event histories and the starting values of the parameters. In the second simulation the residual error is omitted.
+
+~~~sh
+cd examples/oral
+mantra simulate model.json events.json --seed 178 \
+  --replicates 2 --threads 1 --output study.json
+mantra simulate model.json events.json --seed 178 \
+  --replicates 2 --threads 1 --no-residual-noise \
+  --output profiles.json
+~~~
+
+For P01 in replicate 0, the random effect on clearance was 0.09163. The simulated clearance was therefore $4\exp(0.09163)=4.38$ L/h. The predicted concentration at 8 hours was 1.2115 mg/L in both simulations. With residual error included the simulated observation was 1.2149 mg/L. In replicate 1 the corresponding prediction was 1.2572 mg/L and the observation was 1.1351 mg/L.
+
+Although the identifier P01 is the same as in Chapter 1, the random effect was drawn anew. Using the original dose and time of collection does not condition the simulation on the concentration measured at that time.
+
 ## Random streams and reproducibility {#sec-simulation-3}
+
+With a single sequence of random numbers, omitting a draw for residual error could change which number was used for the next participant. MANTRA assigns separate streams by participant, replicate and purpose. It is thus possible to remove residual error while preserving the individual effects, as in the example above.
+
+The [example checks](https://github.com/mantra-opnca/mantra-book/tree/main/examples/profiles) repeat the first simulation with two threads. The 360 observation records agreed exactly. The reports themselves differ, since the number of threads is reported. Repeating a run with the same seed is useful for checking a calculation. It provides no further information on the sampling distribution of a statistic.
 
 ## Output traces and derived events {#sec-simulation-4}
 
+In some instances the quantity of interest is the amount remaining at the site of absorption, which was never sampled. An output trace specifies the quantity and the times at which it is to be calculated. In `mantra outputs` the schedule can follow event records or specify additional times, including a regular grid. There is no need to add fictitious concentration measurements to the study.
+
+The side of an event is pertinent to this calculation. Immediately before the first oral dose the depot is empty, whereas immediately after the dose it contains 100 mg. Both answers refer to time zero. For a schedule based on records the side is relative to the specified record. For a schedule based on times it is relative to the set of events at that time.
+
 ## Exposure and response metrics {#sec-simulation-5}
 
+For the oral model with distinct absorption and elimination rate constants, differentiating the concentration in Chapter 1 and setting the derivative to zero gives the time of the maximum,
+
+$$
+t_{\max}=\frac{\log(k_a/k)}{k_a-k},\qquad k=CL/V.
+$$
+
+With $k_a=1$ per hour and $k=4/30$ per hour, the calculated time is 2.325 hours. The [two requests](https://github.com/mantra-opnca/mantra-book/tree/main/examples/profiles) differ in the definition of the trajectory. The continuous prediction is assessed over the interval from 0 to 12 hours. For the sampled prediction a value of zero at dosing is included along with the six scheduled samples, and consecutive values are joined by straight lines.
+
+~~~sh
+mantra metrics model.json events.json ../profiles/continuous.json
+mantra metrics model.json events.json ../profiles/sampled.json
+~~~
+
+| Quantity | Continuous | Sampled |
+|:--|--:|--:|
+| Maximum (mg/L) | 2.445 | 2.425 |
+| Time of maximum (h) | 2.325 | 2.000 |
+| Area from 0 to 12 h (mg h/L) | 19.176 | 19.134 |
+
+For the `time_of_maximum` result, `time` is the requested time and `value` is the concentration at that time. The two happen to be close enough numerically in this example that reading the wrong field might go unnoticed.
+
+The small difference between the areas is partly fortuitous. Joining the points by straight lines underestimates the area on much of the rising portion of the curve and overestimates it during the exponential decline. Neither request includes residual error. A maximum calculated from noisy observations is a third quantity, for which adding more samples also provides more opportunities to observe a large positive error.
+
 ## Failed replicates {#sec-simulation-6}
+
+Both requested replicates produced 180 records. If a simulation were to fail for profiles with particularly low clearance, estimating an upper exposure percentile from the remaining profiles could give a reassuringly low result for precisely the wrong reason. The number attempted, the failures and the reasons for failure are needed to interpret such a summary.
+
+In a population analysis of maximum concentrations, the maximum is calculated for each realization before summarizing across the population. Even without residual error, the maximum of the mean curve may be smaller than the mean of the individual maxima, since the maxima need not occur at the same time.

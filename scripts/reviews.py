@@ -6,10 +6,8 @@ REPO = 'mantra-opnca/mantra-book'
 OWNER = 'jprybylski'
 
 def dependencies(key):
-    if key != "introduction":
-        return []
-    return [Path('assets/oral.svg')]+[Path('examples/oral')/f for f in
-        ('README.md','verify.py','check.py','events.json','model.json','generate.py','results.json')]
+    item=next(x for x in json.loads(Path("contents.json").read_text()) if x["key"]==key)
+    return [Path(p) for p in item.get("evidence",[])]
 
 def fingerprint(key):
     return hashlib.sha256(b"".join(hashlib.sha256(p.read_bytes()).digest() for p in dependencies(key))).hexdigest()

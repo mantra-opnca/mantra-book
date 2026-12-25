@@ -1,12 +1,12 @@
 # Evidence for Chapter 1
 
-The example uses MANTRA 0.1.0 on macOS arm64. [results.json](results.json) records the executable's SHA-256 and the unrounded estimates. A version label alone may describe several builds. The commands below require Python 3 and, for estimation only, a compatible `mantra` on PATH.
+The example uses MANTRA 0.1.0 on macOS arm64. [results.json](results.json) records the SHA-256 digest of the executable and the unrounded estimates. A version label alone may describe several builds. The commands below require Python 3 and, for estimation only, a compatible `mantra` on PATH.
 
 ## Analyses that can be checked without MANTRA
 
 From the repository root, `python3 examples/oral/verify.py` regenerates the data in memory, checks the file and recomputes the printed predictions. The simulation in [generate.py](generate.py) uses the analytical concentration directly. Seed 53279 determines one normal deviate for log clearance per participant and independent additive errors at the six times. There were 30 doses and 180 measurements. No records were removed or censored. Concentrations were retained to six decimal places.
 
-The first participant's 8 h observation is 1.071835 mg/L. Substitution of the population estimates into the equation in §1.2 gives 0.926619 mg/L. Substitution of the conditional mode for P01 gives 1.109636 mg/L. These calculations check the interpretation of the reported parameters. They do not re-estimate the model.
+The 8 h observation for P01 is 1.071835 mg/L. Substitution of the population estimates into the equation in §1.2 gives 0.926619 mg/L. Substitution of the conditional mode for P01 gives 1.109636 mg/L. These calculations check the interpretation of the reported parameters. They do not re-estimate the model.
 
 ## Repeating the fit
 
@@ -23,3 +23,7 @@ The first participant's 8 h observation is 1.071835 mg/L. Substitution of the po
 | Run bundle contents and verification | Portable result artifacts and atomic run bundle validation | Run `mantra verify-bundle run` from the example directory after the chapter commands. This checks file integrity, not model adequacy. |
 
 The studies identify the scope of the implementation checks. The numerical values in Chapter 1 come from this simulation. The literature cited in the chapter provides methodological background and makes no claim about this particular software build.
+
+## Omitting the 8-hour sample
+
+The script marks the 8-hour record for P01 as `missing_observation` and removes the value before a fresh fit. All 30 participants were evaluated. The prediction at the retained time was 1.131514 mg/L. The likelihood fixtures distinguish an observation from a missing record, which contributes zero to the log likelihood. The individual effect is conditional on five measurements from the same person. This is a within-participant interpolation check.

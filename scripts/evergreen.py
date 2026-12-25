@@ -3,6 +3,10 @@ import re
 from pathlib import Path
 
 RULES = {
+    "Use a direct noun or an article in place of an unnecessary possessive":
+        r"\b(?:its|their)\b(?![-_])",
+    "Remove signposting and state the finding directly":
+        r"\b(?:it is worth noting|the key insight|crucially|importantly|two points follow|in order to|plays a role|serves to|delve into|what the curve hides)\b",
     "Describe the supported behavior directly":
         r"\b(?:currently|formerly|previously|nowadays|at present|as of (?:today|this writing|version|release)|for the time being|at the time of writing|in the past|no longer|not yet)\b",
     "Replace implementation history with the relevant behavior or limitation":
@@ -41,12 +45,13 @@ def check(files):
 
 if __name__=="__main__":
     for phrase in ["It used to be done differently.", "It may be\nsupported in a future release.",
-                   "MANTRA now supports this.", "This is not yet available.", "Coming soon."]:
+                   "MANTRA now supports this.", "This is not yet available.", "Coming soon.",
+                   "Compare the files against its manifest.", "The samples and their times."]:
         assert list(findings(phrase)),phrase
     for phrase in ["The observations were used to estimate clearance.",
                    "Six samples were collected.", "A prior distribution is required.",
                    "~~~sh\nmantra --help # currently\n~~~"]:
         assert not list(findings(phrase)),phrase
-    check([Path("preface.qmd"),Path("contents.json"),*Path("chapters").glob("*.qmd"),
+    check([Path("README.md"),Path("preface.qmd"),Path("contents.json"),*Path("chapters").glob("*.qmd"),
            *Path("examples").rglob("*.md")])
     print("Evergreen prose checks passed.")

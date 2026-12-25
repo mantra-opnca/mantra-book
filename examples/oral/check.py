@@ -45,4 +45,18 @@ if __name__ == "__main__":
         assert json.loads((Path(tmp)/"run/runtime-policy.json").read_text())["num_threads"]==1
         run("fit","model.json","events.json","--threads","1","--max-iterations","1","--output","short.json")
         assert not json.loads((Path(tmp)/"short.json").read_text())["converged"]
+        trial_data=trial()
+        row=trial_data["records"][5]
+        assert (row["subject"],row["time"])==("P01",8)
+        row.update(kind="missing_observation")
+        omitted=row.pop("value")
+        (Path(tmp)/"omit.json").write_text(json.dumps(trial_data))
+        run("fit","model.json","omit.json","--threads","1","--output","refit.json")
+        refit=json.loads((Path(tmp)/"refit.json").read_text())
+        pop=refit["population_evaluation"]
+        assert refit["converged"] and pop["failed_subjects"]==0 and pop["evaluated_subjects"]==30
+        p=pop["subjects"][0]["predictions"][4]
+        assert (p["subject"],p["time"],p["record_state"])==("P01",8,"missing")
+        assert abs(p["prediction"]-1.13151373)<1e-5
+        print("P01 at 8 hours", omitted, "prediction on omission", p["prediction"])
         print(actual)
