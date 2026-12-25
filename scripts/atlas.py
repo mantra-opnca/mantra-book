@@ -124,7 +124,7 @@ def render_command(name,c,items,searches,uses):
             parts.append(format_help(a['help']))
         out.append(f'<dt id="{aid}">'+href('#'+aid,word)+'</dt><dd>'+'<br>'.join(parts)+'</dd>')
         if a.get('long'):
-            searches.append(search('commands',aid,title,spelling(a),title+' '+spelling(a)+' '+a.get('help','')))
+            searches.append(search('commands',aid,title+' '+spelling(a),spelling(a),title+' '+spelling(a)+' '+a.get('help','')))
         terms.extend(a.get('possible_values',[]))
         terms.append(a.get('help',''))
     out+=['</dl>','<a href="#atlas-search">Find another command</a></div></details>']

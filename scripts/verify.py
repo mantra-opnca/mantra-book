@@ -65,7 +65,14 @@ from atlas import CMD, DOC, anchor, option
 atlas=pages['commands.html']
 search=json.loads((base/'search.json').read_text())
 entries={row['href']:row for row in search}
+for href in entries:
+    u=urlsplit(href)
+    if u.path in ('commands.html','artifacts.html') and u.fragment:
+        assert unquote(u.fragment) in pages[u.path].ids,href
+from catalog import has_r, r_name
 for name,c in CMD.items():
+    if has_r(name,c):
+        assert 'commands.html#r-'+r_name(name) in entries,name
     key=anchor(name)
     assert key in atlas.ids and 'commands.html#'+key in entries,key
     for arg in c['arguments']:

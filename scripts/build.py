@@ -36,9 +36,14 @@ subprocess.run([sys.executable,'examples/longitudinal/check.py','--arithmetic'],
 source=Path(os.environ.get('MANTRA_SOURCE',root.parent/'mantra'))
 local=source/'target/release/mantra'
 binary=os.environ.get('MANTRA_BIN') or (str(local) if local.is_file() else shutil.which('mantra'))
+if 'MANTRA_SOURCE' in os.environ and not source.is_dir():
+    raise SystemExit('MANTRA_SOURCE must point to a MANTRA checkout')
 if binary:
     from catalog import check_binary
     check_binary(binary,source if source.is_dir() else None)
+elif source.is_dir():
+    from catalog import verify_sources
+    verify_sources(source)
 revision=os.environ.get('GITHUB_SHA') or subprocess.run(['git','rev-parse','--verify','HEAD'],capture_output=True,text=True).stdout.strip() or 'preview'
 date=datetime.datetime.now(datetime.timezone.utc).date().isoformat()
 stamp=f'Working Draft · {date} · {revision[:10]}'
