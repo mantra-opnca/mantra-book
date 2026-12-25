@@ -1,0 +1,22 @@
+{
+  "seed": 1901,
+  "iterations": 100,
+  "draws": 16,
+  "evaluation_draws": 128,
+  "posterior_start": "prior",
+  "schedule": {
+    "kind": "joint",
+    "optimizer": "adam"
+  },
+  "family": {
+    "kind": "structured"
+  },
+  "draw_rule": "fixed",
+  "posterior_optimizer": "natural_gradient",
+  "adam": {
+    "learning_rate": 0.01,
+    "final_learning_rate": 0.001
+  },
+  "gradient_tolerance": 0.001,
+  "posterior_tolerance": 1e-05
+}

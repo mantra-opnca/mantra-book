@@ -1,9 +1,75 @@
+At the starting values of the oral model the negative log marginal likelihood for P01 was 107.922954 by numerical integration in Chapter 7. With 1,024 random draws we obtained 107.925292. Whether the difference of 0.00234 is of interest is rather difficult to judge without some idea of how much the second result varies from one set of draws to another.
+
 ## Conditional simulation {#sec-monte-carlo-1}
+
+At a given set of population parameters, the conditional density for the random effect of P01 is proportional to the product of the six observation densities and the density of the random effect. In this example the normalization constant is precisely the integral we evaluated in Chapter 7. Fortunately the constant cancels in a ratio of conditional densities.
+
+For example, consider a symmetric proposal from the present value $\eta$ to $\eta'$. With $Q$ denoting the negative log joint density, the probability of accepting the move is
+
+$$
+\min\{1,\exp[Q(\eta)-Q(\eta')]\}.
+$$
+
+If the proposal increases $Q$ by 2, the probability is about 0.135. Rejecting the proposal leaves another observation of the present state in the chain. Deleting those repetitions would change the distribution being sampled. A numerical failure while evaluating a proposal is recorded separately.
 
 ## Stochastic approximation EM {#sec-monte-carlo-2}
 
+An expectation-maximization (EM) algorithm uses expectations under these conditional distributions in the update of the population parameters. With stochastic approximation EM (SAEM), an estimate of a sufficient statistic can be updated from a simulation $S_k$ by
+
+$$
+\bar S_k=\bar S_{k-1}+\gamma_k(S_k-\bar S_{k-1}).
+$$
+
+With $\gamma_k=1$ the preceding estimate has no influence on this update. A decreasing step size during accumulation reduces the effect of any one simulation. [Delyon, Lavielle and Moulines (1999)](https://doi.org/10.1214/aos/1018031103) discuss stochastic approximation EM and [Kuhn and Lavielle (2004)](https://doi.org/10.1051/ps:2004007) describe the use of Markov chain Monte Carlo for the simulation.
+
+~~~sh
+cd examples/advanced
+mantra fit ../oral/model.json ../oral/events.json \
+  --optimizer saem --population-objective stochastic-approximation-em \
+  --threads 4 --output em.json
+~~~
+
+The reference stage `StochasticApproximationEm` used two chains per participant, 100 burn-in iterations and 200 accumulation iterations. No proposal evaluation failed. At the last iterate the Newton decrement of 0.00127 was below the stationarity tolerance of 0.01. Completing 300 iterations alone would have provided no such assessment.
+
+The reported value of −197.3291 was calculated with `LaplaceContinuous` at the last iterate. The conditional simulations determine how the parameters are updated. The evaluator determines which objective is reported. In a fitting pipeline this stage can supply starting values for a marginal fit.
+
 ## Louis information and Monte Carlo error {#sec-monte-carlo-3}
+
+Suppose we could observe the individual parameters in addition to the concentrations. Let $U_c$ and $H_c$ denote the score and Hessian of the complete-data log likelihood in the population parameter chart. The observed information for the marginal likelihood can be expressed as
+
+$$
+-E(H_c\mid y)-\operatorname{Var}(U_c\mid y).
+$$
+
+The covariance term accounts for the loss of information when individual parameters have to be inferred. The two terms can be large relative to the difference. In that case a modest simulation error in either term can be appreciable relative to the information of interest.
+
+For `mantra information --kind complete_data_louis` the target is the observed information of the marginal likelihood integrated over the latent variables. MANTRA estimates both terms from conditional samples and reports Monte Carlo errors by matrix entry. The choice of latent variables matters for numerical precision. Where the model permits a location parameterization, holding the individual parameter fixed can reduce cancellation. An uncertainty report based on this stochastic reference calculation is unqualified. See [Louis (1982)](https://doi.org/10.1111/j.2517-6161.1982.tb01203.x).
 
 ## Importance-sampling evaluation {#sec-monte-carlo-4}
 
+An independent calculation of the marginal likelihood is possible by drawing from a convenient proposal density $q$. For a participant with observations $y$ the weight for draw $s$ is
+
+$$
+w_s=\frac{p(y\mid\eta_s)p(\eta_s)}{q(\eta_s)}.
+$$
+
+The mean weight estimates the integral. Taking the negative logarithm after averaging gives the contribution to `ImportanceSamplingContinuous`. In the following calculation the parameters are held at the original starting values so that we can compare the result directly with Chapter 7.
+
+~~~sh
+mantra fit ../oral/model.json ../oral/events.json \
+  --optimizer importance-sampling \
+  --population-objective importance-sampling-continuous \
+  --importance-request is.json --output integral.json
+~~~
+
+The Student proposal had four degrees of freedom and was centered at the conditional mode. The estimated Monte Carlo standard error for P01 was 0.00768, somewhat larger than the discrepancy at the beginning of the chapter. The effective sample size $(\sum_s w_s)^2/\sum_s w_s^2$ was 966. This measure concerns variability in weights. The effective sample size used for a chain in Chapter 16 concerns dependence between draws.
+
+Across all 30 participants the estimate was 2,862.573 with a standard error of 0.042. There were no failed or zero-weight draws. The estimated bias introduced by taking logarithms was 0.00088 on the negative log likelihood scale. The evaluation changes no parameter.
+
 ## Ascent criterion for importance-sampling EM {#sec-monte-carlo-5}
+
+In importance-sampling EM, weighted draws also supply conditional moments for the population update. An apparent improvement in the EM surrogate can result from sampling error. Evaluating the proposed and original parameters on the same draws reduces the variability of the difference.
+
+MANTRA uses the ascent criterion of [Caffo, Jank and Jones (2005)](https://doi.org/10.1111/j.1467-9868.2005.00499.x). When the evidence for an increase is insufficient, the sample can be enlarged by appending draws. A draw with a known weight of zero contributes zero to the weighted sums. A failed evaluation has an unknown weight and precludes declaring stationarity at that iterate.
+
+The reported objective is calculated by importance sampling on separate streams at the last iterate. The uncertainty in that evaluation answers the question posed for P01. It does not describe the uncertainty in the population estimates obtained over the course of the search.

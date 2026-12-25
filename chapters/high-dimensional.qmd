@@ -1,11 +1,58 @@
+A simple way to make the weight analysis in Chapter 14 more troublesome is to give the analyst a second measure of body size. We made one by adding an offset of a few kilograms to the recorded weight. The two measures had a correlation of 0.982 among the first 24 participants. The last six participants were set aside before estimation.
+
+Suppose both measurements enter the equation for clearance as powers with separate exponents. If the measurements were identical the data could tell us something about the sum of the exponents and nothing about how to divide it between them. A large set of laboratory measurements may contain several such groups of closely related variables.
+
 ## Group LASSO and penalized estimation {#sec-high-dimensional-1}
+
+Let $F$ denote the `LaplaceContinuous` negative log likelihood. For groups of coefficients $\beta_g$ on comparable scales, the group LASSO criterion takes the form
+
+$$
+F(\theta)+\lambda\sum_g a_g\|\beta_g\|_2.
+$$
+
+A group might contain all the contrasts for one categorical covariate. The cost of moving away from zero is proportional to the length of the group vector. For a single coefficient the penalty reduces to a multiple of the absolute value. The change in slope at zero permits an estimate of exactly zero. [Yuan and Lin (2006)](https://doi.org/10.1111/j.1467-9868.2005.00532.x) describe selection with grouped variables.
+
+~~~sh
+cd examples/advanced
+python3 groups.py size
+mantra fit size/paired.json size/train.json --optimizer group-lasso \
+  --group-lasso-request penalty.json --output penalized.json
+~~~
+
+With one coefficient per group, unit weights and $\lambda=1$, the weight exponent was 0.391 and the coefficient of the second measurement was zero. The negative log likelihood was −165.114 and the penalty was 0.391. The report gives the sum as `lasso(LaplaceContinuous)`. The proximal optimality test was satisfied in seven iterations.
+
+The warning about unavailable uncertainty is relevant even when the optimization succeeds. An inverse likelihood Hessian would ignore both shrinkage and the choice of which coefficients to retain. Refitting the selected structure without the penalty removes the penalty from the estimates. Selection on these same data remains a source of uncertainty.
 
 ## Bayesian grouped shrinkage {#sec-high-dimensional-2}
 
+An alternative is to estimate a distribution for the coefficients under a prior favoring small effects. In a regularized horseshoe prior a global scale controls the extent of shrinkage across groups. Local scales permit some groups to have appreciable effects, with the slab limiting the spread for large local scales. A Bayesian group LASSO uses another mixing distribution for the group scales.
+
+Both are population-prior factors for posterior sampling in MANTRA. The scale distributions must be specified. The sampled hyperparameters are reported separately from the population parameter coordinates. Even if the posterior assigns considerable probability to very small coefficients, a continuous distribution assigns no probability to a coefficient being exactly zero. A decision to omit the proxy would require a rule in addition to the prior.
+
+For two correlated predictors it can be more informative to examine the posterior distribution of a predicted contrast than the probability of a positive coefficient for either predictor. The predicted change for two measurements increasing together can be quite precise even when the effect of varying just one measurement is poorly determined.
+
 ## PostRe banks, selection and projection {#sec-high-dimensional-3}
+
+In a search over many covariate structures most of the work in fitting the structural model is repeated. PostRe permits reuse of quantities calculated from a reference fit. A draw bank stores individual draws with the information needed to reweight them under another distribution of individual parameters. A surface bank represents the likelihood over a defined set of coordinates.
+
+The two approaches have different limitations. For the draw bank a proposed covariate relationship can place substantial mass in a region represented by very few draws. For a surface approximation the proposed values may extend beyond the region over which the approximation was checked. The reports distinguish `ImportanceRecycledMarginalContinuous` and `SurfaceRecycledLaplaceContinuous` from direct evaluation of the model.
+
+Projection asks how closely a simpler structure can reproduce predictions from a reference distribution. The choice of loss and the population over which to average it determine what counts as a close approximation. When `mantra postre export` is used to prepare a direct Bayesian analysis, the selected structure and initial values are transferred. The posterior from the search is not a source of independent prior information for the refit.
 
 ## Effect-function discovery and replay {#sec-high-dimensional-4}
 
+With a single continuous measurement we might consider powers, logarithms and interactions with another measurement. Sparse symbolic regression in `mantra propose-effect` searches a specified library of functions. The library determines which hypotheses are possible. For a state measured just before a dose, the sampling context also determines the meaning of the proposed expression.
+
+A proposed function can be examined by replaying the calculations on the source records. At a minimum the reference value, domain and units need checking. A logarithm of a ratio of weights is unchanged when both weights are converted to grams. Changing only the recorded values would shift the predicted clearance for every participant.
+
 ## Neural covariate, structural and ODE components {#sec-high-dimensional-5}
 
+A feed-forward network can be declared once and used in an individual parameter expression. For instance, a network can estimate a function of baseline measurements on the log clearance scale. Exponentiating the output ensures positive clearance but places no requirement on the direction of the change with weight.
+
+The same construction can supply a term in a structural model or a rate in a differential equation. In a transfer between compartments, including the rate as a loss from one compartment and an equal gain in the other preserves the total amount. Estimating the two derivatives independently would leave that property to be learned from the data. This is a substantial assumption when concentrations are observed in only one compartment.
+
 ## Selection bias and independent evaluation {#sec-high-dimensional-6}
+
+The [example generator](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/groups.py) writes separate training and evaluation files. Keeping entire participants together prevents the clearance estimate from one visit being used to predict a supposedly independent observation from the same participant.
+
+Only the penalized fit was run in this illustration. The six reserved profiles provide little information for choosing between a large number of alternatives. Using those six repeatedly to select a penalty, a network and a covariate library would make the final comparison part of the search. An independent evaluation requires freezing those choices before examining the reserved responses.

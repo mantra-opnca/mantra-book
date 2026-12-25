@@ -14,6 +14,7 @@ for directory, keys in [
     ('estimation',['marginal-likelihood','optimization','staged-estimation','convergence']),
     ('inference',['identifiability','uncertainty','diagnostics']),
     ('selection',['covariates','model-selection']),
+    ('advanced',['bayesian-inference', 'monte-carlo', 'nonparametric', 'variational', 'high-dimensional']),
 ]:
     subprocess.run([sys.executable,'examples/'+directory+'/check.py'],check=True)
     for key in keys:

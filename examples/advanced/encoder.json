@@ -1,0 +1,40 @@
+{
+  "seed": 1901,
+  "iterations": 100,
+  "draws": 16,
+  "evaluation_draws": 128,
+  "posterior_start": "prior",
+  "schedule": {
+    "kind": "joint",
+    "optimizer": "adam"
+  },
+  "amortization": {
+    "encoder": {
+      "width": 8,
+      "hidden": 16,
+      "heads": 2,
+      "layers": 1
+    },
+    "pretraining_iterations": 0,
+    "warmup_iterations": 0,
+    "gap_steps": 4,
+    "observation_input": "typical_difference",
+    "reads_doses": true,
+    "initial_sd": 0.1,
+    "adam": {
+      "learning_rate": 0.003,
+      "final_learning_rate": 0.0002
+    }
+  },
+  "family": {
+    "kind": "structured"
+  },
+  "draw_rule": "fixed",
+  "posterior_optimizer": "natural_gradient",
+  "adam": {
+    "learning_rate": 0.01,
+    "final_learning_rate": 0.001
+  },
+  "gradient_tolerance": 0.001,
+  "posterior_tolerance": 1e-05
+}

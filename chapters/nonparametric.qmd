@@ -1,7 +1,53 @@
+About a quarter of the fitted population in this example had a clearance of 4.16 L/h. Taken literally this would be a rather peculiar population. The value is one of eleven points used to represent a distribution of clearance from observations on 30 participants. There is little reason to expect exactly eleven distinct physiological values of clearance in a larger sample.
+
 ## Discrete mixing distributions {#sec-nonparametric-1}
+
+In the oral model let $a_j$ denote a possible value of the log clearance deviation and $\pi_j$ the probability assigned to this value. With $L_i(a_j)$ denoting the conditional likelihood for all six measurements from participant $i$, the population log likelihood is
+
+$$
+\sum_i \log\left\{\sum_j \pi_j L_i(a_j)\right\},
+\qquad \pi_j\geq 0,\quad\sum_j\pi_j=1.
+$$
+
+The order of summation matters. Multiplying six separate mixtures would allow the clearance to change at each sample. A mixture of the six-measurement likelihoods assigns a single clearance to the entire profile.
+
+The support can be specified in terms of deviations even when the distribution of deviations is estimated without a normality assumption. In this case we need to know the reference clearance. Adding a constant to every deviation and subtracting it from log reference clearance would leave every prediction unchanged.
 
 ## NPAG support points and weights {#sec-nonparametric-2}
 
+For this calculation the reference clearance was 4 L/h and the allowed deviations ranged from −1 to 1. Thus the range of clearance was approximately 1.47 to 10.87 L/h. The remaining shared parameters were held at the package values to isolate the estimation of the distribution. In particular, the volume was 30 L, compared with about 25 L in the parametric fit. This is a fairly substantial restriction on the analysis.
+
+~~~sh
+cd examples/advanced
+mantra fit ../oral/model.json ../oral/events.json \
+  --optimizer npag --population-objective discrete-mixing-continuous \
+  --support-request grid.json --output support.json
+~~~
+
+The nonparametric adaptive grid (NPAG) calculation began with 64 points. At a given set of points the likelihoods $L_i(a_j)$ are fixed. The remaining problem is to choose nonnegative weights summing to one. A point with very little weight may have appreciable likelihood for one participant and still contribute little to the population likelihood.
+
+The stage reports `DiscreteMixingContinuous`. The Gaussian random-effect variance from the original model does not enter the mixture. The residual error model is evaluated at each prediction, as in [Yamada and colleagues (2021), equation 7](https://doi.org/10.3390/pharmaceutics13010042). Evaluating a concentration-dependent assay error at the observed concentration can give different weights. For the constant additive error in this example the distinction disappears.
+
 ## Grid refinement and the limits of a certificate {#sec-nonparametric-3}
 
+A simple way of examining a proposed new point $a$ is to move a small fraction $\epsilon$ of the population to that point. If $m_i$ is the mixture likelihood for participant $i$, the new likelihood is $(1-\epsilon)m_i+\epsilon L_i(a)$. The derivative of the total log likelihood at zero is
+
+$$
+\sum_i\left\{\frac{L_i(a)}{m_i}-1\right\}.
+$$
+
+A positive derivative indicates an opportunity for improvement. The adaptive procedure searches around the retained support, solving the weight problem again as the grid changes.
+
+All 30 participants were included. The report recorded 744 point evaluations without failure. Eleven points remained. The duality gap for the final weight calculation was approximately $2.1\times10^{-10}$. The certificate refers to the grid on which the weights were calculated. Among 64 additional probes the largest directional derivative was about $1.5\times10^{-6}$. No finite set of probes establishes that every possible point in the box has been considered.
+
+The estimated mean deviation was 0.164. Thus even the center of this distribution is displaced from the reference value. Interpreting 4 L/h as the median of the fitted distribution would import an assumption from the Gaussian model.
+
 ## Sequential updating with the interacting multiple-model filter {#sec-nonparametric-4}
+
+Consider the point at $a_j=0.0392$, corresponding to a clearance of $4\exp(0.0392)=4.16$ L/h. The fitted weight was 0.251. After observing the first concentration in P01 the probability assigned to this point was 0.285. After all six measurements it was 0.968.
+
+With no change of point permitted, each update multiplies the preceding probabilities by the corresponding observation densities and renormalizes. The final probability should therefore equal $\pi_j L_i(a_j)/m_i$. The [sequential calculation](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/check.py) runs `mantra imm` with one update per observation and zero jump probability. The sequential probabilities agreed with the direct calculation for P01.
+
+A positive jump probability allows a change of clearance during follow-up. A concentration measured after a change depends on the amount already present when clearance changed. The interacting multiple-model filter mixes the amounts from the possible preceding states using conditional transition probabilities. Propagating these mixed amounts approximates keeping a separate profile for every possible sequence of states. [Bayard and Jelliffe (2004)](https://doi.org/10.1023/b:jopa.0000029490.76908.0c) describe the pharmacokinetic application.
+
+The distribution in this illustration was estimated using P01 along with everyone else. The first update therefore describes conditioning within a fitted population. An assessment of prediction for a new participant would require estimating the population without that participant.

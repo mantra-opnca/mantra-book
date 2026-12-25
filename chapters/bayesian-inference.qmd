@@ -1,11 +1,65 @@
+A prior median of 4 L/h for typical clearance may seem rather low in view of the estimate of 5.05 L/h in the oral study. The prior in this example assigns a probability of about 11% to values above 5 L/h. Whether this constitutes much disagreement depends in part on what we mean by clearance. A prior on typical clearance describes uncertainty about a population parameter. A prior prediction for a participant also involves the distribution of individual clearances about that value.
+
 ## Prior measures, policies and prior prediction {#sec-bayesian-inference-1}
+
+Suppose that $\log CL$ is normally distributed with mean $\log 4$ and SD $s=\log 1.2$, with clearance expressed in L/h. The upper tail probability is $1-\Phi\{\log(5/4)/s\}$. In the [prior request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/prior.json) the distribution is given as a lognormal density with respect to $dCL$.
+
+Write $x=\log CL$. If the density on the clearance scale is $p$, the density with respect to $dx$ is $p(\exp x)\exp x$. The factor $\exp x$ is the Jacobian. In particular, the mode on the clearance scale is $4\exp(-s^2)=3.87$ L/h. Exponentiating the mode on the log scale gives 4 L/h. Even a perfectly specified probability distribution can have rather different modes depending on the reference measure.
+
+We also need distributions for the other population parameters to simulate a study from the prior. Here we use independent lognormal factors for volume, absorption rate constant and residual SD, with an inverse-Wishart factor for the random-effect variance. With a single random effect this last matrix has just one entry.
+
+~~~sh
+cd examples/advanced
+mantra prior predictive ../oral/model.json ../oral/events.json \
+  --request prior.json --replicates 20 --output prior-study.json
+~~~
+
+At 8 hours the median of the 600 simulated concentrations was 1.282 mg/L. There were only 20 draws of the population parameters. Increasing the number of participants within each replicate would do little to improve the representation of uncertainty in typical clearance.
 
 ## Prior construction from previous analyses {#sec-bayesian-inference-2}
 
+When a previous study informs several parameters, using separate standard errors as prior SDs discards association between the estimates. Consider two estimates with equal variance $v$ on the log scale and correlation 0.9. The variance of the difference is $0.2v$. Omitting the covariance gives $2v$. For log clearance and log volume this difference is the log elimination rate constant.
+
+The `mantra prior from-fit` command reads the qualified uncertainty result for a specified fit. The mapping identifies the parameters to transfer. If only a subset is required, the relevant submatrix of the covariance gives the marginal covariance. Inverting a submatrix of the precision would condition on the omitted parameters. A prior constructed from a fit cannot be reapplied to the same data as independent information.
+
 ## MAP estimation and posterior-local uncertainty {#sec-bayesian-inference-3}
+
+~~~sh
+mantra fit ../oral/model.json ../oral/events.json \
+  --population-prior prior.json --output informed.json
+~~~
+
+For all 30 participants the fit converged with typical clearance of 4.989 L/h. At the reported point, the negative log likelihood under `LaplaceContinuous` was −197.048 and the negative log prior density was 2.200. The sum, −194.847 before rounding the components, is reported as `map(LaplaceContinuous)`. The optimizer works in a parameter chart but minimizes the objective for the declared prior measures. Changing coordinates for a numerical step introduces no additional prior term.
+
+The local posterior covariance uses curvature including the contribution from the prior. A likelihood covariance describes the precision attributable to the data under the fitted model. Using one in place of the other can be particularly misleading for a parameter whose value is largely determined by the prior.
 
 ## Joint posterior sampling with NUTS and Metropolis-within-Gibbs {#sec-bayesian-inference-4}
 
+The target `BayesianJointContinuous` includes the individual random effects as unknowns. When sampling in the fitted chart, each natural-scale density requires the Jacobian described above. The NUTS sampler uses standardized effects $w_i$ with $\eta_i=B w_i$ and $BB^\mathsf{T}=\Omega$. The Metropolis-within-Gibbs sampler uses the centered effects. Both target the joint posterior.
+
+~~~sh
+mantra fit ../oral/model.json ../oral/events.json \
+  --population-prior prior.json --optimizer nuts \
+  --population-objective bayesian-joint-continuous \
+  --sampling-request sampling.json --output sample.json
+~~~
+
+[Hoffman and Gelman (2014)](https://www.jmlr.org/papers/v15/hoffman14a.html) describe the choice of trajectory length in the No-U-Turn Sampler. The run above is deliberately short so that the consequences of stopping early can be examined.
+
 ## Warm-up, chain diagnostics and calibration {#sec-bayesian-inference-5}
 
+Each of two chains had 100 warm-up transitions and 100 retained draws. The warm-up period included 26 divergences and five failed transitions. Neither occurred after warm-up. Nevertheless, for log clearance the rank-normalized split $\hat R$ was 1.18 and the bulk effective sample size was only 9.6 out of 200 draws. The result failed the qualification criteria.
+
+Agreement between chains and the effective number of draws concern the numerical calculation. Calibration of posterior intervals requires a different experiment. For example, in repeated simulations from the prior and observation model, one can examine the rank of the generating parameter among the posterior draws. A calculation that repeatedly misses an important region of the posterior can give quite misleading ranks.
+
 ## Posterior prediction {#sec-bayesian-inference-6}
+
+~~~sh
+mantra simulate ../oral/model.json ../oral/events.json \
+  --posterior-sample sample.json --posterior-thin 10 \
+  --output predicted.json
+~~~
+
+Starting with the first retained draw in each chain, every tenth draw was used for a total of 20 studies. The default simulation draws new individual effects at each population draw. Prediction for the sampled participants instead requires retaining the latent effects and requesting `--posterior-subjects sampled`.
+
+The median simulated concentration at 8 hours was 1.024 mg/L. The calculation illustrates which draws enter a prediction. Thinning did nothing to resolve the disagreement between the chains, so there is little reason to attach significance to the difference from the prior predictive median.
