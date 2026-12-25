@@ -21,13 +21,13 @@ The event document declares weight as a numeric covariate in kg, bounded between
 For a reference weight of 80 kg the same relationship can be written as
 
 $$
-CL_i=CL_{80}(W_i/80)^\beta\exp(\eta_i),\qquad
+CL_i=CL_{80}(W_i/80)^{\beta}\,\exp(\eta_i),\qquad
 CL_{80}=CL_{70}(80/70)^\beta.
 $$
 
 For a typical value of 5 L/h at 70 kg and an exponent of 0.75 this gives 5.53 L/h at 80 kg. Keeping the numerical intercept at 5 while changing the reference weight would lower predicted clearance at every weight. When transferring estimates between packages, this change of intercept can be mistaken for a change in the population.
 
-On the log scale the new intercept is the old intercept plus $\beta\log(80/70)$. If $a$ denotes the original log intercept and $d=\log(80/70)$, the variance of the new log intercept is
+On the log scale the new intercept is the old intercept plus $\beta\,\log(80/70)$. If $a$ denotes the original log intercept and $d=\log(80/70)$, the variance of the new log intercept is
 
 $$
 \operatorname{Var}(a)+2d\operatorname{Cov}(a,\beta)+d^2\operatorname{Var}(\beta).
