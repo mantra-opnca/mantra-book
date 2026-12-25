@@ -2,7 +2,7 @@
 
 **This book is a work in progress.** [Read the book](https://mantra-opnca.github.io/mantra-book/) · [Download the working PDF](https://mantra-opnca.github.io/mantra-book/mantra-book.pdf) · [Check chapter status](https://mantra-opnca.github.io/mantra-book/review.html)
 
-The book develops a population pharmacokinetic model from individual dosing and sampling histories through estimation, model evaluation and experimental design. The first chapter uses simulated concentrations to illustrate how an individual prediction depends on observations from the rest of the study.
+This book is a guide to population modeling with MANTRA. It is written for pharmacometricians who would like to use the software and for readers interested in how the estimates and predictions from a nonlinear mixed-effects model are obtained.
 
 Chapters are public while they are being written. The notice at the start of each chapter distinguishes the writing stage from scientific review and example checks. The drafts were prepared with AI assistance. The [evidence note](examples/oral/) distinguishes calculations that can be repeated using Python alone from estimation using MANTRA.
 

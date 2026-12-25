@@ -4,6 +4,10 @@ Write for a colleague who understands a concentration-time plot, has some experi
 
 The register sits between an applied pharmacometrics paper and a conversation about the results. Use the precision of a methods section for assumptions and calculations. Give the interpretation the same attention it would receive in a discussion with a colleague. A little dry humor is welcome when it draws attention to a genuine oddity in the analysis.
 
+## Preface and synopsis
+
+Identify the subject and audience in the first sentence or two. Explain what MANTRA does and how the book relates the statistical methods to the software. Describe the assumed background. Leave the details of an individual observation for the chapter where the analysis is developed.
+
 ## Start with the analysis
 
 Begin with a specific observation, a troublesome assumption or a decision for which reasonable people might have different preferences. Let the reader see the consequence before introducing terminology. A heading such as “Conditional and marginal likelihoods” makes a better index entry than “What the likelihood hides.”
