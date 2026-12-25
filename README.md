@@ -1,6 +1,6 @@
 # Population Modeling and Inference with MANTRA
 
-**This book is a work in progress.** [Read the book](https://mantra-opnca.github.io/mantra-book/) · [Download the working PDF](https://mantra-opnca.github.io/mantra-book/mantra-book.pdf) · [Check chapter status](https://mantra-opnca.github.io/mantra-book/review.html)
+**This book is a work in progress.** [Read the book](https://book.mantra.tools/) · [Download the working PDF](https://book.mantra.tools/mantra-book.pdf) · [Check chapter status](https://book.mantra.tools/review.html)
 
 This book is a guide to population modeling with MANTRA. It is written for pharmacometricians who would like to use the software and for readers interested in how the estimates and predictions from a nonlinear mixed-effects model are obtained.
 
@@ -26,4 +26,4 @@ The public build uses the supplied synthetic data and recorded estimates. It doe
 
 ## Appendices
 
-The [command atlas](https://mantra-opnca.github.io/mantra-book/commands.html) and [artifact atlas](https://mantra-opnca.github.io/mantra-book/artifacts.html) have local filters and participate in book search. Each chapter links to relevant entries. The PDF includes a linked command index. See [keeping the appendices in sync](CONTRIBUTING.md#keeping-the-appendices-in-sync) for source checks, the local publication hook and the offline tests.
+The [command atlas](https://book.mantra.tools/commands.html) and [artifact atlas](https://book.mantra.tools/artifacts.html) have local filters and participate in book search. Each chapter links to relevant entries. The PDF includes a linked command index. See [keeping the appendices in sync](CONTRIBUTING.md#keeping-the-appendices-in-sync) for source checks, the local publication hook and the offline tests.

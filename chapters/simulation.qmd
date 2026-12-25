@@ -4,7 +4,7 @@ The largest of the six predicted concentrations in Chapter 3 was 2.425 mg/L at 2
 
 The simplest simulation for the oral example is obtained with `mantra simulate model.json events.json` in `examples/oral`. At each observation time the output includes the concentration in the data and the prediction calculated with the parameter values in the package. The prediction at 8 hours is 1.322 mg/L for all 30 participants, since each received the same dose, there are no covariate effects and the random effect is set to zero.
 
-The corresponding typical prediction in Chapter 1 was 0.927 mg/L. Both are correct for the parameters used. In particular, running `fit` and then `simulate` on the original package does not substitute the fitted estimates into the simulation. An analysis based on a fit must specify that source explicitly (e.g., [`--fit fit.json`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-simulate--fit)).
+The corresponding typical prediction in Chapter 1 was 0.927 mg/L. Both are correct for the parameters used. In particular, running `fit` and then `simulate` on the original package does not substitute the fitted estimates into the simulation. An analysis based on a fit must specify that source explicitly (e.g., [`--fit fit.json`](https://book.mantra.tools/commands.html#cmd-simulate--fit)).
 
 ## Generated event histories and population simulation {#sec-simulation-2}
 

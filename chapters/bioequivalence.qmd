@@ -67,7 +67,7 @@ The exact 95% binomial interval for two successes in three attempts is approxima
 
 ### A comparison over 500 simulated studies
 
-Consider a larger experiment from the MANTRA model-integrated evidence validation. In the rich 24-participant design under high variability, 500 crossover studies were simulated at each of three generating ratios. The geometric calculation and sampling importance resampling (SIR) used the same studies. The SIR request specified `maximum_failure_fraction` of zero. Even one failed candidate evaluation prevented qualification. The distinction between a failed candidate and one outside the parameter domain is described in [Chapter 12](https://mantra-opnca.github.io/mantra-book/uncertainty.html#sec-uncertainty-5).
+Consider a larger experiment from the MANTRA model-integrated evidence validation. In the rich 24-participant design under high variability, 500 crossover studies were simulated at each of three generating ratios. The geometric calculation and sampling importance resampling (SIR) used the same studies. The SIR request specified `maximum_failure_fraction` of zero. Even one failed candidate evaluation prevented qualification. The distinction between a failed candidate and one outside the parameter domain is described in [Chapter 12](https://book.mantra.tools/uncertainty.html#sec-uncertainty-5).
 
 | Generating ratio | After exclusions | Positive SIR decisions | Fraction of 500 | Fraction after exclusions |
 |--:|--:|--:|--:|--:|

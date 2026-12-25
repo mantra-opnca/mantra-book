@@ -88,7 +88,7 @@ A held parameter contributes no free coordinate. A repeated covariance block can
 
 ## Observed and expected information {#sec-uncertainty-metrics}
 
-The same parameter estimates can have different standard errors depending on which matrix is inverted. The [parameter uncertainty request](https://mantra-opnca.github.io/mantra-book/artifacts.html#doc-parameter-uncertainty-request) selects the matrix with `metric_operator`. For the oral study the following calculations use a single fit. Each request also asks for 200 draws so that the effect of using a different matrix can be followed beyond the covariance calculation.
+The same parameter estimates can have different standard errors depending on which matrix is inverted. The [parameter uncertainty request](https://book.mantra.tools/artifacts.html#doc-parameter-uncertainty-request) selects the matrix with `metric_operator`. For the oral study the following calculations use a single fit. Each request also asks for 200 draws so that the effect of using a different matrix can be followed beyond the covariance calculation.
 
 ~~~sh
 mantra uncertainty model.json events.json --fit-result fit.json \
@@ -97,13 +97,13 @@ mantra uncertainty model.json events.json --fit-result fit.json \
   --request ../geometry/expected-affine.json --output expected.json
 ~~~
 
-For the default observed calculation the shorter form [`--draws 200`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-uncertainty--draws) with [`--d-ofv`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-uncertainty--d-ofv) in place of the request file gives the same draws and objective check. Omitting both options and the request file gives the covariance alone.
+For the default observed calculation the shorter form [`--draws 200`](https://book.mantra.tools/commands.html#cmd-uncertainty--draws) with [`--d-ofv`](https://book.mantra.tools/commands.html#cmd-uncertainty--d-ofv) in place of the request file gives the same draws and objective check. Omitting both options and the request file gives the covariance alone.
 
 ### Observed curvature of the fitted objective
 
 The default selection, `full_observed_laplace_hessian`, differentiates the realized population objective. The conditional modes vary with the population parameters. So does the log determinant in the Laplace approximation. Both enter the derivatives for `LaplaceContinuous`. A second derivative calculated with the individual deviations frozen at the fitted modes would omit part of the curvature.
 
-Read `provenance.metric` for the objective and the treatment of the random effects. For the [seven-node calculation](https://mantra-opnca.github.io/mantra-book/identifiability.html#sec-identifiability-6) in Chapter 11, the observed curvature of `AdaptiveGaussHermiteContinuous` uses the seven-node grid centered at the conditional mode and scaled by the lower Cholesky factor of the inverse conditional Hessian. The derivatives include the dependence of the nodes on the mode and scale. Likewise, the observed curvature of `LaplaceExpectedCurvatureContinuous` differentiates the objective with the expected curvature in the determinant. The word *expected* in that objective name refers to a different operation from taking the expectation described below.
+Read `provenance.metric` for the objective and the treatment of the random effects. For the [seven-node calculation](https://book.mantra.tools/identifiability.html#sec-identifiability-6) in Chapter 11, the observed curvature of `AdaptiveGaussHermiteContinuous` uses the seven-node grid centered at the conditional mode and scaled by the lower Cholesky factor of the inverse conditional Hessian. The derivatives include the dependence of the nodes on the mode and scale. Likewise, the observed curvature of `LaplaceExpectedCurvatureContinuous` differentiates the objective with the expected curvature in the determinant. The word *expected* in that objective name refers to a different operation from taking the expectation described below.
 
 ### Expected information after linearizing the individual response
 
@@ -153,7 +153,7 @@ The first plot specification ranks pairs on the natural scale. The second compar
 
 ### Information from conditional simulation
 
-There is a third way to account for the unobserved individual parameters. If we could observe them, we could differentiate the complete-data log likelihood. Conditional on the actual measurements, uncertainty about the missing information reduces the observed curvature. [Louis’ identity](https://doi.org/10.1111/j.2517-6161.1982.tb01203.x) subtracts the conditional covariance of the complete-data score from the conditional mean of the negative complete-data Hessian. [Chapter 17](https://mantra-opnca.github.io/mantra-book/monte-carlo.html#sec-monte-carlo-3) works through a case with a known answer.
+There is a third way to account for the unobserved individual parameters. If we could observe them, we could differentiate the complete-data log likelihood. Conditional on the actual measurements, uncertainty about the missing information reduces the observed curvature. [Louis’ identity](https://doi.org/10.1111/j.2517-6161.1982.tb01203.x) subtracts the conditional covariance of the complete-data score from the conditional mean of the negative complete-data Hessian. [Chapter 17](https://book.mantra.tools/monte-carlo.html#sec-monte-carlo-3) works through a case with a known answer.
 
 ~~~sh
 mantra uncertainty model.json events.json --fit-result fit.json \
@@ -226,21 +226,21 @@ $$
 
 The difference has variance $2\pi^2$. The mean has variance $\omega^2+\pi^2/2$. With one occasion per person only the sum of the variances would be available in this example. A calculation treating both occasions as independent participants would remove the very covariance that separates the two components.
 
-In the [occasion uncertainty calculation](https://mantra-opnca.github.io/mantra-book/artifacts.html#doc-occasion-parameter-uncertainty-request) for a continuous response, the unit of linearization is the participant, including all occasion effects at the joint conditional mode. The expected information calculation retains cross terms among the variance components and residual parameters, with a separate structural block. The estimated variance of a between-participant component can thus depend on the precision of the occasion component. The block structure of a metric used to propose an optimization step need not be the one used to report uncertainty.
+In the [occasion uncertainty calculation](https://book.mantra.tools/artifacts.html#doc-occasion-parameter-uncertainty-request) for a continuous response, the unit of linearization is the participant, including all occasion effects at the joint conditional mode. The expected information calculation retains cross terms among the variance components and residual parameters, with a separate structural block. The estimated variance of a between-participant component can thus depend on the precision of the occasion component. The block structure of a metric used to propose an optimization step need not be the one used to report uncertainty.
 
-For a [shared group effect](https://mantra-opnca.github.io/mantra-book/artifacts.html#doc-group-parameter-uncertainty-request), linearization extends across the members of a group. A laboratory effect shared by ten participants occurs once in the group covariance alongside the ten individual effects. Adding a participant in that laboratory and adding a participant in a new laboratory have different implications for estimating between-laboratory variability. Use the request for the fitted structure and read the parameter order in the report. The order of residual and covariance coordinates differs across structures.
+For a [shared group effect](https://book.mantra.tools/artifacts.html#doc-group-parameter-uncertainty-request), linearization extends across the members of a group. A laboratory effect shared by ten participants occurs once in the group covariance alongside the ten individual effects. Adding a participant in that laboratory and adding a participant in a new laboratory have different implications for estimating between-laboratory variability. Use the request for the fitted structure and read the parameter order in the report. The order of residual and covariance coordinates differs across structures.
 
 ### An observation below the reporting limit
 
 For an observation reported only as being below $L$, the additive normal likelihood contribution conditional on a prediction $m$ is $\Phi((L-m)/\sigma)$. If $m$ lies several residual SDs below $L$, a small change in $m$ scarcely changes that probability. An observed numerical value from the same normal law would have expected information $1/\sigma^2$ for $m$.
 
-The observed curvature of `LaplaceContinuous` differentiates the censored likelihood contribution. The single-level expected block product and the corresponding structured approximations that weight censored records as reported values can give too much information. The report identifies the affected count and withholds qualification. In the oral study all 180 concentrations were measured. The separate [record binding example](https://mantra-opnca.github.io/mantra-book/study-data.html) includes a censored sample.
+The observed curvature of `LaplaceContinuous` differentiates the censored likelihood contribution. The single-level expected block product and the corresponding structured approximations that weight censored records as reported values can give too much information. The report identifies the affected count and withholds qualification. In the oral study all 180 concentrations were measured. The separate [record binding example](https://book.mantra.tools/study-data.html) includes a censored sample.
 
 ### Conditioning on fitted quantities
 
 A fit containing a neural network illustrates a less obvious conditioning assumption. If a network output multiplies clearance, a change in the scale of the output may be compensated by a change in clearance. Holding the network weights at the estimates excludes that route of compensation. The default conditional calculation reports which weights were held and withholds qualification. With `network_weights` set to `included`, the weights enter the joint curvature calculation where supported. Comparing these two results requires the same fitted point.
 
-For a fit with a population prior, `posterior_local` describes curvature including the prior. The likelihood calculation alone can be indefinite at a point selected with the prior. The two matrices answer different questions even when both factor without regularization. [Chapter 16](https://mantra-opnca.github.io/mantra-book/bayesian-inference.html#sec-bayesian-inference-3) gives the local update and the interpretation of the information supplied by the prior. The frequentist draw comparisons below use a fit without a population prior.
+For a fit with a population prior, `posterior_local` describes curvature including the prior. The likelihood calculation alone can be indefinite at a point selected with the prior. The two matrices answer different questions even when both factor without regularization. [Chapter 16](https://book.mantra.tools/bayesian-inference.html#sec-bayesian-inference-3) gives the local update and the interpretation of the information supplied by the prior. The frequentist draw comparisons below use a fit without a population prior.
 
 ## Geometric parameter draws {#sec-uncertainty-4}
 
@@ -281,7 +281,7 @@ $$
 x'^k=\hat x^k+v^k-\frac12\sum_{i,j}\Gamma^k_{ij}v^iv^j.
 $$
 
-For the scale example $G(s)=1/s^2$ and $\Gamma(s)=-1/s$. Starting with velocity $0.3s$ adds a correction of $0.045s$. The multiplier becomes 1.345, close to 1.350. In log coordinates the metric in this example is constant and the correction vanishes. A nonzero connection coefficient can arise simply from the choice of coordinates, even in a one-dimensional problem. It is therefore insufficient evidence of intrinsic curvature. The [geodesic probes in Chapter 11](https://mantra-opnca.github.io/mantra-book/identifiability.html#sec-identifiability-5) follow paths under a declared metric to investigate the surface over a wider region.
+For the scale example $G(s)=1/s^2$ and $\Gamma(s)=-1/s$. Starting with velocity $0.3s$ adds a correction of $0.045s$. The multiplier becomes 1.345, close to 1.350. In log coordinates the metric in this example is constant and the correction vanishes. A nonzero connection coefficient can arise simply from the choice of coordinates, even in a one-dimensional problem. It is therefore insufficient evidence of intrinsic curvature. The [geodesic probes in Chapter 11](https://book.mantra.tools/identifiability.html#sec-identifiability-5) follow paths under a declared metric to investigate the surface over a wider region.
 
 MANTRA calculates the metric derivatives by centered differences. The step for coordinate $i$ is `metric_derivative_step` times $\max(1,|\hat x_i|)$. With five free coordinates this entails ten displaced metric evaluations to form the derivatives at the fitted point. The same coefficients apply to all the draws. A sensitivity check can change the derivative step while preserving the normal vectors. A smaller step can amplify numerical errors in the difference of two similar matrices.
 
@@ -312,7 +312,7 @@ Read `natural_matrix_summary` for the delta-method covariance and `draw_natural_
 
 ## Checking draws against the likelihood {#sec-dofv}
 
-Under the local quadratic approximation with $G=H$, the change in the objective under an affine draw should be predictable from $z$ alone. For each draw the option [`--d-ofv`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-uncertainty--d-ofv) or the `d_ofv` entry in the request asks MANTRA to reevaluate the fitted objective. The reported quantity is
+Under the local quadratic approximation with $G=H$, the change in the objective under an affine draw should be predictable from $z$ alone. For each draw the option [`--d-ofv`](https://book.mantra.tools/commands.html#cmd-uncertainty--d-ofv) or the `d_ofv` entry in the request asks MANTRA to reevaluate the fitted objective. The reported quantity is
 
 $$
 \mathrm{dOFV}_b=2\{F(x'_b)-F(\hat x)\}.
@@ -398,7 +398,7 @@ For each of the four calculations, order the 5,000 dOFV values from smallest to 
 
 At a cumulative probability of 0.95 the reference dOFV is 11.07. Reading the 4,750th ordered draw gives 13.20 and 13.03 for the observed and expected affine calculations. With the connection correction the corresponding values are 9.24 and 14.08. The correction moves the upper tail in opposite directions under the two metrics.
 
-A curve above the reference reaches a given dOFV at a smaller cumulative probability. To relate the plot to the [one-sided test](https://mantra-opnca.github.io/mantra-book/uncertainty.html#sec-dofv), read **horizontally**. At a dOFV of 6 the reference probability is 0.6938. For the expected connection calculation, 3,254 of 5,000 draws have dOFV at or below 6, giving 0.6508. The shortfall of 0.0430 already exceeds the allowance of 0.02146. For the observed connection calculation the fraction is $3888/5000=0.7776$. The difference is larger in magnitude but in the direction the test permits.
+A curve above the reference reaches a given dOFV at a smaller cumulative probability. To relate the plot to the [one-sided test](https://book.mantra.tools/uncertainty.html#sec-dofv), read **horizontally**. At a dOFV of 6 the reference probability is 0.6938. For the expected connection calculation, 3,254 of 5,000 draws have dOFV at or below 6, giving 0.6508. The shortfall of 0.0430 already exceeds the allowance of 0.02146. For the observed connection calculation the fraction is $3888/5000=0.7776$. The difference is larger in magnitude but in the direction the test permits.
 
 The vertical range ends at 18 to keep the curves distinguishable. All 5,000 draws in each calculation were evaluated successfully and enter the test, including the values above the plotting range. The only report that qualified also had the largest upper percentile for the variance of log clearance. A draw can have a large variance component and still fit the data reasonably well if the other parameters move with it.
 
@@ -467,9 +467,9 @@ To assess coverage, specify a generating clearance and simulate independent stud
 
 ### Uncertainty in a forecast
 
-The full SIR report contains the proposal history in `sir.json`. The file `resample.json` contains the final resample in the parameter uncertainty report format. A simulation using [`--parameter-uncertainty-report`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-simulate--parameter-uncertainty-report) reads complete parameter vectors. Each occurrence of a resampled point contributes once. Applying the original importance weights a second time would give still more influence to the frequently selected candidates.
+The full SIR report contains the proposal history in `sir.json`. The file `resample.json` contains the final resample in the parameter uncertainty report format. A simulation using [`--parameter-uncertainty-report`](https://book.mantra.tools/commands.html#cmd-simulate--parameter-uncertainty-report) reads complete parameter vectors. Each occurrence of a resampled point contributes once. Applying the original importance weights a second time would give still more influence to the frequently selected candidates.
 
-In the [withheld participant example](https://mantra-opnca.github.io/mantra-book/nonparametric.html#sec-support-forecast), the estimates from 24 participants were treated as fixed when calculating a predictive SD of 0.0759 mg/L for P25. To include population parameter uncertainty in that calculation one would need draws from the 24-participant fit. Using `resample.json` from the full study would include the very concentration being predicted in the estimation data.
+In the [withheld participant example](https://book.mantra.tools/nonparametric.html#sec-support-forecast), the estimates from 24 participants were treated as fixed when calculating a predictive SD of 0.0759 mg/L for P25. To include population parameter uncertainty in that calculation one would need draws from the 24-participant fit. Using `resample.json` from the full study would include the very concentration being predicted in the estimation data.
 
 For each parameter vector, recompute the conditional distribution of clearance using only the measurements available at the time of prediction. Write the resulting conditional mean and variance of the concentration as $m_r$ and $v_r$. The variance of an equally weighted mixture of $R$ predictions is
 
@@ -477,4 +477,4 @@ $$
 \frac{1}{R}\sum_r v_r+\frac{1}{R}\sum_r(m_r-\bar m)^2.
 $$
 
-For two illustrative draws with means 1.08 and 1.18 mg/L and a common SD of 0.076 mg/L the combined SD is 0.091 mg/L. Averaging the two SDs misses the separation of the means. The interpretation depends on what supplied the parameter vectors. Geometric draws and the SIR resample here are frequentist approximations. A posterior predictive calculation in Chapter 16 averages over the joint posterior under a specified population prior. [Chapter 13](https://mantra-opnca.github.io/mantra-book/diagnostics.html#sec-diagnostics-5) considers how to interpret a systematic discrepancy between observations and predictions.
+For two illustrative draws with means 1.08 and 1.18 mg/L and a common SD of 0.076 mg/L the combined SD is 0.091 mg/L. Averaging the two SDs misses the separation of the means. The interpretation depends on what supplied the parameter vectors. Geometric draws and the SIR resample here are frequentist approximations. A posterior predictive calculation in Chapter 16 averages over the joint posterior under a specified population prior. [Chapter 13](https://book.mantra.tools/diagnostics.html#sec-diagnostics-5) considers how to interpret a systematic discrepancy between observations and predictions.

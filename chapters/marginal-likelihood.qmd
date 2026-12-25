@@ -126,7 +126,7 @@ $$
 
 Taking the expectation over observations conditional on the random effect removes the term involving the residual. The Gaussian prior contributes $1/\omega^2$ to both curvatures. Even in a model with linear elimination, the concentration is nonlinear in log clearance. Consequently $f''_j$ need not vanish.
 
-With [`--expected-curvature`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-evaluate-population--expected-curvature), MANTRA uses the same conditional mode and substitutes the expected curvature in the determinant term. For the three evaluations at the original starting values, all 30 participants were evaluated.
+With [`--expected-curvature`](https://book.mantra.tools/commands.html#cmd-evaluate-population--expected-curvature), MANTRA uses the same conditional mode and substitutes the expected curvature in the determinant term. For the three evaluations at the original starting values, all 30 participants were evaluated.
 
 | Objective | Population negative log likelihood approximation |
 |:--|--:|
@@ -167,4 +167,4 @@ Suppose a change in the metabolite model lowers the metabolite term by 6, increa
 
 For this reason compare the same scored records, align endpoints by the records they score and inspect the shared changes separately. A group prior enters once for the group. A population prior, if requested, enters once for the entire fit. A likelihood that depends on a sequence of observations as a whole supplies a term for that sequence. Splitting it evenly over the rows would give a misleading indication of which observation drove the comparison.
 
-The linearized Gaussian objectives in [Chapter 9](https://mantra-opnca.github.io/mantra-book/staged-estimation.html#sec-staged-estimation-3) illustrate a limit of this decomposition. A covariance connecting two endpoints gives cross products in the joint quadratic form and a single log determinant. MANTRA declines an endpoint decomposition for this law. Computing two marginal Gaussian densities separately would remove the dependence being modeled.
+The linearized Gaussian objectives in [Chapter 9](https://book.mantra.tools/staged-estimation.html#sec-staged-estimation-3) illustrate a limit of this decomposition. A covariance connecting two endpoints gives cross products in the joint quadratic form and a single log determinant. MANTRA declines an endpoint decomposition for this law. Computing two marginal Gaussian densities separately would remove the dependence being modeled.

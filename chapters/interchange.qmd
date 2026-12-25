@@ -10,11 +10,11 @@ If a parameter is renamed during a transformation, identify the parameter by the
 
 ## SBML, PEtab and OMEX {#sec-interchange-2}
 
-[SBML import](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-exchange-sbml-import) translates the supported reaction system to a differential equation component. For a stoichiometry matrix $N$ and reaction rates $v$, the rate vector is $Nv$. A selected observable needs an observation law. The supplied additive error SD is an analysis assumption introduced during import. Choose the dose compartment explicitly when the first state is inappropriate.
+[SBML import](https://book.mantra.tools/commands.html#cmd-exchange-sbml-import) translates the supported reaction system to a differential equation component. For a stoichiometry matrix $N$ and reaction rates $v$, the rate vector is $Nv$. A selected observable needs an observation law. The supplied additive error SD is an analysis assumption introduced during import. Choose the dose compartment explicitly when the first state is inappropriate.
 
-[PEtab import](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-exchange-petab-import) separates a supported version 2 problem into a model, a protocol, measurements and a calibration request. Check the experimental condition for each row, the meaning of the initial state and the distinction between fixed and estimated parameters. A pre-equilibrated state can differ from a state obtained by integrating for a short arbitrary duration.
+[PEtab import](https://book.mantra.tools/commands.html#cmd-exchange-petab-import) separates a supported version 2 problem into a model, a protocol, measurements and a calibration request. Check the experimental condition for each row, the meaning of the initial state and the distinction between fixed and estimated parameters. A pre-equilibrated state can differ from a state obtained by integrating for a short arbitrary duration.
 
-[OMEX export](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-exchange-omex-export) can express a uniform time course from a declared state. Dosing and reset events are among the features requiring particular scrutiny for loss. Inspect the exported experiment and the certificate before interpreting a difference between simulation results.
+[OMEX export](https://book.mantra.tools/commands.html#cmd-exchange-omex-export) can express a uniform time course from a declared state. Dosing and reset events are among the features requiring particular scrutiny for loss. Inspect the exported experiment and the certificate before interpreting a difference between simulation results.
 
 ### Amount and concentration in an imported model
 

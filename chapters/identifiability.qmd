@@ -128,7 +128,7 @@ $$
 \frac{dx^i}{dt}\frac{dx^j}{dt}.
 $$
 
-Here $t$ measures distance along a path in parameter space. The sampling times in the study remain fixed. The coefficients $\Gamma^k_{ij}$ depend on first derivatives of the metric. [Chapter 12](https://mantra-opnca.github.io/mantra-book/uncertainty.html#sec-uncertainty-4) uses the acceleration at the initial point to correct an individual draw. In `geodesic_probes` MANTRA integrates the equation, recalculating the acceleration on the way.
+Here $t$ measures distance along a path in parameter space. The sampling times in the study remain fixed. The coefficients $\Gamma^k_{ij}$ depend on first derivatives of the metric. [Chapter 12](https://book.mantra.tools/uncertainty.html#sec-uncertainty-4) uses the acceleration at the initial point to correct an individual draw. In `geodesic_probes` MANTRA integrates the equation, recalculating the acceleration on the way.
 
 The table gives the end points in the direction of increasing absorption rate and in the reverse direction. For each end point we calculated the distance $r$ between the initial and final prediction vectors using the actual concentrations predicted at zero deviation,
 
@@ -169,7 +169,7 @@ The full calculation required 2,191 metric evaluations including refinement and 
 
 ### Choosing an operator for a path
 
-An observed Hessian transforms with an extra term involving the score away from a stationary point, as in [Chapter 8](https://mantra-opnca.github.io/mantra-book/optimization.html#sec-optimization-1). A path that starts at a stationary point immediately encounters other points. MANTRA therefore refuses an observed Hessian as the field for intrinsic curvature. The chart-specific draw correction using observed curvature in Chapter 12 makes a more limited calculation.
+An observed Hessian transforms with an extra term involving the score away from a stationary point, as in [Chapter 8](https://book.mantra.tools/optimization.html#sec-optimization-1). A path that starts at a stationary point immediately encounters other points. MANTRA therefore refuses an observed Hessian as the field for intrinsic curvature. The chart-specific draw correction using observed curvature in Chapter 12 makes a more limited calculation.
 
 An expected information estimated by Monte Carlo presents a different problem. Reusing the same random numbers at nearby points can give smooth numerical derivatives. In the curvature validation study, refining the differentiation step with a common seed gave stable results even when changing the seed or the number of replicates changed the curvature appreciably. MANTRA reports this curvature request as unsupported. In the nonlinear pharmacokinetic and pharmacodynamic comparison, curvature also failed to show a reliable predictive advantage over simpler spectral measures for detecting poor approximations. Evaluating the approximation directly is especially useful when the interpretation depends on a small difference between fits.
 
@@ -187,7 +187,7 @@ For all 30 participants combined, the predicted increase in log likelihood from 
 
 At the same fitted point, `AdaptiveGaussHermiteContinuous` with seven nodes per dimension gave an increase of 0.0039969. The grid was centered at each conditional mode and scaled using the lower Cholesky factor of the inverse observed conditional Hessian. Both evaluations included all 30 participants. The agreement concerns the value at one point. Assessing the difference in estimated clearance requires fitting the model under both approximations.
 
-Repeating the fit with [`--agq-nodes 7`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-fit--agq-nodes) gave a typical clearance of 5.0541744 L/h compared with 5.0541753 L/h for `LaplaceContinuous`. Both fits converged with all 30 participants. For the precision with which clearance can be estimated in this study, the difference is negligible.
+Repeating the fit with [`--agq-nodes 7`](https://book.mantra.tools/commands.html#cmd-fit--agq-nodes) gave a typical clearance of 5.0541744 L/h compared with 5.0541753 L/h for `LaplaceContinuous`. Both fits converged with all 30 participants. For the precision with which clearance can be estimated in this study, the difference is negligible.
 
 ### A calculation along a weak direction
 

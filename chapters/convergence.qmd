@@ -52,7 +52,7 @@ The fit reports boundary findings separately from `fit_metric_provenance`, which
 
 ### A converged fit with almost no between-participant variation {#sec-boundary-slice}
 
-The two converged fits in the [comparison of metrics](https://mantra-opnca.github.io/mantra-book/optimization.html#sec-optimization-3) give quite different accounts of the same 180 concentrations. Examine `scoring.json` alongside the trust-region fit. Both use `LaplaceContinuous` and both evaluate all 30 participants.
+The two converged fits in the [comparison of metrics](https://book.mantra.tools/optimization.html#sec-optimization-3) give quite different accounts of the same 180 concentrations. Examine `scoring.json` alongside the trust-region fit. Both use `LaplaceContinuous` and both evaluate all 30 participants.
 
 | Quantity | Fisher scoring | Trust region |
 |:--|--:|--:|
@@ -100,7 +100,7 @@ For a scalar covariance the reason for the warning is particularly simple. If th
 
 Where the expected block lacks information about a coordinate, MANTRA checks whether the empirical outer product of participant scores supplies any. A replacement that restores information goes into `fit_metric_provenance`. In the scoring example both calculations were uninformative for the variance. The metric used the information the deviations would carry if observed, and `boundary_diagnostics` records the loss. Using 60 to scale a search direction does not give the investigator 30 measured clearance deviations.
 
-The independent calculation of uncertainty at the scoring solution found rank four in five coordinates. The outcome was `regularized_rank_deficient` and the report was unqualified. [Chapter 12](https://mantra-opnca.github.io/mantra-book/uncertainty.html#sec-uncertainty-2) gives a different route to this finding. There, a symmetry preserves the concentration at every point on a curve. Here, movement away from the boundary readily changes the likelihood.
+The independent calculation of uncertainty at the scoring solution found rank four in five coordinates. The outcome was `regularized_rank_deficient` and the report was unqualified. [Chapter 12](https://book.mantra.tools/uncertainty.html#sec-uncertainty-2) gives a different route to this finding. There, a symmetry preserves the concentration at every point on a curve. Here, movement away from the boundary readily changes the likelihood.
 
 ## Saddle audits and recovery from failed fits {#sec-convergence-5}
 

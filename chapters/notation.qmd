@@ -29,7 +29,7 @@ $$
 
 The mean is 4.184 L/h and the coefficient of variation is 30.69%. Reporting 30% as the coefficient of variation uses the small-variance approximation. The difference is modest here. For an SD of 1 on the log scale the same approximation gives 100% in place of 131%.
 
-A mean clearance of 4.184 L/h is useful for describing the population. Substituting that value into the concentration equation does not generally give the mean concentration. For the latter quantity, evaluate the concentration at each clearance before averaging, as in the [prediction exercise](https://mantra-opnca.github.io/mantra-book/cases.html#sec-cases-2).
+A mean clearance of 4.184 L/h is useful for describing the population. Substituting that value into the concentration equation does not generally give the mean concentration. For the latter quantity, evaluate the concentration at each clearance before averaging, as in the [prediction exercise](https://book.mantra.tools/cases.html#sec-cases-2).
 
 ## Methods and contributor roles {#sec-notation-2}
 
@@ -41,4 +41,4 @@ Use `mantra references` with a command name to inspect method credits. For examp
 
 For the oral model, integration of the concentration curve checks mass balance. Direct numerical integration over one deviation checks the marginal likelihood at fixed parameters. Repeated simulation and estimation address the performance of an estimator under a specified data-generating model. Withheld concentrations address prediction under a specified information set.
 
-The scope of each check is limited by the values, model and endpoint chosen. An accurate one-dimensional integral gives no bound on integration error for a large correlated block. The [case directory](https://mantra-opnca.github.io/mantra-book/cases.html) identifies the corresponding examples.
+The scope of each check is limited by the values, model and endpoint chosen. An accurate one-dimensional integral gives no bound on integration error for a large correlated block. The [case directory](https://book.mantra.tools/cases.html) identifies the corresponding examples.

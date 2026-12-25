@@ -47,7 +47,7 @@ This case separates errors in a conditional simulation from errors in numerical 
 
 For participant `s002`, four chains each adapted for 200 sweeps and retained 1,000. Acceptance of a proposal from the prior rounded to zero. The random walk and coordinate proposals had acceptance fractions of 0.40 and 0.36. The reported split $\hat R$ was 1.005, the effective size was 839 and the mean error was 1.05 Monte Carlo standard errors. A proposal that rarely succeeds can coexist with a useful chain when other moves reach the region supported by the measurements. An overall acceptance fraction would obscure which move kept the chain moving.
 
-For an EM update the expected sum of squares requires both $m_i m_i^\mathsf{T}$ and $V_i$. This is the matrix version of the [variance update in Chapter 9](https://mantra-opnca.github.io/mantra-book/staged-estimation.html#sec-staged-estimation-4). In the linear example these conditional moments can be evaluated exactly at every iteration. SAEM estimates them with simulation. The resulting error in the population estimates reflects a sequence of updates at different parameter values.
+For an EM update the expected sum of squares requires both $m_i m_i^\mathsf{T}$ and $V_i$. This is the matrix version of the [variance update in Chapter 9](https://book.mantra.tools/staged-estimation.html#sec-staged-estimation-4). In the linear example these conditional moments can be evaluated exactly at every iteration. SAEM estimates them with simulation. The resulting error in the population estimates reflects a sequence of updates at different parameter values.
 
 ### A completed schedule
 

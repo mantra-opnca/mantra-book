@@ -114,7 +114,7 @@ The first entry in `payload.result.iterations` gives a starting `laplace_objecti
 
 After seven iterations the maximum scaled change was 0.0000387, below the specified 0.0001. The stage stopped at `fixed_point` with typical clearance 5.05325 L/h and a `LaplaceContinuous` evaluation of −197.329306. The direct marginal fit gave 5.05418 L/h and −197.329445. Even in a case with this much agreement the two stopping tests concern different derivatives. A fixed point of the approximate update is sufficient to complete the recovery stage. A marginal estimate requires the convergence assessment of the marginal fit.
 
-[Chapter 17](https://mantra-opnca.github.io/mantra-book/monte-carlo.html#sec-monte-carlo-5) changes the calculation of the conditional moments by using weighted draws. The first clearance update there is close enough to compare digit by digit.
+[Chapter 17](https://book.mantra.tools/monte-carlo.html#sec-monte-carlo-5) changes the calculation of the conditional moments by using weighted draws. The first clearance update there is close enough to compare digit by digit.
 
 ## Estimate transfer and the final stage of a fitting pipeline {#sec-staged-estimation-5}
 

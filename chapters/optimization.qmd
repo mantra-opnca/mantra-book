@@ -62,7 +62,7 @@ $$
 G=\begin{pmatrix}49977&-21032\\-21032&12598\end{pmatrix}.
 $$
 
-[Chapter 11](https://mantra-opnca.github.io/mantra-book/identifiability.html#sec-identifiability-3) derives the entries from sensitivities. Early in the profile an increase in absorption rate raises the predicted concentration and an increase in volume lowers it. The negative off-diagonal entry reflects the extent to which one change can compensate for the other.
+[Chapter 11](https://book.mantra.tools/identifiability.html#sec-identifiability-3) derives the entries from sensitivities. Early in the profile an increase in absorption rate raises the predicted concentration and an increase in volume lowers it. The negative off-diagonal entry reflects the extent to which one change can compensate for the other.
 
 Suppose for illustration that the two derivatives of the objective are $-100$ and 0. Ignoring the off-diagonal entry gives a step of $100/49977=0.00200$ in log volume and zero in log absorption rate. Retaining the entry, the second equation of $Gs=-g$ requires
 
@@ -107,13 +107,13 @@ Both fits began at a negative log likelihood of 2862.576 and a reported gradient
 
 All three fits evaluated all 30 participants at the reported point. The trial count is the sum of `evaluations.trial`. A trial can require several conditional searches, and constructing the Hessian for a trust region entails work that the trial count misses. A timing study would need to include this cost.
 
-The trust-region fit made the least progress on the first iteration and reached the lowest objective. Fisher scoring stopped at a substantially higher value. The estimated clearance was 5.019 L/h, quite close to 5.054 L/h from the trust-region calculation. The discrepancy becomes apparent when comparing the two estimates of variability. [Chapter 10](https://mantra-opnca.github.io/mantra-book/convergence.html#sec-boundary-slice) follows the scoring fit along the variance coordinate.
+The trust-region fit made the least progress on the first iteration and reached the lowest objective. Fisher scoring stopped at a substantially higher value. The estimated clearance was 5.019 L/h, quite close to 5.054 L/h from the trust-region calculation. The discrepancy becomes apparent when comparing the two estimates of variability. [Chapter 10](https://book.mantra.tools/convergence.html#sec-boundary-slice) follows the scoring fit along the variance coordinate.
 
 ## Initial values, multistart, GAGE, CMA-ES and experimental eSS {#sec-optimization-4}
 
 In a one-compartment model an oral profile can sometimes be described equally well by a relatively rapid absorption process followed by slow elimination or by reversing the rates and adjusting the volume. A local fit begun near one combination may give little indication that another combination is plausible.
 
-When several starting points are of interest, a [`--search-request`](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-fit--search-request) specifies the coordinates to vary and the bounds in those coordinates. With `multistart` the starting points are scored and local fits are run from selected finite candidates. For `gage` a population of candidates is modified by genetic operators. For `cma-es` the distribution used to generate candidates adapts to the ranking of earlier samples. MANTRA uses positive recombination weights as described in [Hansen’s tutorial, Appendix A](https://arxiv.org/abs/1604.00772v2). The experimental enhanced scatter search (`ess`) also performs local fits during the search.
+When several starting points are of interest, a [`--search-request`](https://book.mantra.tools/commands.html#cmd-fit--search-request) specifies the coordinates to vary and the bounds in those coordinates. With `multistart` the starting points are scored and local fits are run from selected finite candidates. For `gage` a population of candidates is modified by genetic operators. For `cma-es` the distribution used to generate candidates adapts to the ranking of earlier samples. MANTRA uses positive recombination weights as described in [Hansen’s tutorial, Appendix A](https://arxiv.org/abs/1604.00772v2). The experimental enhanced scatter search (`ess`) also performs local fits during the search.
 
 For each candidate the conditional search starts at the prior mean. A candidate for which a participant cannot be evaluated is recorded as failed and excluded from selection. A search that ends because the evaluation budget was used provides no evidence of local stationarity. When a separate local fit is requested after a search, the convergence assessment refers to that fit.
 
@@ -149,7 +149,7 @@ The [comparison script](https://github.com/mantra-opnca/mantra-book/tree/main/ex
 | `lbfgs` | 30 | 30 | −197.3294 | No |
 | `lbfgs` | 100 | 32 | −197.3294 | Yes |
 
-At 30 iterations BFGS was still 1.176 units above the trust-region result. Limited-memory BFGS agreed to four decimal places and still required two more iterations to satisfy the stopping rule. [Chapter 10](https://mantra-opnca.github.io/mantra-book/convergence.html#sec-convergence-5) compares the gradients at these points.
+At 30 iterations BFGS was still 1.176 units above the trust-region result. Limited-memory BFGS agreed to four decimal places and still required two more iterations to satisfy the stopping rule. [Chapter 10](https://book.mantra.tools/convergence.html#sec-convergence-5) compares the gradients at these points.
 
 ### Interpreting a comparison of optimizers
 

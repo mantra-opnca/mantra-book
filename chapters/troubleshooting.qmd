@@ -4,7 +4,7 @@ Begin with the smallest input that still exhibits the problem. Keep the original
 
 In Chapter 2 the tied source records specify duplicate event order. The binding report names the conflict and no event document is produced. Locate the two rows in the source, determine the intended sequence from the study record, repeat the binding and reconcile all nine rows. Removing one of the samples to obtain a successful conversion would change the study.
 
-A request rejected before a fit begins needs a different investigation. Compare the objective and optimizer against [the fit entry](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-fit). The failed attempt in Chapter 28 requests a posterior sampler as a marginal estimator. If the scientific aim is posterior inference the request needs a posterior target, a population prior and sampling settings. Increasing the iteration limit cannot resolve this refusal.
+A request rejected before a fit begins needs a different investigation. Compare the objective and optimizer against [the fit entry](https://book.mantra.tools/commands.html#cmd-fit). The failed attempt in Chapter 28 requests a posterior sampler as a marginal estimator. If the scientific aim is posterior inference the request needs a posterior target, a population prior and sampling settings. Increasing the iteration limit cannot resolve this refusal.
 
 ### Reconciling the rows after a correction
 

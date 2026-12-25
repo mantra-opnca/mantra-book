@@ -9,7 +9,7 @@ DATA=json.loads(SNAPSHOT.read_text())
 validate(DATA)
 CMD=DATA['commands']
 DOC=DATA['documents']
-ROOT='https://mantra-opnca.github.io/mantra-book/'
+ROOT='https://book.mantra.tools/'
 MAIN=['fit','bind-data','model show','model add-effect','model set-residual-error','simulate',
       'evaluate-population','optimizers','fit-pipeline','laplace-adequacy','identifiability','uncertainty',
       'vpc','screen-covariates','discriminate study','prior predictive','information','imm','fit',

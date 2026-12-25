@@ -1,6 +1,6 @@
 An artifact can be identified by the contract that describes the contents even when the file has been renamed. For example, the oral model and the corresponding events both contain JSON. The model specifies the law relating observations to parameters and interventions. The events identify the participants, what occurred and what was measured.
 
-The [online directory](https://mantra-opnca.github.io/mantra-book/artifacts.html#atlas-search) lists document keys, schema identifiers, roles, authoring routes and links to matching command arguments. Search for a key such as `model-package` or a command such as `design-sampling`.
+The [online directory](https://book.mantra.tools/artifacts.html#atlas-search) lists document keys, schema identifiers, roles, authoring routes and links to matching command arguments. Search for a key such as `model-package` or a command such as `design-sampling`.
 
 ## Model and event contracts {#sec-artifacts-1}
 
@@ -37,7 +37,7 @@ mantra bind-data tied.csv --binding binding.json \
 mantra document check --file tied-report.json
 ~~~
 
-The check identifies the [data binding report](https://mantra-opnca.github.io/mantra-book/artifacts.html#doc-data-binding-report) by the version in the document. The layers `parse_schema` and `typed_version` pass. These findings concern the structure and type of the report. Open `tied-report.json` itself. The `status` is `failed`, the source record count is nine and the canonical record count is zero. The first element of `diagnostics` identifies the conflict. There is no `tied.json` to validate.
+The check identifies the [data binding report](https://book.mantra.tools/artifacts.html#doc-data-binding-report) by the version in the document. The layers `parse_schema` and `typed_version` pass. These findings concern the structure and type of the report. Open `tied-report.json` itself. The `status` is `failed`, the source record count is nine and the canonical record count is zero. The first element of `diagnostics` identifies the conflict. There is no `tied.json` to validate.
 
 An automated analysis that treats a successful document check as permission to continue would fail at the next step in a clean directory. In a directory containing an event file from another run, the mistake could be more difficult to detect. A separate output directory for each attempt makes the absence of a result apparent. Compare the source and binding hashes in the report with the inputs to the attempt before associating a set of events with a source table.
 
