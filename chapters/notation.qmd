@@ -1,5 +1,29 @@
+The oral example uses hours, mg, L and mg/L. Time zero denotes administration unless a predose event is explicitly ordered first. A log parameter means the logarithm of the numerical value in the stated units.
+
 ## Symbols, units and glossary {#sec-notation-1}
+
+| Symbol | Meaning in the oral example | Unit |
+|:--|:--|:--|
+| $D$, $A_d$, $A_c$ | Dose, amount in depot, amount in central compartment | mg |
+| $CL$, $V$ | Typical clearance and volume | L/h, L |
+| $k$, $k_a$ | Elimination rate constant $CL/V$ and absorption rate constant | per hour |
+| $C_i(t)$ | Predicted concentration conditional on individual parameters | mg/L |
+| $Y_{ij}$ | Measurement at visit $j$ for participant $i$ | mg/L |
+| $\eta_i$, $\omega$ | Individual log clearance deviation and population SD of that deviation | Dimensionless |
+| $\sigma$ | Additive measurement SD | mg/L |
+| $\Omega$ | Covariance matrix of the random effects | Products of effect units |
+| $Q_i$ | Negative log joint density of data and deviation at given parameters | Depends on density scale |
+
+A typical prediction sets the deviations to zero. A marginal mean averages predictions over a specified distribution. An individual prediction requires either the individual parameters or a rule for estimating them. A predictive interval for an observation also includes observation error.
 
 ## Methods and contributor roles {#sec-notation-2}
 
+A method name can designate a statistical target, a numerical approximation or a search algorithm. The three are readily distinguished in Chapter 8, where several optimizers minimize the same numerical approximation to the marginal negative log likelihood.
+
+Use `mantra references` with a command name to inspect method credits. For example, `mantra references mie-be` identifies the work relevant to the decision rule in Chapter 27. A tutorial may explain an identity without proposing the algorithm used for the calculation. A software precedent can motivate an implementation despite a difference in the observation model. Chapter 18 gives a concrete example involving assay error.
+
 ## Evidence by scientific question {#sec-notation-3}
+
+For the oral model, integration of the concentration curve checks mass balance. Direct numerical integration over one deviation checks the marginal likelihood at fixed parameters. Repeated simulation and estimation address the performance of an estimator under a specified data-generating model. Withheld concentrations address prediction under a specified information set.
+
+The scope of each check is limited by the values, model and endpoint chosen. An accurate one-dimensional integral gives no bound on integration error for a large correlated block. The [case directory](https://mantra-opnca.github.io/mantra-book/cases.html) identifies the corresponding examples.

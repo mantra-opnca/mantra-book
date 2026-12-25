@@ -10,6 +10,18 @@ The intervention fixes exposure. Administering a common dose could produce quite
 
 Exchangeability requires sufficient information in the measured history to account for common causes of exposure and outcome. The analysis also requires consistency, adequate support for the intervention, suitable models and defensible assumptions about measurement error and censoring. The report records the declarations. The fit cannot establish them.
 
+### Ordering the observations
+
+A convenient way to review the analysis is to write one row per interval before specifying a regression. Consider a study with visits every seven days. At the first visit we know the baseline covariates and the initial biomarker. A dose is given and the interval exposure is calculated from the concentration profile. At the second visit, for participants still under observation, we obtain a new biomarker measurement and make the second dosing decision.
+
+| Interval | Available before dosing | Exposure assigned under the intervention | Response modeled during the interval |
+|:--|:--|:--|:--|
+| Days 0 to 7 | Baseline and $B_1$ | $e$ | Event before day 7 |
+| Days 7 to 14 | Baseline and $B_2$ | $e$ | Event before day 14 among those at risk |
+| Days 14 to 21 | Baseline and $B_3$ | $e$ | Event before day 21 among those at risk |
+
+The measurement $B_2$ may be affected by the first exposure. In the observed course it may also determine whether the second dose is interrupted. Under the static exposure intervention we generate $B_2$ from the fitted transition using the first assigned exposure. We then assign the second exposure regardless of the dosing rule that produced the observed data. If no one with a very low $B_2$ could receive that exposure, the transition and hazard models may have to predict in a region with little support.
+
 ## Exposure construction and factorization {#sec-causal-inference-2}
 
 The command `mantra causal-er MODEL EVENTS REQUEST --fit FIT --output REPORT` uses a population pharmacokinetic fit for the specified model. For each observed interval MANTRA integrates the predicted concentration at the individual conditional mode and divides by the interval length. A dose at the left boundary contributes to that interval. A dose at the right boundary belongs to the following interval.
@@ -23,6 +35,18 @@ $$
 $$
 
 If $q_1=0.10$ and $q_2=0.20$, 90% remain at risk at the second visit. The cumulative risk is $0.10+0.90(0.20)=0.28$. MANTRA averages these probabilities over simulated histories and participants. Sampling a separate event indicator would add Monte Carlo error.
+
+### Integrating over a mediator
+
+A two-interval example with a binary mediator permits direct summation. Suppose the event probability in the first interval is 0.10. Under the intervention the probability of a low biomarker at the second visit among survivors is 0.30. Let the second event probability be 0.40 at a low biomarker and 0.05 otherwise. The standardized risk is
+
+$$
+0.10+0.90\{0.30(0.40)+0.70(0.05)\}=0.2395.
+$$
+
+If the baseline prevalence of a low biomarker was only 0.10, substituting that prevalence for the simulated prevalence gives 0.1765. The difference of 6.3 percentage points arises entirely from the distribution over which the second hazard is averaged. Both calculations use the same two conditional hazard values.
+
+This finite sum illustrates the integration. The continuous mediator transition in the MANTRA example requires an integral over possible values. Nonlinearity of a logistic hazard also means that substituting the mean mediator value need not give the mean event probability. Simulating histories retains the distribution needed for that average.
 
 ## Positivity {#sec-causal-inference-3}
 
@@ -44,3 +68,9 @@ In the MANTRA causal exposure-response validation, an independent simulator supp
 : Risk differences from exposure 1 to 2 and estimation errors in percentage points.
 
 In the interruption scenario the estimated risks averaged 47.76% and 63.91%. Freezing the biomarker at the first measurement throughout follow-up reduced the estimated difference to 5.53 percentage points. That calculation suppresses the biomarker response to exposure, even in a study where the initial biomarker is measured without error.
+
+### Interpreting a sensitivity analysis
+
+If a weekly grid and a daily grid lead to materially different risk differences, compare the exposure definitions first. A weekly average of 1 permits a high concentration for part of the week followed by a prolonged interruption. A daily average of 1 in every interval does not permit the same history. The two interventions can therefore differ even in the absence of numerical error.
+
+Compare support at each interval and the number remaining under observation. Examine the Monte Carlo standard error of each contrast and the number of unsuccessful bootstrap samples. A more precise simulation of the weekly intervention cannot resolve a discrepancy in the interventions themselves. In reporting the result, include the horizon, the interval length, the population being averaged over and the order of subtraction.

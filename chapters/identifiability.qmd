@@ -29,6 +29,20 @@ A convenient measure of sensitivity is the derivative of concentration with resp
 
 At 8 hours a 1% increase in clearance decreases the prediction by approximately 0.012 mg/L. At 30 minutes the corresponding decrease is less than 0.0005 mg/L. Although clearance has little effect on the early sample, that sample helps distinguish a change in clearance from a change in volume.
 
+![Local derivatives at the population estimates from the first 24 participants, conditional on zero random effect. The table above uses the starting values.](assets/sensitivity.svg){#fig-sensitivity fig-alt="The largest absorption sensitivity occurs early. Clearance sensitivity increases over the first four hours."}
+
+### Measurements that distinguish a pair of parameters
+
+Consider increasing volume by 1% and adjusting the absorption rate so that the concentration at half an hour changes as little as possible. From the derivatives in the table, the change in log absorption rate required to first order is $1.220(0.01)/0.972=0.01255$. At 2 hours, the same two perturbations give
+
+$$
+-2.013(0.01)+0.668(0.01255)=-0.0117\ \text{mg/L}.
+$$
+
+A pair of parameter changes that cancels at one time therefore need not cancel at a second. At an SD of 0.08 mg/L the resulting discrepancy is still small compared with an individual assay error. The parameters are distinguishable in the idealized calculation, but separating such small changes experimentally requires replication or more favorable sampling times.
+
+The figure repeats the differentiation after fitting the training sample. The time of maximum absolute sensitivity to absorption occurs appreciably earlier than the time of maximum concentration. A design concentrated near the peak can estimate peak height well and still give little evidence about the speed of the initial rise.
+
 ## Expected and observed information under declared charts and random-effect treatments {#sec-identifiability-3}
 
 Write $s_j$ for the column of three sensitivities at time $t_j$. With independent additive normal errors of known SD $\sigma$, the expected information for the three log parameters conditional on a zero random effect is
@@ -55,6 +69,19 @@ For the complete design the three eigenvalues in `points[0].spectrum` were 61,22
 
 The result `locally_identified_at_tested_points` for the full design is quite consistent with the two solutions for the oral profile. Furthermore, the rank calculation at a zero random effect cannot establish whether the distribution of the concentrations in a population with variable clearance would distinguish the solutions.
 
+### Information lost to another unknown parameter
+
+For two log parameters let $u$ and $v$ be the vectors of concentration sensitivities divided by the known residual SD. Under independent normal observations conditional on zero random effect, the local expected information is the matrix of inner products of these vectors. If the second parameter were known, the information for the first would be $u^\mathsf{T}u$. With both estimated, the local information remaining for the first after fitting the second is
+
+$$
+u^\mathsf{T}u-\frac{(u^\mathsf{T}v)^2}{v^\mathsf{T}v}
+=\left\|u-v\frac{v^\mathsf{T}u}{v^\mathsf{T}v}\right\|^2.
+$$
+
+This is the squared length left after projecting one column onto the other. With a single sampling time, repeated identical rows give parallel nonzero columns and the remaining information is zero. Multiplying the number of samples at that time by 100 multiplies both terms on the left by 100. The difference remains zero.
+
+For half an hour and 2 hours, use the columns for volume and absorption above with clearance fixed. The determinant of the unscaled two-by-two sensitivity matrix is approximately $(-1.220)(0.668)-(-2.013)(0.972)=1.14$. The columns are linearly independent. Releasing clearance as a third unknown immediately creates at least one unresolved direction in two measurements. A rank assessment is inseparable from the list of free parameters.
+
 ## Objective surfaces, curvature and geodesics {#sec-identifiability-5}
 
 A small positive eigenvalue indicates a direction in which the local quadratic approximation changes slowly relative to other directions in the chosen coordinates. The corresponding eigenvector specifies a combination of parameter changes. Varying one parameter at a time can easily miss such a combination.
@@ -78,3 +105,9 @@ For all 30 participants combined, the predicted increase in log likelihood from 
 At the same fitted point, `AdaptiveGaussHermiteContinuous` with seven nodes per dimension gave an increase of 0.0039969. The grid was centered at each conditional mode and scaled using the lower Cholesky factor of the inverse observed conditional Hessian. Both evaluations included all 30 participants. The agreement concerns the value at one point. Assessing the difference in estimated clearance requires fitting the model under both approximations.
 
 Repeating the fit with `--agq-nodes 7` gave a typical clearance of 5.0541744 L/h compared with 5.0541753 L/h for `LaplaceContinuous`. Both fits converged with all 30 participants. For the precision with which clearance can be estimated in this study, the difference is negligible.
+
+### A calculation along a weak direction
+
+For a local direction $v$ normalized in the declared parameter chart, calculate predictions at $c+hv$ and $c-hv$ with all other chart coordinates fixed. Compare the change in the objective with the quadratic prediction on both sides. When the predicted curvature is small, a large difference between sides can indicate that the nearly flat region bends away from the straight line.
+
+Refitting the other coordinates at each displacement asks how much of that rise can be removed by compensation. Record the success of each refit. A failed refit cannot establish a high objective on the profile. Conversely, an apparent second minimum deserves a direct comparison of predictions, including times absent from the study. The exact exchange of rates in Chapter 3 persists at every time on the oral curve. A near coincidence confined to the sampled times is a different design problem.

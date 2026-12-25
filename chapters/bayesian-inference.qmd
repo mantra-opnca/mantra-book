@@ -16,6 +16,20 @@ mantra prior predictive ../oral/model.json ../oral/events.json \
 
 At 8 hours the median of the 600 simulated concentrations was 1.282 mg/L. There were only 20 draws of the population parameters. Increasing the number of participants within each replicate would do little to improve the representation of uncertainty in typical clearance.
 
+### A prior for a second participant
+
+For a calculation by hand, keep the SD of log clearance between participants fixed at 0.25 and use the prior above for the typical clearance. The log clearance of an individual is the sum of two independent normal variables. The prior predictive SD of log clearance is therefore
+
+$$
+\sqrt{\log(1.2)^2+0.25^2}=0.309.
+$$
+
+The probability that an individual clearance exceeds 5 L/h is about 0.235, more than twice the prior probability for the typical value. The distinction becomes particularly important in a simulated study. Two participants in the same study share the draw of typical clearance. The two log clearances have covariance $\log(1.2)^2$ and correlation about 0.35 in this example.
+
+Redrawing the typical clearance independently for every participant produces exactly the same marginal distribution for one person. It gives the wrong distribution for the study average. In a study of 30 participants the variance of the average log clearance under the shared draw is $\log(1.2)^2+0.25^2/30=0.0353$. Under independent population draws the variance would be only 0.00319. A prior predictive check based on the range of individual observations could miss this error. Comparing the distribution of study means would be more sensitive.
+
+The prior request used in the simulation also draws the variance. The numerical example with a fixed SD is useful for checking the sampling hierarchy before allowing that additional uncertainty.
+
 ## Prior construction from previous analyses {#sec-bayesian-inference-2}
 
 When a previous study informs several parameters, using separate standard errors as prior SDs discards association between the estimates. Consider two estimates with equal variance $v$ on the log scale and correlation 0.9. The variance of the difference is $0.2v$. Omitting the covariance gives $2v$. For log clearance and log volume this difference is the log elimination rate constant.
@@ -32,6 +46,18 @@ mantra fit ../oral/model.json ../oral/events.json \
 For all 30 participants the fit converged with typical clearance of 4.989 L/h. At the reported point, the negative log likelihood under `LaplaceContinuous` was −197.048 and the negative log prior density was 2.200. The sum, −194.847 before rounding the components, is reported as `map(LaplaceContinuous)`. The optimizer works in a parameter chart but minimizes the objective for the declared prior measures. Changing coordinates for a numerical step introduces no additional prior term.
 
 The local posterior covariance uses curvature including the contribution from the prior. A likelihood covariance describes the precision attributable to the data under the fitted model. Using one in place of the other can be particularly misleading for a parameter whose value is largely determined by the prior.
+
+### A one-dimensional approximation to the update
+
+Suppose the likelihood as a function of log clearance is locally normal with center $\log 5.054$ and standard error 0.03762, as estimated in Chapter 12. For this calculation ignore changes in the remaining parameters. On the log scale the posterior precision is the sum of the two precisions. The weight on the prior mean in the posterior mean is
+
+$$
+\frac{0.03762^2}{0.03762^2+\log(1.2)^2}=0.0408.
+$$
+
+The weighted mean on the log scale corresponds to about 5.006 L/h upon exponentiation. This calculation explains why a prior centered a full L/h below the likelihood estimate can have little influence on a well estimated typical clearance. A prior of the same relative width on a weakly estimated variance could have a much larger influence.
+
+This is a marginal normal approximation using a standard error from the likelihood. The mode with respect to natural units additionally depends on the reference measure, and a joint calculation permits the other population parameters to move. For that reason agreement with this one-dimensional calculation is a check of scale rather than a numerical acceptance criterion for the MAP estimate.
 
 ## Joint posterior sampling with NUTS and Metropolis-within-Gibbs {#sec-bayesian-inference-4}
 
@@ -51,6 +77,12 @@ mantra fit ../oral/model.json ../oral/events.json \
 Each of two chains had 100 warm-up transitions and 100 retained draws. The warm-up period included 26 divergences and five failed transitions. Neither occurred after warm-up. Nevertheless, for log clearance the rank-normalized split $\hat R$ was 1.18 and the bulk effective sample size was only 9.6 out of 200 draws. The result failed the qualification criteria.
 
 Agreement between chains and the effective number of draws concern the numerical calculation. Calibration of posterior intervals requires a different experiment. For example, in repeated simulations from the prior and observation model, one can examine the rank of the generating parameter among the posterior draws. A calculation that repeatedly misses an important region of the posterior can give quite misleading ranks.
+
+### Precision of a Monte Carlo summary
+
+If 200 independent draws represented a distribution with SD 0.04, the standard error of the sample mean would be about 0.0028. An effective size of ten would give about 0.0126 for a mean with that effective size. The bulk effective size reported above concerns ranks. It is not a direct estimate of the Monte Carlo error for every function of clearance.
+
+For prediction of an upper exposure percentile, examine the particular tail that contributes to the prediction. A few very low clearances can raise an upper area percentile considerably. Compare chain-specific summaries and the frequency of visits to this region, keeping all retained chains in the report. Removing a chain with low clearance because the other chain appears more stable would also remove precisely the observations needed to assess the disagreement.
 
 ## Posterior prediction {#sec-bayesian-inference-6}
 

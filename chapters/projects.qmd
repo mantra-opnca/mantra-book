@@ -44,6 +44,35 @@ The comparison counted three results and one failure. Of the three results, only
 
 The decision named `selected` records the chosen attempt, the comparison, the criterion and the reason. The additional run on four threads in Chapter 29 checks reproducibility and lies outside this comparison.
 
+### Retrieving the analysis behind a decision
+
+A common difficulty in reconstructing an analysis is deciding which of several apparently identical results supplied a table. In this project two starting values gave the same reported estimates. Repeating the fit at another thread count produced a third result. Sorting on the objective and selecting the smallest value would make the answer depend on differences that disappear on rounding.
+
+From the exercise directory, export two small reports from the restored project.
+
+~~~sh
+mantra project show --project reopened selected > selected.json
+mantra project runs --project reopened > rows.json
+~~~
+
+The first report identifies the selected attempt. The second contains a row for each attempt. The following calculation deliberately joins on the identifier before examining numerical results.
+
+~~~python
+import json
+with open("selected.json") as f:
+    decision = json.load(f)["manifest"]
+with open("rows.json") as f:
+    rows = json.load(f)["rows"]
+chosen = decision["outcome"]["attempt_id"]
+row, = [r for r in rows if r["attempt_id"] == chosen]
+print(row["revision_names"], row["view_names"])
+print(row["result"]["objective_name"], row["result"]["converged"])
+~~~
+
+The selected row identifies `base` and `corrected` and gives `LaplaceContinuous` with a positive convergence assessment. Unpacking the result as a single row also checks that the identifier has exactly one match. A missing record or multiple matches would require investigation before reporting the result.
+
+The decision includes a list of four candidate identifiers. For each one, retrieve the corresponding row and inspect the execution state before reading the numerical result. The failed attempt has no estimated objective. The short fit has a result and a false convergence assessment. Eligibility for inclusion in a comparison and satisfaction of the criterion for selection are therefore separate checks.
+
 ## Interoperation with R {#sec-projects-4}
 
 An R session can resolve the same decision after import. Run the following from the exercise directory with the MANTRA R package installed.
@@ -69,3 +98,11 @@ mantra project verify --project reopened --rederive
 ~~~
 
 The report gives a validity assessment and lists the records checked. The imported project includes the correction and the unsuccessful attempts. A reader interested in the 5.992 L/h estimate can therefore recover the input that produced it and see why the estimate was excluded from the report.
+
+### Recovering the denominator
+
+The imported project has six attempts and five runs. Four completed successfully with converged fits. One completed with a partial result and one failed. Of the four converged fits, one uses the erroneous dose and one repeats the selected fit on four threads. Only two converged runs belong to the comparison of starts on the corrected data.
+
+There are several defensible denominators here. Six is appropriate for a count of all attempted executions. Four is the number of candidates in the recorded decision. Two is the number of converged candidates satisfying the stated data and analysis requirements. Reporting that two analyses were attempted would lose evidence of both the deliberately short fit and the refusal.
+
+The result of `project stale` answers a different question. The original analysis on the superseded view has a counterpart on the corrected data. A later repeat of the counterpart may also satisfy the recomputation check. Use the recorded selection to identify the source of a particular result, even after every affected analysis has been recomputed.

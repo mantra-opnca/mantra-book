@@ -131,6 +131,14 @@ line. These observations alone give no assessment of predictive coverage.
 - Figure {figure}
 - PNG digest {digest}
 """)
+    selection = command('project','show','--project','reopened','selected')['manifest']
+    rows = command('project','runs','--project','reopened')['rows']
+    assert len(rows)==6 and sum(row['execution_state']=='failed' for row in rows)==1
+    row, = [r for r in rows if r['attempt_id']==selection['outcome']['attempt_id']]
+    assert row['result']['converged'] and row['view_names']==['corrected']
+    history = command('project','figures','--project','reopened','--all')['figures']
+    assert len(history)==10 and sum(f['plot']=='observations' for f in history)==2
+    assert command('project','show','--project','reopened',figure)['manifest']['sources'][0]['attempt_id']==fit
     if '--r' in sys.argv:
         subprocess.run(['Rscript',here/'reopen.R'],cwd=work,check=True)
     print('Plotset, comparison of sources and restored project checked.')

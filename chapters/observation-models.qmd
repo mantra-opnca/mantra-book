@@ -29,6 +29,29 @@ The variance in `combined_normal` is obtained for the sum of two independent cen
 
 At a prediction of zero, proportional error alone gives a variance of zero. A sample taken immediately before a first dose could therefore present a problem even if the measured concentration were exactly zero. The normal density in the calculation above requires a positive variance. Whether the predose measurement was quantifiable, whether an endogenous concentration is expected and whether the residual SD is appreciable near zero all bear on the model choice.
 
+### Comparing two predictions when the variance changes
+
+Suppose a concentration of 1 mg/L is observed. Two proposed parameter values predict 0.8 and 1.2 mg/L. With a common additive SD the likelihoods agree. For a proportional SD of 20%, the two conditional SDs are 0.16 and 0.24 mg/L. Dividing the absolute discrepancies by the corresponding SDs gives 1.25 and 0.833. This calculation seems to favor the larger prediction by a wide margin.
+
+The difference between the two negative log likelihood contributions, in the same order, is
+
+$$
+\log(0.16/0.24)+\tfrac12(1.25^2-0.8333^2)=0.029.
+$$
+
+The two contributions are nearly equal. Increasing the SD also spreads probability over a wider range of possible observations. At this observation the reduction in the squared standardized discrepancy just exceeds the cost of the extra spread.
+
+For a variance function $v(\mu)$ the derivative of the negative log likelihood with respect to the prediction is
+
+$$
+\frac{\mu-y}{v}+
+\frac{v'(\mu)}{2v}\left(1-\frac{(y-\mu)^2}{v}\right).
+$$
+
+The second term vanishes for a constant variance. With proportional error it need not vanish even when the curve passes exactly through the measurement. A weighted least squares calculation that freezes the weights during differentiation omits this term. The distinction matters again when calculating information about a parameter that changes both the mean and the variance.
+
+For independent additive and proportional errors with $a=0.06$ mg/L and $b=0.10$, the contributions to variance are equal at $\mu=a/b=0.6$ mg/L. At that concentration the combined SD is 0.0849 mg/L. Adding the SDs gives 0.12 mg/L, corresponding to twice the variance. A check at a single concentration far above the crossover can easily miss this difference.
+
 ## Log-scale predictions and censoring {#sec-observation-models-3}
 
 Under `log_normal`, the logarithm of a positive observation is normally distributed about $\log\mu$ with variance $s^2$. Consequently $\mu$ is the median on the original scale and the arithmetic mean is $\mu\exp(s^2/2)$. The negative log density on the original scale includes $\log y$ from the change of variable. Although this term is constant with respect to the fitted parameters, it matters when comparing densities expressed on different scales.
@@ -42,6 +65,14 @@ $$
 Consider the 0.1 mg/L limit in Chapter 2 with $a=0.08$ mg/L. If $\mu=0.03$ mg/L, the probability is about 0.81. At $\mu=0.30$ mg/L it is 0.0062. Both predictions are possible, although the same laboratory report is about 130 times as likely under the first prediction. This is a comparison at two specified concentrations. No population parameters were fitted to the altered study.
 
 The built-in `additive_normal` likelihood accepts left censoring. The normal law in the `distribution` family also accommodates right and interval censoring. A binding can therefore describe a record accurately even when a particular endpoint likelihood cannot be used to analyze it.
+
+### Changing the measurement scale
+
+If $\log Y$ is normal with mean $\log C$ and SD $s$, the median on the concentration scale is $C$. Integrating over the normal error gives $E(Y)=C\exp(s^2/2)$. At $C=2$ mg/L and $s=0.4$ the arithmetic mean is 2.167 mg/L. To specify an arithmetic mean of exactly 2 mg/L one would use $\log 2-0.08$ as the mean of the logarithm.
+
+A density on the log scale and a density per mg/L have different units. For a positive measured value the change of variable introduces a factor of $1/y$ in the concentration density. The resulting extra $\log y$ in the negative log likelihood is constant with respect to the parameters if the same measured values are used throughout. It cancels from a comparison of two such log-scale fits. It cannot simply be omitted when comparing a log-scale calculation with an additive normal calculation expressed per mg/L.
+
+For a result below a positive limit $L$ we integrate the density up to $L$. This gives $\Phi\{(\log L-\log C)/s\}$ and there is no separate $1/L$ multiplier. A numerical zero substituted for a censored result would require the logarithm of zero, even though the probability of the reported interval is well defined.
 
 ## Discrete responses and custom likelihoods {#sec-observation-models-4}
 
@@ -64,3 +95,9 @@ mantra evaluate-population wider.json events.json
 ~~~
 
 The `LaplaceContinuous` objective decreased from 2,862.58 to 657.68 at these two sets of parameter values. All 30 participants were evaluated in both cases and the conditional modes were recalculated. Yet the residual SD estimated in Chapter 1 was only 0.057 mg/L. When the absorption rate constant and volume are left at deliberately poor starting values, much of the discrepancy can be accommodated by a large residual error. There is considerably less need for that accommodation once the structural parameters have been estimated.
+
+### The unit of a joint likelihood
+
+Consider a concentration and a binary response recorded during the same visit. At two equally common latent states the relative concentration densities are 9 and 1. The probabilities of a response are 0.8 and 0.2. Given the concentration alone the state probabilities are 0.9 and 0.1. The probability of response conditional on that measurement is therefore $0.9(0.8)+0.1(0.2)=0.74$.
+
+Under conditional independence of the endpoints given the state, the joint density for the concentration and a response is $(9\times0.8+1\times0.2)/2=3.7$ in the chosen units. Multiplying the two marginal quantities gives $5\times0.5=2.5$. Conditional independence has not removed dependence induced by the shared state. Chapter 21 applies the same argument to a concentration profile and an event history.

@@ -29,6 +29,29 @@ Validation checks the source declarations, builder arguments and theme. Renderin
 
 For an unchanged source and specification the repeated observations panel gives `unchanged`. In the [example script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/workflow/check.py) a second rendering binds the source named `fit` to the attempt on the erroneous data. The recorded attempt and figure identifier both change. Retrieving a figure by the title *Observations* would leave the source in doubt.
 
+### Distinguishing two renderings of the same panel
+
+A plotset records how to find the inputs to each plot. A figure records the particular inputs used when the plot was drawn. In this exercise the original registration points to the fit on the corrected data. The second rendering overrides that binding for one panel. From the exercise directory list the full figure history in the restored project.
+
+~~~sh
+mantra project figures --project reopened --all > history.json
+~~~
+
+To examine the two observation panels without relying on the order in which they were drawn, select by plot name and print any explicit binding.
+
+~~~python
+import json
+with open("history.json") as f:
+    figures = json.load(f)["figures"]
+for record in figures:
+    if record["plot"] == "observations":
+        print(record["short_id"], record.get("bindings"))
+~~~
+
+One row has an explicit binding to an attempt. The other uses the plotset declaration. A missing override therefore has a definite interpretation in this example. It does not mean that the figure has no source. To examine the full record, use `mantra project show` with the complete figure identifier and inspect the source that was resolved at rendering.
+
+Both figures have the same title and both provide SVG and PNG exports. The full history contains ten figures even though the original plotset produced nine. Selecting the most recently rendered observation panel would retrieve the deliberate comparison on the erroneous data. The report generator extracts the identifier from the first rendering on the corrected view.
+
 ## Assembly of a study report {#sec-figures-3}
 
 A short account of the corrected analysis might read as follows.
@@ -38,6 +61,14 @@ A short account of the corrected analysis might read as follows.
 The second start checks sensitivity to initialization. It supplies no replication of the study. An estimate of precision belongs with the uncertainty calculation in Chapter 12. The caption for the observations panel should also distinguish the recorded maximum from an estimate of the peak of a continuous curve.
 
 The short report includes the one-iteration result and the rejected request separately. Beside the caption it identifies the decision, attempt and figure. The alternative text describes the range of sampling times and the time of the highest observation. A reader who cannot see the plot can still follow the comparison.
+
+### Reporting the limits of a diagnostic
+
+An adequate caption for a residual figure identifies the conditioning, the horizontal coordinate and the population represented. For the observations panel the horizontal coordinate is elapsed time from the recorded oral dose. A statement that the model fits well over 12 hours would go beyond this panel. The figure contains measured concentrations only.
+
+To support a statement about the location of the predictive distribution, add the observed and simulated percentiles from Chapter 13 and identify the number of attempted studies. To support a statement about individual forecasting, include the withheld results and the visits available when the forecasts were made. The same set of 180 concentrations can be used in several different analyses. A caption giving only the sample size and name of the compound cannot distinguish them.
+
+A reader interested in dose correction needs yet another display. A pair of observed profiles gives no visual evidence of the change. A table giving the recorded dose, typical clearance, number of scored observations and source view for each analysis shows both the change and the quantities that remained fixed.
 
 ## Verification and archival of the analysis {#sec-figures-4}
 
@@ -51,3 +82,9 @@ mantra project verify-figure --project reopened FIGURE \
 A file from the original analysis passes verification against the original figure record. Compare the source attempt with the decision as well. That comparison reveals the dose discrepancy even when the points coincide.
 
 Retain the report and panel with the archive. Starting from the decision in the imported project, a reader can retrieve the fit, identify the dose given to P01 and recover the clearance estimate.
+
+### An independent reading of the archive
+
+Starting with the report alone, copy the decision identifier and use the imported project to resolve the selected attempt. Check the data view first. Then compare the figure source with the selected attempt and use the file verification result to establish which export was included. The order matters. An intact file and a converged estimate can both belong to the wrong analysis.
+
+The final check is numerical. Read the clearance parameter by identifier from the selected fit, convert it to the units used in the report and round only at the end. The reported 5.054 L/h can then be traced to an estimate in a particular fit on a specified set of records. The value 5.992 L/h is equally reproducible. The record of the dose correction explains why only one belongs in the study summary.

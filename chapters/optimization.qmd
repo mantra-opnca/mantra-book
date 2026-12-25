@@ -10,6 +10,20 @@ A chart specifies the coordinates in which a step is calculated. For example, wi
 
 For a covariance matrix, updating separate entries without accounting for the other entries could lead to an impossible correlation. In log-Cholesky coordinates the diagonal entries of a lower triangular factor are represented by logarithms and the entries below the diagonal are unconstrained. Exponentiating the diagonal and multiplying the factor by the transpose gives a positive definite covariance in exact arithmetic. A nearly singular covariance can still cause considerable numerical difficulty.
 
+### A change of units
+
+Consider estimating clearance on the natural scale and suppose a trial step of 0.5 L/h is proposed at 5 L/h. In mL/h the same point and step are 5,000 and 500. A first derivative with respect to the numerical value in mL/h is one thousandth as large. An algorithm using the negative derivative as a step with the same multiplier in both calculations would take a step one millionth as large in physical units after the conversion.
+
+The log change for the proposed step is $\log(5.5/5)=0.09531$ in either set of units. The derivative with respect to log clearance is clearance times the derivative in the original units. Both factors change under conversion and the product is unchanged.
+
+Second derivatives need additional care away from a stationary point. For $c=\log CL$ and an objective $F$,
+
+$$
+F_{cc}=CL^2 F_{CL,CL}+CL F_{CL}.
+$$
+
+At a stationary point the second term vanishes. Near a starting value it can be substantial. Even a Newton step computed with an exact derivative can give a different trial point after changing coordinates. A benefit of the logarithmic chart is that every finite, representable step giving a finite positive exponential respects positivity.
+
 ## Gradients, search directions and step selection {#sec-optimization-2}
 
 Let $g$ denote the gradient in the selected coordinates and $s$ a proposed change. To first order, the predicted change in the objective is $g^\mathsf{T}s$. Even if this quantity is negative, there is no assurance that taking the proposed step decreases the objective. The error of the linear approximation generally increases as we move away from the point at which the gradient was calculated.
@@ -23,6 +37,14 @@ $$
 $$
 
 The ratio of the actual decrease to this prediction gives some indication of how far the approximation can be trusted. When the two disagree substantially, repeating the calculation in a smaller region may give a more useful step.
+
+### A step that is too long
+
+For a local quadratic approximation in one coordinate, suppose the gradient is $-4$ and the curvature is 8. A step $s$ predicts a decrease of $4s-4s^2$. The unconstrained minimum is at $s=0.5$, with predicted decrease 1. With radius 0.25 the best admissible step predicts a decrease of 0.75. If the actual objective decreases by 0.60, the ratio of actual to predicted decrease is 0.80. If it increases by 0.10, the ratio is $-0.133$.
+
+These two outcomes start with the same gradient and the same proposed step. In the latter case reducing the radius permits a new trial in a region where the local approximation may be better. Substituting a zero objective change for the rejected trial in a convergence test would confuse failure of the approximation with a small gradient.
+
+In more than one dimension the meaning of a radius depends on the metric. A displacement $s$ measured by a positive definite matrix $G$ has squared length $s^\mathsf{T}Gs$. At fixed length, the direction of steepest first-order decrease is proportional to $-G^{-1}g$. To see this, transform the step to $G^{1/2}s$. The corresponding linear objective has gradient $G^{-1/2}g$, and the ordinary Euclidean steepest direction in these transformed coordinates gives the stated result on transforming back.
 
 ## Quasi-Newton, natural-gradient and trust-region methods {#sec-optimization-3}
 
@@ -63,3 +85,9 @@ The [comparison script](https://github.com/mantra-opnca/mantra-book/tree/main/ex
 | `lbfgs` | 100 | 32 | −197.3294 | Yes |
 
 The two fits limited to 30 iterations that stopped short are of some interest. For BFGS it would have been possible to identify a discrepancy by comparing the displayed objective with the result from `rtr`. For limited-memory BFGS even reporting the objective to four decimal places would have been insufficient. Iteration counts alone also make a poor comparison of computational cost, since the work required to calculate a gradient, curvature or a trial value differs between methods.
+
+### Interpreting a comparison of optimizers
+
+Consider repeating the table under a limit of 30 iterations and retaining only runs labeled converged. The BFGS results would disappear entirely. A mean time among successful fits could then be calculated for only one method. Increasing the limit and recording both attempts preserves the distinction between the cost of a successful fit and the probability of obtaining one within a particular budget.
+
+For a timing study, record evaluations as well as iterations. A line search may use several trial evaluations in one iteration. A trust-region iteration may require an expensive second derivative even when only one new trial point is scored. Use the same starting package, observation records, objective and thread policy. Compare the final parameter values and gradient diagnostics before interpreting the elapsed times. A method that reaches another basin has answered a different numerical question, however similar the printed objective values appear.

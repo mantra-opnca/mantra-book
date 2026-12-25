@@ -7,6 +7,7 @@ path=Path('reviews.json')
 config=json.loads(path.read_text())
 version=subprocess.check_output(["mantra","--version"],text=True).strip().replace('mantra ','MANTRA ')
 items=json.loads(Path("contents.json").read_text())
+subprocess.run([sys.executable,'examples/longitudinal/check.py'],check=True)
 for directory, keys in [
     ('oral',['introduction']),
     ('records',['study-data']),

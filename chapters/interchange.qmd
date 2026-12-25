@@ -1,5 +1,23 @@
+A translated model can be readable, executable and numerically different from the model that supplied it. A comparison at fixed parameters is usually much easier to interpret than two independent fits. Preserve the two model objects, the translation certificate and the events used for the comparison.
+
 ## PharmPy translation certificates {#sec-interchange-1}
+
+The PharmPy adapter translates between a MANTRA package and a PharmPy model object within a defined subset. The commutability studies include compartmental models, observation laws and covariance structures. A certificate concerns the specific translation that produced it. It cannot establish that every transformation of the resulting model is expressible in both systems.
+
+As a simple check, compare a simulation with an oral dose and one with a bolus for a model declaring both routes. Inspect the depot and central amounts at time zero. Repeat at nonzero random effects and with unequal diagonal variances. A permutation of the effects can be difficult to detect with an identity covariance and zero individual deviations.
+
+If a parameter is renamed during a transformation, identify the parameter by the relationship it enters and check the units. Record the correspondence before transferring estimates. Agreement in the number of parameters alone is insufficient.
 
 ## SBML, PEtab and OMEX {#sec-interchange-2}
 
+[SBML import](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-exchange-sbml-import) translates the supported reaction system to a differential equation component. For a stoichiometry matrix $N$ and reaction rates $v$, the rate vector is $Nv$. A selected observable needs an observation law. The supplied additive error SD is an analysis assumption introduced during import. Choose the dose compartment explicitly when the first state is inappropriate.
+
+[PEtab import](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-exchange-petab-import) separates a supported version 2 problem into a model, a protocol, measurements and a calibration request. Check the experimental condition for each row, the meaning of the initial state and the distinction between fixed and estimated parameters. A pre-equilibrated state can differ from a state obtained by integrating for a short arbitrary duration.
+
+[OMEX export](https://mantra-opnca.github.io/mantra-book/commands.html#cmd-exchange-omex-export) can express a uniform time course from a declared state. Dosing and reset events are among the features requiring particular scrutiny for loss. Inspect the exported experiment and the certificate before interpreting a difference between simulation results.
+
 ## Event rebinding and loss policies {#sec-interchange-3}
+
+For a repeated-dose study, compare the ordered times, amounts, routes and infusion intervals after rebinding. Report the number of events that fail to map. Repeat the prediction check at the times immediately surrounding a dose and near the end of the final interval.
+
+A request allowing loss permits the specified conversion to proceed where that policy applies. It does not recover an omitted intervention or establish that the reduced experiment answers the original question. If a missing feature determines the quantity under study, retain the original analysis and limit any comparison to the common experiment.

@@ -16,6 +16,25 @@ The simulation used $CL_{70}=5$ L/h, a log clearance SD of 0.20, a volume of 25 
 
 The event document declares weight as a numeric covariate in kg, bounded between 30 and 200 kg, with missing values forbidden. One value was generated per participant. A model in which clearance changes with weight during follow-up would require a specification of weight over time, including how weight is determined between measurements.
 
+### Changing the reference weight
+
+For a reference weight of 80 kg the same relationship can be written as
+
+$$
+CL_i=CL_{80}(W_i/80)^\beta\exp(\eta_i),\qquad
+CL_{80}=CL_{70}(80/70)^\beta.
+$$
+
+For a typical value of 5 L/h at 70 kg and an exponent of 0.75 this gives 5.53 L/h at 80 kg. Keeping the numerical intercept at 5 while changing the reference weight would lower predicted clearance at every weight. When transferring estimates between packages, this change of intercept can be mistaken for a change in the population.
+
+On the log scale the new intercept is the old intercept plus $\beta\log(80/70)$. If $a$ denotes the original log intercept and $d=\log(80/70)$, the variance of the new log intercept is
+
+$$
+\operatorname{Var}(a)+2d\operatorname{Cov}(a,\beta)+d^2\operatorname{Var}(\beta).
+$$
+
+Transferring the estimate and copying the former standard error omits two terms. Centering near the geometric mean weight makes the sum of centered log weights zero in a simple unweighted regression. In the concentration model participants need not supply equal information, so exact orthogonality of intercept and slope should not be assumed.
+
 ## Candidate sets and score screening {#sec-covariates-2}
 
 Two candidate terms were considered separately, a weight effect on clearance and a weight effect on volume. Each adds one coefficient. With $z_i=\log(W_i/70)$, multiplying an individual parameter by $\exp(\beta z_i)$ reproduces the parameter in the model without weight when $\beta=0$. We can therefore evaluate the derivative with respect to either new coefficient at the same fitted null model.
@@ -44,6 +63,14 @@ The request uses the observed Hessian of `LaplaceContinuous` at the null fit. Th
 
 The larger score was obtained for volume. The much greater curvature for the volume coefficient accounts for the small test statistic. The screening rule used a chi-squared reference with one degree of freedom and the Holm adjustment for the two tests at a familywise level of 0.05. Only the clearance effect passed.
 
+### The size and direction of a possible effect
+
+The local expansion of a profiled log likelihood in a candidate coefficient $b$ around zero is $\ell(0)+ub-I_e b^2/2$, with score $u$ and efficient information $I_e$. The stationary point is $u/I_e$. Using the entries in the table gives about 0.659 for clearance and 0.0051 for volume. The larger raw score for volume is associated with a much smaller suggested coefficient.
+
+The fitted clearance exponent of 0.454 is appreciably below the local estimate of 0.659. A score calculation describes curvature and slope where the effect is absent. As the coefficient moves away from zero, individual clearances and the other fitted parameters change. A refit allows this compensation over the whole move. Using the score approximation to report the final amount of a weight adjustment in this example would exaggerate the estimated difference between small and large participants.
+
+For a nuisance parameter $a$, the quadratic calculation makes the adjustment explicit. If the nuisance score is zero at the null fit, the cost of estimating $a$ is a reduction in information from $I_{bb}$ to $I_{bb}-I_{ba}I_{aa}^{-1}I_{ab}$. This is the projection in Chapter 11 expressed in terms of likelihood derivatives. Evaluating the information for $b$ while keeping all other parameters fixed can make a weak candidate appear more precisely determined.
+
 ## Covariate search and refitting {#sec-covariates-3}
 
 For clearance the estimate from one step, $u/I_e$, was 0.659. The request specified refitting both candidates, including the volume effect that did not pass the screen. Both fits converged. The fitted exponents were 0.454 for clearance and 0.005 for volume. The corresponding decreases in twice the negative log likelihood were 5.070 and 0.095. These are exploratory fits to the same observations used for screening.
@@ -69,3 +96,9 @@ In a baseline FREM analysis MANTRA includes the density of the observed covariat
 With one covariate, the fraction of the variance in log clearance explained by conditioning on weight is $c^2/(\omega^2\sigma_z^2)$, the squared correlation. With several covariates, `mantra frem report` gives coefficients and remaining variability for a specified subset. The reduction attributable to weight alone can be quite different from the additional reduction obtained after conditioning on another measure of body size.
 
 In the simulated study we can examine the actual clearances directly. Regressing the 30 generated log clearances on log relative weight gave a slope of 0.399. In this particular sample the random deviations in clearance tended to be lower at higher weights. Even with perfect knowledge of individual clearances, estimating the exponent by this regression would have given a value further from 0.75 than the estimate obtained from the concentrations.
+
+### Comparing two people and predicting a new one
+
+The typical clearance ratio for 100 versus 50 kg is $2^\beta$. The generating exponent gives 1.682 and the refitted exponent gives 1.370. This contrast eliminates the intercept. If the standard error of the exponent is $s_\beta$, the corresponding standard error of the log ratio is $\log(2)s_\beta$. Uncertainty in clearance at 100 kg alone also requires the intercept variance and covariance.
+
+For two independently sampled participants the variance of the log ratio includes an additional $2\omega^2$ at fixed covariates. A comparison of two typical values can consequently be quite precise even when many observed pairs appear in the opposite order. The distinction becomes important when a population relationship is used to assign an individual to a dose band.

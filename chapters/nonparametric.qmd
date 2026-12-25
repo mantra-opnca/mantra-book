@@ -13,6 +13,38 @@ The order of summation matters. Multiplying six separate mixtures would allow th
 
 The support can be specified in terms of deviations even when the distribution of deviations is estimated without a normality assumption. In this case we need to know the reference clearance. Adding a constant to every deviation and subtracting it from log reference clearance would leave every prediction unchanged.
 
+### A likelihood for a profile
+
+Suppose for the moment that the population contains equal proportions of people with low and high clearance. At the first visit the result is nine times as likely under low clearance as under high clearance. At the second visit the likelihood ratio is reversed. In units of the smaller density at each visit the two possible profiles have likelihoods $9\times1$ and $1\times9$. Averaging gives 9. Mixing separately at each visit gives $5\times5=25$. The latter calculation includes a profile that fits both measurements particularly well by changing clearance between visits. That possibility requires a model for changes within an individual.
+
+Let $d_{irj}$ be the density of observation $r$ for participant $i$ at point $j$. For conditionally independent observations the likelihood for a profile is $\prod_r d_{irj}$. A censored observation contributes a probability to this product. One exceptionally unlikely observation can make the product very small for every point. For computation it helps to work with
+
+$$
+b_{ij}=\sum_r \log d_{irj},\qquad
+c_i=\max_j b_{ij},\qquad
+B_{ij}=\exp(b_{ij}-c_i).
+$$
+
+At least one entry in each evaluable row of $B$ is one. Multiplying all entries in a row by the same positive constant has no effect on the relative support for the points. The row contribution to the log likelihood is $c_i+\log\sum_j B_{ij}\pi_j$. The first term can be set aside while solving for the weights. It must be restored when reporting the likelihood or comparing grids, since another grid may give a different $c_i$.
+
+### Interpreting a weight
+
+For a participant with measurements $y_i$ the conditional probability of point $j$ is
+
+$$
+r_{ij}=\frac{\pi_j B_{ij}}{\sum_k\pi_k B_{ik}}.
+$$
+
+A high value requires a favorable combination of population frequency and likelihood. An infrequent point with a tenfold advantage in likelihood over a common point still receives less conditional probability if the population odds are smaller than one to ten.
+
+This distinction gives a useful check on a fitted distribution. Differentiating the log likelihood with respect to a positive weight gives $\sum_i r_{ij}/\pi_j$. At an interior optimum a small transfer of mass from one active point to another cannot increase the likelihood in either direction. The derivatives at all active points must therefore equal some common value. Multiplying by $\pi_j$ and summing over points shows that this value is the number of participants $n$. Consequently
+
+$$
+\sum_i r_{ij}=n\pi_j.
+$$
+
+The equation relates the fitted population proportion to the average of the individual probabilities. Counting only the most probable point for each participant would discard the fractional contributions. In a sparse study those contributions may account for most of the fitted mass at a point.
+
 ## NPAG support points and weights {#sec-nonparametric-2}
 
 For this calculation the reference clearance was 4 L/h and the allowed deviations ranged from −1 to 1. Thus the range of clearance was approximately 1.47 to 10.87 L/h. The remaining shared parameters were held at the package values to isolate the estimation of the distribution. In particular, the volume was 30 L, compared with about 25 L in the parametric fit. This is a fairly substantial restriction on the analysis.
@@ -28,6 +60,35 @@ The nonparametric adaptive grid (NPAG) calculation began with 64 points. At a gi
 
 The stage reports `DiscreteMixingContinuous`. The Gaussian random-effect variance from the original model does not enter the mixture. The residual error model is evaluated at each prediction, as in [Yamada and colleagues (2021), equation 7](https://doi.org/10.3390/pharmaceutics13010042). Evaluating a concentration-dependent assay error at the observed concentration can give different weights. For the constant additive error in this example the distinction disappears.
 
+### Reading the support distribution
+
+The stage file contains the fitted model in the header and the distribution under `payload.result`. To examine the points in order of clearance, run the following in Python from the directory containing `support.json`.
+
+~~~python
+import json
+from math import exp
+with open("support.json") as source:
+    result = json.load(source)["payload"]["result"]
+points = result["support"]
+for point in sorted(points, key=lambda p: p["eta"][0]):
+    clearance = 4 * exp(point["eta"][0])
+    print(point["id"], round(clearance, 3), round(point["weight"], 4))
+~~~
+
+Two of the reported clearances are 3.356 and 3.357 L/h. Together the points account for about 6.6% of the distribution. Another pair, at 4.824 and 4.826 L/h, accounts for 11.0%. A count of peaks based on the number of rows in this table would be difficult to defend. Even the allocation of mass between neighboring points can vary considerably with little change in any predicted concentration.
+
+The point at 4.160 L/h has weight 0.2510. The sum of the 30 conditional probabilities for that point was 7.5303. Dividing by 30 recovers the fitted weight to four decimal places. For this calculation match the identifier in `support` to the entries in each participant's `points` array before reading the corresponding `weights`. Sorting only one of the arrays changes the calculation.
+
+The population mean clearance was 4.820 L/h, calculated as $\sum_j\pi_j\,4\exp(a_j)$. At the mean deviation of 0.164 the clearance is about 4.71 L/h. The latter is the geometric mean. For an expected total area after a dose $D$, a third summary is required, $D\sum_j \pi_j/CL_j$. A decision involving exposure can depend substantially on the mass assigned to the lower tail of clearance.
+
+### Separating residual variation from variation in clearance
+
+A difficulty with this analysis is apparent before examining the fitted distribution. At half an hour the amount absorbed cannot exceed $100(1-e^{-0.5})$ mg under the specified absorption model. Even if none has been eliminated, the concentration at a volume of 30 L cannot exceed 1.312 mg/L. The first measurement in P01 was 1.960 mg/L. The difference is more than eight residual SDs at the specified SD of 0.08 mg/L.
+
+No extension of the clearance grid to smaller positive values can resolve the discrepancy. At the point receiving most of the conditional probability after six observations, the first three measurements exceed the predictions by 8.70, 9.72 and 6.72 residual SDs. The last two fall below the predictions by about 2.5 SDs. The trend suggests examining the rate and extent of the early rise in concentration before assigning biological significance to the distribution of clearance.
+
+With shared updates enabled, MANTRA uses the conditional probabilities to weight the contribution of each point to an expectation-maximization step for the shared parameters. The grid search is then repeated at the revised values. A population parameter serving as the reference of the random effect remains fixed. This procedure permits the absorption rate, volume and residual scale in this example to be estimated along with the distribution. A useful intermediate experiment is to obtain plausible shared values from a separate fit and hold them fixed for both distributions. We use that comparison below.
+
 ## Grid refinement and the limits of a certificate {#sec-nonparametric-3}
 
 A simple way of examining a proposed new point $a$ is to move a small fraction $\epsilon$ of the population to that point. If $m_i$ is the mixture likelihood for participant $i$, the new likelihood is $(1-\epsilon)m_i+\epsilon L_i(a)$. The derivative of the total log likelihood at zero is
@@ -42,6 +103,34 @@ All 30 participants were included. The report recorded 744 point evaluations wit
 
 The estimated mean deviation was 0.164. Thus even the center of this distribution is displaced from the reference value. Interpreting 4 L/h as the median of the fitted distribution would import an assumption from the Gaussian model.
 
+### Bounds on an improvement
+
+For any alternative weights $q$ on the same support, concavity of the logarithm gives
+
+$$
+\ell(q)-\ell(\pi)
+\leq \sum_i\left(\frac{\sum_j q_j L_i(a_j)}{m_i}-1\right)
+=\sum_j q_j D_j \leq \max_j D_j,
+$$
+
+where $D_j$ is the directional derivative toward point $j$. The inequality follows from $\log x\leq x-1$ for positive $x$. The largest derivative on the retained points was $6.52\times10^{-8}$. Even choosing the best possible redistribution among these points could improve the log likelihood by at most that amount, up to numerical error. This is a useful bound in log likelihood units. The scaled duality gap reported by the interior point solver is a separate numerical diagnostic.
+
+For a point outside the support a positive derivative gives a lower bound on the largest available derivative. It does not give the achieved increase in log likelihood. Along this direction the second derivative at zero is
+
+$$
+-\sum_i [L_i(a)/m_i-1]^2.
+$$
+
+When a single participant accounts for most of the apparent improvement, the slope can decrease rapidly as mass is moved. The weight problem must be solved again to find out how much the new point contributes.
+
+### Following one refinement cycle
+
+The first cycle retained 11 of the 64 initial points. The cutoff was one thousandth of the largest weight. After solving for the weights again, the search proposed points on either side of each survivor. The initial displacement was 0.2 times the width of the box, or 0.4 on the log scale. There were 22 admissible new points and 33 points in the second cycle. A failed point evaluation is identified with the participant and reason and cannot supply a daughter point.
+
+The initial log likelihood was $-2848.7753$. After 33 cycles it was $-2848.4886$. The count of surviving points happened to be eleven again. The stopping code `converged_grid` concerns agreement of the grid searches under the stated tolerances. The stage supplies a distribution and the diagnostics of the search. It cannot be substituted for a converged marginal fit in a fitting pipeline.
+
+If substantial mass accumulates on a face of the box, repeating the analysis with a wider box in that direction is informative. Examine the change in density for individual profiles as well as the change in total log likelihood. The absorption bound above illustrates a case in which moving the boundary can improve some profiles without remedying the main discrepancy.
+
 ## Sequential updating with the interacting multiple-model filter {#sec-nonparametric-4}
 
 Consider the point at $a_j=0.0392$, corresponding to a clearance of $4\exp(0.0392)=4.16$ L/h. The fitted weight was 0.251. After observing the first concentration in P01 the probability assigned to this point was 0.285. After all six measurements it was 0.968.
@@ -51,3 +140,63 @@ With no change of point permitted, each update multiplies the preceding probabil
 A positive jump probability allows a change of clearance during follow-up. A concentration measured after a change depends on the amount already present when clearance changed. The interacting multiple-model filter mixes the amounts from the possible preceding states using conditional transition probabilities. Propagating these mixed amounts approximates keeping a separate profile for every possible sequence of states. [Bayard and Jelliffe (2004)](https://doi.org/10.1023/b:jopa.0000029490.76908.0c) describe the pharmacokinetic application.
 
 The distribution in this illustration was estimated using P01 along with everyone else. The first update therefore describes conditioning within a fitted population. An assessment of prediction for a new participant would require estimating the population without that participant.
+
+### Prediction before and after the observation
+
+The intermediate updates for P01 give a rather different impression from the final probability alone. The table follows one point through the no-jump calculation. The predictive mean uses the observations strictly before the time in the first column. The probability in the last column includes the observation on that row.
+
+| Time (h) | Measured (mg/L) | Predictive mean (mg/L) | Probability at 4.16 L/h |
+|--:|--:|--:|--:|
+| 0.5 | 1.960 | 1.256 | 0.285 |
+| 1 | 2.723 | 1.960 | 0.00201 |
+| 2 | 2.946 | 2.558 | $3.35\times10^{-8}$ |
+| 4 | 2.289 | 2.486 | $1.54\times10^{-7}$ |
+| 8 | 1.072 | 1.775 | 0.304 |
+| 12 | 0.532 | 0.811 | 0.968 |
+
+Early measurements favor very slow clearance because it permits a higher concentration. The late measurements make those clearances exceedingly unlikely. Discarding a point whenever the conditional probability fell below $10^{-6}$ would have removed the most probable final point at the second hour. Pruning the population grid during estimation and dropping a possible state while following an individual have quite different consequences.
+
+At each observation the denominator used to normalize the updated probabilities is the predictive density of the new measurement. The product of these denominators telescopes to the likelihood of the profile. For P01 the sum of the six log predictive densities was $-107.2497$, agreeing with direct evaluation. More than 77 of the 107 negative log units arose in the first two observations. A conditional probability of 0.968 therefore coexists with remarkably poor predictions.
+
+### A change of clearance during follow-up
+
+Let $T_{lj}$ be the probability of moving from point $l$ to point $j$ and $w_l$ the probability at the preceding update. Before observing the next concentration the probability of arriving at $j$ is $v_j=\sum_l w_l T_{lj}$. Among histories arriving there, the fraction originating at $l$ is $w_lT_{lj}/v_j$ when $v_j>0$. The interacting multiple-model approximation initializes the next propagation at
+
+$$
+x_j^0=\sum_l \frac{w_lT_{lj}}{v_j}x_l,
+$$
+
+where $x_l$ contains the amounts at the preceding update. A history arriving from a low clearance can bring appreciably more drug into the interval. Resetting each profile to the amount expected if the new clearance had applied since dosing would lose that information.
+
+The [worked calculation](https://github.com/mantra-opnca/mantra-book/tree/main/examples/longitudinal) repeats the analysis with a jump probability of 0.05 per update. With eleven points the probability of remaining is 0.95 and each of the ten alternatives receives 0.005 conditional on the point of origin. The same transition rule applies over the half hour between the first two samples and the four hours between the last two. A probability per update needs particular care when comparing studies with different sampling schedules.
+
+For P01 the 8-hour predictive mean fell from 1.775 to 1.646 mg/L. After that sample the filtered mean was 1.157 mg/L. Comparing the latter with the measurement of 1.072 mg/L as a forecast would use the result twice. The sum of log predictive densities improved to $-88.6523$. The large errors during absorption remained. An improvement under an assumed change process gives little evidence of a physiological change when the common absorption parameters are so poorly specified.
+
+## Prediction in participants outside the estimation sample {#sec-support-forecast}
+
+For a second analysis we reserved P25 through P30 before fitting any population parameters. The other 24 participants contributed 144 measurements. The `LaplaceContinuous` fit gave a clearance of 5.039 L/h, a volume of 24.962 L, an absorption rate constant of 1.407 per hour and a residual SD of 0.0552 mg/L. We used this clearance as the reference and fixed the shared parameters at these estimates for the discrete analysis. The grid retained 12 points in 828 point evaluations without failure. This compares two mixing distributions conditional on the same shared values. Those values were estimated under the Gaussian model, which gives that model a role in both analyses.
+
+![Cumulative distribution of clearance for the two models fitted to the training participants. The jump at each support point is the fitted probability.](assets/distributions.svg){#fig-distributions fig-alt="The step function from the discrete fit follows the overall shape of the continuous lognormal distribution."}
+
+From the root of the book repository, use an unused output directory.
+
+~~~sh
+python3 examples/longitudinal/study.py prediction-study
+~~~
+
+The script writes the training records, fitted model, support distributions and both filter reports. The prediction calculation uses the analytical oral curve for each point. For the continuous distribution it integrates over the fitted Gaussian deviation. Each prediction uses only the first four observations from the new participant. The target is a measured concentration at 8 hours.
+
+| Participant | Measured | Gaussian | Discrete |
+|:--|--:|--:|--:|
+| P25 | 1.176 | 1.128 | 1.091 |
+| P26 | 0.765 | 0.782 | 0.807 |
+| P27 | 0.883 | 0.768 | 0.764 |
+| P28 | 0.751 | 0.821 | 0.841 |
+| P29 | 0.727 | 0.759 | 0.728 |
+| P30 | 1.158 | 1.183 | 1.140 |
+
+: Conditional mean predictions and withheld observations in mg/L. Each participant contributes one forecast.
+
+The root mean squared errors were 0.061 and 0.072 mg/L for the Gaussian and discrete distributions, respectively. P29 illustrates the danger of choosing a distribution on the basis of the most striking individual prediction. The discrete prediction missed by only 0.001 mg/L for P29 and by 0.119 mg/L for P27.
+
+The two distributions also differ in predictive spread. For P27 the predictive SDs were 0.069 and 0.096 mg/L. Despite the slightly larger absolute error, the discrete distribution assigned a higher density to the observed result. Averaging the log predictive densities over all six participants gave 1.342 under the Gaussian distribution and 0.976 under the discrete distribution, with concentrations expressed in mg/L. With six independent profiles, the difference is a useful example of how to make the comparison. Establishing a preference for one distribution across studies requires substantially more information.

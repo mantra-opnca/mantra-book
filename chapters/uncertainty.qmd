@@ -17,6 +17,20 @@ Here the observed Hessian is that of `LaplaceContinuous`, evaluated at the estim
 
 The standard error for log clearance in `parameter_summaries` was 0.03762, quite close to the calculation assuming known individual clearances. Applying the derivative of the exponential function gives a standard error of $5.054\times0.03762=0.190$ L/h for clearance. Transforming the endpoints of a symmetric interval on the log scale gives an approximate 95% confidence interval of 4.69 to 5.44 L/h. The calculation assumes that a quadratic approximation in the fitted chart is adequate over this range.
 
+### Profiling a second parameter
+
+Suppose the local negative log likelihood in two centered chart coordinates $u$ and $v$ has Hessian
+
+$$
+H=\begin{pmatrix}100&90\\90&100\end{pmatrix}.
+$$
+
+Holding $v$ fixed at zero gives a standard error of 0.10 for $u$. If $v$ is estimated, minimizing the quadratic at any given $u$ gives $v=-0.9u$. Substitution leaves a curvature of $100-90^2/100=19$. The standard error is then $1/\sqrt{19}=0.229$. The upper left entry of $H^{-1}$ is indeed $1/19$.
+
+The difference matters when reporting a derived quantity. For $u=\log CL$ and $v=\log V$, the log elimination rate is $u-v$. Here the covariance is $-90/1900$. The variance of $u-v$ is $2(100+90)/1900=0.20$, while that of $u+v$ is only $2(100-90)/1900=0.0105$. Two parameter tables with the same marginal standard errors but opposite covariance signs would give very different uncertainty for the elimination rate.
+
+For total area after a fixed dose with complete availability, the log area is $\log D-\log CL$. Only one marginal variance is needed. In the full oral study the estimated standard error for log area under these assumptions is 0.03762. For 100 mg the point estimate is about 19.79 mg h/L. Multiplication by $\exp(\pm1.96\times0.03762)$ gives a local interval of approximately 18.38 to 21.30 mg h/L. This interval describes area at the typical clearance.
+
 ## Spectrum, stationary reference and regularization {#sec-uncertainty-2}
 
 With two exactly redundant parameters there is a direction in which the data provide no information. Adding a small number to the diagonal of a singular matrix makes inversion possible in this example. If the number added is $r$, the resulting variance along the unidentified unit direction is $1/r$. Reducing the number by a factor of ten increases that variance tenfold without changing a single observation.
@@ -24,6 +38,12 @@ With two exactly redundant parameters there is a direction in which the data pro
 The `metric_spectrum` entry describes the matrix before regularization. For the oral study there were five positive directions and no negative or numerically zero directions. The effective relative ridge was zero. MANTRA first attempts the factorization without a ridge. A rank deficient matrix can pass a numerical factorization by a very small margin. In that case the rank assessment still precludes a qualified covariance estimate.
 
 Observed curvature in a nearly flat direction can be particularly sensitive to the precision of the conditional mode calculations and the location of the fitted point. MANTRA compares the observed Hessian with a reference calculated using tighter mode tolerances and a local refinement restricted to changes within the numerical error of the objective. When curvature cannot be resolved, the report records the uncertainty in the rank decision. A covariance obtained after regularization remains available with the reason for withholding qualification.
+
+### A variance supplied by regularization
+
+Consider the limiting case in which both off-diagonal entries in the numerical example become 100. The difference direction then has zero curvature. In reference-scaled coordinates, adding a diagonal ridge of size $\lambda$ makes the inverse eigenvalue in that direction $1/\lambda$. Decreasing the ridge by a factor of ten increases the reported variance by the same factor, without adding an observation.
+
+A numerical factorization can also succeed when a theoretically zero eigenvalue has been displaced slightly above zero by rounding. Inverting that value would let rounding determine the width of the interval. To assess a result inspect the spectrum before any ridge, the reported rank and the amount of regularization separately. A positive diagonal in the returned covariance gives little reassurance about an unresolved direction.
 
 ## Qualification of structured and censored analyses {#sec-uncertainty-3}
 
@@ -55,3 +75,13 @@ mantra sir model.json events.json --fit-result fit.json \
 In this example the proposal used the fitted block covariance, with no adaptation. The fitted point remained fixed throughout. All 2,000 candidates in two iterations were evaluated successfully. Resampling with replacement in the last iteration gave 400 vectors from 293 distinct candidates. The 2.5th and 97.5th percentiles for clearance were 4.74 and 5.46 L/h.
 
 The modest difference from the interval based on log clearance has to be viewed in light of the number of resamples and the repeated use of some candidates. To estimate coverage, one would simulate separate studies with known population parameters, refit each study and count how often the interval contained the generating value. Failed fits and studies for which no interval could be estimated belong in that report. Repeating the resampling of a single study provides no estimate of that frequency.
+
+### Uncertainty in a forecast
+
+In Chapter 1 we treated the estimates from 24 participants as fixed when calculating a predictive SD of 0.0759 mg/L for P25. If we also have a distribution over the population parameters, the conditional mean and variance must be recomputed for each parameter set. Writing these as $m_r$ and $v_r$, a mixture of equally weighted predictions has variance
+
+$$
+\frac{1}{R}\sum_r v_r+\frac{1}{R}\sum_r(m_r-\bar m)^2.
+$$
+
+For two illustrative draws with means 1.08 and 1.18 mg/L and a common SD of 0.076 mg/L the combined SD is 0.091 mg/L. Averaging the two SDs misses the separation of the means. The interpretation depends on the distribution supplying the draws. A local approximation to the sampling distribution of estimates and a posterior distribution describe different sources of uncertainty. A report should identify which experiment the interval describes.

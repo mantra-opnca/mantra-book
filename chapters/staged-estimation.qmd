@@ -17,6 +17,22 @@ The same consideration applies to laboratories shared by a group of participants
 
 For known occasions, `mantra inspect-occasions` is useful for checking which records belong to the same occasion. For a model with inferred changes in the individual parameters, `mantra inspect-segmentation` describes the admissible segmentation. Uncertainty in the time of a change is a further source of uncertainty. A calculation conditional on a specified split should be interpreted accordingly.
 
+### Integrating a shared effect once
+
+Let $b$ denote a participant effect and $u_1,u_2$ independent effects for two occasions. The likelihood for a participant with results $y_1,y_2$ can be written
+
+$$
+\int p(b)
+\left\{\int p(y_1\mid b,u_1)p(u_1)\,du_1\right\}
+\left\{\int p(y_2\mid b,u_2)p(u_2)\,du_2\right\}\,db.
+$$
+
+The product inside the outer integral expresses independence conditional on $b$. Integrating $b$ separately in each term would describe two different participants. A group effect shared by several participants requires the same reasoning one level higher.
+
+For a simple example let the measured log clearances relative to the population mean be $z_1=0.3$ and $z_2=0.1$. Suppose the measurement is exact and $z_j=b+u_j$, with variances 0.04 for $b$ and 0.01 for each $u_j$. The occasion difference of 0.2 contains no $b$. The average, 0.2, measures $b$ with error variance 0.005. Applying the normal calculation in Chapter 4 gives a conditional mean $0.2(0.04/0.045)=0.178$ for $b$. Fitting the first occasion alone would give $0.3(0.04/0.05)=0.24$. The second measurement changes the estimate of the shared effect and hence the explanation of the first occasion.
+
+If the boundary between occasions is unknown, a likelihood for a proposed boundary must account for which measurements share an effect. Suppose two possible boundaries have likelihoods in the ratio 3 to 1 and equal prior probabilities. Conditional on these being the only alternatives, posterior mass is 0.75 and 0.25. Treating the higher likelihood boundary as known removes the second explanation from every subsequent prediction.
+
 ## Mixture likelihoods and class-specific modes {#sec-staged-estimation-2}
 
 Suppose that a participant belongs to one of two clearance classes, with probabilities $\pi$ and $1-\pi$. If $L_{i1}$ and $L_{i2}$ are the individual marginal likelihoods within each class, the contribution of participant $i$ to the likelihood is
@@ -43,6 +59,18 @@ The expansion point for `FirstOrderGaussianContinuous` is the mean of the random
 
 These are separate Gaussian objectives. In MANTRA both are fitted by `full-fisher-rao-trust-region`. The estimated covariance of the population parameters for either law is based on the full expected Fisher information for that Gaussian law in the fitted parameter chart, with the random effects integrated through the linearization. The estimate from one of these stages pertains to the specified approximation even when the calculation is used solely to obtain starting values.
 
+### The covariance induced by linearization
+
+For a vector of predictions $f$ and a single effect, let $g$ be the vector of derivatives at zero. The linearized prediction is $f(0)+g\eta$. With independent additive measurement errors of variance $\sigma^2$, integration under the Gaussian effect gives
+
+$$
+\operatorname{Var}(Y)=\sigma^2 I+\omega^2gg^\mathsf{T}.
+$$
+
+At the training estimates in Chapter 1, the derivatives with respect to log clearance at 4 and 8 hours are $-1.338$ and $-1.347$ mg/L. The between-participant contribution to the covariance is about $0.2162^2(1.338)(1.347)=0.0842$ (mg/L)². Adding the residual variance of about 0.00305 to each diagonal leaves the two measurements highly correlated. Two samples with nearly identical slopes provide much less independent evidence about population clearance than two such samples in different people.
+
+For a linearization at $b$ the affine expansion is $f(b)-g_b b+g_b\eta$. Omitting the subtraction shifts the implied population mean. The expansion point for a conditional calculation also changes with the population parameters. Differentiation of the resulting Gaussian objective must account for that dependence. A change of expansion point is consequently more than a different choice of starting value for an optimizer.
+
 ## Iterative two-stage estimation {#sec-staged-estimation-4}
 
 A sample variance calculated from the conditional modes of poorly informed individual effects may be very small. For a Gaussian approximation with conditional mean $m_i$ and variance $s_i^2$, the conditional second moment is $m_i^2+s_i^2$. Omitting the second term has the greatest effect when the individual parameters are least precisely estimated.
@@ -62,3 +90,9 @@ mantra fit-pipeline model.json events.json \
 The report gives `planned` and `ran` as 2, with zero failures and zero stages skipped. The estimates of 4.752 and 5.054 L/h can be found in `header.model.parameters` for the two stage results. The field `authoritative_stage` identifies `marginal`, the name assigned to the second stage in the request.
 
 The transfer is limited to the estimates written into the model package. The second fit starts a new optimization with a new calculation of the conditional modes. A final marginal stage must meet the specified convergence rule to be authoritative. Had this fit failed, the estimate of 4.752 L/h would still have been available, but there would have been no converged estimate from the requested marginal analysis.
+
+### Reading the handoff
+
+A practical way of checking a pipeline is to extract three sets of numbers. Record the original package values, the terminal values of the preliminary stage and the initial values read by the final stage. A parameter present in both stages may still be held or explicitly excluded from transfer. For a covariance block, check the effect identifiers and variances as well as the numerical entries. The number 0.20 has a different consequence if it denotes an SD in one table and a variance in another.
+
+A lower terminal value of a first-order objective cannot establish that the transferred start improves the marginal objective. Evaluate the intended final objective once at each start on the same data, retaining any unsuccessful conditional searches. The comparison then describes the starting points under a common criterion. The final estimate still depends on the fit that follows.

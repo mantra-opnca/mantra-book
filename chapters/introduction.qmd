@@ -44,6 +44,34 @@ At the time of dosing, the initial slope of the concentration-time profile is $D
 
 ![Typical and individual predictions following a single oral dose. Symbols represent the six simulated observations for participant P01. The solid curve was calculated using the conditional mode for P01 and the dashed curve using a random effect of zero.](assets/oral.svg){#fig-oral fig-alt="P01 and typical predictions are similar at half an hour. At eight hours the individual curve is above the typical curve, close to the observed concentration."}
 
+### Estimating clearance from two samples
+
+The decline between the last two measurements provides a rough check on the units and on the fit. At 8 and 12 hours the concentrations in P01 were 1.071835 and 0.532042 mg/L. If absorption is essentially complete and the drug distributes in one compartment, the ratio of the concentrations is approximately $\exp(4CL_i/V)$. It follows that
+
+$$
+\frac{CL_i}{V}\simeq \frac{\log(1.071835/0.532042)}{12-8}
+=0.1751\ {\mathrm{h}}^{-1}.
+$$
+
+At a volume of 25 L the estimate of clearance is 4.38 L/h. Had we assumed a volume of 30 L the estimate would have been 5.25 L/h, with exactly the same agreement between the observed and calculated ratios. The terminal decline alone gives a fairly definite answer about a rate and a much less definite answer about clearance.
+
+There are two other reasons to be cautious about this calculation. A measurement error of 0.06 mg/L amounts to about 6% of the first concentration and 11% of the second. An unusually low second result can appreciably steepen the apparent terminal decline. Furthermore, if absorption continues through the last interval, drug entering the circulation during that interval partially replaces the amount eliminated. Interpreting the net decline as elimination alone then underestimates the rate of elimination.
+
+A useful comparison before fitting is to calculate the concentrations expected at two plausible clearances. For a 100 mg dose, $V=25$ L and $k_a=1.4$ per hour, substitution in the oral equation gives the following results.
+
+| Time (h) | P01 | 4 L/h | 5 L/h |
+|--:|--:|--:|--:|
+| 0.5 | 1.960 | 1.926 | 1.905 |
+| 1 | 2.723 | 2.735 | 2.670 |
+| 2 | 2.946 | 3.005 | 2.844 |
+| 4 | 2.289 | 2.365 | 2.080 |
+| 8 | 1.072 | 1.256 | 0.942 |
+| 12 | 0.532 | 0.662 | 0.423 |
+
+: Measured and calculated concentrations in mg/L. The two calculated columns differ only in clearance.
+
+At half an hour the calculated concentrations differ by 0.021 mg/L. Even an assay with an SD of only 0.06 mg/L would have difficulty distinguishing the alternatives. By 8 hours the difference amounts to more than five such SDs. Yet the 8-hour result favors 5 L/h while the 4-hour result favors 4 L/h. A fit must accommodate all six results and allow for the possibility of an intermediate clearance.
+
 ## Installation and command help {#sec-install}
 
 The simulated data can be regenerated using Python. Repeating the estimation requires the MANTRA command line interface (CLI). For a Unix system, a compatible executable named `mantra` in the working directory can be installed for an individual user as follows.
@@ -125,3 +153,25 @@ Using the typical clearance gives an 8-hour concentration of 0.93 mg/L, whereas 
 | Other 179 concentrations, P01 | 1.132 |
 
 Given the effort involved in collecting and assaying a sample, moving the prediction by 0.022 mg/L may seem a relatively modest return. P01 did, however, have samples at both 4 and 12 hours. Predicting the 8-hour concentration for a participant from whom no other samples had been obtained would be a considerably different exercise.
+
+## Predicting a concentration before collection {#sec-prospective}
+
+Consider a slightly different use of the same study. Suppose the results for P01 through P24 are available and the last six participants have just attended the 4-hour visit. We would like to predict the concentration at 8 hours in each of these six people. The estimate obtained by removing one measurement from the full dataset is unsuitable for this purpose. Among other things it uses a measurement taken four hours after the proposed prediction time.
+
+We fitted the model to the 144 concentrations in the first 24 participants. All 24 contributed to the converged `LaplaceContinuous` fit. The typical clearance estimate was 5.039 L/h. We then fixed the population estimates. For each new participant we calculated a series of possible 8-hour concentrations, giving more weight to clearances that were common in the fitted population and consistent with the available measurements. Chapter 7 derives the weighting calculation.
+
+| Last information available for P25 | Mean at 8 h | SD at 8 h |
+|:--|--:|--:|
+| Dose only | 0.945 | 0.289 |
+| 0.5 h | 0.903 | 0.267 |
+| 1 h | 1.266 | 0.209 |
+| 2 h | 1.061 | 0.107 |
+| 4 h | 1.128 | 0.076 |
+
+: Forecasts of a measured concentration in mg/L using all results through the indicated time. The SD includes residual error conditional on the fitted population parameters.
+
+P25 had a concentration of 1.887 mg/L at half an hour, slightly below the typical prediction. An unusually rapid clearance would account for a low concentration, so the forecast decreased. At 1 hour the concentration was 2.814 mg/L, appreciably above the typical prediction of 2.677 mg/L. The second measurement provided more information about clearance than the first, and the forecast increased.
+
+The observed 8-hour result was 1.176 mg/L. On this occasion the prediction based on two measurements was closer than the prediction based on three. A reduction in expected error does not imply a smaller error at every visit for every participant.
+
+The [prediction study](https://github.com/mantra-opnca/mantra-book/tree/main/examples/longitudinal) can be repeated from the root of the book repository with `python3 examples/longitudinal/study.py` using the recorded estimates. Supplying an unused directory as an argument also repeats the MANTRA analyses. We return to these six participants in Chapters 13 and 18. The division into 24 and six is for illustration. It gives few independent observations with which to assess a prediction rule.

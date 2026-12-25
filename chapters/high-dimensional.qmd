@@ -23,6 +23,20 @@ With one coefficient per group, unit weights and $\lambda=1$, the weight exponen
 
 The warning about unavailable uncertainty is relevant even when the optimization succeeds. An inverse likelihood Hessian would ignore both shrinkage and the choice of which coefficients to retain. Refitting the selected structure without the penalty removes the penalty from the estimates. Selection on these same data remains a source of uncertainty.
 
+### The zero coefficient
+
+For a block $b$ consider the local problem of minimizing $\|b-z\|^2/2+c\|b\|$ for a known vector $z$ and positive constant $c$. For a fixed length of $b$, the distance to $z$ is minimized by aligning the two vectors. The remaining problem is to choose a nonnegative length. Differentiating gives the solution
+
+$$
+b=\left(1-\frac{c}{\|z\|}\right)_+z
+$$
+
+for nonzero $z$, with zero returned when $z=0$. Here $(x)_+$ means the larger of zero and $x$. For $z=(0.3,0.4)$ and $c=0.2$, the fitted vector is $(0.18,0.24)$. At $c=0.5$ both entries vanish together. Thresholding the two coordinates separately would give a different path.
+
+In a proximal gradient calculation $z$ results from a step on the differentiable part and $c$ incorporates the step size and group penalty. A zero block can satisfy the optimality condition even with a nonzero likelihood gradient. The length of the block gradient must be no larger than the corresponding penalty coefficient. Applying the ordinary unpenalized gradient test to that block would give a misleading assessment.
+
+The scale of the predictor matters because the cost is attached to a coefficient. Multiplying a predictor by ten and dividing the coefficient by ten preserves the prediction and reduces a fixed absolute penalty by a factor of ten. A defensible grouping includes a convention for centering, scale and the weight assigned to each group.
+
 ## Bayesian grouped shrinkage {#sec-high-dimensional-2}
 
 An alternative is to estimate a distribution for the coefficients under a prior favoring small effects. In a regularized horseshoe prior a global scale controls the extent of shrinkage across groups. Local scales permit some groups to have appreciable effects, with the slab limiting the spread for large local scales. A Bayesian group LASSO uses another mixing distribution for the group scales.
@@ -38,6 +52,18 @@ In a search over many covariate structures most of the work in fitting the struc
 The two approaches have different limitations. For the draw bank a proposed covariate relationship can place substantial mass in a region represented by very few draws. For a surface approximation the proposed values may extend beyond the region over which the approximation was checked. The reports distinguish `ImportanceRecycledMarginalContinuous` and `SurfaceRecycledLaplaceContinuous` from direct evaluation of the model.
 
 Projection asks how closely a simpler structure can reproduce predictions from a reference distribution. The choice of loss and the population over which to average it determine what counts as a close approximation. When `mantra postre export` is used to prepare a direct Bayesian analysis, the selected structure and initial values are transferred. The posterior from the search is not a source of independent prior information for the refit.
+
+### Predictions when two measurements agree
+
+Write two standardized predictors as $x$ and $x+\delta$. The contribution to log clearance can be rearranged as
+
+$$
+b_1x+b_2(x+\delta)=(b_1+b_2)x+b_2\delta.
+$$
+
+When $\delta$ is small in the training data, many pairs with the same sum give nearly identical predictions. For example, replacing $(0.4,0)$ by $(0,0.4)$ changes the prediction by only $0.4\delta$ on the log scale. If $\delta=0.02$ the multiplicative change is about 1.008. At $\delta=1$ it is about 1.49. A projected model can therefore agree closely with the full model within the original cohort and disagree in a population where the predictors are measured differently.
+
+When evaluating a projection, record the population over which the discrepancy is averaged. Examine predictions for people with unusually discordant measurements separately. Repeatedly consulting the same held-out group while deciding how to construct the library makes that group part of model development.
 
 ## Effect-function discovery and replay {#sec-high-dimensional-4}
 
@@ -56,3 +82,9 @@ The same construction can supply a term in a structural model or a rate in a dif
 The [example generator](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/groups.py) writes separate training and evaluation files. Keeping entire participants together prevents the clearance estimate from one visit being used to predict a supposedly independent observation from the same participant.
 
 Only the penalized fit was run in this illustration. The six reserved profiles provide little information for choosing between a large number of alternatives. Using those six repeatedly to select a penalty, a network and a covariate library would make the final comparison part of the search. An independent evaluation requires freezing those choices before examining the reserved responses.
+
+### An evaluation with nested choices
+
+Suppose two penalties and three network sizes are under consideration. Within the 24 training participants, make four folds of six complete profiles. For each of the six combinations train on three folds and score the remaining fold, rotating the omitted fold. This requires 24 training attempts before any final refit. Any centering, effect discovery or selection of inputs that depends on concentrations belongs within each training fold.
+
+Prespecify the rule for a combination with an unsuccessful fold. A mean over the easiest three folds is a poor comparator for a mean over all four. Once a combination has been chosen, fit it to the 24 profiles and apply the resulting rule to the six reserved participants once. This describes an evaluation design. The single penalized fit reported above does not estimate the performance of this larger selection procedure.

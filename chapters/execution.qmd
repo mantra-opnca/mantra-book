@@ -50,6 +50,27 @@ For a running job `mantra job attach JOB` follows the stream. A cancellation req
 
 For a remote job, `job sync` obtains the records and the status from the manager. A failed connection leaves the outcome unresolved. After the job ends, `job retrieve` checks each transferred file against the digest calculated at the site. A run bundle must also pass verification before being placed at the requested destination.
 
+### Reconstructing a run after closing the terminal
+
+For the project in Chapter 28, open the attempt saved as `fit.json` in the exercise directory. The job identifier leads to the records of the local supervisor. The following code reads only the event types and sequence numbers, so it can also be used on the short fit.
+
+~~~python
+import json
+from pathlib import Path
+attempt = json.loads(Path("fit.json").read_text())
+job = Path("trial/jobs") / attempt["job"]["job_id"]
+events = [json.loads(line) for line in
+          (job / "progress.jsonl").read_text().splitlines()]
+print([(e["sequence"], e["event"]) for e in events])
+print(attempt["execution"]["state"], attempt.get("scientific_status"))
+~~~
+
+In the completed example the first event is `run_started` and the last is `run_completed`. A live reader may reach the end of the file before either the run or the final write has finished. A final line that cannot be parsed during an active write deserves another read. A persistent parse problem belongs in the account of the run.
+
+If the terminal closes during a long fit, locate the original job before starting another. Inspect the status and the last event. A process consuming time inside one expensive evaluation can leave the iteration count unchanged for some time. When the status indicates that the process ended, compare the exit record with the presence of the expected result. A result file copied from a different attempt can have a plausible name and quite plausible estimates.
+
+In a remote execution there is an additional distinction between the last status received locally and the status at the site. A submission may have reached the manager even though the acknowledgment was lost. Looking up the original job before repeating a submission protects against two executions of an expensive study and two plausible copies of the result.
+
 ## Strict and relaxed reductions, thread invariance and performance measurement {#sec-execution-5}
 
 Consider adding the likelihood contributions of 30 participants. The calculation for participant 8 may finish before the calculation for participant 7. Accumulating the values in order of completion would make the rounding of a sum depend on how long the calculations took.
@@ -59,3 +80,11 @@ In strict mode MANTRA accumulates in canonical index order. We repeated the corr
 Relaxed mode uses a fixed pairwise tree for the population objective and associated derivatives. Grouping changes the rounding even at fixed parameter values. The MANTRA execution validation compares the objective, gradient and Hessian separately with strict reduction, using a tolerance of $10^{-12}$ relative to the largest absolute entry of each quantity. For the 15 of 20 audited fits that converged, the comparison of final objective values used an absolute tolerance of $10^{-6}$. The other five failed to converge in both modes.
 
 A timing comparison needs the same work in both runs. Record the number of participants, thread count, numerical mode, iteration counts and outcome beside elapsed time. A shorter run caused by an early failed evaluation tells little about the cost of evaluating all 30 participants.
+
+### Defining equality for a repeated calculation
+
+The one-thread and four-thread attempts have different job identifiers, start times and runtime records. Comparing whole job directories byte for byte would fail even if all scientific values agreed. The [workflow check](https://github.com/mantra-opnca/mantra-book/blob/main/examples/workflow/check.py) obtains the two `fit_estimates` documents and first asserts that the recorded thread counts are one and four. It removes that field in memory and compares the remaining parsed contents in a common key order.
+
+An indiscriminate removal of the entire uncertainty section would also remove numerical results that should agree. Restrict exclusions to known execution metadata and state the comparison rule. A tolerance chosen for comparing relaxed with strict reduction would make a much weaker test than exact agreement when repeating a strict calculation.
+
+For a simulation experiment compare the records by replicate and participant as well as the summary statistics. Reassigning the same simulated values to other participants can leave the mean and variance unchanged and spoil a paired design comparison. The matching identifiers are part of the numerical experiment.

@@ -27,6 +27,14 @@ The `typical` target fixes all random effects at zero. For a population target t
 
 In `mantra mie-be` the distribution of $G_r$ across parameter draws supplies the interval. The example uses interpolated type 7 quantiles at 5% and 95% and requires the entire interval for every primary metric to lie within 0.80 to 1.25. These limits and this calculation specify the decision procedure evaluated here.
 
+### A formulation effect on absorption rate
+
+Consider two formulations with complete availability, identical clearance and volume, and different absorption rates. Use a dose of 100 mg, clearance of 5 L/h and volume of 25 L. For an absorption rate constant of 1.4 per hour, the peak time from Chapter 3 is $\log(1.4/0.2)/(1.4-0.2)=1.622$ hours. Reducing the rate constant to 0.7 per hour moves the peak to 2.506 hours.
+
+At the peak, the oral concentration simplifies to $(D/V)\exp(-kt_{\max})$ for this model. The corresponding concentrations are about 2.892 and 2.423 mg/L. Taking the slower formulation as test gives a peak ratio of about 0.838 and a total area ratio of exactly 1. The area result places no lower bound of 0.838 on the peak ratio. Still slower absorption can reduce the peak further.
+
+The ratio of the two concentrations at a common time is yet another quantity. At 1 hour the test formulation is still relatively early in absorption. At a sufficiently late time both curves are dominated by elimination. Agreement or disagreement of the observed concentrations at a single sampling time cannot establish agreement of the peaks.
+
 ## Design alternatives {#sec-bioequivalence-3}
 
 The simulated study had 24 participants and ten samples per period. The `LaplaceContinuous` fit converged. The estimated formulation coefficient on log bioavailability was $-0.1478$, corresponding to a ratio of 0.863. Two qualified uncertainty calculations from the same fit provided 1,000 draws each.
@@ -41,6 +49,14 @@ The simulated study had 24 participants and ten samples per period. The `Laplace
 
 Both analyses meet the specified rule. With independent occasion effects in the population calculation, the geometric uncertainty interval for the peak was 0.833 to 0.892. Pooling individual ratios across draws gave 0.749 to 0.991. The latter interval includes the dispersion of individual ratios, which can remain substantial even when a population average is precisely estimated.
 
+### Locating an interval endpoint
+
+With 1,000 draws in ascending order the type 7 quantile at probability $p$ interpolates at position $1+999p$ using one-based indexing. At 0.05 the position is 50.95, so the lower endpoint is 5% of the 50th ordered ratio plus 95% of the 51st. At 0.95 the position is 950.05. The outermost few draws do not directly define either endpoint.
+
+A failed pair is a different matter. The ratio for a virtual participant requires both metrics to be positive and available under the same parameter draw. Deleting one failed test trajectory while retaining the corresponding reference would change the paired population. Removing a parameter draw altogether would also change the empirical distribution. The validation exercise deliberately makes one of 1,000 parameter draws unavailable. The result is indeterminate under the tested rule, even though deleting that draw might change the printed endpoints very little.
+
+For a check of the joint decision, set a hypothetical lower limit between the lower endpoint for peak and the lower endpoints for the two area metrics. At 0.83599 the peak interval in the geometric calculation fails and the area intervals pass. A rule requiring all primary metrics must fail on that set. The altered limit is a test of the rule, with no implication for the limit appropriate to another application.
+
 ## Simulation-based assessment and interpretation {#sec-bioequivalence-4}
 
 To compare sampling schedules, `mantra design-mie-be` simulates complete crossover studies and repeats the specified fit, uncertainty calculation and decision. The fraction meeting the rule at a boundary of the null hypothesis estimates the probability of a false declaration there. At an alternative such as 0.90 the fraction estimates power.
@@ -48,3 +64,9 @@ To compare sampling schedules, `mantra design-mie-be` simulates complete crossov
 A small validation exercise used three studies per design and true ratio. At 0.90 both a rich design with 12 participants and a sparse design with 24 gave two positive decisions in three attempts. One rich study had unqualified uncertainty. Reporting two successes in two analyses would omit that failure. At the lower boundary of 0.80 neither design gave a positive decision in three attempts.
 
 The exact 95% binomial interval for two successes in three attempts is approximately 0.094 to 0.992. The exercise checks how the procedure counts studies. It gives little basis for choosing a design or concluding that power exceeds 80%.
+
+### Uncertainty at two levels
+
+More parameter draws within one crossover study reduce the numerical error of the quantiles for that study. They do not increase the number of opportunities to observe an unqualified fit across studies. Conversely, increasing the number of simulated crossover studies while using very few parameter draws can estimate the operating characteristics of an unnecessarily noisy decision rule quite precisely.
+
+A design comparison therefore specifies both counts. Near a decision boundary, repeat the quantile calculation at fixed fitted inputs to assess sensitivity to the inner draws. For the outer comparison, retain the same decision procedure in each simulated trial, including the rule for unqualified uncertainty. Report positive, negative and indeterminate outcomes by design and generating ratio.

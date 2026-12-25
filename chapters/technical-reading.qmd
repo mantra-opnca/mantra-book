@@ -1,5 +1,27 @@
+Several of the numerical comparisons in the book can be made with the analytical concentration equation alone. These checks are particularly useful when examining a new parameterization.
+
 ## Sensitivity calculations {#sec-technical-reading-1}
+
+Let $f(\theta)$ be a concentration at a specified time with $\theta>0$. A perturbation of $h$ in the log parameter multiplies the natural value by $\exp(h)$. A central difference for the log derivative is
+
+$$
+\frac{f(\theta e^h)-f(\theta e^{-h})}{2h}.
+$$
+
+For the starting oral model at 8 hours this gives about −1.208 mg/L for log clearance. A 1% increase in clearance changes the prediction by about $-1.208\log(1.01)=-0.0120$ mg/L. Repeating the difference with half the step helps identify truncation error. A difference that becomes more erratic at small steps suggests checking subtraction error or the tolerance of the prediction calculation.
+
+When an event switches branches under the perturbation, the two ordinates may describe different branches of the function. Inspect the event trace on both sides before interpreting a discrepancy as an error in differentiation.
 
 ## Curvature and numerical stability {#sec-technical-reading-2}
 
+For a positive definite covariance $\Omega=BB^\mathsf{T}$ write $\eta=Bw$. The Gaussian quadratic penalty becomes $w^\mathsf{T}w/2$. In a density integral the change of volume $|\det B|$ cancels the corresponding factor in the Gaussian normalizer. At fixed population parameters the transformed curvature is $B^\mathsf{T}HB$. This explains the dimensionless comparison with a unit prior in Chapter 10.
+
+If $B$ depends on the parameter being differentiated, holding $w$ fixed and holding $\eta$ fixed are different operations. Even for one effect, $\eta=\omega w$ gives $d\eta/d\log\omega=\eta$ at fixed $w$. A derivative check has to specify the variable held constant.
+
+A very small positive pivot can be compatible with a positive definite matrix and also with an unresolved direction at the precision needed for a particular calculation. The factorization test and the decision about rank have separate purposes.
+
 ## Computational scaling of curvature and stochastic approximation EM {#sec-technical-reading-3}
+
+A dense symmetric curvature matrix in $p$ coordinates has $p(p+1)/2$ distinct entries. At 100 coordinates that is 5,050 entries. At 1,000 it is 500,500. A method that requires only a product of this matrix with a specified vector can avoid storing the whole array during a step. An analysis requesting the complete covariance may still require substantial additional work.
+
+For stochastic approximation EM the number of participants, chains, transitions and evaluations per transition determine much of the cost. Doubling the number of retained states has little benefit if a chain moves so slowly that the effective sample size scarcely changes. Chapter 17 describes how to separate simulation error in an evaluation from uncertainty about the population parameters.

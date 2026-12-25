@@ -23,3 +23,7 @@ Open [the local book](http://localhost:8000/). The PDF includes drafted chapters
 [Editorial roadmap](https://github.com/mantra-opnca/mantra-book/issues/1) · [Writing and review](CONTRIBUTING.md)
 
 The public build uses the supplied synthetic data and recorded estimates. It does not run MANTRA. With a compatible executable on PATH, run `python3 scripts/check_examples.py` to repeat all the examples.
+
+## Appendices
+
+The [command atlas](https://mantra-opnca.github.io/mantra-book/commands.html) and [artifact atlas](https://mantra-opnca.github.io/mantra-book/artifacts.html) have local filters and participate in book search. Each chapter links to relevant entries. The PDF includes a linked command index. See [keeping the appendices in sync](CONTRIBUTING.md#keeping-the-appendices-in-sync) for source checks, the local publication hook and the offline tests.

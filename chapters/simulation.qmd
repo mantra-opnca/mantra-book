@@ -25,11 +25,37 @@ For P01 in replicate 0, the random effect on clearance was 0.09163. The simulate
 
 Although the identifier P01 is the same as in Chapter 1, the random effect was drawn anew. Using the original dose and time of collection does not condition the simulation on the concentration measured at that time.
 
+### Repeating the study or repeating the assay
+
+Consider a new concentration at 8 hours in P25. At least three experiments can be simulated with the same dosing and sampling records. In the first we know the participant's clearance and repeat the assay, drawing a new residual error each time. In the second we know the results through 4 hours and allow for the remaining uncertainty about clearance. In the third we sample a new participant with no measurements. The difference between the last two experiments is especially important when interpreting a prediction interval.
+
+Let $H$ denote the results available when the prediction is made. The variation in a new measurement at time $t$ can be partitioned as
+
+$$
+\operatorname{Var}(Y_t\mid H)=
+E\{\operatorname{Var}(Y_t\mid\eta,H)\mid H\}
++\operatorname{Var}\{E(Y_t\mid\eta,H)\mid H\}.
+$$
+
+With independent additive errors the first term is $\sigma^2$. The second is the variance of the individual curves at $t$ under the distribution of clearance appropriate to the experiment. It vanishes in the first experiment.
+
+At the population estimates from the first 24 participants the residual SD is 0.0552 mg/L. The forecast SD for P25 given four samples is 0.0759 mg/L. The SD of the noise-free predictions is therefore approximately $\sqrt{0.0759^2-0.0552^2}=0.0521$ mg/L. Without any samples the measurement SD is 0.2893 mg/L, giving about 0.2840 mg/L for the noise-free predictions. Additional assays of the same specimen address very little of the latter variation.
+
+![Predictive density of the 8-hour observation in P25 under two different information sets. Both calculations include residual error.](assets/predictive-density.svg){#fig-predictive-density fig-alt="After four visits the distribution is narrower and centered at a higher concentration."}
+
+A simulation of the second experiment needs draws conditional on the available observations. Substituting the fitted individual effect and repeatedly generating new errors omits uncertainty about that effect. Drawing from the original population ignores the four results. The [prediction exercise](https://github.com/mantra-opnca/mantra-book/tree/main/examples/longitudinal) computes both conditional moments by numerical integration so that a simulation of this experiment can be checked independently.
+
 ## Random streams and reproducibility {#sec-simulation-3}
 
 With a single sequence of random numbers, omitting a draw for residual error could change which number was used for the next participant. MANTRA assigns separate streams by participant, replicate and purpose. It is thus possible to remove residual error while preserving the individual effects, as in the example above.
 
 The [example checks](https://github.com/mantra-opnca/mantra-book/tree/main/examples/profiles) repeat the first simulation with two threads. The 360 observation records agreed exactly. The reports themselves differ, since the number of threads is reported. Repeating a run with the same seed is useful for checking a calculation. It provides no further information on the sampling distribution of a statistic.
+
+### Comparing interventions on the same simulated people
+
+For a linear model, consider simulating the effect of a 10% increase in dose on total exposure. Let $X$ denote the exposure following the lower dose. If we reuse each simulated clearance, the paired difference is $0.1X$ and the variance of the difference is $0.01\operatorname{Var}(X)$. With independent cohorts of the same size it is $(1+1.1^2)\operatorname{Var}(X)$ per pair. The same number of simulated people per arm gives a variance ratio of 221.
+
+This is an extreme example of the benefit of common random numbers for computing a contrast. It does not establish that a clinical comparison of two independent arms has the precision of a crossover. To simulate the sampling variation of an actual parallel-group study the two groups must contain different individuals. To estimate the difference between two model predictions more precisely we can deliberately pair the draws. Reporting just the seed leaves the pairing unspecified.
 
 ## Output traces and derived events {#sec-simulation-4}
 
@@ -67,3 +93,9 @@ The small difference between the areas is partly fortuitous. Joining the points 
 Both requested replicates produced 180 records. If a simulation were to fail for profiles with particularly low clearance, estimating an upper exposure percentile from the remaining profiles could give a reassuringly low result for precisely the wrong reason. The number attempted, the failures and the reasons for failure are needed to interpret such a summary.
 
 In a population analysis of maximum concentrations, the maximum is calculated for each realization before summarizing across the population. Even without residual error, the maximum of the mean curve may be smaller than the mean of the individual maxima, since the maxima need not occur at the same time.
+
+### Quantifying the effect of a failed simulation
+
+If 73 of 100 requested replicates meet a target, 19 miss and eight fail before the target can be assessed, the success fraction among evaluable replicates is $73/92=0.793$. Across all requests the fraction known to meet the target is 0.73. If the eight unknown outcomes could all meet the target, the upper bound is 0.81. A decision requiring at least 80% attainment depends on the failures.
+
+A report of 73 successes with eight numerical failures conveys a different finding from 73 successes with 27 definite misses. In the former case the range from 0.73 to 0.81 describes ambiguity about outcomes in this particular set of draws. It is not a sampling interval. Repeating the experiment under independent seeds addresses Monte Carlo variation, while resolving the eight failures may require examining the parameter values and event histories that produced them.

@@ -68,3 +68,9 @@ Check a primary source at the passage or equation that supports a claim. Credit 
 Choose a short passage that suggests a connection and leave the connection to the reader. Use the six entries in `epigraphs.json` in part order. Preserve the spelling, punctuation, line breaks in verse and emphasis in the cited edition. Include a link to that edition and a locator that works on paper. Check the speaker and the context in the work itself.
 
 To change a passage, save the HTML of the six cited editions in a temporary folder as `1.html` through `6.html`. Run `python3 scripts/epigraphs.py FOLDER` to match each quotation after the indicated anchor and refresh the verification record. Check the passages in context before committing. The ordinary offline build checks the record and the two rendered editions. A successful text match alone cannot establish attribution.
+
+## Depth of treatment
+
+A section should let the reader carry out the reasoning behind a result. Give the study design and the information available at the time of analysis. Work through the calculation far enough that a reader can reproduce a consequential number. Vary one assumption, compare the result and account for the difference. For a numerical method, distinguish the statistical target, the approximation and the stopping or qualification rule. Explain the failure that would alter the interpretation.
+
+Keep representative commands close to the calculation. Put argument inventories in the command atlas and document lookups in the artifact atlas. Give a reader arriving from a search result enough context to find the inputs and understand the conditions under which a conclusion holds. The existence of a command or a linked example is insufficient treatment of a method.

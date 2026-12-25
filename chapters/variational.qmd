@@ -30,6 +30,18 @@ $$
 
 The second divergence is nonnegative. The exact expectation therefore gives an upper bound on the negative log marginal likelihood. A Monte Carlo estimate of that expectation is itself subject to error. MANTRA calculates the divergence from the standard normal analytically and estimates the observation term by simulation.
 
+### The cost of a restricted variance
+
+Suppose the exact conditional distribution of one standardized effect at fixed population parameters is normal with mean $b$ and variance $s^2$. For a proposed normal approximation with mean $m$ and variance $v$, the difference between the log marginal likelihood and the evidence lower bound is
+
+$$
+\frac12\left[\frac{v+(m-b)^2}{s^2}-1+\log\frac{s^2}{v}\right].
+$$
+
+This follows by taking the expectation of the two normal log densities under the proposed distribution. At $m=b$ and $v=s^2$ the difference is zero. At the correct mean with half the correct variance the difference is about 0.0966 per participant. Across 30 independent participants with the same discrepancy the total is 2.90 log units. Moving the mean by one conditional SD at the correct variance costs 0.5 per participant.
+
+The amount by which the approximation misses the conditional means can itself depend on the population parameters. A candidate model can have a higher marginal likelihood and still have a lower bound if the conditional distribution is particularly difficult to approximate. The size of this effect cannot be inferred from the number of free population parameters.
+
 ## Amortized inference {#sec-variational-3}
 
 For 30 participants and one random effect we have 60 individual variational parameters. With individual approximations each new participant requires a new optimization. An alternative is to estimate a function that returns a mean and SD from the recorded profile. The cost of learning the function is shared across participants, hence the term *amortized inference*.
@@ -37,6 +49,14 @@ For 30 participants and one random effect we have 60 individual variational para
 The [encoder request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/encoder.json) uses differences from typical predictions and includes doses in the input. The encoder describes inference about individual effects. It is absent from the model used to simulate a concentration. A neural function specifying the dependence of clearance on covariates would have quite a different role.
 
 Holding the population parameters fixed and allowing four additional individual optimization steps reduced the estimated bound by 15.44 in total. This gives some indication of how much could be gained by relaxing the restriction imposed by the common function. Four steps need not find the best Gaussian approximation.
+
+### Correlation remaining after standardization
+
+Consider two effects with a standard bivariate normal prior. A single measurement of the sum, with error variance $s^2$, adds the matrix of ones divided by $s^2$ to the conditional precision. The measured sum becomes well determined as $s$ decreases, while the difference retains the prior variance. The conditional covariance between the effects is negative despite the independence in the population.
+
+For $s^2=1$ the conditional precision has diagonal entries 2 and off-diagonal entries 1. Inversion gives marginal variances $2/3$ and covariance $-1/3$. Optimizing a product of two normal densities under the usual variational divergence gives a variance of $1/2$ for each coordinate, the reciprocal of the corresponding precision diagonal. A family with independent components cannot reproduce the uncertainty in both the sum and the difference. Improving the network that supplies the means cannot remove that restriction.
+
+The oral study has only one individual effect. The large discrepancy between the two training results cannot be attributed to an inability to represent a correlation between individual effects in this example. The optimization histories and the quality of the approximations at the two terminal points require separate examination.
 
 ## Stationarity on fixed draws {#sec-variational-4}
 
@@ -69,3 +89,9 @@ The [comparison script](https://github.com/mantra-opnca/mantra-book/blob/main/ex
 | Amortized | 4.670 | −144.002 | 0.042 |
 
 All 30 participants were evaluated in both calculations without a failed draw. The discrepancy between the closing bound and the independently evaluated negative log likelihood was particularly large in the individual analysis. Selecting the smaller bound would have favored the parameters with the poorer marginal likelihood. The difference concerns the two points reached under this particular budget. It says little about the best estimates obtainable with either procedure.
+
+### Comparing the two final points
+
+The independently evaluated negative log likelihood estimates differ by 4.614. If the two errors were independent, a standard error for the difference would be $\sqrt{0.042^2+0.042^2}=0.0594$. Using matched streams requires a covariance term. Even without the covariance, the sum of the two marginal standard errors, 0.084, gives an upper bound on the standard deviation of the difference when the reported standard errors are taken as given.
+
+This comparison is conditional on the two parameter vectors. It says nothing about how often a repeat of the training procedure would reach either neighborhood. To investigate that question, repeat training from specified starts with independent training draws, and evaluate each returned model using the same evaluation protocol. Record failures to meet the stationarity criterion before looking at the evaluation scores. Selecting only the best evaluated stages would conceal how reliably the training method produces a useful model.

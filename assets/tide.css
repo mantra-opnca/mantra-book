@@ -126,3 +126,20 @@ main .part-contents {border-top: 1px solid var(--listing-rule); padding-top: 1.3
 main .part-contents p {margin-bottom:.6rem}
 main .part-contents a {text-decoration:none}
 main .part-contents a:hover {text-decoration:underline}
+
+.atlas {margin-block:1.8rem; overflow-wrap:anywhere}
+.atlas-tools {display:grid;grid-template-columns:1fr auto;gap:.4rem 1rem;align-items:center;padding-block:.9rem}
+.atlas-tools label {grid-column:1/-1;font-weight:600}
+.atlas-tools input {padding:.55rem .75rem;min-width:0;border:1px solid var(--listing-muted);border-radius:4px;background:var(--listing-paper);color:var(--listing-ink)}
+.atlas-tools input:focus-visible,.atlas summary:focus-visible {outline:2px solid var(--listing-command);outline-offset:3px}
+.atlas-tools span {font-size:.86rem}
+.atlas details {border-top:1px solid var(--listing-rule);scroll-margin-block-start:6rem}
+.atlas details[hidden] {display:none}
+.atlas summary {cursor:pointer;padding:.62rem 0;color:var(--listing-command)}
+.atlas details[open] summary {font-weight:600}
+.atlas-content {font-size:.94rem;padding:.5rem 0 1.7rem}
+.atlas dt {scroll-margin-top:6rem; padding-top:.5rem; font:600 .95rem/1.5 ui-monospace,monospace}
+.atlas dt:target,.atlas dt:target + dd {background:var(--listing-paper);padding-inline:.5rem}
+.atlas dd {margin:0;padding-block:.25rem .85rem;border-bottom:1px solid var(--listing-rule)}
+.atlas code,.atlas dt a {white-space:normal;overflow-wrap:anywhere}
+.appendix-links {font-size:.9rem;line-height:1.9;margin-block:1rem}

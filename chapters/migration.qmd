@@ -1,5 +1,21 @@
+An analysis supplied as a NONMEM control stream, an nlmixr2 model or a Pumas program can be compared with an analysis in MANTRA in several steps. The comparison below assumes that the original analyst can supply the equations and reference predictions. It makes no assumption that a file in one of these languages is a MANTRA input.
+
 ## Model, data and event semantics {#sec-migration-1}
+
+Start with one individual at fixed parameter values. Record amounts immediately before and after each dose, time units, compartment assignments, bioavailability, lag, duration and the scale of each response. For the oral model in Chapter 1, the first check is an increase of 100 mg in the depot and no instantaneous increase in the central compartment.
+
+In the new event document, specify the meaning of the missingness and censoring fields for each endpoint. Retain excluded observations and reasons. Compare the number and identity of scored observations after binding. Two systems can both report 180 observations even when one scores an excluded value and omits an observed one.
+
+Write the equation for each individual parameter including the centering of covariates. Check one participant away from the reference weight and one nonzero deviation. At the reference weight with all effects zero, a missing weight exponent and a missing random effect can both be invisible. Compare the variance of an individual deviation and the covariance of a pair of deviations in the same units.
 
 ## Estimation targets and algorithms {#sec-migration-2}
 
+For the first numerical comparison, calculate concentrations for several fixed deviations. Compare the observation density conditional on each prediction, including the normalizing terms. A proportional SD applied to a prediction generally differs from the same coefficient applied to an observation. At a measurement equal to the prediction this difference disappears, so include a deliberately discrepant measurement.
+
+For the population calculation, state the integration or linearization rule and the treatment of residual variance and conditional curvature. MANTRA reports `LaplaceContinuous` under that name. An optimizer name, abbreviation or similar fitted value does not establish equivalence to another program's objective. Before comparing objective values check the sign, any factor of two, constants, data Jacobians and the records contributing to each term.
+
 ## Uncertainty, diagnostics, simulation and design {#sec-migration-3}
+
+For uncertainty, compare the parameter chart, the curvature or score calculation and any regularization. Convert uncertainty on log SD to uncertainty on variance by the appropriate derivative. If the SD is $s$, the derivative of $s^2$ with respect to $\log s$ is $2s^2$.
+
+For simulation, first compare the noise-free profile. Then examine the distribution of a prespecified statistic across independent studies, retaining unsuccessful replicates. A shared integer seed need not give matching streams in different systems. For design, compare the information for one declared schedule before optimizing the visit times. Agreement on the preferred schedule alone gives little indication of how the criterion was computed.

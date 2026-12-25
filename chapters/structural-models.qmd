@@ -50,6 +50,32 @@ mantra simulate fast.json events.json --output fast-predictions.json
 
 Doubling clearance more than halves the concentration at 12 hours, whereas the change at half an hour is less than 4%. The quantity that is halved exactly is the area under the concentration-time curve from zero to infinity. Integration of $dA_e/dt=CL\,C(t)$ gives $D=CL\int_0^\infty C(t)\,dt$ since the entire dose is eliminated over the full interval under these assumptions.
 
+### Solving for the two amounts
+
+The depot equation can be solved without knowing the central amount. Immediately after the first dose, $A_d(0)=D$ and $A_c(0)=0$. Substituting $A_d(t)=D\exp(-k_a t)$ in the central equation and writing $k=CL/V$ gives
+
+$$
+\frac{d}{dt}\{e^{kt} A_c(t)\}=D k_a e^{(k-k_a)t}.
+$$
+
+Integration from 0 to $t$ followed by division by $Ve^{kt}$ gives the difference of exponentials in Chapter 1. If $k=k_a$, the right side is simply $D k_a$. In that case $C(t)=(D/V)k_a t\exp(-k_a t)$. A calculation that divides the difference of two nearly equal exponentials by a very small rate difference can lose precision even when the solution is quite smooth.
+
+![Amounts following the oral dose with the generating values of 5 L/h, 25 L and an absorption rate constant of 1.4 per hour.](assets/balance.svg){#fig-balance fig-alt="The depot empties quickly. Central amount peaks before two hours as the eliminated amount rises toward 100 mg."}
+
+The equation for $A_c$ also gives an alternative way of locating the maximum. At an interior maximum the gain from absorption equals the loss from elimination, so that $k_a A_d=CL\,C$. Substitution gives
+
+$$
+t_{\max}=\frac{\log(k_a/k)}{k_a-k}.
+$$
+
+At the starting values this gives 2.325 hours. With $k$ approaching $k_a$ the ratio tends to $1/k_a$, the same value obtained by differentiation of the equal-rate solution. These limits make useful test cases for a numerical implementation.
+
+### Distinguishing the two rates
+
+For the generating values of the oral study the fast and slow rates are 1.4 and 0.2 per hour. Imagine exchanging the rates, assigning 0.2 to absorption and 1.4 to elimination. Both the numerator and denominator of $(e^{-kt}-e^{-k_a t})/(k_a-k)$ change sign. The remaining multiplier is $Dk_a/V$. Choosing the new volume as $25(0.2/1.4)=3.5714$ L therefore restores the complete concentration curve. The clearance is still 5 L/h.
+
+Both solutions have the same peak, terminal slope and total area. One leaves about 6 mg at the absorption site at 2 hours, while the other leaves about 67 mg. A sufficiently informative intravenous experiment can distinguish the alternatives because the immediate concentration following a central bolus depends directly on volume. Increasing the number of samples on a single noiseless oral curve cannot distinguish them. The exchange is a property of this individual model. Requiring a common absorption rate and allowing only clearance to vary across participants imposes additional restrictions.
+
 ## Multiple compartments, routes and nonlinear kinetics {#sec-structural-models-4}
 
 Drug leaving the central compartment may also distribute to tissues and subsequently return. In a two-compartment model with peripheral amount $A_p$, peripheral volume $V_p$ and intercompartmental clearance $Q$, the net transfer to the peripheral compartment is
@@ -64,6 +90,12 @@ An intravenous bolus provides a useful comparison since the amount is introduced
 
 Saturable elimination presents a different problem. For a removal rate $V_{\max}C/(K_m+C)$, $V_{\max}$ is an amount per unit time and $K_m$ is the concentration at half that rate. At concentrations much lower than $K_m$, the apparent clearance is approximately $V_{\max}/K_m$. A study confined to these concentrations may be informative about the ratio even when the two parameters are poorly determined.
 
+### Measuring an apparent loss from the central compartment
+
+Suppose the central and peripheral concentrations at one instant are 2 and 0.5 mg/L, $Q=3$ L/h and $CL=5$ L/h. The net outward distribution rate is 4.5 mg/h and the elimination rate is 10 mg/h. In the absence of input, dividing the central loss of 14.5 mg/h by the central concentration would suggest a clearance of 7.25 L/h. Later in the profile the peripheral concentration can exceed the central concentration and the same calculation can underestimate clearance.
+
+Adding the differential equations for the two compartments removes the exchange term. If elimination occurs from the central compartment only, total area under the central concentration curve still equals the available dose divided by clearance. Duration of sampling matters in applying this relation. At a finite time the amount remaining includes drug in the peripheral compartment, even if the measured central concentration is quite low.
+
 ## Initial conditions, model events and state-dependent dosing {#sec-structural-models-5}
 
 In the oral example the dose changes the depot amount from 0 to 100 mg. A second dose at 2 hours would increase the depot amount from 13.53 to 113.53 mg, with no immediate change in central concentration. Starting the calculation at the second dose with empty compartments would therefore introduce two errors, one for the residual amount at the absorption site and one for the amount already in circulation.
@@ -77,3 +109,9 @@ For the one-compartment model the analytical solution in Chapter 1 can be evalua
 With saturable elimination a single constant $K$ cannot describe the system. A set of ordinary differential equations (ODEs) can instead be specified in a `generic_ode` component and integrated numerically. A useful check on an ODE implementation is to substitute linear elimination and compare predictions with the analytical solution, particularly near dose times and when the absorption and elimination rate constants are nearly equal. In the latter case the two exponentials in the analytical expression are nearly identical, so even the calculation used as a reference requires some care.
 
 The [calculations for this example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/profiles) compare each of the six MANTRA predictions at both clearances with the solution calculated directly from the dosing history.
+
+### A numerical check over an interval
+
+Consider the generating model with a clearance of 5 L/h and a volume of 25 L. At 4 hours the depot and central amounts are 0.370 and 51.990 mg. At 8 hours they are approximately 0.001 and 23.553 mg. With no intervention, the difference in total amount is 28.806 mg. The area from 4 to 8 hours must therefore be about $28.806/5=5.761$ mg h/L.
+
+Joining just the two concentrations by a straight line gives $4(2.080+0.942)/2=6.044$ mg h/L. Tightening a differential equation solver tolerance cannot reduce this discrepancy if the reported area continues to be calculated from the same two samples. A check of an integral needs to identify the trajectory being integrated and the treatment of any intervening events.

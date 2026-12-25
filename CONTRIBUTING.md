@@ -16,3 +16,25 @@ The stage (Outline, Draft, In review or Complete) is independent of approval. A 
 4. Verify the notice in the chapter, index and PDF. Any change to reviewed content flags a new review. A change to the shared theme alone leaves the review intact. A missing or invalid linked comment fails the build.
 
 Keep review and execution records separate. After changing study files, repeat the analysis, review the output, regenerate the figure and run `python3 scripts/check_examples.py --record` with a compatible MANTRA executable. Only the example checks are updated. The book has no dependency on a checkout of MANTRA.
+
+## Keeping the appendices in sync
+
+Each local render checks the saved command and document catalogs against an available MANTRA executable. A sibling MANTRA checkout adds checks of the command implementation, schemas, generated R interface, method registry and documentation used in the appendices. Set `MANTRA_SOURCE` and `MANTRA_BIN` for another source tree or executable. Use a fresh matching build. A difference calls for reviewing the changed command, document or source family and the dependent prose.
+
+Run `hooks/pre-push` before publishing from the maintainer checkout. To enable this as a local Git hook when no pre-push hook is installed, copy the executable to the hooks directory reported by `git rev-parse --git-path hooks`. If an existing hook is present, integrate the check without replacing the original hook.
+
+From the book root use the following commands with an updated executable on PATH.
+
+~~~sh
+python3 scripts/catalog.py --source ../mantra
+python3 scripts/catalog.py --source ../mantra --refresh
+git diff -- reference/
+python3 scripts/test_atlas.py
+python3 scripts/check_examples.py --record
+python3 scripts/build.py
+python3 scripts/verify.py
+~~~
+
+Use the refresh command only after reconciling differences. Inspect the proposed public metadata, especially free text from the CLI. The collector excludes host and build metadata. Never stage the raw catalogs or private inputs. The help excerpts are reference material drawn from the executable. Edit the source of the help for substantive changes. Keep the worked explanations in the book.
+
+Public CI requires no private credentials. It checks the snapshot digest, typed document links, shell examples, evergreen language, appendix dependencies, chapter links, command and argument anchors, search entries and rendered PDF. Its tests deliberately change a default, remove an option and a schema and add a nested command. Only a build with MANTRA can detect an upstream change absent from the snapshot. Refreshing evidence invalidates any approval of the earlier revision.

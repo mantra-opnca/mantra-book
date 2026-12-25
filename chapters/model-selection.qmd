@@ -40,6 +40,22 @@ All six concentrations enter the integrand together. Integrating separately for 
 
 The `mantra held-out-density` command estimates the integral by importance sampling for `PlugInHeldOutDensity`. For `PosteriorPredictiveHeldOutDensity` the average also includes population parameter draws from a posterior sample. In both cases the logarithm is taken after averaging the weighted densities. The report includes the Monte Carlo error and effective sample size. A failed participant precludes reporting the sum for the requested set. See [Pourzanjani and Davis (2026), equation 2](https://doi.org/10.1002/psp4.70198) for the posterior predictive calculation.
 
+### Scoring one sample or a whole participant
+
+For a model with shared individual clearance, let $y_a$ denote the first four concentrations and $y_b$ the 8-hour concentration. The conditional density for the prediction in Chapter 13 is
+
+$$
+p(y_b\mid y_a,\theta)
+=\frac{\int p(y_b\mid\eta,\theta)p(y_a\mid\eta,\theta)p(\eta\mid\theta)\,d\eta}
+{\int p(y_a\mid\eta,\theta)p(\eta\mid\theta)\,d\eta}.
+$$
+
+Both integrals refer to the same population parameter values. The log score is the difference of two marginal log likelihoods. This provides a second way of checking a calculation made by updating individual weights. Fitting $\theta$ again after adding $y_b$ would give the numerator information that was unavailable for prediction.
+
+If the intended use is prediction before any sample has been collected, the appropriate density integrates over the population distribution alone. If the intended use is prediction of the entire profile of a new participant, the product of the six conditional measurement densities belongs inside one integral. Summing six separately marginalized log densities would implicitly draw a fresh clearance at every time.
+
+An instructive consequence is that a model can improve the forecast of a later concentration without improving the fit to early samples. A scoring rule that includes all six concentrations and one that conditions on four of them need not choose the same model. State the prediction time before constructing the validation set.
+
 ## Simulation-based calibration of discrimination rules {#sec-model-selection-5}
 
 Suppose we elect to introduce a peripheral compartment only if $F_A-F_B>2$. A smaller improvement leaves the question open. This rule can return a preference for B or an indeterminate result. A failed fit prevents the comparison altogether.
@@ -73,3 +89,13 @@ For the simulation, the generating values were those in the model files. In part
 Every failure resulted from the two-compartment fit stopping without convergence. With the longer budget the rule favored B in 1 of 20 studies generated under A. Restricting the denominator to valid comparisons gives 1 of 6. These fractions describe different aspects of the procedure. Neither gives much reassurance about a rule that could be applied to only six studies.
 
 Even the result of 19 preferences in 20 studies generated under B has a fairly wide 95% binomial interval, approximately 0.75 to 1.00. The more immediate limitation for this comparison is the difficulty of obtaining a decision when a peripheral compartment contributes little to the profile.
+
+### An operating characteristic in the presence of failure
+
+Under the one-compartment generator with the longer budget, the procedure preferred B in one of 20 studies. Of the six studies yielding an evaluable comparison, the same decision occurred in one of six. The first fraction estimates the probability of a positive decision on attempting the specified procedure. The second estimates the probability conditional on obtaining an evaluable comparison. Neither tells us how often B would have been selected had all numerical difficulties been resolved.
+
+To see the possible effect of those difficulties, leave the five indeterminate comparisons unchanged. If each of the 14 failures could have resolved either way, the fraction favoring B could range from $1/20$ to $15/20$. This is a sensitivity calculation about unresolved comparisons. A binomial confidence interval for the observed decision rate addresses a separate question.
+
+A practical investigation starts with the simulated datasets on which the comparison failed. Examine whether a small peripheral volume, an extreme exchange clearance or failure of an individual mode search recurs. Repeat the same datasets with a specified alternative start or budget, pairing each new result with the original. If the recovery procedure is chosen after examining the failures, evaluate the resulting rule on independent simulated studies.
+
+Increasing the number of replicates while retaining the original protocol gives a more precise estimate of the high failure rate. It cannot determine the decisions that an improved procedure would reach. The poor behavior under the simpler generator is especially relevant when the purpose of the comparison is to justify adding a compartment.

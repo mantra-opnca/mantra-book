@@ -4,6 +4,7 @@ from pathlib import Path
 from reviews import review, fingerprint, REPO
 from figure import plot
 from evergreen import check
+import atlas
 import epigraphs
 epigraphs.verify()
 
@@ -29,6 +30,15 @@ subprocess.run([sys.executable,'examples/applications/check.py','--arithmetic'],
 subprocess.run([sys.executable,'examples/workflow/check.py','--arithmetic'],check=True)
 subprocess.run([sys.executable,'scripts/evergreen.py'],check=True)
 subprocess.run([sys.executable,'scripts/test_reviews.py'],check=True)
+subprocess.run([sys.executable,'scripts/test_atlas.py'],check=True)
+subprocess.run([sys.executable,'examples/longitudinal/figures.py'],check=True)
+subprocess.run([sys.executable,'examples/longitudinal/check.py','--arithmetic'],check=True)
+source=Path(os.environ.get('MANTRA_SOURCE',root.parent/'mantra'))
+local=source/'target/release/mantra'
+binary=os.environ.get('MANTRA_BIN') or (str(local) if local.is_file() else shutil.which('mantra'))
+if binary:
+    from catalog import check_binary
+    check_binary(binary,source if source.is_dir() else None)
 revision=os.environ.get('GITHUB_SHA') or subprocess.run(['git','rev-parse','--verify','HEAD'],capture_output=True,text=True).stdout.strip() or 'preview'
 date=datetime.datetime.now(datetime.timezone.utc).date().isoformat()
 stamp=f'Working Draft · {date} · {revision[:10]}'
@@ -55,7 +65,7 @@ toc: false
 Population Modeling and Inference *with MANTRA*
 :::
 
-[Download the working PDF](mantra-book.pdf) · [Part I](part-1.qmd) · [Chapter 1](introduction.qmd) · [Review status](review.qmd)
+[Download the working PDF](mantra-book.pdf) · [Part I](part-1.qmd) · [Chapter 1](introduction.qmd) · [Command atlas](commands.qmd) · [Review status](review.qmd)
 
 {preface}
 """)
@@ -99,11 +109,25 @@ for i,item in enumerate(items):
     issue=f"https://github.com/{REPO}/issues/{item['issue']}"
     index.append(f"[{code}. {chapter}]({key}.qmd) · [Issue {item['issue']}]({issue})  \n{note}")
     body=Path('chapters',key+'.qmd').read_text()
+    printed=body
+    if i<30:
+        body=atlas.link_terms(body)+atlas.related(i,body,items,True)
+        printed+=atlas.related(i,printed,items,False)
+    else:
+        nav=' · '.join(f"[{chr(65+j)}. {x['title']}]({x['key']}.qmd)" for j,x in enumerate(items[30:]) if x!=item)
+        body='::: {.appendix-links}\n'+nav+'\n:::\n\n'+body
+        if key in ('commands','artifacts'):
+            body=body.replace(':::\n\n',':::\n\n<!-- INSERT ATLAS -->\n\n',1)
+        if key=='commands':
+            printed+='\n\n'+atlas.print_index()
     print_toc.append(f"{code}. {chapter} ({stage.lower()})")
     if stage=='Outline':
         body=f"[Scope and review criteria]({issue}).\n\n"+body
     elif stage in ['Draft','In review','Complete']:
-        print_chapters.append(f"# {chapter}\n\n> {note}\n\n{body}")
+        if i==30:
+            print_chapters.append('~~~{=typst}\n#counter(heading).update(0)\n#set heading(numbering: "A.1")\n~~~\n\n'+f"# {chapter}\n\n> {note}\n\n{printed}")
+        else:
+            print_chapters.append(f"# {chapter}\n\n> {note}\n\n{printed}")
     else:
         raise ValueError(stage)
     (web/(key+'.qmd')).write_text(f"# {chapter} {{#sec-{key}}}\n\n> {note}\n\n{body}")
@@ -152,5 +176,6 @@ check([*web.glob('*.qmd'),pdf/'mantra-book.qmd'])
 render(pdf,'mantra-book.qmd')
 shutil.copy(pdf/'mantra-book.pdf',web/'mantra-book.pdf')
 render(web)
+atlas.insert(web/'_book',items)
 shutil.copy(pdf/'mantra-book.pdf',web/'_book'/'mantra-book.pdf')
 print('Built',stamp,flush=True)

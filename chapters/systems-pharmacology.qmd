@@ -24,6 +24,14 @@ With `DeterministicMechanisticLikelihood` the request specifies a measurement di
 
 The command `mantra qsp profile` holds a parameter at a sequence of values and reestimates the remaining free parameters. Profiling the association rate in our example would reveal a flat cost as long as the corresponding dissociation rates are allowed. The local sensitivities have the same limitation. Multiplying both rates by the same factor has zero effect on equilibrium occupancy.
 
+### A profile with no upper end
+
+Set $k_{\mathrm{on}}=a$ and write $k_{\mathrm{off}}=2a$ in the stated units. At every positive value of $a$, both equilibrium residuals are zero. Profiling the cost over $a$ therefore gives a horizontal line. A finite interval obtained by searching $0.01\leq a\leq1$ would simply repeat the search bounds.
+
+The same result can be obtained from derivatives. The equilibrium prediction depends on $\log k_{\mathrm{off}}-\log k_{\mathrm{on}}$. The columns of the sensitivity matrix for the two log rates are consequently equal in magnitude and opposite in sign. The direction $(1,1)$ changes both log rates by the same amount and has zero sensitivity at every equilibrium concentration. Adding more ligand concentrations can improve estimation of the ratio without contributing information in this direction.
+
+For a first kinetic experiment, maintain a concentration of 2 nmol/L after starting with unoccupied receptors. Along the profile the occupied fraction is $b(t)=(1-e^{-4at})/2$. Differentiating with respect to $\log a$ gives $2at\exp(-4at)$. This expression reaches a maximum at $t=1/(4a)$. For $a=0.1$ the most sensitive time along this direction is 2.5 minutes. For $a=1$ it is 0.25 minutes. The design of the kinetic experiment itself depends on the undetermined rate scale.
+
 ## Virtual patients and population weighting {#sec-systems-pharmacology-3}
 
 A virtual patient in this setting is a set of mechanistic parameter values. The bounds and sampling distribution used to generate the cohort matter. A uniform distribution on the log rate gives equal probability to equal fold changes, so the interval from 0.1 to 1 receives the same weight as the interval from 1 to 10.
@@ -31,6 +39,14 @@ A virtual patient in this setting is a set of mechanistic parameter values. The 
 The `mantra qsp cohort` calculation evaluates candidates under the protocol and records outcomes in a ledger. A plausibility rule might require occupancy to fall within an experimental range at a specified time. The `qsp vpop` calculation assigns weights to the cohort to reproduce declared population summaries.
 
 If nearly all the weight is assigned to a few candidates, apparently good agreement with the summaries may depend on a very small portion of the simulated cohort. In the binding example even perfect agreement with the two equilibrium means would leave the distribution of association rates largely dependent on how the candidates were generated.
+
+### Matching a cohort to a target
+
+Consider three virtual patients with predicted responses of 0.2, 0.5 and 0.8 at the same time. Equal weights give a mean of 0.5. Putting half the weight on each extreme and none on the middle also gives 0.5. The variances are 0.06 and 0.09, respectively. A cohort assigning all weight to the middle patient has the same mean and zero variance.
+
+If 0.7 is a response threshold, the fractions above it are one third, one half and zero. Even perfect agreement with the target mean leaves an important prediction unresolved. Reporting the target moments, individual weights and a quantity withheld from the weighting calculation gives the reader some indication of how strongly a cohort prediction depends on the weighting rule.
+
+An additional concern arises when a small number of virtual patients carry almost all the weight. The reciprocal sum of squared normalized weights is 3, 2 and 1 in these examples. Generating a thousand copies by resampling the third cohort would still represent only one distinct response.
 
 ## Surrogate screening and approximate Bayesian computation {#sec-systems-pharmacology-4}
 
@@ -48,6 +64,8 @@ $$
 
 Reserve an experiment at 2 nmol/L after one minute. With an association rate of 0.1 L/(nmol min) and a dissociation rate of 0.2 per minute, the full prediction is 0.165. Increasing both rates tenfold gives 0.491. The equilibrium reduction gives 0.500 in either case.
 
+![Receptor occupancy at 2 nmol/L from an unoccupied state. Both pairs of rate constants give the same limiting fraction.](assets/occupancy.svg){#fig-occupancy fig-alt="The fast process reaches half occupancy within two minutes. The slow process approaches the same limit over twelve minutes."}
+
 This [analytical comparison](https://github.com/mantra-opnca/mantra-book/blob/main/examples/applications/check.py) illustrates why an experiment held out for reduction should test the time scale of interest. In MANTRA, `reduce trace` follows a direction of weak sensitivity toward a boundary of the prediction manifold. The `reduce limit` calculation constructs a smaller model and assesses the specified predictions on held-out experiments. [Transtrum and Qiu (2014)](https://doi.org/10.1103/PhysRevLett.113.098701) describe the manifold boundary approximation method.
 
 ## Spatial refinement and limits of differential-equation support {#sec-systems-pharmacology-6}
@@ -55,3 +73,9 @@ This [analytical comparison](https://github.com/mantra-opnca/mantra-book/blob/ma
 The calculation assumes that ligand concentration is uniform and held constant. For diffusion across a layer, a declared one-dimensional reaction-diffusion field can be discretized into a system of ordinary differential equations. The spacing of the mesh and the conditions at both ends of the layer then enter the prediction.
 
 The `spatial-refinement` check compares results across meshes. An acceptable change in the mean concentration across the layer need not imply an acceptable change at a receptor near the boundary. The output used for the check should be the one used to interpret the experiment. Refining the mesh cannot compensate for an inappropriate boundary condition.
+
+### Separating reduction error from numerical error
+
+A rapid-equilibrium reduction sets the bound fraction immediately to the equilibrium value. At 2 nmol/L that value is one half. For the slow process at one minute the difference from the full model is about 0.335, whereas for the fast process the difference is only 0.009. The equilibrium observations used for calibration cannot distinguish the suitability of the reduction in these two cases.
+
+Compare the full and reduced models first at a common, sufficiently resolved numerical setting. Repeat the calculation after tightening integration tolerances or refining the spatial discretization where appropriate. If the full solution changes substantially, the estimated reduction error also changes. Refinement tests the reliability of the numerical comparison. A separate experiment with early measurements tests whether either calculation describes the system.

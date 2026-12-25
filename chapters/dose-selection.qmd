@@ -22,7 +22,17 @@ The limit as $t$ increases is $D/CL$. For the divided dose, the area of interest
 
 : Area during the first 24 hours in mg h/L at three specified clearances.
 
+![Exposure at a clearance of 4 L/h under two administration schedules.](assets/interval-area.svg){#fig-interval-area fig-alt="Cumulative area increases more slowly with the divided dose until the second administration at twelve hours."}
+
 At an exposure target of 22 mg h/L, the divided dose comes closer for a clearance of 4 L/h. At 5 L/h the single dose comes closer. The ranking depends on the distribution of clearance even though dose proportionality holds at every clearance.
+
+### The amount remaining at the end of the interval
+
+The mass balance in Chapter 3 offers a second way to understand the loss of area. At 4 L/h, an area of 23.824 mg h/L corresponds to 95.296 mg eliminated during the day. The remaining 4.704 mg is in the body or at the absorption site. With divided administration the area of 21.500 mg h/L corresponds to 86 mg eliminated. The 9.3 mg difference in the amount remaining accounts for the 2.32 mg h/L difference in area.
+
+The same comparison made over a complete day at periodic steady state gives a different answer. The total amount at the end of that day equals the amount at the beginning, using the same convention for a dose at the boundary. Exactly 100 mg must be eliminated during the day in either schedule. The daily area is then 25 mg h/L. Concentrations at particular times can still differ appreciably.
+
+Thus an exposure target specified only as a daily area leaves an important ambiguity. For the first day the request needs an initial state, the timing of both administrations and a window ending at 24 hours. For a steady-state comparison the initial state must reflect the preceding schedule. Using a zero initial amount for one calculation and a periodic initial amount for the other confounds timing with accumulation.
 
 ## Amounts, intervals and banded policies {#sec-dose-selection-2}
 
@@ -37,6 +47,14 @@ An `ordered_bands` policy assigns an amount to each interval of a numeric covari
 Suppose that eight of ten simulated participants meet an area target and eight meet a peak constraint. If the same two participants miss both targets, joint attainment is 80%. If four different participants miss one each, it is 60%. MANTRA evaluates both conditions within each realization. A failed evaluation remains in the denominator and cannot count as attainment. A mean loss that requires the missing value cannot be evaluated for that candidate.
 
 A hard constraint excludes a candidate from the feasible set. A soft constraint adds a penalty whose scale and weight determine the cost of a violation. A lexicographic comparison gives priority to the first criterion, with the second resolving ties. When a trade-off is difficult to quantify, a Pareto comparison identifies alternatives for which an improvement in one criterion entails a loss in another.
+
+### A choice between two feasible amounts
+
+Return to the three clearances in the table and, for illustration, give each a probability of one third. With a target of 22 mg h/L the single dose has absolute deviations of about 7.97, 1.82 and 2.44 mg h/L. The corresponding deviations for the divided dose are 4.08, 0.50 and 3.84 mg h/L. Mean absolute error favors the divided dose, about 2.80 compared with 4.08 mg h/L.
+
+Suppose instead that a value below 19 mg h/L is unacceptable in any of the three scenarios. The divided schedule fails the constraint at 5 L/h. The single dose remains feasible. If a second hard constraint limits area to 28 mg h/L, the single dose also fails, at 3 L/h. There is no feasible member of this two-schedule set. Reporting the schedule with the smaller mean loss as the solution would discard both restrictions.
+
+A useful report in this case identifies the limiting scenario and the distance from each bound. The divided schedule falls short of 19 by about 0.84 mg h/L in one scenario. The single dose exceeds 28 by about 1.97 mg h/L in another. These margins help determine whether the candidate set should be enlarged or whether the intended policy requires additional information on clearance.
 
 ## Sensitivity and uncertainty {#sec-dose-selection-4}
 
@@ -58,3 +76,9 @@ In the MANTRA fresh-draw validation study, 12 simulated participants each receiv
 The search with 250 draws per participant selected 41.154 mg. The validation repeated the evaluation at that amount on eight independent sets of draws. On the first set the loss was 0.43604. Reoptimizing on that set gave 40.619 mg and a loss of 0.43587. The difference, about 0.00017, agrees with the squared difference in log amounts predicted by the equation above.
 
 On that set, 20.63% of realizations fell between 80% and 125% of the target at the selected amount. A small loss relative to the best common dose can coexist with a low probability of attaining an exposure target.
+
+### Holding the decision fixed
+
+On each fresh draw set the dose that minimized loss on the original draws was evaluated unchanged. Repeating the optimization as well gives a reference for the smallest loss achievable on the new set. The two calculations answer different questions. A decision made before enrolling another cohort cannot be replaced by the best dose for that cohort after the measurements are available.
+
+The quadratic expression in log dose supplies a useful calculation of sensitivity. Moving the amount 10% above the population optimum increases the expected loss by $[\log(1.10)]^2=0.00908$. The increase depends on relative distance from the optimum. The minimum loss itself depends on the variability that remains under the policy. It is possible to estimate the best common amount to considerable precision while remaining unable to predict exposure accurately in an individual.

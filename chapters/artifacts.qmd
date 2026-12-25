@@ -1,5 +1,31 @@
+An artifact can be identified by the contract that describes the contents even when the file has been renamed. For example, the oral model and the corresponding events both contain JSON. The model specifies the law relating observations to parameters and interventions. The events identify the participants, what occurred and what was measured.
+
+The [online directory](https://mantra-opnca.github.io/mantra-book/artifacts.html#atlas-search) lists document keys, schema identifiers, roles, authoring routes and links to matching command arguments. Search for a key such as `model-package` or a command such as `design-sampling`.
+
 ## Model and event contracts {#sec-artifacts-1}
+
+From the repository root, inspect the declarations for the population parameters and check the supplied model.
+
+~~~sh
+mantra document show --schema model-package \
+  --at /scientific_model/parameters --depth 1
+mantra document check --file examples/oral/model.json
+~~~
+
+The first command describes an array. For an actual file, the element at index zero has an identifier, a value, a domain and a unit. Code intended to extract clearance from another model should use the identifier to find the parameter. The order of two declarations is a poor substitute for a parameter name.
+
+For this model the schema and typed-version checks pass. The standalone and context layers report `not_run` with reasons. Execution requires a consuming command. In particular, a valid model file provides no evidence that a second file contains an admissible dosing history.
 
 ## Requests, results and bundles {#sec-artifacts-2}
 
+The design exercise illustrates how to distinguish three documents that mention the same participants. The model package defines concentration. The event template specifies a dose and proposed sample times. The design request names the coordinates of interest, the objective for choosing times and the search settings. Changing from a proposed to a selected design alters the sampling schedule. It does not imply a change in the declared model.
+
+A stage result contains a header and a payload. Read the objective and payload kind before extracting parameters. A support distribution, a posterior sample and an estimate from a marginal fit permit different subsequent analyses. Where a second artifact is identified by a digest, verify the bytes before using the result. The sequential example in Chapter 18 computes the digest from the stage file actually supplied to the filter.
+
+An exported run bundle contains several related files. Check the manifest and recorded files together using `mantra verify-bundle`. A project archive has a separate verification procedure in Chapter 28.
+
 ## Authoring and migration {#sec-artifacts-3}
+
+Use `mantra document schemas --format json` to examine the document catalog on the analysis machine. A read-only document records an output or a result. A specialized authoring route identifies a command family such as `model`. A generic route permits operations from the document editor. The role and authoring route answer separate questions.
+
+When two contracts share an identifier, supply the intended schema key explicitly. Preserve the original document and write a conversion to a separate destination. Compare the values, units, event ordering and model behavior needed by the analysis. A successful structural conversion can establish that a document is readable while leaving the scientific interpretation to be checked.

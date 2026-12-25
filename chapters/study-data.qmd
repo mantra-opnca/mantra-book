@@ -41,11 +41,29 @@ The file `tied.csv` assigns order 0 to both rows. Substituting this file in the 
 
 An infusion also has an end time. For example, 100 mg administered at 50 mg/h takes 2 hours. Providing the amount and rate specifies the duration, and a duration supplied as well must agree with these values. A reset, in contrast, changes the state from which the subsequent profile is calculated. A gap in sampling provides no indication that the drug present at the last sample has been removed.
 
+### Limits from either side of an event
+
+Suppose a participant already has 25 mg in a central compartment of volume 25 L. A sample drawn immediately before an intravenous bolus of 100 mg represents a concentration of 1 mg/L. A sample taken immediately after complete mixing represents 5 mg/L. Recording both times as 08:00 leaves the elapsed time unchanged and the expected concentrations four mg/L apart.
+
+It is convenient to write $A(t^-)$ and $A(t^+)$ for the amounts just before and after administration. The event changes the initial condition for the subsequent differential equation. For a bolus, $A(t^+)=A(t^-)+D$. For the oral dose in this study the jump is in the depot. The central amount is continuous at dosing, although the subsequent rate of change is different. An infusion start changes the rate of input without an instantaneous change in either amount.
+
+Order can matter even when the observations on either side have the same mean. Consider a reset and an oral administration at the start of a second period. If the reset clears the depot after the administration, there is no drug left to absorb. Reversing the order leaves the complete dose in the depot. In the first few minutes the concentration in the central compartment may be close to zero in either case. Examining the post-event amount in the depot is a much more sensitive check.
+
+In the teaching file the sample at minute zero has sequence 0 and the dose has sequence 1. These numbers express the known order. Assigning sequence numbers from the order of rows after sorting on the observation code would give a reproducible answer for the wrong reason. Where the source gives no way to establish the order of events with different consequences, retain the ambiguity for resolution before fitting.
+
 ## Observed, censored, missing and excluded records {#sec-study-data-4}
 
 The reported concentration at 12 hours remains available in the event file along with the reason for exclusion. In the analysis there is no concentration to fit at this time, just as there is none at the time of the missing predose sample. The distinction becomes relevant if the exclusion is reconsidered. For the predose sample there is no result to reinstate.
 
 At 24 hours there is information about the concentration even though the laboratory did not report a numerical value. For an assay with lower limit $L$, the event is $Y<L$. An analysis that uses the probability of this event can distinguish between two profiles predicting 0.03 and 0.30 mg/L at 24 hours. Deleting the record would remove that distinction. Substituting half the limit would introduce a measurement of 0.05 mg/L that was never made.
+
+### Accounting for a result below the limit
+
+Consider the last record of the corrected file. The observation column is empty. The limit column contains 100 ng/mL, which becomes 0.1 mg/L after conversion. The censoring indicator distinguishes this record from the predose record, for which no assay result is available. The same conversion has to be applied to the concentration and the limit. Converting only the concentration would leave a limit of 100 mg/L on the scale of the analysis.
+
+Suppose a proposed model gives a mean of 0.16 mg/L and a residual SD of 0.06 mg/L at this visit. The probability of a result below the limit is $\Phi(-1)=0.159$, where $\Phi$ is the standard normal distribution function. A second prediction of 0.04 mg/L gives $\Phi(1)=0.841$. This one entry favors the second prediction by a likelihood ratio of about 5.3. Leaving the sample out would give a ratio of one. Substituting the limit as a measured concentration would also give a ratio of one, since the two predictions are equally far from 0.1.
+
+For a check of a binding, it is useful to alter just the result code in a copy of the source and follow the change through the report. The observation, limit and missingness fields must together describe an admissible state. A conversion that stops because those fields conflict has produced information about the source, even though there are no events to fit.
 
 ## Baseline covariates, trajectories and explicit imputation {#sec-study-data-5}
 
@@ -62,3 +80,11 @@ The report for `corrected.csv` lists 12 records. Nine describe the dose and samp
 The [reproduction script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/records/check.py) also binds `received.csv`, in which the dose was entered as 1,000 mg. Both tables pass validation and the counts agree exactly. The amount in the second record differs by a factor of ten.
 
 For the linear model in Chapter 1, multiplying the dose by ten multiplies every predicted concentration by ten at fixed parameters. If all doses in a study were inflated by the same factor, multiplying both clearance and volume by ten would reproduce the original predictions exactly, since $CL/V$ and $D/V$ would be unchanged. A rather good fit could thus be obtained with rather poor estimates of both parameters.
+
+### Reconciling the two versions
+
+Before accepting the correction, compare records by participant, source row and the role of the resulting event. A single row may contribute a covariate update as well as a sample. A comparison by position in the converted file alone becomes unreliable as soon as a change produces an extra event.
+
+In this example there should be exactly one numerical change to a dose, from 1,000 to 100 mg. The five observed values, the exclusion reason and the converted limit should agree. Two conversions with twelve output records apiece can still differ in any of these details. The checks in [the binding exercise](https://github.com/mantra-opnca/mantra-book/blob/main/examples/records/check.py) also include an ambiguous input so that a successful conversion of every file would itself be a failed test.
+
+Chapter 28 applies the same tenfold error to the complete study. Only one person has the incorrect dose there. The invariance under rescaling every dose is lost, and parameter estimates for the entire population can change.

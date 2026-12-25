@@ -1,0 +1,9 @@
+# Predicting the next measurement
+
+Run `python3 examples/longitudinal/study.py` for a calculation using stored estimates, or append an unused output directory to repeat the MANTRA fits, support estimation and two sequential filters. Run `python3 examples/longitudinal/check.py` for the numerical assertions. Only Python is needed with `--arithmetic`. The figure check is `python3 examples/longitudinal/figures.py`, with `--write` to rebuild.
+
+The synthetic participants come from the oral study. The complete study is used only in the first support and filtering example. For forecasting, a fixed split separates the first 24 profiles from the last six before estimation. Each training profile supplies six measurements and one oral administration. Only the specified prefix of each new profile enters the conditional weights. Predictions are scored at 8 hours. The calculation including the 12-hour result demonstrates interpolation.
+
+The Gaussian calculation uses independent integration in standard normal coordinates. The comparison uses the MANTRA discrete mixing stage on the training profiles with the fitted structural and residual parameters held. The Gaussian variance does not enter that stage. The analytical calculations report conditional predictive moments and densities for each participant and directly check the limits of the structural equation. None includes uncertainty in the population estimates. The calculations have no patient or treatment interpretation.
+
+The nonparametric and segmented variability studies distinguish weight optimality, grid refinement and state propagation. The checks compare the batch and sequential results with no changes of state. The positive jump example checks the reported approximation, without claiming exact enumeration of histories. The deposited points suffice for the arithmetic and figures. They are not a replacement for the stage report when running the filter.

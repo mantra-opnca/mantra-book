@@ -45,6 +45,21 @@ The covariance term accounts for the loss of information when individual paramet
 
 For `mantra information --kind complete_data_louis` the target is the observed information of the marginal likelihood integrated over the latent variables. MANTRA estimates both terms from conditional samples and reports Monte Carlo errors by matrix entry. The choice of latent variables matters for numerical precision. Where the model permits a location parameterization, holding the individual parameter fixed can reduce cancellation. An uncertainty report based on this stochastic reference calculation is unqualified. See [Louis (1982)](https://doi.org/10.1111/j.2517-6161.1982.tb01203.x).
 
+### An information calculation with a known answer
+
+Suppose $X$ is an unobserved individual log parameter with population mean $\theta$ and variance $\tau^2$. We observe $Y=X+e$ with independent normal error variance $s^2$. Take both variances as known. If $X$ were observed, the score for $\theta$ would be $(X-\theta)/\tau^2$ and the negative second derivative would be $1/\tau^2$.
+
+Conditional on $Y$, the variance of $X$ is $\tau^2s^2/(\tau^2+s^2)$. Subtracting the conditional variance of the complete-data score from the complete-data information gives
+
+$$
+\frac{1}{\tau^2}-\frac{s^2}{\tau^2(\tau^2+s^2)}
+=\frac{1}{\tau^2+s^2}.
+$$
+
+This agrees with direct differentiation of the marginal normal density for $Y$. With $\tau=0.1$ and $s=1$, the calculation subtracts about 99.01 from 100 to give 0.99. An error of only 1% in the second term can be as large as the answer. For a matrix, substantial cancellation can occur in one direction and be practically absent in another.
+
+The identity also explains the effect of changing the latent variable. If the latent variable is the deviation $X-\theta$, the derivative with respect to $\theta$ at fixed deviation acts on the observation term. At fixed $X$ it acts on the prior density of $X$. The marginal law of $Y$ is identical. The terms being estimated and the simulation error in the difference can be quite different. A claim about numerical precision should identify the variable held fixed.
+
 ## Importance-sampling evaluation {#sec-monte-carlo-4}
 
 An independent calculation of the marginal likelihood is possible by drawing from a convenient proposal density $q$. For a participant with observations $y$ the weight for draw $s$ is
@@ -66,6 +81,14 @@ The Student proposal had four degrees of freedom and was centered at the conditi
 
 Across all 30 participants the estimate was 2,862.573 with a standard error of 0.042. There were no failed or zero-weight draws. The estimated bias introduced by taking logarithms was 0.00088 on the negative log likelihood scale. The evaluation changes no parameter.
 
+### An importance sample with one influential draw
+
+Suppose four weights are 1, 1, 1 and 9. The mean weight is 3 and the effective size is $12^2/(1+1+1+81)=1.71$. The last draw supplies three quarters of the estimate. If a numerical failure at that draw were silently treated as a zero weight, the mean would fall to 0.75. Omitting it from the denominator would give 1. Neither calculation estimates the missing weight.
+
+For a valid nonnegative integrand a zero contribution has a precise meaning. It belongs in the sum and in the attempted count. An evaluation failure leaves the integrand unknown. Preserve the reason and participant identifier when assessing the reported qualification. Repeating the calculation with an independent seed tests Monte Carlo variability. It cannot establish that a region where the integrand is unevaluable has negligible mass.
+
+Let $\hat L$ be an unbiased likelihood estimate with variance $v$ and mean $L>0$. A second-order expansion of $\log\hat L$ around $L$ gives an approximate bias of $-v/(2L^2)$. This explains how a small bias can accumulate over participants when log likelihood contributions are summed. For highly variable weights the Taylor expansion itself can be unreliable.
+
 ## Ascent criterion for importance-sampling EM {#sec-monte-carlo-5}
 
 In importance-sampling EM, weighted draws also supply conditional moments for the population update. An apparent improvement in the EM surrogate can result from sampling error. Evaluating the proposed and original parameters on the same draws reduces the variability of the difference.
@@ -73,3 +96,9 @@ In importance-sampling EM, weighted draws also supply conditional moments for th
 MANTRA uses the ascent criterion of [Caffo, Jank and Jones (2005)](https://doi.org/10.1111/j.1467-9868.2005.00499.x). When the evidence for an increase is insufficient, the sample can be enlarged by appending draws. A draw with a known weight of zero contributes zero to the weighted sums. A failed evaluation has an unknown weight and precludes declaring stationarity at that iterate.
 
 The reported objective is calculated by importance sampling on separate streams at the last iterate. The uncertainty in that evaluation answers the question posed for P01. It does not describe the uncertainty in the population estimates obtained over the course of the search.
+
+### Choosing how much to simulate
+
+An EM step can be evaluated on the same simulated latent values at the old and proposed parameters. The variation of the difference, including the covariance between the two evaluations, determines whether the improvement can be resolved. Estimating two surrogate means on independent draws discards this advantage.
+
+As an illustration, suppose the estimated change is 0.03 with Monte Carlo standard error 0.04. A one-sided normal lower bound using 1.645 standard errors is negative. If the estimate stays near 0.03 and the effective sample size increases ninefold, the standard error falls to about 0.0133 and the bound becomes positive. A fresh estimate can of course move in either direction. Retaining the original draws while extending the sample permits that change to be examined directly.

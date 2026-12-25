@@ -33,6 +33,14 @@ Using the typical prediction in place of the population mean makes little differ
 
 A fixed roster of covariate values poses a slightly different problem. If the same 30 weights are used in every repetition, variability due to resampling weights disappears. Variability in clearance at a given weight remains. The population description distinguishes `fixed_roster` from `random_population`.
 
+### A check against the sample SD
+
+The sample SD of the 30 concentrations at 8 hours was 0.288 mg/L. The standard error obtained by dividing by $\sqrt{30}$ is 0.0526 mg/L. The model calculation gives 0.0653 mg/L at the starting values. The two estimates of precision need not agree. The former uses the spread observed in this arm. The latter uses the distribution of clearance, the concentration equation and the observation law at a stated parameter vector.
+
+The difference matters when the variance of the mean depends on the parameters being estimated. Suppose two proposed models give exactly the reported arm mean and differ only in the SD of the mean, 0.05 or 0.10 mg/L. At the center the density under the first normal approximation is twice that under the second. A criterion based only on squared distance between the means would give a tie.
+
+For an observation 0.10 mg/L from the common center, the difference in negative log densities is $\log(0.05/0.10)+(2^2-1^2)/2=0.807$. The wider distribution gives the higher density. Replacing a modeled variance by a fixed reported standard error changes which aspects of the population distribution can be estimated from the comparison.
+
 ## Moments and aggregate likelihood contributions {#sec-aggregate-data-3}
 
 For one mean a Gaussian approximation gives the negative log likelihood contribution
@@ -48,6 +56,24 @@ If the same people supplied the 4-hour and 8-hour samples, both means depend on 
 
 In a meta-analysis, two arms of one study can also share study effects. A laboratory reporting concentrations systematically high in both arms can contribute considerable variation between studies while having little effect on a within-study ratio. Increasing the number of participants in each arm cannot remove this source of dependence.
 
+### Repeated means in the same people
+
+We can quantify the effect of pairing using the analytical model at the starting values. Let $C_t$ be the noise-free individual concentration and $Y_t$ the measurement. With independent errors at the two times,
+
+$$
+\operatorname{Cov}(Y_4,Y_8)=E(C_4 C_8)-E(C_4)E(C_8).
+$$
+
+Numerical integration over log clearance gives a covariance of 0.09008 (mg/L)². The marginal SDs including assay error are 0.2722 and 0.3574 mg/L. The corresponding correlation is 0.926. If all 30 participants supplied both samples, the variance of the difference between arm means is
+
+$$
+\frac{0.2722^2+0.3574^2-2(0.09008)}{30}.
+$$
+
+The resulting SE is about 0.0269 mg/L. For independent arms of 30 at each time the covariance term disappears and the SE increases to 0.0820 mg/L. Ignoring dependence can overstate uncertainty for a difference while understating uncertainty for a sum.
+
+Partial overlap is also possible. If $m$ participants occur in both groups of sizes $n_4$ and $n_8$, only $m$ of the $n_4n_8$ pairs of observations contribute a covariance. With independent participants and identical sampling laws the covariance of the means is $m\operatorname{Cov}(Y_4,Y_8)/(n_4n_8)$. The sample sizes alone do not identify $m$. This calculation explains the information needed for a joint analysis. It does not assume that entering two arm means instructs MANTRA to construct this covariance.
+
 ## Simulation, estimation and research limitations {#sec-aggregate-data-4}
 
 The research commands `mantra aggregate moments` and `mantra aggregate evaluate` use the individual model and a separate population description. Numerical integration points represent the population distribution. Increasing the number of points improves numerical resolution without increasing the number of participants in the study.
@@ -55,3 +81,9 @@ The research commands `mantra aggregate moments` and `mantra aggregate evaluate`
 The approximate marginal objective `AggregateMomentGaussianNestedQuadrature` uses a Gaussian distribution for reported means with the integrated moments and nested quadrature over shared effects. A precise quadrature calculation can still give a poor approximation to the sampling distribution of a small, markedly skewed cohort. Simulating individual observations, forming the reported means and examining the resulting distribution is a direct check.
 
 For an endpoint without a specified mean and variance on the reported scale, the calculation is undefined. In particular, the mean of observed follow-up times in a censored study cannot be interpreted as a mean event time by applying the calculation above.
+
+### Reconstructing the scientific question
+
+A table of six arm means and six reported SDs cannot recover the individual ranking of concentrations over time. Permuting the 8-hour measurements as in Chapter 13 preserves every one of the twelve summaries. It can substantially alter the individual areas, the covariance of changes and an analysis relating exposure to an event.
+
+Before fitting published summaries, prepare a table with one row per statistic. Include the averaging scale, denominator, sampling window, treatment of values below quantification and the extent of participant overlap. If the reported values are geometric means, the arithmetic calculation in this chapter does not apply to them. If the overlap is unknown, a sensitivity analysis under plausible overlap assumptions is more informative than an unexplained choice of independence.

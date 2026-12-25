@@ -22,6 +22,14 @@ Using the conditional mode from the preceding evaluation as a starting value can
 
 At the reported point, MANTRA compares the results of a search from the warm start and a search from the prior mean. The solution with the smaller conditional negative log density is retained and disagreement is reported under `start_dependent_modes` in the conditional Hessian audit. If the population objective decreases sufficiently on replacing the modes, the fit must resume within the remaining budget or be reported as unconverged. Agreement between two starts cannot exclude a third, better solution.
 
+### The objective after a second mode search
+
+A second search matters even when the gradient of the population objective was small at the reported point. For example, suppose two conditional minima for one participant have negative log joint densities of 12 and 10. If both have curvature 25, the second reduces the Laplace contribution by two units. All the other participants could have exactly the same values as before. A gradient evaluated on the first branch is then a poor basis for stopping on the second.
+
+There is a qualification to this calculation. Suppose the second curvature is 2,500. The adjustment for the change in curvature is $\tfrac12\log(2500/25)=2.303$. The second minimum is deeper but sufficiently narrow that the single-mode Laplace contribution to the negative log likelihood increases by 0.303. The rule for selecting a conditional mode compares the joint objective. The effect on the population criterion requires evaluation of the whole contribution.
+
+Consider the consequences for recovery. If the retained modes lower the population objective, the fit needs an opportunity to continue from those modes within the remaining budget. If there is no budget, a successful conditional search alone cannot establish population convergence. Record the named blocks with start-dependent modes and compare the final point with a fit from a different population start. A favorable result from a single start cannot establish that both searches located the dominant region of the integral.
+
 ## Conditional Hessian audits and failed blocks {#sec-convergence-3}
 
 For a single random effect with prior variance $\omega^2$, the curvature of the prior negative log density is $1/\omega^2$. Comparing the conditional curvature $H$ with the prior curvature therefore amounts to examining $\omega^2H$. For P01 at the starting values in Chapter 7 this is approximately $0.09(661.22)=59.51$.
@@ -29,6 +37,12 @@ For a single random effect with prior variance $\omega^2$, the curvature of the 
 In several dimensions, with $\Omega=BB^\mathsf{T}$, the analogous calculation uses the smallest eigenvalue of $B^\mathsf{T}HB$. The default reporting threshold is 0.3. A small positive value identifies a direction with little curvature relative to the prior. The threshold determines which blocks are flagged. Altering the threshold does not change the estimates.
 
 Failure to obtain a positive definite conditional Hessian is more consequential, since the Gaussian integral used in `LaplaceContinuous` then lacks a valid factor. A mode search that stopped short also warrants attention even when the matrix can be factored. Examine `block_evaluations` where present for the affected blocks and the number of evaluations involved. These counts may include trials, so they need not equal a count of unique participants.
+
+### Distinguishing weak curvature from an impossible factorization
+
+With a prior SD of 0.30, a conditional curvature of 2 gives a prior-scaled value of 0.18. This falls below the example reporting threshold. It is positive, so a local Gaussian approximation can be written down. The corresponding SD of $1/\sqrt{2}=0.707$ is considerably larger than the prior SD. Examining the joint objective over a range of deviations is sensible before placing much reliance on that approximation.
+
+For curvature $-2$, no real Gaussian SD can be calculated. Adding 3 to the curvature gives a positive number and can permit a search step. It also changes the determinant entering the likelihood. MANTRA can use damping to seek another point, but a block without a positive definite conditional Hessian at the end of the search supplies no Laplace term. Look for the named block and the trial where it first failed. A total obtained by dropping this participant would describe a different dataset.
 
 ## Boundary estimates and metric provenance {#sec-convergence-4}
 
@@ -64,3 +78,21 @@ The two unconverged fits in Chapter 8 illustrate a more common problem. Both ran
 During the last two iterations of limited-memory BFGS the gradient norm decreased by a factor of approximately 3,600. The relatively large reduction is quite consistent with the small change in clearance. The gradient concerns all five coordinates, and in a direction of high curvature even a small change in a parameter can have a considerable effect on the derivative.
 
 Increasing the budget would be of little use if the objective could not be evaluated at the starting values. In that case the relevant part of the report is the reason for the failure and the identity of the affected participant. For example, if the conditional Hessian cannot be factored, the individual profile, the initial estimate of variability and the location of the conditional mode warrant examination before repeating the population fit.
+
+### Reading a saved trace
+
+The [forecasting exercise](https://github.com/mantra-opnca/mantra-book/tree/main/examples/longitudinal) saves `fit.json` for the 24 training participants. In Python, from the generated study directory, retain enough digits to compare adjacent records.
+
+~~~python
+import json
+with open("fit.json") as source:
+    fit = json.load(source)
+for row in fit["iterations"][-4:]:
+    print(row["iteration"], row["objective"],
+          row["gradient_norm"], row["step"])
+print(fit["converged"], fit["boundary_diagnostics"])
+~~~
+
+At iterations 16 and 17 the printed objectives are both $-160.09297$ to five decimal places. The step lengths were approximately 0.0208 and 0.000046. Compare these rows with iterations 4 and 5 of the full study at the beginning of the chapter. In that comparison the step was zero. The identical appearance of rounded values in a table has two different explanations.
+
+Whenever a run is repeated, retain the unsuccessful attempt and record the specific change. A longer budget tests whether additional iterations resolve the problem. Reassigning an observation, changing the residual law or holding a variance changes the objective or the estimation problem. The resulting fit needs a scientific justification of the change.

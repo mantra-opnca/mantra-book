@@ -61,4 +61,29 @@ for item in items:
     for asset in item.get('evidence',[]):
         if asset.startswith('assets/'):
             assert (base/asset).read_bytes()==Path(asset).read_bytes(),asset
+from atlas import CMD, DOC, anchor, option
+atlas=pages['commands.html']
+search=json.loads((base/'search.json').read_text())
+entries={row['href']:row for row in search}
+for name,c in CMD.items():
+    key=anchor(name)
+    assert key in atlas.ids and 'commands.html#'+key in entries,key
+    for arg in c['arguments']:
+        assert option(name,arg) in atlas.ids,(name,arg['id'])
+        if arg.get('long'):
+            assert 'commands.html#'+option(name,arg) in entries,(name,arg['id'])
+            assert '--'+arg['long'] in entries['commands.html#'+key]['text'],name
+for name in DOC:
+    assert 'doc-'+name in pages['artifacts.html'].ids
+    assert 'artifacts.html#doc-'+name in entries
+for item in items[:30]:
+    assert any('commands.html#cmd-' in t for t in pages[item['key']+'.html'].targets),item['key']
+for item in items[30:]:
+    assert any(row['href'].split('#')[0]==item['key']+'.html' for row in search)
+# Absolute public URLs to atlas anchors must resolve in this edition too.
+for page in pages.values():
+    for target in page.targets:
+        if target.startswith('https://mantra-opnca.github.io/mantra-book/') and '#' in target:
+            target=urlsplit(target)
+            assert target.fragment in pages[Path(target.path).name].ids,target
 print('Verified',len(pages),'pages and PDF:',stamp)

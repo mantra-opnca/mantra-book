@@ -1,5 +1,32 @@
+The examples use synthetic observations. Run the commands from the [book repository](https://github.com/mantra-opnca/mantra-book) root. The directories contain the inputs, scripts and evidence notes. Some examples deliberately fail.
+
 ## Case selection by scientific objective {#sec-cases-1}
+
+| Scientific question | Data and analysis | Chapters |
+|:--|:--|:--|
+| Forecast an unobserved concentration | First 24 participants for estimation, last six for prediction | 1, 7, 13, 18 |
+| Recover an incorrectly recorded dose | Single-participant binding and full-study correction | 2, 28 |
+| Evaluate an absorption estimate | Derivatives, observed profiles and three-sample designs | 3, 11, 24 |
+| Assess a weight effect | Separate simulated study with measured weight | 14, 20 |
+| Choose a compartment model | Alternative generators and paired simulation experiments | 15 |
+| Check a reported figure | Selected attempt, plotset and restored archive | 28–30 |
+
+The weight study uses the same identifiers and schedule as the original study. The concentrations are different. Matching on participant identifier alone would combine unrelated observations.
 
 ## Inputs and reproducible commands {#sec-cases-2}
 
+The first command uses the deposited population fit and support points. The second requires MANTRA and repeats estimation. The third creates the project and report from Part VI. Choose unused directory names.
+
+~~~sh
+python3 examples/longitudinal/study.py
+python3 examples/longitudinal/study.py new-study
+python3 examples/workflow/check.py new-project
+~~~
+
+To examine the consequences of knowing a later concentration, compare the forecasts using observations through 4 hours with those also using the 12-hour measurement. The measured result at 8 hours is identical in both comparisons. Only the latter calculation uses a result collected after the prediction time.
+
+For the sampling design run `python3 examples/applications/check.py`. The script generates the request, checks the selected times and compares estimates from 20 simulated studies per schedule. The option `--arithmetic` omits the search and the fits.
+
 ## Evidence and limitations {#sec-cases-3}
+
+An independently integrated likelihood, an agreement between two fitted objectives and a successful file verification answer different questions. The first checks integration under a specified law. The second requires a common objective and data to support a numerical comparison. The third checks a record. Consult the [review index](https://mantra-opnca.github.io/mantra-book/review.html) for the level of checking reported for each chapter.

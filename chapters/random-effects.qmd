@@ -42,6 +42,31 @@ For a lognormal distribution the coefficient of variation on the original scale 
 
 The conditional modes obtained from the fit are estimates for individual participants. Calculating the sample variance of these estimates need not recover the variance estimated for the population, particularly if there are few measurements per participant. In the extreme case of no informative observations the most likely value of each random effect under the normal model is zero for any positive value of $\omega$.
 
+### A distribution for a participant with measurements
+
+For the 24-participant fit of Chapter 1 the estimated SD of log clearance was 0.2162. Before seeing a concentration in P25, an approximate central 95% interval for individual clearance is
+
+$$
+5.039\exp\{\pm1.96(0.2162)\},
+$$
+
+or 3.30 to 7.70 L/h. This calculation describes variation between individuals at fixed population parameters. A confidence interval for the typical clearance answers a different question.
+
+Given a series of results, some deviations in this distribution receive much less weight. With the four observations through 4 hours, the conditional mean clearance in P25 was 4.371 L/h and the conditional SD was 0.160 L/h. Before observing any concentrations the corresponding mean and SD were 5.158 and 1.128 L/h. Chapter 7 gives the integration used here. An individual prediction made by setting the random effect to zero would ignore all four measurements.
+
+![Clearance before and after the first four measurements for P25. Both densities use the population estimates from the training study.](assets/individual.svg){#fig-individual fig-alt="The broad population distribution narrows around 4.37 L/h after four measurements."}
+
+The dependence on the amount of information can be seen analytically if a noisy measurement $Z$ of log clearance relative to the population value is available. Suppose $Z=\eta+e$ with an independent normal error of variance $s^2$. Completing the square in $\eta$ gives
+
+$$
+E(\eta\mid Z)=\frac{\omega^2}{\omega^2+s^2}Z,\qquad
+\operatorname{Var}(\eta\mid Z)=\frac{\omega^2s^2}{\omega^2+s^2}.
+$$
+
+With $\omega=0.20$ and $Z=-0.30$, a measurement SD of 0.10 gives a conditional mean of $-0.24$. An SD of 0.40 gives $-0.06$. The observations agree exactly, yet the influence on the individual estimate differs by a factor of four. The oral example has a nonlinear relation between concentration and log clearance, so the weight in this simple normal calculation cannot be applied directly to the observed concentrations.
+
+One consequence is easily missed when reviewing a histogram of individual estimates. If all participants have the same $s$, the variance of the conditional means across repeated participants is $\omega^4/(\omega^2+s^2)$. The difference from $\omega^2$ is the conditional variance above. Estimating between-participant variance by the variance of individual estimates alone omits this contribution.
+
 ## Covariance factors, block structures and shared parameters {#sec-random-effects-4}
 
 Allowing volume to vary as well introduces a choice regarding the relationship between clearance and volume. For example, let the random effects on log clearance and log volume have SDs of 0.30 and 0.20 and a correlation of 0.50. In that order the covariance matrix $\Omega$ and a lower triangular factor $B$ satisfying $BB^\mathsf{T}=\Omega$ are
@@ -60,6 +85,18 @@ For the elimination rate constant $CL_i/V_i$, the variance on the log scale is $
 
 Two blocks can share covariance parameters through a `same` declaration. Sharing the variance of two effects does not require the realized values to be equal, any more than giving two participants the same clearance distribution requires them to have the same clearance.
 
+### Variation in a derived rate
+
+For lognormal clearance and volume, the deviation in $\log(CL/V)$ is $\eta_{CL}-\eta_V$. If the SDs are 0.30 and 0.20 and the correlation is 0.75, the variance of the difference is
+
+$$
+0.30^2+0.20^2-2(0.75)(0.30)(0.20)=0.04.
+$$
+
+Ignoring the covariance gives 0.13. The two models make identical marginal statements about clearance and identical marginal statements about volume. The predicted variation in terminal slopes differs by more than a factor of three on the variance scale. Simulating clearance and volume independently from two correctly specified marginal distributions can therefore give a poor check of a joint model.
+
+For a simulation using independent standard normals $z_1,z_2$, take $\eta_{CL}=0.30z_1$ and $\eta_V=0.15z_1+\sqrt{0.0175}z_2$. The covariance is $0.30(0.15)=0.045$. The second diagonal entry of this lower triangular factor describes variation in log volume remaining after accounting for clearance. Substituting the marginal SD of 0.20 in that position would inflate the variance of log volume to 0.0625.
+
 ## Occasions, nested groups and population mixtures {#sec-random-effects-5}
 
 Consider a study in which participants receive a dose on each of two occasions. One description of log clearance for participant $i$ on occasion $r$ is
@@ -73,3 +110,9 @@ where $\eta_i$ is common to both occasions and the two $\kappa_{ir}$ are indepen
 For a group effect, the dependence extends across participants. For example, if a laboratory effect is common to all participants at a site, adding participants at one site provides little information about the distribution of effects across sites. A nested grouping requires a declaration of the parent group as well as the member.
 
 A population mixture describes another situation. If participants belong to one of two unobserved clearance classes, all the observations from an individual inform the probability of membership in each class. A participant with a relatively low clearance may be quite consistent with either class when the distributions overlap. Assigning the participant to whichever class is slightly more probable would give a misleading impression of the certainty of that assignment.
+
+### Choosing a replication unit
+
+Suppose the between-participant and between-occasion variances of log clearance are 0.04 and 0.01. Two occasions in one participant have covariance 0.04 and correlation 0.8. The variance of the average of the two deviations is $0.04+0.01/2=0.045$. For one occasion in each of two independent participants, averaging gives $0.05/2=0.025$.
+
+The paired design is more efficient for estimating a within-participant contrast and less efficient for estimating the population mean in this example. Resampling occasions separately in a bootstrap for the population mean would break the dependence that determines the difference. The unit for constructing a new dataset should follow the intended repetition of the study.

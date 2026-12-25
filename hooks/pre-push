@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+source_dir=${MANTRA_SOURCE:-"$HOME/mantra"}
+exe=${MANTRA_BIN:-"$source_dir/target/release/mantra"}
+python3 scripts/catalog.py --mantra "$exe" --source "$source_dir"
+python3 scripts/test_atlas.py
+python3 scripts/evergreen.py

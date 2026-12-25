@@ -27,6 +27,20 @@ $$
 
 For clearance the empirical SD was 0.2059 and the fitted population SD was 0.2040. The resulting estimate of shrinkage was −0.92% using the unrounded values. A small negative estimate is quite possible in a sample of 30 participants. In a sparsely sampled study substantial positive shrinkage can make a relationship between the individual estimates and a covariate difficult to detect.
 
+### Residuals after estimating the individual effect
+
+For an elementary illustration, suppose $Y_j=b+\epsilon_j$ with $b$ normal with mean zero and variance $\omega^2$, and $m$ independent errors of variance $\sigma^2$. The conditional mean of $b$ given all measurements is $a\bar Y$ with $a=m\omega^2/(\sigma^2+m\omega^2)$. The residual for measurement $j$ is $Y_j-a\bar Y$.
+
+Because $\operatorname{Cov}(Y_j,\bar Y)=\operatorname{Var}(\bar Y)$, the variance of this residual is
+
+$$
+\omega^2+\sigma^2-(2a-a^2)(\omega^2+\sigma^2/m).
+$$
+
+If the information about $b$ is very strong relative to the prior, the variance approaches $\sigma^2(1-1/m)$. With two measurements this is only half the variance of an independent assay error. Dividing the residuals by the known assay SD can therefore produce an unexpectedly narrow histogram in a correctly specified model.
+
+Removing one result from the estimate of $b$ reverses the problem. The prediction now contains uncertainty about $b$ in addition to the assay error in the withheld observation. A residual suitable for comparing a future concentration to a forecast needs a denominator that accounts for both. In the nonlinear oral model the size of the correction also depends on the times of the available measurements.
+
 ## Visual predictive checks {#sec-diagnostics-3}
 
 For a visual predictive check we simulate repetitions of the study under the fitted model. The comparison is particularly straightforward here because the samples were scheduled at the same times for everyone.
@@ -47,6 +61,12 @@ The simulation uses fixed population estimates. Each replicate includes new indi
 
 At 8 hours the median observed concentration was 0.890 mg/L. The median of the simulated medians was 0.925 mg/L and the central 90% ranged from 0.823 to 1.026 mg/L. All 200 studies contributed to every interval. Each interval applies to one percentile at one time. Several percentiles from the same profiles are correlated.
 
+### A discrepancy concealed by matching percentiles
+
+Imagine reallocating the 8-hour concentrations among participants at random while leaving all the other observations in place. Every percentile of the observations at every visit is unchanged. Even a perfect graphical comparison of the six marginal distributions could miss the resulting loss of association between late samples.
+
+For a check directed at this association, calculate the within-participant difference between the 8- and 12-hour concentrations and summarize the distribution of differences. The variance of a difference includes minus twice the covariance. A random permutation removes much of the positive covariance and tends to increase the spread of differences. Apply the same pairing and the same rule for unavailable samples in each simulated study. A useful check of the population spread of clearance need not be a sensitive check of the persistence of individual clearances.
+
 ## Noncompartmental checks {#sec-diagnostics-4}
 
 A comparison of the peak concentrations requires keeping the samples from each participant together. Taking the maximum of the six population medians can give a different answer from taking the median of 30 individual maxima. The times of the maxima need not coincide.
@@ -66,3 +86,20 @@ The median time of the maximum was 2 hours in the observed study and in every on
 At 4 hours, 21 of the 30 observed concentrations exceeded the individual predictions. At 12 hours only 12 did so. The corresponding mean individual residuals were 0.016 and −0.018 mg/L. Neither discrepancy was particularly conspicuous in the visual predictive check.
 
 A useful distinction here is whether the same participants tended to have a positive residual at 4 hours and a negative residual at 12 hours. Thirteen participants had this pattern. Marginal percentiles give no indication of which observations belong together. A plot of paired residuals, or a comparison of the change in concentration within participants over this interval, retains that information.
+
+## Withheld observations and forecast errors {#sec-forecast-errors}
+
+Return to the six participants reserved in Chapter 1. For each person the fitted population distribution was updated with the four results through 4 hours. The next table compares the measurement with the conditional mean, dividing the difference by the predictive SD including residual variation. The population estimates are fixed throughout.
+
+| Participant | Observed minus forecast (mg/L) | Predictive SD (mg/L) | Standardized difference |
+|:--|--:|--:|--:|
+| P25 | 0.047 | 0.076 | 0.62 |
+| P26 | −0.017 | 0.069 | −0.25 |
+| P27 | 0.114 | 0.069 | 1.66 |
+| P28 | −0.070 | 0.070 | −1.01 |
+| P29 | −0.032 | 0.069 | −0.46 |
+| P30 | −0.026 | 0.077 | −0.33 |
+
+The mean error is 0.0028 mg/L. The root mean squared error is 0.0608 mg/L. P27 alone accounts for 59% of the sum of squared errors. A small mean error therefore gives little reassurance about the accuracy of any individual forecast.
+
+With only the dose known the root mean squared error was 0.1914 mg/L. Using the half-hour concentration alone increased it to 0.1990 mg/L. Using the 4-hour concentration alone reduced it to 0.0695 mg/L. Including the 12-hour sample as well as the first four measurements reduced the error to 0.0578 mg/L, but that calculation cannot be performed at the 4-hour visit. The comparison of greatest practical interest depends on when the prediction has to be made.
