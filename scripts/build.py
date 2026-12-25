@@ -21,6 +21,7 @@ subprocess.run([sys.executable,'examples/estimation/integrate.py'],check=True)
 subprocess.run([sys.executable,'examples/inference/check.py','--arithmetic'],check=True)
 subprocess.run([sys.executable,'examples/inference/predictive.py'],check=True)
 subprocess.run([sys.executable,'examples/selection/check.py','--arithmetic'],check=True)
+subprocess.run([sys.executable,'scripts/code_palette.py'],check=True)
 subprocess.run([sys.executable,'scripts/evergreen.py'],check=True)
 subprocess.run([sys.executable,'scripts/test_reviews.py'],check=True)
 revision=os.environ.get('GITHUB_SHA') or subprocess.run(['git','rev-parse','--verify','HEAD'],capture_output=True,text=True).stdout.strip() or 'preview'
@@ -99,12 +100,15 @@ subtitle: "{stamp}"
 format:
   typst:
     papersize: a4
+    code-block-bg: "#e6ece8"
     fontsize: 11pt
     number-sections: true
     section-numbering: "1.1"
     include-in-header:
       text: |
         #show heading: set text(fill: rgb("#124f4e"))
+        #show raw.where(block: false): set text(fill: rgb("#005f59"))
+        #show raw.where(block: true): set block(breakable: false)
         #set par(leading: 0.75em)
 execute:
   enabled: false

@@ -8,8 +8,7 @@ main h1 .chapter-number, main h2 .header-section-number {color:var(--bs-link-col
 .navbar-brand {letter-spacing:.19em}
 #quarto-sidebar {font-size:.93rem}
 .sidebar-item {padding-block:.12rem}
-code {font-family:Menlo,Consolas,monospace;overflow-wrap:anywhere}
-main blockquote, main div.sourceCode {border:0;border-left:3px solid var(--bs-link-color);border-radius:0}
+main blockquote {border:0;border-left:3px solid var(--bs-link-color);border-radius:0}
 main blockquote {font-size:.9rem;color:var(--bs-body-color);margin-block:1.5rem}
 main blockquote p {margin:0}
 main .math.display {display:block;overflow-x:auto;padding-block:.5rem}
@@ -21,3 +20,92 @@ a:focus-visible {outline:3px solid currentColor;outline-offset:4px}
 .frontispiece em {color:#96d4c8;white-space:nowrap}
 @media(max-width:600px){main table{font-size:.84rem} main h2{font-size:1.4rem} main td{overflow-wrap:anywhere} main blockquote{margin-inline:0}}
 #preface > h1 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Listings follow the selected Quarto theme, including manual switches. */
+body {
+  --listing-paper: #e6ece8;
+  --listing-rule: #c2d2cc;
+  --listing-ink: #173442;
+  --listing-command: #005f59;
+  --listing-option: #83431f;
+  --listing-string: #344c87;
+  --listing-muted: #486366;
+  --listing-selection: #b7d6ce;
+}
+body.quarto-dark {
+  --listing-paper: #071a25;
+  --listing-rule: #2e4b55;
+  --listing-ink: #e0eae9;
+  --listing-command: #87e5cf;
+  --listing-option: #f4c68b;
+  --listing-string: #b5d7ff;
+  --listing-muted: #a0babc;
+  --listing-selection: #305459;
+}
+main code, main pre {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  font-variant-ligatures: none;
+  letter-spacing: -.012em;
+  tab-size: 4;
+}
+main :not(pre) > code:not(.sourceCode) {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--listing-command);
+  font-size: .9em;
+  overflow-wrap: anywhere;
+}
+main .code-copy-outer-scaffold {margin-block: 1.4rem; min-width: 0}
+main div.sourceCode, main pre:not(.sourceCode) {
+  margin: 0;
+  background: var(--listing-paper);
+  color: var(--listing-ink);
+  border: 0;
+  border-block: 1px solid var(--listing-rule);
+  border-radius: 0;
+  box-shadow: none;
+}
+main div.sourceCode pre.sourceCode, main pre:not(.sourceCode) {
+  padding: 1rem 2.6rem 1rem 1.1rem;
+  font-size: clamp(.84rem, .83rem + .12vw, .93rem);
+  line-height: 1.65;
+  overflow-x: auto;
+}
+main pre > code,
+main pre code.sourceCode > span, main pre code.sourceCode span span {
+  background: transparent;
+  color: var(--listing-ink);
+  border: none;
+  box-shadow: none;
+  font-weight: 400;
+  line-height: inherit;
+}
+main div.sourceCode pre.sourceCode {background: transparent; color: var(--listing-ink); border: 0; box-shadow: none}
+main pre code.sourceCode span :is(.ex,.bu,.fu,.kw) {color: var(--listing-command); font-weight: 600}
+main pre code.sourceCode span :is(.at,.va,.dv,.fl,.bn,.cn) {color: var(--listing-option)}
+main pre code.sourceCode span :is(.st,.ch,.ss,.vs) {color: var(--listing-string)}
+main pre code.sourceCode span :is(.co,.dt,.op,.cf) {color: var(--listing-muted)}
+main .code-copy-outer-scaffold .code-copy-button {
+  top: .55rem; right: .4rem; width: 2rem; height: 2rem;
+  background: var(--listing-paper);
+  border: 0;
+  color: var(--listing-muted);
+  opacity: 1;
+}
+main .code-copy-outer-scaffold .code-copy-button:hover {color: var(--listing-command); background: var(--listing-selection)}
+main .code-copy-button .bi::before {filter: none; color: inherit; opacity: 1}
+main pre ::selection {background: var(--listing-selection); color: var(--listing-ink)}
+@media (max-width: 650px) {
+  main div.sourceCode pre.sourceCode, main pre:not(.sourceCode) {padding: .85rem .8rem}
+  main pre > code.sourceCode, main pre > code.sourceCode > span {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  main pre > code.sourceCode > span {display: block; padding-left: 1.2em; text-indent: -1.2em}
+  main pre > code.sourceCode {white-space: normal}
+  main pre > code.sourceCode > span:first-child {padding-right: 1.9rem}
+  main pre code.sourceCode span.at {white-space: nowrap}
+  main .code-copy-outer-scaffold .code-copy-button {top: .55rem; right: .12rem}
+}
