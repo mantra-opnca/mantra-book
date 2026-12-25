@@ -1,9 +1,64 @@
+Two estimates of typical clearance were obtained in a single analysis of the oral study, 4.752 and 5.054 L/h. Both stages converged. The first estimate was obtained after approximating the concentrations by linear functions of the random effect. It was then used, along with the other estimates, to initialize a fit of `LaplaceContinuous`.
+
+There are two separate reasons for specifying more than one calculation in a population analysis. The observations may have a dependence structure that requires several random effects to be considered together, and a convenient initial fit may differ from the analysis of interest. Adding a second occasion and adding a second estimation stage have quite different implications for the likelihood.
+
 ## Occasion and group likelihoods, segmentation and inferred breaks {#sec-staged-estimation-1}
+
+Consider a participant with observations on two occasions, a participant effect $\eta$ and independent occasion effects $\kappa_1$ and $\kappa_2$. Let $L_r(\eta,\kappa_r)$ denote the conditional likelihood on occasion $r$. When the observations factor by occasion given these effects, the marginal likelihood is
+
+$$
+\int p(\eta)\prod_{r=1}^{2}
+\left\{\int L_r(\eta,\kappa_r)p(\kappa_r)\,d\kappa_r\right\}\,d\eta.
+$$
+
+A separate participant effect integrated within each pair of braces would describe two participants. Conversely, a single occasion effect used throughout would provide no explanation for differences between occasions beyond the differences already represented by the covariates, doses and residual error. If the amount present at the start of the second occasion depends on the first occasion effect, the factorization displayed above also requires modification.
+
+The same consideration applies to laboratories shared by a group of participants. The population density of a laboratory effect enters once per laboratory. Multiplying a separate marginal likelihood for each participant after independently integrating over the laboratory effect would discard the dependence between participants at the same laboratory.
+
+For known occasions, `mantra inspect-occasions` is useful for checking which records belong to the same occasion. For a model with inferred changes in the individual parameters, `mantra inspect-segmentation` describes the admissible segmentation. Uncertainty in the time of a change is a further source of uncertainty. A calculation conditional on a specified split should be interpreted accordingly.
 
 ## Mixture likelihoods and class-specific modes {#sec-staged-estimation-2}
 
-## FirstOrderGaussianContinuous and FirstOrderConditionalGaussianContinuous {#sec-staged-estimation-3}
+Suppose that a participant belongs to one of two clearance classes, with probabilities $\pi$ and $1-\pi$. If $L_{i1}$ and $L_{i2}$ are the individual marginal likelihoods within each class, the contribution of participant $i$ to the likelihood is
 
-## IterativeTwoStageGaussian {#sec-staged-estimation-4}
+$$
+L_i=\pi L_{i1}+(1-\pi)L_{i2}.
+$$
+
+For equal class probabilities and a likelihood three times as large under class 1, the conditional probability of class 1 is 0.75. This calculation uses likelihoods on the original scale. Taking the arithmetic mean of two negative log likelihoods and exponentiating the negative of that mean would instead give the geometric mean of the likelihoods.
+
+With continuous random effects in both classes there are two conditional mode searches for the participant. If the search fails for one class, assigning the entire probability to the other would make a numerical failure appear to be unusually strong evidence of class membership.
+
+## Linearization at the population mean or conditional mode {#sec-staged-estimation-3}
+
+For the single-level oral study let $f(\eta)$ denote the vector of six predictions and $J$ the derivative of this vector with respect to the random effects evaluated at a point $\eta_0$. A first-order expansion gives $f(\eta_0)+J(\eta-\eta_0)$. Under a normal distribution of random effects with covariance $\Omega$, and additive independent normal errors with covariance $R$, the corresponding observation law is
+
+$$
+Y\sim N\left(f(\eta_0)-J\eta_0,\;J\Omega J^\mathsf{T}+R\right).
+$$
+
+With one random effect, the covariance between two different observations $j$ and $k$ in this law is $J_jJ_k\omega^2$. Thus even a linear approximation with independent residual errors gives correlated concentrations within a participant.
+
+The expansion point for `FirstOrderGaussianContinuous` is the mean of the random effects, $\eta_0=0$. Expanding about the conditional mode for each participant gives `FirstOrderConditionalGaussianContinuous`. The mode depends on the population parameters and this dependence enters the derivatives. For both objectives the residual variance is evaluated at the population prediction. The distinction between evaluating the variance at the population or individual prediction disappears for constant additive error.
+
+These are separate Gaussian objectives. In MANTRA both are fitted by `full-fisher-rao-trust-region`. The estimated covariance of the population parameters for either law is based on the full expected Fisher information for that Gaussian law in the fitted parameter chart, with the random effects integrated through the linearization. The estimate from one of these stages pertains to the specified approximation even when the calculation is used solely to obtain starting values.
+
+## Iterative two-stage estimation {#sec-staged-estimation-4}
+
+A sample variance calculated from the conditional modes of poorly informed individual effects may be very small. For a Gaussian approximation with conditional mean $m_i$ and variance $s_i^2$, the conditional second moment is $m_i^2+s_i^2$. Omitting the second term has the greatest effect when the individual parameters are least precisely estimated.
+
+`IterativeTwoStageGaussian` uses a normal approximation at the conditional mode with covariance calculated from the observed conditional curvature. The approximate moments enter the population update. This recovery stage provides starting values and no uncertainty estimate. [Steimer and colleagues (1984)](https://doi.org/10.3109/03602538409015066) describe an iterative two-stage approach in population PK. [Bauer (2019)](https://doi.org/10.1002/psp4.12422) discusses the use of approximate individual distributions for initialization in the section on iterative two-stage estimation.
 
 ## Estimate transfer and the final stage of a fitting pipeline {#sec-staged-estimation-5}
+
+The [pipeline request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/estimation/pipeline.json) names two stages. The first uses `FirstOrderGaussianContinuous` and the second uses `LaplaceContinuous` with `rtr`. The `from` field in the second stage identifies the first stage as the source of parameter estimates.
+
+~~~sh
+cd examples/oral
+mantra fit-pipeline model.json events.json \
+  ../estimation/pipeline.json --output stages.json
+~~~
+
+The report gives `planned` and `ran` as 2, with zero failures and zero stages skipped. The estimates of 4.752 and 5.054 L/h can be found in `header.model.parameters` for the two stage results. The field `authoritative_stage` identifies `marginal`, the name assigned to the second stage in the request.
+
+The transfer is limited to the estimates written into the model package. The second fit starts a new optimization with a new calculation of the conditional modes. A final marginal stage must meet the specified convergence rule to be authoritative. Had this fit failed, the estimate of 4.752 L/h would still have been available, but there would have been no converged estimate from the requested marginal analysis.

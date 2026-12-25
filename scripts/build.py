@@ -17,6 +17,7 @@ from generate import trial
 assert trial()==json.loads(Path('examples/oral/events.json').read_text())
 subprocess.run([sys.executable,'examples/oral/verify.py'],check=True)
 subprocess.run([sys.executable,'examples/profiles/check.py','--arithmetic'],check=True)
+subprocess.run([sys.executable,'examples/estimation/integrate.py'],check=True)
 subprocess.run([sys.executable,'scripts/evergreen.py'],check=True)
 subprocess.run([sys.executable,'scripts/test_reviews.py'],check=True)
 revision=os.environ.get('GITHUB_SHA') or subprocess.run(['git','rev-parse','--verify','HEAD'],capture_output=True,text=True).stdout.strip() or 'preview'

@@ -1,0 +1,8 @@
+{
+  "schema_version": "mantra.fit-pipeline-request/v1alpha1",
+  "stages": [
+    {"id":"linear","optimizer":"full-fisher-rao-trust-region",
+     "config":{"population_objective":{"kind":"first_order_gaussian_continuous"}}},
+    {"id":"marginal","optimizer":"rtr","from":"linear","config":{}}
+  ]
+}

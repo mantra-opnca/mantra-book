@@ -11,6 +11,7 @@ for directory, keys in [
     ('oral',['introduction']),
     ('records',['study-data']),
     ('profiles',['structural-models','random-effects','observation-models','simulation']),
+    ('estimation',['marginal-likelihood','optimization','staged-estimation','convergence']),
 ]:
     subprocess.run([sys.executable,'examples/'+directory+'/check.py'],check=True)
     for key in keys:

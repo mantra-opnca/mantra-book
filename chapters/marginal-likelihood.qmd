@@ -1,11 +1,83 @@
+At the starting values of the population parameters, the conditional mode of the log clearance deviation for P01 gave an estimated clearance of 4.12 L/h. Increasing the typical clearance from 4 to 5 L/h increased the individual estimate to 4.14 L/h. Given that a 25% change in the population parameter made less than half a percent difference to the individual estimate, it may seem somewhat surprising that we could estimate typical clearance at all.
+
+In the first calculation P01 was close to typical. In the second, the same concentration profile was more readily explained by a participant with below-average clearance. The probability of observing a profile consistent with a clearance near 4.12 L/h depends on how frequently such clearances occur in the population.
+
 ## Conditional and marginal likelihoods {#sec-marginal-likelihood-1}
+
+For participant $i$, let $y_i$ denote the vector of observations and $\theta$ the population parameters, including the parameters describing variability. At a particular value of the random effect $\eta$, define the negative log joint density
+
+$$
+Q_i(\eta;\theta)=-\log p(y_i\mid\eta,\theta)-\log p(\eta\mid\theta).
+$$
+
+The two densities are normalized, since terms that are constant with respect to $\eta$ may depend on a parameter we intend to estimate. For example, dropping the normalizing constant of the Gaussian random effect would remove a term in $\log\omega$.
+
+The marginal contribution to the negative log likelihood is $-\log\int\exp[-Q_i(\eta;\theta)]\,d\eta$. For participants with independent random effects and independent observations conditional on those effects, the population objective is the sum of the individual contributions. With a shared group effect the integral must account for everyone in the group.
 
 ## Conditional modes and curvature {#sec-marginal-likelihood-2}
 
-## LaplaceContinuous {#sec-marginal-likelihood-3}
+At fixed $\theta$, minimizing $Q_i$ gives the conditional mode $\hat\eta_i$. The population evaluation can be repeated at two values of typical clearance without fitting any of the population parameters.
 
-## AdaptiveGaussHermiteContinuous, node count and grid {#sec-marginal-likelihood-4}
+~~~sh
+cd examples/oral
+mantra evaluate-population model.json events.json --output a.json
+mantra model set-parameter model.json CL --value 5 \
+  --require compiles --output cl5.json
+mantra evaluate-population cl5.json events.json --output b.json
+~~~
 
-## LaplaceExpectedCurvatureContinuous {#sec-marginal-likelihood-5}
+The first entry of `subjects` in each result gives the conditional mode in `eta`. The values were 0.03005 and −0.18935, giving $4\exp(0.03005)$ and $5\exp(-0.18935)$ L/h, respectively. The individual estimate changed very little because the change in the random effect largely offset the change in typical clearance.
+
+For one random effect, the second derivative $H_i$ of $Q_i$ at the mode describes how rapidly the density decreases in the vicinity of the mode. At the first set of parameters, `hessian_log_determinant` for P01 was 6.4941. The corresponding SD of a local normal approximation is $\exp(-6.4941/2)=0.0389$, compared with the population SD of 0.30. These concentrations are fairly informative about individual clearance under the assumed model, even though the starting values give a poor fit.
+
+## The Laplace approximation {#sec-marginal-likelihood-3}
+
+For a vector of $q$ random effects, approximating $Q_i$ by a quadratic function about the conditional mode gives a Gaussian integral. The negative log of that integral is
+
+$$
+Q_i(\hat\eta_i;\theta)+\tfrac12\log\det H_i
+-\tfrac{q}{2}\log(2\pi).
+$$
+
+For P01 this is $105.5953+6.4941/2-\log(2\pi)/2$, or 107.9234. Two participants with the same density at the mode could have different marginal contributions, since a relatively broad density encloses more area at a given height. The log determinant accounts for the width in this approximation.
+
+MANTRA evaluates `LaplaceContinuous` using the observed conditional Hessian at the mode. A positive shift can be useful in calculating a step during the search. Substituting the shifted Hessian in the expression above would also change the integral. If the unshifted Hessian cannot be factored at the end of the search, the affected evaluation fails.
+
+## Adaptive Gauss-Hermite quadrature {#sec-marginal-likelihood-4}
+
+With only one random effect there is little difficulty in evaluating the integrand at several thousand points for one participant. The [independent calculation](https://github.com/mantra-opnca/mantra-book/blob/main/examples/estimation/integrate.py) uses 2,000 equal intervals between −2 and 2, and repeats the calculation with 6,000 intervals between −3 and 3. The midpoint sums give a negative log likelihood of 107.922954 in both cases. This agreement gives some indication of the numerical precision for P01. It is not an error bound.
+
+Adaptive Gauss-Hermite quadrature places points relative to the conditional mode. With the default anchor, a scalar quadrature node $x$ is mapped to $\hat\eta_i+\sqrt{2/H_i}\,x$. In several dimensions MANTRA uses a tensor grid with a specified factor of the inverse conditional Hessian. The calculation here uses seven nodes per dimension, the lower Cholesky factor of the inverse and the conditional Hessian anchor. For the construction of the quadrature rule from a tridiagonal eigenvalue problem see [Golub and Welsch (1969), section 2](https://doi.org/10.1090/S0025-5718-69-99647-1).
+
+~~~sh
+mantra evaluate-population model.json events.json \
+  --agq-nodes 7 --output grid.json
+~~~
+
+For P01, `AdaptiveGaussHermiteContinuous` with this grid gave 107.922954. Seven nodes in one dimension appear quite economical compared with 2,000 midpoints. With six random effects the same tensor rule requires $7^6=117{,}649$ points per participant. A request for one node per dimension resolves to `LaplaceContinuous`.
+
+## Expected conditional curvature {#sec-marginal-likelihood-5}
+
+For independent normal measurements with constant variance $\sigma^2$, write $f_j$ for the prediction at sample $j$ and use primes for derivatives with respect to a scalar random effect. The contribution of that measurement to the observed conditional curvature is
+
+$$
+\frac{(f'_j)^2-(y_j-f_j)f''_j}{\sigma^2}.
+$$
+
+Taking the expectation over observations conditional on the random effect removes the term involving the residual. The Gaussian prior contributes $1/\omega^2$ to both curvatures. Even in a model with linear elimination, the concentration is nonlinear in log clearance. Consequently $f''_j$ need not vanish.
+
+With `--expected-curvature`, MANTRA uses the same conditional mode and substitutes the expected curvature in the determinant term. For the three evaluations at the original starting values, all 30 participants were evaluated.
+
+| Objective | Population negative log likelihood approximation |
+|:--|--:|
+| `LaplaceContinuous` | 2,862.5765 |
+| `AdaptiveGaussHermiteContinuous` (seven nodes, grid specified above) | 2,862.5642 |
+| `LaplaceExpectedCurvatureContinuous` | 2,860.6096 |
+
+Selecting the smallest entry would be a rather odd means of choosing the most accurate integration procedure. All three calculations concern the same model and the same parameter values. The comparison with the midpoint calculation was made for P01 alone.
 
 ## Endpoint contributions and shared terms {#sec-marginal-likelihood-6}
+
+The `objective_decomposition` for `LaplaceContinuous` attributes 2,789.7400 to the 180 measured concentrations at the individual modes. The sum of the random-effect negative log densities was 3.3623 and the correction for integration was 69.4741. The components sum to the reported objective within rounding.
+
+If a second endpoint were added, the concentrations would be evaluated at modes informed by both endpoints. Consequently the contribution labeled `DV` could change without a single concentration having been added or removed. A marginal likelihood for the concentrations alone requires a separate calculation using only those observations.

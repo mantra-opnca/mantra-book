@@ -1,9 +1,65 @@
+After 30 iterations the estimate of typical clearance obtained by limited-memory BFGS was 5.05418 L/h. Increasing the maximum number of iterations to 100 gave 5.05418 L/h. Although the additional calculation made little difference to the reported value, only the second fit met the convergence criterion.
+
+A comparison of numerical methods is considerably easier to interpret if the objective is specified first. In the following calculations all methods minimize `LaplaceContinuous` for the same 30 participants. In particular, none of the differences between estimates can be attributed to the choice of quadrature rule.
+
 ## Parameter charts and scaling {#sec-optimization-1}
+
+Consider a parameter such as clearance whose numerical value can be increased a thousandfold simply by changing the units from L/h to mL/h. The change in the objective associated with an increase of 1 L/h is that associated with an increase of 1,000 mL/h. The derivative with respect to the numerical value in mL/h is consequently a thousandth as large.
+
+A chart specifies the coordinates in which a step is calculated. For example, with $c=\log CL$ a change of units adds a constant to $c$, and the derivative of an objective $F$ with respect to $c$ is $CL\,\partial F/\partial CL$. Both factors change with the units, in opposite directions. The product is unchanged.
+
+For a covariance matrix, updating separate entries without accounting for the other entries could lead to an impossible correlation. In log-Cholesky coordinates the diagonal entries of a lower triangular factor are represented by logarithms and the entries below the diagonal are unconstrained. Exponentiating the diagonal and multiplying the factor by the transpose gives a positive definite covariance in exact arithmetic. A nearly singular covariance can still cause considerable numerical difficulty.
 
 ## Gradients, search directions and step selection {#sec-optimization-2}
 
+Let $g$ denote the gradient in the selected coordinates and $s$ a proposed change. To first order, the predicted change in the objective is $g^\mathsf{T}s$. Even if this quantity is negative, there is no assurance that taking the proposed step decreases the objective. The error of the linear approximation generally increases as we move away from the point at which the gradient was calculated.
+
+A line search tries different distances along a selected direction. For example, if the predicted decrease is substantial and the observed decrease is negligible, the Armijo sufficient decrease condition can reject the step even though the objective improved slightly. This is useful when the proposed change in a variance amounts to several orders of magnitude.
+
+For a trust region the size of the step is constrained while the direction is being selected. With $H$ denoting the matrix of second derivatives used in the local quadratic model, the predicted decrease is
+
+$$
+-g^\mathsf{T}s-\tfrac12 s^\mathsf{T}Hs.
+$$
+
+The ratio of the actual decrease to this prediction gives some indication of how far the approximation can be trusted. When the two disagree substantially, repeating the calculation in a smaller region may give a more useful step.
+
 ## Quasi-Newton, natural-gradient and trust-region methods {#sec-optimization-3}
+
+BFGS approximates curvature from the changes in coordinates and gradients between accepted points. Limited-memory BFGS (`lbfgs`) uses a restricted number of recent pairs, which can substantially reduce storage when there are many parameters. The limited-memory update is described by [Nocedal (1980)](https://doi.org/10.1090/S0025-5718-1980-0572855-7) and [Liu and Nocedal (1989)](https://doi.org/10.1007/BF01589116).
+
+The negative natural gradient is the solution of $G s=-g$ for a positive definite metric $G$. The choice of metric specifies the relative sizes of changes in different directions. The same metric can be used to define a trust region by requiring $s^\mathsf{T}G s$ to be no larger than the squared radius.
+
+For the oral fit the default `rtr` method uses a Riemannian trust region. The local objective includes curvature from differentiating the marginal approximation, including the change in the conditional modes. The metric used to measure a step and the curvature used to predict the decrease have separate roles. [Absil, Baker and Gallivan (2007), Algorithms 1 and 2](https://doi.org/10.1007/s10208-005-0179-9) describe the trust-region procedure and the truncated conjugate gradient calculation used for the local problem.
 
 ## Initial values, multistart, GAGE, CMA-ES and experimental eSS {#sec-optimization-4}
 
+In a one-compartment model an oral profile can sometimes be described equally well by a relatively rapid absorption process followed by slow elimination or by reversing the rates and adjusting the volume. A local fit begun near one combination may give little indication that another combination is plausible.
+
+When several starting points are of interest, a `--search-request` specifies the coordinates to vary and the bounds in those coordinates. With `multistart` the starting points are scored and local fits are run from selected finite candidates. For `gage` a population of candidates is modified by genetic operators. For `cma-es` the distribution used to generate candidates adapts to the ranking of earlier samples. MANTRA uses positive recombination weights as described in [Hansen’s tutorial, Appendix A](https://arxiv.org/abs/1604.00772v2). The experimental enhanced scatter search (`ess`) also performs local fits during the search.
+
+For each candidate the conditional search starts at the prior mean. A candidate for which a participant cannot be evaluated is recorded as failed and excluded from selection. A search that ends because the evaluation budget was used provides no evidence of local stationarity. When a separate local fit is requested after a search, the convergence assessment refers to that fit.
+
 ## Stopping rules and evaluation budgets {#sec-optimization-5}
+
+The comparison at the beginning of the chapter can be reproduced from the book repository with the commands below.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --optimizer lbfgs \
+  --threads 1 --max-iterations 30 --output short-fit.json
+mantra fit model.json events.json --optimizer lbfgs \
+  --threads 1 --max-iterations 100 --output longer-fit.json
+~~~
+
+The [comparison script](https://github.com/mantra-opnca/mantra-book/tree/main/examples/estimation) also runs BFGS with both budgets and the default trust-region method. All 30 participants were evaluated in each run.
+
+| Optimizer | Limit | Iterations recorded | Objective | Converged |
+|:--|--:|--:|--:|:--|
+| `rtr` | 30 | 17 | −197.3294 | Yes |
+| `bfgs` | 30 | 30 | −196.1538 | No |
+| `bfgs` | 100 | 38 | −197.3294 | Yes |
+| `lbfgs` | 30 | 30 | −197.3294 | No |
+| `lbfgs` | 100 | 32 | −197.3294 | Yes |
+
+The two fits limited to 30 iterations that stopped short are of some interest. For BFGS it would have been possible to identify a discrepancy by comparing the displayed objective with the result from `rtr`. For limited-memory BFGS even reporting the objective to four decimal places would have been insufficient. Iteration counts alone also make a poor comparison of computational cost, since the work required to calculate a gradient, curvature or a trial value differs between methods.
