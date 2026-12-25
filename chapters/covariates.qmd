@@ -1,9 +1,71 @@
+To examine the effect of body weight on clearance we simulated a second study. The dose and sampling times were the same as in Chapter 1. Body weights ranged from 49 to 103 kg. Clearance was proportional to weight raised to the power 0.75, with lognormally distributed variability about this relationship. Volume was the same for everyone.
+
+The estimated exponent for clearance was 0.45. One advantage of a simulated example is that we can examine the relationship between weight and the actual individual clearances before attributing the discrepancy to a problem with estimation.
+
 ## Scientific specification of covariate effects {#sec-covariates-1}
+
+For a participant of weight $W_i$ in kg the model was
+
+$$
+CL_i=CL_{70}\left(\frac{W_i}{70}\right)^\beta \exp(\eta_i).
+$$
+
+At 70 kg the typical clearance is $CL_{70}$ irrespective of the value of $\beta$. At 50 kg the ratio of typical clearance to that at 70 kg is $(50/70)^\beta$. The generating value of 0.75 gives a ratio of 0.777. With the fitted exponent of 0.454 the ratio is 0.858. Although the difference between the exponents is fairly large, the corresponding difference in typical clearance depends on how far the weight is from 70 kg.
+
+The simulation used $CL_{70}=5$ L/h, a log clearance SD of 0.20, a volume of 25 L, an absorption rate constant of 1.4 per hour and an additive residual SD of 0.06 mg/L. The power of 0.75 was a simulation assumption. Fixing the exponent at this value in an analysis would require a separate justification.
+
+The event document declares weight as a numeric covariate in kg, bounded between 30 and 200 kg, with missing values forbidden. One value was generated per participant. A model in which clearance changes with weight during follow-up would require a specification of weight over time, including how weight is determined between measurements.
 
 ## Candidate sets and score screening {#sec-covariates-2}
 
+Two candidate terms were considered separately, a weight effect on clearance and a weight effect on volume. Each adds one coefficient. With $z_i=\log(W_i/70)$, multiplying an individual parameter by $\exp(\beta z_i)$ reproduces the parameter in the model without weight when $\beta=0$. We can therefore evaluate the derivative with respect to either new coefficient at the same fitted null model.
+
+~~~sh
+cd examples/selection
+python3 generate.py study
+mantra fit ../oral/model.json study/weight.json --output null.json
+mantra screen-covariates ../oral/model.json study/weight.json \
+  --fit-result null.json --request screen.json --output scores.json
+~~~
+
+The score is the derivative of the log likelihood. A change in the new coefficient can have much the same effect as changing parameters already in the model. The efficient score $u$ and efficient information $I_e$ account for those other parameters. For example, with $\lambda$ denoting the original parameters,
+
+$$
+I_e=I_{\beta\beta}-I_{\beta\lambda}
+I_{\lambda\lambda}^{-1}I_{\lambda\beta}.
+$$
+
+The request uses the observed Hessian of `LaplaceContinuous` at the null fit. The adjustment includes the log structural parameters, log residual SD and log Cholesky factor for between-participant variability. All 30 participants contributed to the fit. For one new coefficient the test statistic is $u^2/I_e$.
+
+| Parameter | $u$ | $I_e$ | Statistic | Adjusted $p$ |
+|:--|--:|--:|--:|--:|
+| Clearance | 10.27 | 15.58 | 6.771 | 0.019 |
+| Volume | 18.62 | 3,629.50 | 0.096 | 0.757 |
+
+The larger score was obtained for volume. The much greater curvature for the volume coefficient accounts for the small test statistic. The screening rule used a chi-squared reference with one degree of freedom and the Holm adjustment for the two tests at a familywise level of 0.05. Only the clearance effect passed.
+
 ## Covariate search and refitting {#sec-covariates-3}
+
+For clearance the estimate from one step, $u/I_e$, was 0.659. The request specified refitting both candidates, including the volume effect that did not pass the screen. Both fits converged. The fitted exponents were 0.454 for clearance and 0.005 for volume. The corresponding decreases in twice the negative log likelihood were 5.070 and 0.095. These are exploratory fits to the same observations used for screening.
+
+For a larger set of candidates it may be impractical to refit every combination. In `mantra search-covariates`, COSSAC uses samples from the conditional distributions of individual parameters to prioritize covariate relationships for testing. MANTRA implements the covariate step of SAMBA by fitting regression models to sampled individual parameters. See [Ayral and colleagues (2021)](https://doi.org/10.1002/psp4.12612) and [Prague and Lavielle (2022), equation 5](https://doi.org/10.1002/psp4.12742). In either case the candidate set determines which relationships can be selected. Two highly correlated measures of body size can give similar fits and rather different selections from sample to sample.
 
 ## Full random-effects models (FREM) {#sec-covariates-4}
 
+A full random-effects model (FREM) describes the joint distribution of the covariates and the random effects. For a single continuous covariate let $z=\log(W/70)$ and let $\eta$ describe the deviation in log clearance before conditioning on weight. Assume a joint normal distribution with means $\mu_z$ and zero, variances $\sigma_z^2$ and $\omega^2$, and covariance $c$. Then
+
+$$
+E(\eta\mid z)=\frac{c}{\sigma_z^2}(z-\mu_z),
+\qquad
+\operatorname{Var}(\eta\mid z)=\omega^2-\frac{c^2}{\sigma_z^2}.
+$$
+
+The slope $c/\sigma_z^2$ is the power of weight in the conditional model. Since $\mu_z$ need not be zero, the intercept also requires attention when comparing the result with a model referenced to 70 kg. [Yngman and colleagues (2022), equations 5–9](https://doi.org/10.1002/psp4.12741) develop the calculation for multiple covariates.
+
+In a baseline FREM analysis MANTRA includes the density of the observed covariates and integrates over missing covariates under the joint model. Interpretation requires an ignorable missingness mechanism. A likelihood that includes the density of weight cannot be directly compared with the conditional likelihood used in the score screen.
+
 ## Conditional prediction and explained variability {#sec-covariates-5}
+
+With one covariate, the fraction of the variance in log clearance explained by conditioning on weight is $c^2/(\omega^2\sigma_z^2)$, the squared correlation. With several covariates, `mantra frem report` gives coefficients and remaining variability for a specified subset. The reduction attributable to weight alone can be quite different from the additional reduction obtained after conditioning on another measure of body size.
+
+In the simulated study we can examine the actual clearances directly. Regressing the 30 generated log clearances on log relative weight gave a slope of 0.399. In this particular sample the random deviations in clearance tended to be lower at higher weights. Even with perfect knowledge of individual clearances, estimating the exponent by this regression would have given a value further from 0.75 than the estimate obtained from the concentrations.

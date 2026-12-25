@@ -1,11 +1,75 @@
+Fitting a two-compartment model to the original oral study gave an estimate of peripheral volume of approximately $9\times10^{-33}$ L. The fit converged. To the number of decimal places ordinarily reported, the objective was identical to that for the one-compartment model.
+
+In this example it is fairly easy to see what became of the second compartment. It is more difficult to decide how much improvement in the fit would have justified retaining an additional compartment had the estimated volume been appreciable.
+
 ## Comparable data, targets and criteria {#sec-model-selection-1}
+
+The original study consists of six concentrations in each of 30 participants. We return to this study without a weight effect for both models. The dose history, residual error model and distribution of the clearance random effect are specified in the same way. Both fits minimize `LaplaceContinuous`.
+
+Let $F_A$ and $F_B$ be the minimized negative log likelihood approximations for models A and B, respectively. For a comparison of Akaike information criteria, the difference is
+
+$$
+\mathrm{AIC}_B-\mathrm{AIC}_A=2(F_B-F_A)+2(p_B-p_A),
+$$
+
+where $p$ counts estimated population parameters. Model B adds intercompartmental clearance and peripheral volume to the five parameters of model A. The conventional criterion favors B if $F_A-F_B>2$. We use this threshold to illustrate a decision rule, with no claim that the usual penalty adequately accounts for a nearly redundant compartment.
+
+The calculation requires comparable likelihoods for the same records. A model fitted to log concentrations and one fitted to concentrations require densities expressed with respect to the same measure. For example, translating a density for $\log y$ to a density for positive $y$ introduces a factor of $1/y$ per observation. Similarly, omitting a participant with a failed evaluation from just one fit changes the data being compared.
 
 ## Structural and variability screening {#sec-model-selection-2}
 
+A second compartment changes the shape of an individual concentration profile. Adding variability in absorption allows the shape to differ between participants even when disposition is unchanged. Both changes can improve agreement between observed and predicted concentrations in the vicinity of the peak. A comparison that introduces both changes simultaneously may be quite uninformative about which was needed.
+
+With `mantra screen-models` the candidate space can include changes in absorption, disposition and residual error as well as variability between participants or occasions. The `--dry-run` option enumerates candidates before fitting. This is a useful occasion to check whether the candidate set includes the intermediate models needed to distinguish two explanations. A combination removed by a limit on the size of a search has no result from which to infer poor fit.
+
 ## Prespecified tuning and failed trials {#sec-model-selection-3}
+
+When the procedure includes a choice of initial values or a stopping rule, those choices can affect the comparison. For example, accepting the best of ten fits for one model and the first fit for the other gives the first model more opportunity to find a good minimum. Different budgets can be quite reasonable for models of different complexity. The relevant question is how the specified procedure performs when repeated.
+
+A MANTRA tuning request identifies the candidate models and analyses, the scoring procedure and the selection rule. Each trial is recorded as a project attempt. If an analysis fails on profiles with a slowly declining terminal phase, comparing scores only where that analysis succeeds can systematically omit the profiles most relevant to the choice of disposition model.
 
 ## Held-out predictive density {#sec-model-selection-4}
 
+For prediction in new participants we can reserve entire participants before fitting either model. With population parameters fixed at the training estimate $\hat\theta$, the log predictive density for a new participant is
+
+$$
+\log\int p(y_i\mid\eta,\hat\theta)\,p(\eta\mid\hat\theta)\,d\eta.
+$$
+
+All six concentrations enter the integrand together. Integrating separately for each concentration would allow a new clearance deviation at every sample. Holding out one sample while retaining the other five for fitting asks about prediction in a participant already observed.
+
+The `mantra held-out-density` command estimates the integral by importance sampling for `PlugInHeldOutDensity`. For `PosteriorPredictiveHeldOutDensity` the average also includes population parameter draws from a posterior sample. In both cases the logarithm is taken after averaging the weighted densities. The report includes the Monte Carlo error and effective sample size. A failed participant precludes reporting the sum for the requested set. See [Pourzanjani and Davis (2026), equation 2](https://doi.org/10.1002/psp4.70198) for the posterior predictive calculation.
+
 ## Simulation-based calibration of discrimination rules {#sec-model-selection-5}
 
+Suppose we elect to introduce a peripheral compartment only if $F_A-F_B>2$. A smaller improvement leaves the question open. This rule can return a preference for B or an indeterminate result. A failed fit prevents the comparison altogether.
+
+We can estimate how often the rule favors B by simulating studies from A, fitting both models to each study and repeating the exercise with B as the generator. A fixed threshold can be assessed directly. To calibrate an empirical threshold, `mantra discriminate study` uses separate random streams for the calibration and evaluation samples. Using the same simulations to set a cutoff and then demonstrate the intended rejection rate would be rather reassuring even for a poor estimate of the cutoff.
+
 ## A one- versus two-compartment analysis {#sec-model-selection-6}
+
+The [comparison files](https://github.com/mantra-opnca/mantra-book/tree/main/examples/selection) use first-order absorption into the central compartment. In model B the net rate of transfer to the peripheral compartment is $Q(C_c-C_p)$, where $Q$ is the intercompartmental clearance and the two concentrations refer to the central and peripheral compartments. As peripheral volume decreases, very little drug is needed to bring the two concentrations into equilibrium.
+
+Run the generator once from `examples/selection` as in Chapter 14. The following commands use the original study and the generated model `study/two.json`.
+
+~~~sh
+mantra discriminate apply ../oral/model.json study/two.json \
+  ../oral/events.json compare.json --output observed.json
+mantra discriminate study ../oral/model.json study/two.json \
+  ../oral/events.json compare.json --output repeated.json
+~~~
+
+In the original data both fits gave −197.3294. The estimate of $Q$ was 54.65 L/h. In view of the negligible peripheral volume, interpreting this estimate as evidence for rapid distribution would be difficult to justify. The decision was `indeterminate`.
+
+For the simulation, the generating values were those in the model files. In particular, the two-compartment generator used $Q=2$ L/h and a peripheral volume of 15 L. We simulated 20 studies under each model, using the same schedule as in the oral study. The initial limit was 30 iterations per fit. After examining the failures we repeated the comparison with `longer.json`, which specifies 100 iterations.
+
+| Generator | Limit | Prefer B | Indeterminate | Failed |
+|:--|--:|--:|--:|--:|
+| One compartment | 30 | 0 | 0 | 20 |
+| Two compartments | 30 | 19 | 1 | 0 |
+| One compartment | 100 | 1 | 5 | 14 |
+| Two compartments | 100 | 19 | 1 | 0 |
+
+Every failure resulted from the two-compartment fit stopping without convergence. With the longer budget the rule favored B in 1 of 20 studies generated under A. Restricting the denominator to valid comparisons gives 1 of 6. These fractions describe different aspects of the procedure. Neither gives much reassurance about a rule that could be applied to only six studies.
+
+Even the result of 19 preferences in 20 studies generated under B has a fairly wide 95% binomial interval, approximately 0.75 to 1.00. The more immediate limitation for this comparison is the difficulty of obtaining a decision when a peripheral compartment contributes little to the profile.

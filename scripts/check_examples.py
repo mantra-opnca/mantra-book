@@ -13,6 +13,7 @@ for directory, keys in [
     ('profiles',['structural-models','random-effects','observation-models','simulation']),
     ('estimation',['marginal-likelihood','optimization','staged-estimation','convergence']),
     ('inference',['identifiability','uncertainty','diagnostics']),
+    ('selection',['covariates','model-selection']),
 ]:
     subprocess.run([sys.executable,'examples/'+directory+'/check.py'],check=True)
     for key in keys:

@@ -1,0 +1,50 @@
+{
+  "schema_version": "mantra.model-discrimination-request/v1alpha1",
+  "models": {
+    "a": {
+      "label": "one compartment",
+      "fit": {
+        "max_iterations": 100,
+        "optimizer": "rtr"
+      }
+    },
+    "b": {
+      "label": "two compartments",
+      "fit": {
+        "max_iterations": 100,
+        "optimizer": "rtr"
+      }
+    }
+  },
+  "statistic": {
+    "kind": "log_score_difference",
+    "standardized": false
+  },
+  "decision": {
+    "reject_a_above": {
+      "provider": "fixed",
+      "value": 2
+    },
+    "reject_b_below": {
+      "provider": "never"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "one",
+      "generator": {
+        "kind": "a"
+      }
+    },
+    {
+      "id": "two",
+      "generator": {
+        "kind": "b"
+      }
+    }
+  ],
+  "replicates": {
+    "evaluation": 20
+  },
+  "seed": 738
+}

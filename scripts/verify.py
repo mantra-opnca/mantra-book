@@ -20,7 +20,8 @@ class Page(HTMLParser):
 
 base=Path('.build/html/_book')
 pages={p.name:Page(p) for p in base.glob('*.html')}
-assert (base/'curves.svg').exists() and (base/'search.json').stat().st_size>1000
+assert (base/'curves.svg').read_bytes()==Path('assets/curves.svg').read_bytes()
+assert (base/'search.json').stat().st_size>1000
 for name,page in pages.items():
     for target in page.targets:
         u=urlsplit(target)
@@ -41,10 +42,15 @@ for i,item in enumerate(items):
 text=subprocess.check_output(['pdftotext',base/'mantra-book.pdf','-'],text=True)
 stamp=re.search(r'Working Draft · [0-9-]+ · [a-z0-9]+',pages['index.html'].source)[0]
 assert stamp in text and 'P01' in text and 'MANTRA' in text
-for label in ('Awaiting human review','Changed since review','Human reviewed'):
-    if label in pages['introduction.html'].source:
-        assert label in text and label in pages['review.html'].source
-        break
-else:
-    raise AssertionError('Missing review state')
+labels=('Awaiting human review','Changed since review','Human reviewed')
+for label in labels:
+    labeled=[item for item in items if label in pages[item['key']+'.html'].source]
+    assert pages['review.html'].source.count(label)==len(labeled),label
+    assert text.count(label)==sum(item['stage']!='Outline' for item in labeled),label
+for item in items:
+    page=pages[item['key']+'.html'].source
+    assert sum(label in page for label in labels)==1,item['key']
+    for asset in item.get('evidence',[]):
+        if asset.startswith('assets/'):
+            assert (base/asset).read_bytes()==Path(asset).read_bytes(),asset
 print('Verified',len(pages),'pages and PDF:',stamp)

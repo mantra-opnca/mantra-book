@@ -1,0 +1,13 @@
+{
+  "schema_version": "mantra.covariate-screening-request/v1alpha1",
+  "gate": {"statistic": "information", "alpha": 0.05, "multiplicity": "holm"},
+  "information": {"kind": "observed_hessian"},
+  "candidates": [
+    {"individual_parameter": "clearance", "covariate": "WT", "entry": "multiplicative",
+     "forms": [{"kind": "linear", "reference": 70}]},
+    {"individual_parameter": "volume", "covariate": "WT", "entry": "multiplicative",
+     "forms": [{"kind": "linear", "reference": 70}]}
+  ],
+  "confirm": {"select": {"kind": "top", "count": 2}, "optimizer": "rtr",
+              "fit": {"max_iterations": 100}}
+}
