@@ -159,3 +159,9 @@ main pre code.sourceCode a.atlas-token:is(:hover, :focus-visible) {
 main pre code.sourceCode a.atlas-token:is(:hover, :focus-visible) .at {color: var(--listing-ink)}
 /* Keep numeric results intact in the meta-analysis tables on small screens. */
 main section[id^="sec-aggregate-data-"] td[style*="text-align: right"] {overflow-wrap:normal;word-break:normal}
+
+/* Keep a linked figure clear of the fixed navigation and mobile breadcrumb. */
+main .quarto-figure[id] {scroll-margin-block-start:5rem}
+@media (max-width:991.98px) {
+  main .quarto-figure[id] {scroll-margin-block-start:9rem}
+}
