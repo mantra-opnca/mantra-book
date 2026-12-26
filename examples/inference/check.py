@@ -7,6 +7,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from predictive import summarize
+from profile_checks import check_profiles
 
 here = Path(__file__).resolve().parent
 model = here.parent / 'oral/model.json'
@@ -152,7 +153,13 @@ with TemporaryDirectory() as temp:
             assert sim_q['defined_replicates']==200
             close(sim_q['lower'],lower,.00005)
             close(sim_q['upper'],upper,.00005)
-    nca = run('nca-check', *options, here / 'nca.json')
+    peaks_path = directory / 'peaks.json'
+    profiles_path = directory / 'profiles.json'
+    for command, request, output in [('nca-check', 'nca.json', peaks_path),
+                                     ('vpc', 'profiles.json', profiles_path)]:
+        subprocess.run(['mantra', command, *options, here / request, '--output', output], check=True)
+    check_profiles(sim, peaks_path, profiles_path, rows)
+    nca = json.loads(peaks_path.read_text())
     assert nca['absent_simulated_profiles'] == 0
     peaks = [max((r for r in residuals if r['subject'] == profile['subject']),
                  key=lambda r: r['observation']) for profile in nca['profiles']]

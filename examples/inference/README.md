@@ -17,3 +17,14 @@ The geometric uncertainty and covariance failure studies describe the unregulari
 The diagnostics study specifies the residual and shrinkage conventions. The visual predictive check and noncompartmental check studies distinguish statistics across observations from statistics across replicates. The [percentile request](vpc.json) and [peak request](nca.json) read the same 200 simulations with seed 87, fixed population estimates and six sample times per participant. The sampled maximum is evaluated at those six times only.
 
 Each row in [the figure data](percentiles.json) gives time in hours, probability, observed percentile and the lower limit, median and upper limit across studies in mg/L. The check independently interpolates the observed percentiles from the concentrations, then compares all 18 rows with MANTRA. The build [redraws the figure](predictive.py) from the recorded data. The results describe simulations of this study design and do not establish predictive accuracy in another population.
+
+The [derived request](profiles.json) reads the same simulations. The window runs from the first sample at 0.5 hours through the last sample at 12 hours. A straight line joins successive values. The MANTRA contracts for the comparisons are described in `docs/vpc.md`, `docs/nca-check.md` and `docs/derived-metrics.md`. The checks use the simulated observations, including residual error. The [extraction script](profile_checks.py) reads the two NCA and two derived plot specifications, checks the tables against the summaries and independently computes the visit percentiles, sampled peaks, tied ranks and durations from the records. For the printed histograms the vertical axis counts studies or participants. The native percentile view uses density.
+
+[Recorded evidence](profile-evidence.json) contains 18 sets of 200 visit percentiles in the order of [percentiles.json](percentiles.json), study medians in replicate order, profile ranks in participant order, histogram bins and counts, derived quantiles and status counts. Values are rounded to nine decimal places after comparison. The ridges use a Gaussian kernel with bandwidth equal to the sample standard deviation times 200 raised to the power −1/5. Each density is scaled to the same maximum height for display. Intervals use the unsmoothed values.
+
+Run these commands from the book root to refresh the evidence after checking the requests and inputs. Omit both `--write` flags to verify the saved files. Follow [CONTRIBUTING.md](../../CONTRIBUTING.md) for the execution record and scientific review.
+
+~~~sh
+python3 examples/inference/check.py --write
+python3 examples/inference/predictive.py --write
+~~~

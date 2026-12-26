@@ -57,9 +57,11 @@ mantra vpc model.json events.json --fit fit.json \
 
 The simulation uses fixed population estimates. Each replicate includes new individual effects and new residual errors. For each time we calculate the 10th, 50th and 90th percentiles of the concentrations in each replicate of 30 participants. For example, at 8 hours we have 200 estimates of the median. Pooling the 6,000 concentrations at that time would give only one estimate of the median and no indication of how much the median varies between studies. [Karlsson and Holford (2008)](https://www.page-meeting.org/?abstract=1434) describe the calculation of intervals across replicate percentiles.
 
-![Visual predictive check for the oral study. Circles show the observed 10th, 50th and 90th percentiles from top to bottom at each time. Horizontal bars span the central 90% of the corresponding percentiles from 200 simulated studies. A vertical tick marks the median across studies.](assets/predictive.svg){#fig-predictive fig-alt="At all six sample times the three observed percentiles fall inside the corresponding simulation intervals. The spread between the tenth and ninetieth percentiles increases from half an hour to eight hours."}
+![Visit percentiles in the oral study. The solid lines join observed percentiles and the dots in gray show individual samples. Dashed lines and ribbons give the median and central 90% of each percentile across 200 studies of 30 participants. Each ridge shows the same 200 estimates, with a dot at the observed percentile. The intervals apply separately at each visit.](assets/predictive.svg){#fig-predictive fig-alt="Concentrations rise to a maximum at 2 hours and then decline. All 18 observed percentiles fall within the corresponding bands. At 12 hours the observed 10th percentile lies near the left edge of the blue ridge."}
 
-At 8 hours the median observed concentration was 0.890 mg/L. The median of the simulated medians was 0.925 mg/L and the central 90% ranged from 0.823 to 1.026 mg/L. All 200 studies contributed to every interval. Each interval applies to one percentile at one time. Several percentiles from the same profiles are correlated.
+At 8 hours the median observed concentration was 0.890 mg/L. The median of the simulated medians was 0.925 mg/L and the central 90% ranged from 0.823 to 1.026 mg/L. To read the same comparison in the lower panel, find the green ridge at 8 hours. A study contributes one value to that ridge. The horizontal distance between the blue and brown dots describes the spread of concentrations among participants in the observed study. The width of the green ridge describes the variation in the median from study to study. Each ridge is smoothed and scaled to the same height.
+
+At 12 hours the observed 10th percentile was 0.145 mg/L, just above the lower limit of 0.137 mg/L. The other two percentiles were close to the centers of the simulated distributions. A discrepancy confined to the lowest concentrations suggests looking at the handling of samples below the reporting limit. A count of dots outside the ribbons would give little indication of where to look. Several percentiles from the same profiles are correlated.
 
 ### A discrepancy concealed by matching percentiles
 
@@ -108,17 +110,73 @@ A simulation that fails to supply an expected value poses a different problem. N
 
 ## Noncompartmental checks {#sec-diagnostics-4}
 
-A comparison of the peak concentrations requires keeping the samples from each participant together. Taking the maximum of the six population medians can give a different answer from taking the median of 30 individual maxima. The times of the maxima need not coincide.
+Three of the 30 participants had the highest measured concentration at 1 hour and the other 27 at 2 hours. For the first three, taking the concentration at 2 hours as the peak would underestimate the maximum in every case. Yet the median concentration at 2 hours and the median of the 30 individual maxima were identical to six decimal places. The difference is apparent lower in the distribution. The 10th percentile at 2 hours was 2.615 mg/L. The 10th percentile of the individual maxima was 2.631 mg/L.
+
+For a noncompartmental predictive check, we keep the samples from each participant together and calculate the same pharmacokinetic quantities in the observed and simulated studies. [Acharya et al. (2016)](https://pubmed.ncbi.nlm.nih.gov/27000291/) describe this comparison for the ncappc package. In MANTRA, `mantra nca-check` takes the fit and the simulations from the visual predictive check. The request specifies the MANTRA provider, actual sample times and the first dose through the last record. Each profile therefore supplies six concentrations from 0.5 to 12 hours.
 
 ~~~sh
 mantra nca-check model.json events.json --fit fit.json \
   --simulation simulated.json --request ../inference/nca.json \
   --output peaks.json
+mantra plot nca-check peaks.json --view statistics --output statistics.json
+mantra plot nca-check peaks.json --view percentiles --output percentiles.json
 ~~~
 
-The request uses the MANTRA provider and the actual sample times. All 30 observed profiles and all 6,000 simulated profiles had an estimable maximum. The median observed maximum was 2.839 mg/L. The central 90% of the simulated medians ranged from 2.765 to 2.893 mg/L.
+### Study medians and individual peaks
 
-The median time of the maximum was 2 hours in the observed study and in every one of the 200 simulations. Three participants had the highest measured concentration at 1 hour and the other 27 at 2 hours. There was no sample between those times. Even fairly substantial variation in the time of the peak could go undetected by this comparison.
+In the `statistics` view each study contributes the median of 30 sampled maxima, $C_{\max}$. Of the 200 simulated medians, 113 were below the observed median of 2.839 mg/L. The simulated medians had a median of 2.833 mg/L and a central 90% interval of 2.765 to 2.893 mg/L. The observed median lies at the 56.5th percentile.
+
+A model can reproduce the median even if the peaks vary much more among participants than the model allows. In the `percentiles` view, take P01 alone. The measured maximum was 2.946 mg/L. In 166 of the 200 simulations the maximum for the P01 schedule was lower. P01 therefore contributes one observation at the 83rd percentile. Repeating the calculation for everyone gives 30 ranks. Two fell outside the central 90%. A concentration of ranks at both extremes would suggest examining the spread of the simulated peaks. With 30 profiles each additional observation makes a visible difference to a bar.
+
+![Predictive checks of the sampled peak and the time of the peak. Above, the vertical lines mark observed medians and the bars count simulated studies. Below, the bars count participants by rank among 200 simulated profiles apiece. The central 90% interval for the median peak time reduces to a point. The visits limit the possible peak times.](assets/peak-checks.svg){#fig-peak-checks fig-alt="The observed median peak lies near the middle of 200 simulated medians. All simulated median peak times equal 2 hours. Individual ranks span the range for peak concentration, while 27 peak time ranks fall between the 50th and 60th percentiles and three below the 10th."}
+
+The time of the maximum, $T_{\max}$, illustrates a difficulty with interpreting the ranks. The observed median and all 200 simulated medians were 2 hours. MANTRA counts a tie as half an observation when calculating a percentile. For P01, 18 simulated maxima occurred earlier than 2 hours and 182 occurred at 2 hours. The rank is therefore $(18 + 182/2)/200 = 0.545$. A histogram of these ranks can be quite far from uniform even when the model describes the observations well. There was no sample between 1 and 2 hours. Considerable variation in the time of the peak could go undetected.
+
+### Time above a concentration
+
+P01 and P08 had nearly identical sampled peaks, 2.946 and 2.947 mg/L. At 4 hours the concentrations were 2.289 and 2.403 mg/L. A model that reproduces the height of the peak could still give too rapid a decline. To examine the width of the peak, consider the time above 2.5 mg/L. This concentration lies above every half-hour sample and below every 1-hour sample. It places the first crossing between visits for everyone and serves only to illustrate the calculation.
+
+For P01 a straight line between 1.960 mg/L at 0.5 hours and 2.723 mg/L at 1 hour crosses 2.5 mg/L at approximately
+
+$$
+0.5 + (1-0.5)\frac{2.5-1.960}{2.723-1.960} = 0.854\ \mathrm{h}.
+$$
+
+On the declining portion the crossing occurs at $2 + (4-2)(2.946-2.5)/(2.946-2.289)$, or about 3.358 hours. The later samples remain below 2.5 mg/L. Using the unrounded concentrations gives 2.504 hours above the threshold for P01 and 2.797 hours for P08, a difference of nearly 18 minutes.
+
+MANTRA generalizes the comparison to quantities calculated from the visits. The request in `../inference/profiles.json` specifies linear interpolation (`linear_trapezoid`) and two `distribution` views. The first provides a check on the calculation. With the same six visits, the same observation window, type 7 quantiles and a central 90% interval, the median and both limits for `peak` agree with the noncompartmental check. The second view uses `duration_above` with a strict boundary, adding the lengths of all intervals above 2.5 mg/L.
+
+~~~sh
+mantra vpc model.json events.json --fit fit.json \
+  --simulation simulated.json --request ../inference/profiles.json \
+  --output profiles.json
+mantra plot vpc profiles.json --view peak --output peak.json
+mantra plot vpc profiles.json --view duration --output duration.json
+mantra plot render duration.json --format svg --output duration.svg
+~~~
+
+![Sampled peak and duration above 2.5 mg/L. The first four visits show both crossings for P01 and P08. Below, dots show observed percentiles among 30 participants and bars span the central 90% of the corresponding percentiles in 200 simulated studies. Durations depend on linear interpolation between samples.](assets/peak-duration.svg){#fig-peak-duration fig-alt="The two profiles nearly coincide through 2 hours. P08 crosses 2.5 mg/L later on the decline. All three observed percentiles of peak and duration lie within the simulation intervals, with the median duration below the simulated median."}
+
+The observed median duration was 1.847 hours. The median across simulated studies was 1.977 hours, with a central 90% interval of 1.757 to 2.188 hours. The observed median was about 8 minutes shorter. The observed 10th and 90th percentiles were both slightly higher than the corresponding simulated medians. All three fell within the intervals. There is little evidence here for a consistent error in peak width. Both the rising and falling portions contribute to the duration, so a discrepancy alone would leave the source of the error in doubt.
+
+The straight lines matter. A crossing between 2 and 4 hours depends on two measured concentrations, each subject to residual error. Calculating a crossing on a continuous, residual-free model trajectory with `mantra metrics` answers a different question. We have no corresponding continuous observation for P01. For this check we use the same interpolation on both sides and count only time between 0.5 and 12 hours.
+
+### Choosing the comparison
+
+The choice of view depends on what one participant contributes. For example, a concentration above 2.5 mg/L at 4 hours, the first time above 2.5 mg/L and the total time above 2.5 mg/L describe different features of the same profile.
+
+| View | Quantity compared in each study |
+|:--|:--|
+| `distribution` | Percentiles of one value per participant, such as the total duration above 2.5 mg/L. |
+| `series` | Percentiles at successive visits, for example of the change from a measured reference value. |
+| `proportion` | The fraction above 2.5 mg/L at 4 hours among participants for whom the condition can be decided. |
+| `incidence` | Cumulative incidence of a first event by specified times, allowing for censoring and declared competing events. |
+
+Here every participant exceeds 2.5 mg/L by the 1-hour visit. A comparison of first attainment at the scheduled visits would give the same observed event time for everyone. Duration retains the differences on the declining portion.
+
+For each metric, 30 of 30 observed profiles and 6,000 of 6,000 simulated profiles supplied a value. All 200 studies contributed to each interval. A measured profile entirely below the threshold gives a duration of zero. A profile for which the duration cannot be determined contributes to the status counts and supplies no numerical duration. Check the metric counts in `metrics` and the `defined_replicates` for each percentile. A study can still supply a percentile when some participants lack a value. In the noncompartmental request the minimum is five estimable profiles per study. A study below that minimum remains among the attempts.
+
+All these comparisons use fixed population estimates. The variability among the simulated studies comes from sampling new individual effects and residual errors. For a posterior predictive check, each repetition also uses a draw from the posterior distribution of the population parameters. [Posterior prediction in Chapter 16](https://book.mantra.tools/bayesian-inference.html#sec-bayesian-inference-6) illustrates `mantra simulate` with `--posterior-sample`. The choice of a peak, a duration or a visit percentile is independent of that choice of parameter values.
 
 ## Interpretation of systematic discrepancies {#sec-diagnostics-5}
 

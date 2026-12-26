@@ -1,0 +1,19 @@
+{
+  "schema_version": "mantra.derived-metric-vpc-request/v1alpha2",
+  "derived": [{
+    "endpoint": "DV",
+    "interpolation": "linear_trapezoid",
+    "metrics": [
+      {"id": "cmax", "kind": "maximum"},
+      {"id": "above", "kind": "duration_above", "threshold": 2.5, "boundary": "strict"}
+    ]
+  }],
+  "views": [
+    {"kind": "distribution", "name": "peak", "metric": "cmax", "quantiles": [0.1, 0.5, 0.9]},
+    {"kind": "distribution", "name": "duration", "metric": "above", "quantiles": [0.1, 0.5, 0.9]}
+  ],
+  "quantile_type": "type7",
+  "interval": 0.9,
+  "design_assumptions": "30 participants, single oral dose, six common visits from 0.5 to 12 hours, DV in mg/L, fixed fitted population parameters",
+  "failure_policy": "keep_in_denominator"
+}

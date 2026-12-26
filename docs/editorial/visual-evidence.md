@@ -16,6 +16,7 @@ The [illustration directory](../../examples/illustrations) contains the Python g
 | 8. Optimization | A zero component of the gradient need not produce a zero component of the step. | Six-visit conditional expected information in `investigations/check.py`. Solve the two-coordinate system with and without the cross term. |
 | 9. Staged estimation | A single participant effect contributes to two occasion measurements. | Two independent occasion effects in the additive, no-carryover example. |
 | 12. Uncertainty | Moving to the edge of the ellipse and intersecting it at a fixed value give different errors. | Chapter example with diagonal curvature 100 and off-diagonal 90. Complete the square to get 19u² + 100(v + 0.9u)² = 1. |
+| 13. Predictive checks | The same 200 studies supply the percentile ribbons and ridges. Equal sampled peaks can conceal different times above a threshold. The two rank histograms expose ties at scheduled visits. | [Profile checks](../../examples/inference/profile_checks.py) reproduce the MANTRA plot tables and independently calculate ranks, visit percentiles and interpolated durations. [Figures](../../examples/inference/predictive.py) read the saved values. |
 | 14. Covariates | A marginal and an adjusted slope have opposite signs. | Standardized correlations 0.60, 0.10 and 0.50, also checked in `investigations/evidence.py`. |
 | 15. Model selection | Two large opposing individual changes account for much of the variation in the predictive comparison. | Read the rounded, paired changes from the chapter. Compare the six unrounded differences with `comparisons/check_alternatives.py`. |
 | 17. Monte Carlo methods | Keeping the total weight fixed allows very different effective sample sizes. | Two four-draw examples. Divide the square of the sum by the sum of squares. |
@@ -35,7 +36,7 @@ The [illustration directory](../../examples/illustrations) contains the Python g
 |---|---|
 | Preface and part openings | The frontispiece establishes the visual theme. Part epigraphs give readers space between technical sections. Keep evidence beside the claim it supports. |
 | 1, 3, 4, 6 | The oral curve, mass balance, individual profile and predictive density already separate measured values, amounts and predictions. A second concentration curve without a changed assumption would duplicate the first. |
-| 10, 11, 13 | The boundary slice, sensitivity curves and predictive intervals already show the relevant shapes. The new paired forecast comparison in Appendix D addresses a distinct prediction problem. |
+| 10, 11 | The boundary slice and sensitivity curves already show the relevant shapes. The new paired forecast comparison in Appendix D addresses a distinct prediction problem. |
 | 16, 18 | A chain trace and distribution functions show sampling behavior and the discrete support directly. |
 | 23–25 | Occupancy over time, alternative schedules and the area within an interval already illustrate the contrasts readers must make. |
 | 30 | The native MANTRA predictive check preserves the link between the rendered plot and the report exercise. |
