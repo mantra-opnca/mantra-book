@@ -4,6 +4,13 @@ Compare the request to run the posterior sampler as a marginal fit. That job fai
 
 ## Local jobs and the terminal interface {#sec-execution-1}
 
+Start with a fresh copy of the exercise, or change to the directory made in Chapter 28. The following commands create a new copy from the book root. The generator creates two local projects, `trial` and `reopened`. Submit the extra job in `trial` to leave the imported comparison in `reopened` unchanged.
+
+~~~sh
+python3 examples/workflow/check.py jobs-lesson
+cd jobs-lesson
+~~~
+
 To submit a step from a project, MANTRA records the request and starts a supervisor. The supervisor launches the analysis and records how the process ended. The command below creates a separate step in the local exercise from Chapter 28. Use an unused step name when repeating the exercise.
 
 ~~~sh

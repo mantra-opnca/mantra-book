@@ -1,0 +1,9 @@
+{
+  "schema_version":"mantra.qsp-protocol/v1alpha1",
+  "id":"fixed-ligand",
+  "context_of_use":{"question":"How quickly does occupancy approach one half at fixed ligand?","intended_outputs":["fraction bound"]},
+  "units":{"time":"min","amount":"nmol","concentration":"1"},
+  "conditions":[{"id":"fixed","values":{}}],
+  "experiments":[{"id":"step","condition":"fixed","split":"calibration","initial_state":{"policy":"declared"},"interventions":[],
+    "outputs":[{"endpoint":"BOUND","times":[0,0.1,0.25,0.5,1,2,3,4,5,6,8,10,12]}]}]
+}

@@ -1,8 +1,7 @@
 import json, math
 from pathlib import Path
 
-def plot():
-    src=Path('examples/oral')
+def plot(src=Path('examples/oral')):
     vals=json.loads((src/'results.json').read_text())['values']
     obs=json.loads((src/'events.json').read_text())['records'][1:7]
     x=lambda t: 82+48*t

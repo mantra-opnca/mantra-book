@@ -5,12 +5,14 @@ from reviews import review, fingerprint, REPO
 from figure import plot
 from evergreen import check
 import atlas
+import recipes
 import epigraphs
 epigraphs.verify()
 
 root=Path(__file__).resolve().parents[1]
 os.chdir(root)
 items=json.loads(Path("contents.json").read_text())
+recipes.check(items)
 reviews=json.loads(Path("reviews.json").read_text())
 assert len(items)==len({x['key'] for x in items})==38
 assert set(reviews['comments']).issubset(x['key'] for x in items)
@@ -127,9 +129,8 @@ for i,item in enumerate(items):
     note=f"**{stage}** · {human} · {checks}"
     issue=f"https://github.com/{REPO}/issues/{item['issue']}"
     index.append(f"[{code}. {chapter}]({key}.qmd) · [Issue {item['issue']}]({issue})  \n{note}")
-    body=Path('chapters',key+'.qmd').read_text()
-    printed=atlas.link_terms(body,False)
-    body=atlas.link_terms(body)
+    printed=atlas.link_terms(recipes.chapter(key,False),False)
+    body=atlas.link_terms(recipes.chapter(key))
     if i<30:
         body+=atlas.related(i,body,items,True)
         printed+=atlas.related(i,printed,items,False)

@@ -67,6 +67,20 @@ With $\omega=0.20$ and $Z=-0.30$, a measurement SD of 0.10 gives a conditional m
 
 One consequence is easily missed when reviewing a histogram of individual estimates. If all participants have the same $s$, the variance of the conditional means across repeated participants is $\omega^4/(\omega^2+s^2)$. The difference from $\omega^2$ is the conditional variance above. Estimating between-participant variance by the variance of individual estimates alone omits this contribution.
 
+### Reading a fitted random effect
+
+Use the fit to all 30 participants to check the relationship between a population parameter and an individual parameter. Start at the book root.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --threads 1 \
+  --output population.json --bundle individual-run
+mantra plot random-effects individual-run --output effects.json
+mantra plot render effects.json --format svg --output effects.svg
+~~~
+
+Open `individual-run/diagnostics.json` and find P01 in `subjects`. In the order of effects declared in this model the first entry in `eta` is the log deviation for clearance. The corresponding entry in `individual_parameters` is named `clearance` and gives 4.426 L/h. In `population.json` the variance in `model.random_effects` is 0.04164, whereas the Cholesky diagonal is 0.20405. Dividing the deviation by 0.20405 gives about −0.65 population SD. Neither the variance nor the conditional standard error of the deviation belongs in that denominator.
+
 ### An individual estimate on two scales
 
 The most likely log clearance deviation for P01 in the fit to all 30 participants was $-0.13261$. The corresponding clearance was $5.0542\exp(-0.13261)=4.426$ L/h. Should this be described as the most likely clearance?

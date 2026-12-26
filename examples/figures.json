@@ -1,0 +1,300 @@
+{
+  "oral": {
+    "source": "scripts/figure.py",
+    "guide": "MANTRA draws the predictions at recorded times. Replace P01 with a subject identifier in the same event document. The smooth book curves evaluate the oral solution between observations using the estimates in examples/oral/results.json.",
+    "commands": [
+      "cd examples/oral",
+      "mantra fit model.json events.json --threads 1 --bundle run --output fit.json",
+      "mantra plot observations events.json --subject P01 --diagnostics run --output plot.json",
+      "mantra plot render plot.json --format svg --output native.svg"
+    ]
+  },
+  "event-order": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The timeline reads events after binding. For another data cut, keep the binding report to reconcile source rows with events. The book adds the sample tubes and highlights the order of the two source rows at time zero.",
+    "commands": [
+      "cd examples/records",
+      "mantra bind-data corrected.csv --binding binding.json \\",
+      "  --output study.json --report-output report.json",
+      "mantra plot timeline study.json --output plot.json",
+      "mantra plot render plot.json --format svg --output native.svg"
+    ]
+  },
+  "balance": {
+    "source": "examples/longitudinal/figures.py",
+    "guide": "The native diagram shows the structural model. The book calculates depot and central amounts at the generating values and obtains the amount eliminated by subtraction. Change all three rate and volume values together when substituting another fit.",
+    "commands": [
+      "cd examples/oral",
+      "mantra plot model-map model.json --output plot.json",
+      "mantra plot render plot.json --format svg --width 1200 --height 1100 \\",
+      "  --output native.svg"
+    ]
+  },
+  "individual": {
+    "source": "examples/longitudinal/figures.py",
+    "guide": "The native panel summarizes fitted individual effects across participants. The book density instead conditions on the first four observations for P25. Change the participant and the conditioning times in the generator together with the fitted population distribution.",
+    "commands": [
+      "cd examples/oral",
+      "mantra fit model.json events.json --threads 1 --bundle run --output fit.json",
+      "mantra plot random-effects run --output plot.json",
+      "mantra plot render plot.json --format svg --output native.svg"
+    ]
+  },
+  "censoring-area": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "This is an integral of a normal density. Change the limit, conditional mean and observation SD together in the generator. The area to the left of the limit gives the probability of a censored result."
+  },
+  "predictive-density": {
+    "source": "examples/longitudinal/figures.py",
+    "guide": "The native simulation plot reads replicate observations from the package. The book adds an individual predictive density after four observations by weighting candidate clearances and integrating over residual error. The conditioning records are selected in the Python generator.",
+    "commands": [
+      "cd examples/oral",
+      "mantra simulate model.json events.json --seed 178 --replicates 200 \\",
+      "  --output study.json",
+      "mantra plot simulation study.json --output plot.json",
+      "mantra plot render plot.json --format svg --output native.svg"
+    ]
+  },
+  "laplace-density": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The Python calculation uses the six P01 concentrations to evaluate the joint density along the individual effect. Recompute the mode and curvature before overlaying the local Gaussian approximation for a different profile."
+  },
+  "metric-step": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The ellipse is a two-coordinate quadratic calculation. The native trace shows the sequence of actual optimization steps. To compare algorithms, change the optimizer in the fit and keep the same starting package.",
+    "commands": [
+      "cd examples/oral",
+      "mantra fit model.json events.json --optimizer natural-gradient \\",
+      "  --threads 1 --max-iterations 100 --output fit.json",
+      "mantra plot trace fit.json --output plot.json",
+      "mantra plot render plot.json --format svg --output native.svg"
+    ]
+  },
+  "occasion-effects": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The nodes encode which random effects enter each observation. For a different occasion structure, follow the effect identifiers and occasion boundaries in the package and events before changing the edges."
+  },
+  "boundary-slice": {
+    "source": "examples/investigations/figures.py",
+    "guide": "The native trace shows optimization history. A fixed-parameter slice requires a separate evaluation at each variance. The book keeps the other parameters at the scoring solution and uses the evaluations from the slice exercise.",
+    "commands": [
+      "cd examples/oral",
+      "mantra fit model.json events.json --threads 1 --output trace-fit.json",
+      "mantra plot trace trace-fit.json --output plot.json",
+      "mantra plot render plot.json --format svg --output native.svg",
+      "python3 ../investigations/check.py --slice"
+    ]
+  },
+  "sensitivity": {
+    "source": "examples/longitudinal/figures.py",
+    "guide": "The native calculation uses exact derivatives of the typical prediction in log coordinates. The book uses centered differences on a denser grid at the same training fit. Choose one participant and keep the same dose history on both sides.",
+    "commands": [
+      "python3 examples/longitudinal/study.py training",
+      "mantra explore-sensitivity examples/oral/model.json training/train.json \\",
+      "  examples/inference/sensitivity.json --fit-report training/fit.json \\",
+      "  --output slopes.json",
+      "mantra plot sensitivity slopes.json --subject P01 --view trajectory \\",
+      "  --output plot.json",
+      "mantra plot render plot.json --format svg --output slopes.svg"
+    ]
+  },
+  "profile-contour": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The contour uses the two curvatures and the cross term in the text. The native correlation matrix below uses the oral fit. The plotted values describe a different example. To reconstruct an ellipse from a covariance, select the two coordinates and state the scale first.",
+    "commands": [
+      "cd examples/oral",
+      "mantra fit model.json events.json --threads 1 --bundle run --output fit.json",
+      "mantra plot correlation run --output plot.json",
+      "mantra plot render plot.json --format svg --output native.svg"
+    ]
+  },
+  "variance-profile": {
+    "source": "examples/geometry/figures.py",
+    "guide": "The native slice reads both the report and point table from the exploration bundle. The book subtracts the objective at the anchor and compares the profile with local curvature. For a new fitted point, rebuild the anchor and the grid together.",
+    "commands": [
+      "cd examples/oral",
+      "python3 ../geometry/check.py --write-five five.json",
+      "mantra fit model.json five.json --threads 1 --output fit.json",
+      "mantra explore model.json five.json ../geometry/profile.json \\",
+      "  --fit-report fit.json --threads 1 --bundle surface",
+      "mantra plot slice surface --output plot.json",
+      "mantra plot render plot.json --format svg --output native.svg"
+    ]
+  },
+  "draw-quantiles": {
+    "source": "examples/geometry/figures.py",
+    "guide": "The four curves come from the ordered dOFV values in the geometric uncertainty calculations. The book overlays the chi-square quantiles for five estimated coordinates. Use the appropriate dimension and retain all failure counts when repeating the comparison. The check script runs the four requests and checks the recorded values.",
+    "commands": [
+      "python3 examples/geometry/check.py"
+    ]
+  },
+  "predictive": {
+    "source": "examples/inference/predictive.py",
+    "guide": "The native VPC uses the same fitted study, percentiles and 200 simulations. The book adds density estimates across replicate percentiles. A ridgeline of individual simulated observations would have a different denominator.",
+    "commands": [
+      "cd examples/oral",
+      "mantra fit model.json events.json --threads 1 --output fit.json",
+      "mantra simulate model.json events.json --fit fit.json \\",
+      "  --replicates 200 --seed 87 --output simulated.json",
+      "mantra vpc model.json events.json --fit fit.json \\",
+      "  --simulation simulated.json --request ../inference/vpc.json \\",
+      "  --output check.json",
+      "mantra plot vpc check.json --points --output plot.json",
+      "mantra plot render plot.json --format svg --output native.svg"
+    ]
+  },
+  "peak-checks": {
+    "source": "examples/inference/predictive.py",
+    "guide": "The commands draw both views. MANTRA uses density for ranks. The book displays counts in the same bins. Preserve participant identifiers and the dose window when replacing the input study.",
+    "commands": [
+      "cd examples/oral",
+      "mantra fit model.json events.json --threads 1 --output fit.json",
+      "mantra simulate model.json events.json --fit fit.json \\",
+      "  --replicates 200 --seed 87 --output simulated.json",
+      "mantra nca-check model.json events.json --fit fit.json \\",
+      "  --simulation simulated.json --request ../inference/nca.json \\",
+      "  --output peaks.json",
+      "mantra plot nca-check peaks.json --view statistics --output study.json",
+      "mantra plot render study.json --format svg --output study.svg",
+      "mantra plot nca-check peaks.json --view percentiles --output plot.json",
+      "mantra plot render plot.json --format svg --output native.svg"
+    ]
+  },
+  "peak-duration": {
+    "source": "examples/inference/predictive.py",
+    "guide": "MANTRA draws each named view separately. The book combines the two views and adds the observed P01 and P08 profiles. Change the threshold in the request and recompute the crossing times in the illustration.",
+    "commands": [
+      "cd examples/oral",
+      "mantra fit model.json events.json --threads 1 --output fit.json",
+      "mantra simulate model.json events.json --fit fit.json \\",
+      "  --replicates 200 --seed 87 --output simulated.json",
+      "mantra vpc model.json events.json --fit fit.json \\",
+      "  --simulation simulated.json --request ../inference/profiles.json \\",
+      "  --output profiles.json",
+      "mantra plot vpc profiles.json --view peak --output peak.json",
+      "mantra plot render peak.json --format svg --output peak.svg",
+      "mantra plot vpc profiles.json --view duration --output plot.json",
+      "mantra plot render plot.json --format svg --output native.svg"
+    ]
+  },
+  "adjusted-age": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The two lines use the three correlations specified in the example. For another population use the same standardization for the marginal and adjusted slopes. A path of candidate selection statistics measures a different quantity."
+  },
+  "paired-scores": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The Python program reads the table of paired log densities. Match subjects before subtracting and keep the same held-out observation records. The prediction exercise generates the two fits and scores.",
+    "commands": [
+      "python3 examples/comparisons/alternatives.py predictions"
+    ]
+  },
+  "clearance-chains": {
+    "source": "examples/investigations/figures.py",
+    "guide": "The optimizer trace cannot display posterior draws. The following commands make reusable panels from each stage file. The book overlays chains on common axes using the retained log clearance draws in examples/investigations/clearance.json. Both examples are unqualified.",
+    "commands": [
+      "cd examples/advanced",
+      "mantra fit ../oral/model.json ../oral/events.json \\",
+      "  --population-prior prior.json --optimizer nuts \\",
+      "  --population-objective bayesian-joint-continuous \\",
+      "  --sampling-request sampling.json --output sample.json",
+      "mantra fit ../oral/model.json ../oral/events.json \\",
+      "  --population-prior prior.json --optimizer metropolis-gibbs \\",
+      "  --population-objective bayesian-joint-continuous \\",
+      "  --sampling-request sampling.json --output centered.json",
+      "python3 chains.py sample.json log_CL nuts.svg --exp",
+      "python3 chains.py centered.json log_CL gibbs.svg --exp"
+    ]
+  },
+  "weight-shares": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The widths are normalized weights for four illustrative draws. Calculate the sum of squared normalized weights before taking the reciprocal. A failed evaluation has unknown weight and cannot be entered as zero."
+  },
+  "distributions": {
+    "source": "examples/longitudinal/figures.py",
+    "guide": "The steps accumulate the fitted support weights in order of clearance. The continuous curve uses the training fit on the same participants. Repeat the study to obtain points.json in a fresh directory and compare the training IDs before substituting the record.",
+    "commands": [
+      "python3 examples/longitudinal/study.py training"
+    ]
+  },
+  "gaussian-gaps": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The curves are normalized Gaussian densities with the means and SDs in the calculation. To examine a different approximation, change both the density and the parameters used to compute the divergence."
+  },
+  "penalty-series": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The book plots two coefficients and the sum using the chapter table. Each row comes from fitting the same training data with a different penalty. The example below fits the row with a penalty multiplier of one.",
+    "commands": [
+      "cd examples/advanced",
+      "python3 groups.py size",
+      "mantra fit size/paired.json size/train.json --optimizer group-lasso \\",
+      "  --group-lasso-request penalty.json --output penalized.json"
+    ]
+  },
+  "two-assessments": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The diagram uses the stated transition and emission probabilities for two visits. For an observed series read the predicted, filtered and smoothed vectors from the decode report in the order of the listed states. The count example in this chapter uses a different emission law."
+  },
+  "study-contributions": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The diagram follows individual profiles and aggregate summaries into one likelihood. Change the mapping of studies to contributions when the input types change. A study represented by individual data should never enter a second time as a summary of the same observations."
+  },
+  "exchange-pairs": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The diamonds mark the two responses exchanged within the 20 mg arm of S0. The Python program swaps only those responses and retains each weight. The arm mean is unchanged."
+  },
+  "occupancy": {
+    "source": "examples/longitudinal/figures.py",
+    "guide": "The two trajectory reports give exact values on the protocol grid. Pair times and values within the BOUND endpoint. The book uses a finer time grid in the analytical solution. The simulation plot for ordinary event records does not accept a QSP protocol report.",
+    "commands": [
+      "cd examples/applications/binding",
+      "mantra qsp simulate slow.json protocol.json --output slow-run.json",
+      "mantra qsp simulate fast.json protocol.json --output fast-run.json"
+    ]
+  },
+  "design-schedules": {
+    "source": "examples/investigations/figures.py",
+    "guide": "Each row uses a different criterion on the same sampling windows. The generator reads the checked schedules. The planning script prepares the input requests. Retain the group and slot order when substituting times.",
+    "commands": [
+      "python3 examples/investigations/planning.py schedules"
+    ]
+  },
+  "interval-area": {
+    "source": "examples/longitudinal/figures.py",
+    "guide": "The book integrates the analytical oral concentration for each dose separately and adds areas accrued by the indicated time. The area starts at zero at each administration. The amount search in the chapter uses a different integration window."
+  },
+  "exposure-paths": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "This diagram encodes the timing assumptions for the intervention. Use the time of the biomarker assessment relative to dosing to decide which arrows apply. The fitted transition and event models do not infer these arrows."
+  },
+  "decision-counts": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The symbols retain all attempted analyses in the denominator. Replace the counts together and reconcile the terminal symbols with the total before comparing decision rates."
+  },
+  "project-lineage": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The diagram links the data view to the recorded fits and to the choice of estimate. Generate a new project to inspect the attempt identifiers. Match on the role of each attempt, since identifiers change across runs.",
+    "commands": [
+      "python3 examples/workflow/check.py lesson",
+      "mantra project runs --project lesson/reopened"
+    ]
+  },
+  "remote-job": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The sequence describes submission, staging and retrieval. It is a diagram of job states. Redrawing it submits no jobs and requires no remote credentials."
+  },
+  "project-vpc": {
+    "source": "examples/comparisons/restore.py",
+    "guide": "The commands build the project, import the archive and render the native VPC in lesson/vpc.svg. The export carries new run identifiers. The reproduction script verifies the graphical marks against the book. Download the published SVG for the original footer.",
+    "commands": [
+      "python3 examples/workflow/check.py lesson",
+      "python3 examples/comparisons/restore.py lesson"
+    ]
+  },
+  "forecast-errors": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The conditional forecasts share a training fit and differ in the available visits. The book shows the paired errors, keeping the withheld observation out of the conditioning history. Rebuild the six predictions with the study script.",
+    "commands": [
+      "python3 examples/longitudinal/study.py forecasts"
+    ]
+  }
+}

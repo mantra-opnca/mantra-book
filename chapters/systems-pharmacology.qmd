@@ -16,6 +16,20 @@ A quantitative systems pharmacology (QSP) protocol in MANTRA identifies the expe
 
 Simulating a long preincubation is one way of constructing an initial state. The `equilibria` entry in the trajectories reports scaled residual rates of change for a declared equilibration. A small change in occupancy can coincide with appreciable changes in an unmeasured downstream state. Checking the residual for that state is particularly important when the subsequent intervention depends on it.
 
+### Running both rate laws on the same protocol
+
+At a fixed ligand concentration of 2 nmol/L the equation reduces to $db/dt=k(0.5-b)$. The [two packages](https://github.com/mantra-opnca/mantra-book/tree/main/examples/applications/binding) use $k=0.4$ and $4$ per minute. Both start at zero occupancy. The parameter `B` specifies the equilibrium fraction and `K` the rate of approach to equilibrium. Changing `K` alone preserves the equilibrium measurement.
+
+~~~sh
+cd examples/applications/binding
+mantra qsp simulate slow.json protocol.json --output slow-run.json
+mantra qsp simulate fast.json protocol.json --output fast-run.json
+~~~
+
+In both reports find the experiment `step` and endpoint `BOUND` under `experiments[0].endpoints`. Pair each entry in `times` with the same position in `values`. At 1 minute the fractions are 0.165 and 0.491. At 12 minutes they are 0.496 and 0.500. A final observation alone would do little to distinguish a tenfold difference in the rates.
+
+The protocol specifies the observation times in minutes and the initial state policy. No observations were supplied for fitting. To check a proposed early sampling time, add it to the output schedule in `protocol.json` and rerun both commands. Compare the separation with the assay precision. The differential equation gives the fraction bound under a fixed external concentration. A pulse that depletes the available ligand requires a model for the ligand as well.
+
 ## Deterministic calibration, profiles and sensitivity {#sec-systems-pharmacology-2}
 
 For observations $y_j$ and predictions $b_j$, an identity-scale `WeightedResidualCost` is $\tfrac12\sum_j w_j(y_j-b_j)^2$. With any positive weights the fitted cost for the two idealized equilibrium observations is zero along the entire line $k_{\mathrm{off}}=2k_{\mathrm{on}}$ when the rates are expressed in the chosen units.

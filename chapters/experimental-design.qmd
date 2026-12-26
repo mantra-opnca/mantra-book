@@ -176,6 +176,10 @@ Both robust criteria can change slope when two scenarios exchange order. MANTRA 
 
 The scenario weights sum to one. An unevaluable scenario prevents an aggregate result. Dropping a singular design for one absorption rate and redistributing the weight among the other rates would let the design determine which populations mattered.
 
+### Transcribing the selected sampling times
+
+Read `selected.design.groups` in `times.json` and identify the group before looking up the slot names `t1`, `t2` and `t3`. Record the dose time, time unit and permitted windows alongside those values. The three numbers alone do not describe the experiment. If a clinic collects only at multiples of 15 minutes, times of 0.858 and 3.532 hours cannot be implemented exactly. Treat a rounded schedule as a separate candidate. Evaluate it under the same parameter scenarios and constraints before quoting the efficiency calculated for the unrounded design.
+
 ## Simulation-estimation studies {#sec-experimental-design-5}
 
 The request includes 20 simulated studies per schedule. The simulations draw individual effects and residual errors, with common random numbers for the paired designs. Each study is fitted from displaced starting values. All 40 fits converged and all 40 covariance calculations succeeded.

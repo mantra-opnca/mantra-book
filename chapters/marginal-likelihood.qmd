@@ -90,6 +90,19 @@ There is a slight asymmetry. At three local SDs below the mode, the density rela
 
 For a quadratic $Q$, the change of variable contributes a factor $1/\sqrt{H}$ and the remaining integral of $\exp(-u^2/2)$ is $\sqrt{2\pi}$. Taking the negative logarithm gives the curvature adjustment above. For several effects the analogous factor is the product of the inverse square roots of the eigenvalues. A single very small eigenvalue can account for much of the adjustment.
 
+### Reconstructing a participant contribution
+
+To reproduce a contribution at the reported estimates, run the following command from the book root.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --threads 1 --output contributions.json
+~~~
+
+Locate P01 in `population_evaluation.subjects`. The entry `objective_decomposition.endpoints` gives −10.800147 for the six observations at the joint conditional mode. Under `shared` the random-effect prior contributes −0.459274. Adding the two gives `conditional_nll` of −11.259421. The log determinant of the conditional Hessian is 7.443217. In one dimension the correction is $(7.443217-\log(2\pi))/2=2.802670$. Adding this correction gives `laplace_nll` of −8.456751.
+
+A comparison of the data terms alone would omit both shared terms. With multiple endpoints the same individual effect can influence several responses. Keep the prior and correction together at the level where they enter the calculation when investigating which observations account for a difference between fits.
+
 ## Adaptive Gauss-Hermite quadrature {#sec-marginal-likelihood-4}
 
 With only one random effect there is little difficulty in evaluating the integrand at several thousand points for one participant. The [independent calculation](https://github.com/mantra-opnca/mantra-book/blob/main/examples/estimation/integrate.py) uses 2,000 equal intervals between −2 and 2, and repeats the calculation with 6,000 intervals between −3 and 3. The midpoint sums give a negative log likelihood of 107.922954 in both cases. This agreement gives some indication of the numerical precision for P01. It is not an error bound.

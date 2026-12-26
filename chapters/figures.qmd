@@ -10,6 +10,31 @@ In the oral study all participants were sampled at the same six times. The obser
 
 The exported panel uses black outlines on a light background. For a comparison with several groups, examine a grayscale copy at the intended size. If two symbols differ only in hue, changing the shape of one can preserve the distinction when printed.
 
+### Drawing from a single fit
+
+For a standalone analysis start at the root of the book. A model and event document are enough to repeat the fit. Save a bundle to retain the diagnostics and uncertainty report together.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --threads 1 --output fit.json --bundle panels
+mantra plot observations events.json --diagnostics panels \
+  --subject P01 --output profile.json
+mantra plot render profile.json --format svg --output profile.svg
+mantra plot render profile.json --format png --width 1100 --height 700 \
+  --output profile.png
+mantra plot spectrum panels --output spectrum.json
+mantra plot render spectrum.json --format svg --output spectrum.svg
+~~~
+
+Both profile files use the same observation records and predictions. To change the participant repeat the builder with a different identifier and render the new specification. The spectrum uses a different report from the same bundle. A numerical information matrix from `mantra information` lacks the uncertainty report fields required by this builder.
+
+To make the project figures below in a separate exercise, run the following commands from the book root. If the Chapter 28 exercise already exists, enter that directory directly.
+
+~~~sh
+python3 examples/workflow/check.py .build/lesson
+cd .build/lesson
+~~~
+
 ## Starter plotsets and figure provenance {#sec-figures-2}
 
 A plotset specifies a group of figures that can be built from named sources. Run `mantra project starter-kinds` to see the available starting points and required inputs. For `fit-diagnostics` a fit is required. The visual predictive check also requires a simulation and a request specifying the check.
@@ -75,6 +100,8 @@ A reader interested in dose correction needs yet another display. A pair of obse
 In `panels.json` the list of omitted plots includes `vpc`. The fit supplies predictions and residuals for the participants in the study. To draw an interval for the median concentration in repeated samples of 30 participants we also need repeated samples. This is a useful reason to examine the omitted plots even when every plot requested for rendering has been produced.
 
 The [report exercise](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons/restore.py) imports the archive from Chapter 28 into a separate directory called `predictive`. From the book directory, run the following command once on the original exercise.
+
+Run from the root of the book so that the script can open the exercise directory.
 
 ~~~sh
 python3 examples/comparisons/restore.py .build/lesson

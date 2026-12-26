@@ -68,6 +68,20 @@ In the [oral study comparison](https://github.com/mantra-opnca/mantra-book/tree/
 
 With `mantra evaluate-population` we can change the residual parameter at specified structural and variability parameters and repeat the individual integrations. With `mantra fit` we can also let the population estimates move. Neither calculation holds the individual predictions fixed as in the six-observation exercise. Chapter 13 examines the changes in the residuals at the visits where the measurements were left alone.
 
+### Examining residuals on the scale of the observation
+
+Start at the book root. The bundle makes the diagnostics calculated at the reported estimates available to the plot builder.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --threads 1 --bundle assay \
+  --output assay-fit.json
+mantra plot residuals assay --output residuals.json
+mantra plot render residuals.json --format svg --output residuals.svg
+~~~
+
+In `assay/diagnostics.json` find the first P01 observation at 0.5 hours in `residuals`. The measured value is 1.959672 and the individual prediction is 1.926148 mg/L. Dividing the difference by the fitted additive SD of 0.05693 mg/L gives an individual weighted residual of 0.589. Substituting the starting SD of 0.08 would give 0.419. With a proportional error term the denominator also changes with the prediction. Checking one observation by hand can reveal a mismatch between a residual plot and the model used to interpret it.
+
 ## Log-scale predictions and censoring {#sec-observation-models-3}
 
 Under `log_normal`, the logarithm of a positive observation is normally distributed about $\log\mu$ with variance $s^2$. Consequently $\mu$ is the median on the original scale and the arithmetic mean is $\mu\exp(s^2/2)$. The negative log density on the original scale includes $\log y$ from the change of variable. Although this term is constant with respect to the fitted parameters, it matters when comparing densities expressed on different scales.

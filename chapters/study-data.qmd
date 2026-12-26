@@ -37,6 +37,12 @@ The report includes the number and disposition of the source rows as well as the
 
 For a table organized according to the Clinical Data Interchange Standards Consortium (CDISC) population PK analysis data structure (ADPPK), `bind-data` accepts an [`--adppk-request`](https://book.mantra.tools/commands.html#cmd-bind-data--adppk-request). The request specifies how to interpret the table, including the identity of the participant when subject numbers are reused across studies. The resulting profile and normalized table are processed by the ordinary binding procedure. A successful import establishes that the specified mapping could be applied. Compliance with the ADaM standard is reported as `not_evaluated`.
 
+### Reconciling the conversion
+
+Before fitting, compare `report.json` with `study.json`. The nine source rows give five measured observations, one dose, one missing observation, one exclusion and one censored observation. These account for all nine rows. The baseline weight and two renal function records bring the event count to twelve. Counting twelve distinct source rows would therefore be an error.
+
+To check the ordering rule, run the same binding on `tied.csv` in `examples/records`. Use new filenames for both outputs. The report identifies a duplicate explicit event order and the conversion fails. If an earlier event document remains in the analysis directory, the existence of that file says nothing about whether the new conversion succeeded.
+
 ## Doses, infusions, sampling times, resets and simultaneous events {#sec-study-data-3}
 
 The predose sample was assigned order 0 and the dose order 1. For the first oral dose in this study the predicted central concentration immediately before and immediately after administration is zero. This makes the error of reversing the order particularly easy to overlook. For an intravenous bolus of amount $D$ into a volume $V$, the corresponding difference would be $D/V$.

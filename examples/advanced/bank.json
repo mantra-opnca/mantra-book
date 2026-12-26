@@ -1,0 +1,8 @@
+{
+  "schema_version": "mantra.postre-request/v1alpha1",
+  "bank": {
+    "axes": ["CL"], "seed": 318,
+    "design": {"kind": "sobol_covariance", "points_per_scramble": 32,
+               "scrambles": 3, "diagnostic_scrambles": 1, "inflation": 4.0}
+  }
+}

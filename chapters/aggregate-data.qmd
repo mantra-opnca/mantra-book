@@ -72,6 +72,8 @@ mantra aggregate check model.json events.json \
 
 The report lists 24 individuals and three aggregate arms. The path for `S1A1` passes through S1. The 27 integration points per arm come from three nodes in each of three dimensions, log weight and the two individual effects. The denominator of the arm mean is eight.
 
+When adapting these inputs, begin with the arm identifiers. Match the `subject` of each aggregate record to one entry in `population.json`. Then check the scale of each covariate. The first arm declares `WT` on the log scale. Entering a mean in kilograms would change the population being integrated over. Finally compare `sample_size` in `request.json` with the statistic named `n` in the record. Changing quadrature order changes the numerical integration. Changing `n` changes the sampling variance in the statistical model.
+
 ## Integration over a population {#sec-aggregate-data-2}
 
 Let $m$ and $v$ denote the conditional mean and variance of an observation on the reported scale, as in Chapter 5. Hold the study and arm effects fixed. Averaging over the covariates and individual effects gives

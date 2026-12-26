@@ -49,6 +49,8 @@ for i,item in enumerate(items):
 text=subprocess.check_output(['pdftotext',base/'mantra-book.pdf','-'],text=True)
 stamp=re.search(r'Working Draft · [0-9-]+ · [a-z0-9]+',pages['index.html'].source)[0]
 assert stamp in text and 'P01' in text and 'MANTRA' in text
+pdf_links=set(row.split()[-1] for row in subprocess.check_output(
+    ['pdfinfo','-url',base/'mantra-book.pdf'], text=True).splitlines() if '#recipe-' in row)
 for number,entry in enumerate(json.loads(Path('epigraphs.json').read_text()),1):
     opener=pages[f'part-{number}.html']
     assert entry['url'] in opener.targets and 'class="epigraph"' in opener.source
@@ -71,6 +73,10 @@ for item in items:
     rendered=pages[item['key']+'.html']
     chapter=Path('chapters',item['key']+'.qmd').read_text()
     for asset in re.findall(r'^!\[.*?\]\((assets/[^)]+\.svg)\)',chapter,re.M):
+        figure=Path(asset).stem
+        assert f"https://book.mantra.tools/{item['key']}.html#recipe-{figure}" in pdf_links,asset
+        assert 'recipe-'+figure in rendered.ids, (asset,'missing reproduction instructions')
+        assert f'python3 examples/redraw.py {figure} copy.svg' in unescape(re.sub('<[^>]+>', '',rendered.source)),asset
         assert asset in rendered.enlargements, (asset,'figure cannot be enlarged')
         assert rendered.images.get(asset,'').strip(), (asset,'missing alternative text')
 from atlas import CMD, DOC, ROOT, anchor, option
@@ -83,9 +89,10 @@ for href in entries:
         assert unquote(u.fragment) in pages[u.path].ids,href
 # The text available to the copy button must match the published source exactly.
 from atlas import COMMAND
+import recipes
 for item in items:
     key=item['key']
-    original=Path('chapters',key+'.qmd').read_text()
+    original=recipes.chapter(key)
     expected=re.findall(r'~~~(?:sh|bash)\n(.*?)\n~~~',original,re.S)
     listings=re.findall(r'<code class="sourceCode bash">(.*?)</code>',pages[key+'.html'].source,re.S)
     assert [unescape(re.sub('<[^>]+>','',block)) for block in listings]==expected,key

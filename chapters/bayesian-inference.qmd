@@ -6,10 +6,37 @@ Suppose that $\log CL$ is normally distributed with mean $\log 4$ and SD $s=\log
 
 Write $x=\log CL$. If the density on the clearance scale is $p$, the density with respect to $dx$ is $p(\exp x)\exp x$. The factor $\exp x$ is the Jacobian. In particular, the mode on the clearance scale is $4\exp(-s^2)=3.87$ L/h. Exponentiating the mode on the log scale gives 4 L/h. Even a perfectly specified probability distribution can have rather different modes depending on the reference measure.
 
-We also need distributions for the other population parameters to simulate a study from the prior. Here we use independent lognormal factors for volume, absorption rate constant and residual SD, with an inverse-Wishart factor for the random-effect variance. With a single random effect this last matrix has just one entry.
+### A prior on clearance alone
+
+Suppose we have an estimate of typical clearance from another study and little information about absorption. The [clearance request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/clearance.json) contains one factor.
+
+~~~json
+{
+  "schema_version": "mantra.population-prior/v1alpha1",
+  "factors": [
+    {"kind":"scalar", "parameter":"CL", "measure":"natural",
+     "family":{"kind":"lognormal", "median":4, "gsd":1.2}}
+  ]
+}
+~~~
+
+The consequence of leaving volume out depends on the calculation. Run the following commands from the root of the book. The remaining commands in this chapter use `examples/advanced`.
 
 ~~~sh
 cd examples/advanced
+mantra prior predictive ../oral/model.json ../oral/events.json \
+  --request clearance.json --replicates 20 --output partial-study.json
+mantra fit ../oral/model.json ../oral/events.json \
+  --population-prior clearance.json --output partial-fit.json
+~~~
+
+In `partial-study.json` the only entry in `coordinate_labels` is `log_CL`. Inspect `draw_parameters` for two successive replicates. Volume stays at 30 L and the absorption rate constant stays at 1 per hour. The simulator still draws individual effects and observation errors. The resulting prior prediction is conditional on the supplied values of the other population parameters.
+
+In `partial-fit.json` the estimate of volume is 25.011 L. The MAP fit estimates volume from the data. There is no prior term for volume and no constraint holding it at 30 L. The estimate of typical clearance is 4.999 L/h. To keep a parameter fixed during estimation, name it in a held request and leave it out of the prior.
+
+For the following comparison we add independent lognormal factors for volume, absorption rate constant and residual SD, with an inverse-Wishart factor for the random-effect variance. With a single random effect this last matrix has just one entry.
+
+~~~sh
 mantra prior predictive ../oral/model.json ../oral/events.json \
   --request prior.json --replicates 20 --output prior-study.json
 ~~~
@@ -29,6 +56,36 @@ The probability that an individual clearance exceeds 5 L/h is about 0.235, more 
 Redrawing the typical clearance independently for every participant produces exactly the same marginal distribution for one person. It gives the wrong distribution for the study average. In a study of 30 participants the variance of the average log clearance under the shared draw is $\log(1.2)^2+0.25^2/30=0.0353$. Under independent population draws the variance would be only 0.00319. A prior predictive check based on the range of individual observations could miss this error. Comparing the distribution of study means would be more sensitive.
 
 The prior request used in the simulation also draws the variance. The numerical example with a fixed SD is useful for checking the sampling hierarchy before allowing that additional uncertainty.
+
+### Correlated information about clearance and volume
+
+Suppose a previous analysis reported typical clearance and volume together. An increase in the estimate of one was associated with an increase in the other. To retain this information, replace the two scalar factors with a single block. The [correlated request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/correlated.json) contains the following factor.
+
+~~~json
+{
+  "kind":"multivariate_normal",
+  "parameters":["CL","V"],
+  "measure":"chart",
+  "charts":["log_positive","log_positive"],
+  "mean":[1.3862943611198906,3.4011973816621555],
+  "covariance":[[0.04,0.03],[0.03,0.09]]
+}
+~~~
+
+Rows and columns follow `parameters`. The means are $\log 4$ and $\log 30$. The marginal SDs are 0.20 and 0.30 on the log scale. A correlation of 0.5 gives the off-diagonal covariance $0.5(0.20)(0.30)=0.03$. Entering 0.5 in that cell would give a negative determinant. The block would be refused.
+
+~~~sh
+mantra fit ../oral/model.json ../oral/events.json \
+  --population-prior correlated.json --output joint-fit.json
+~~~
+
+The estimates are 4.975 L/h and 25.014 L. Several things changed together in this example, including the marginal SDs and the reference measure. To isolate the contribution of correlation, repeat the fit with both off-diagonal entries set to zero and the remaining fields unchanged.
+
+With both off-diagonal entries set to zero, the estimate of clearance is 5.007 L/h and that of volume is 25.010 L. The data favor a volume below 30 L. With positive prior correlation, a smaller volume shifts the conditional prior for clearance downward. This accounts for the direction of the change from 5.007 to 4.975 L/h. The prior mean for log clearance has stayed the same.
+
+A block can cover a subset or all of the eligible fixed-effect and residual parameters. A second block can cover a disjoint set. Each matrix must be complete, symmetric and positive definite. Specify `precision` instead of `covariance` if the input is an inverse covariance. Deleting a parameter from a precision matrix has a different interpretation from deleting it from a covariance matrix. [Appendix G](https://book.mantra.tools/technical-reading.html#sec-prior-subsets) gives a numerical example.
+
+The association here concerns uncertainty in two population estimates. To describe a tendency for participants with higher clearance to have larger volumes, specify covariance between the corresponding individual effects in the model. A prior on a random-effect covariance unit, such as `between` in the oral model, concerns that second source of association.
 
 ## Prior construction from previous analyses {#sec-bayesian-inference-2}
 
@@ -87,6 +144,12 @@ MANTRA stores the prior separately from the population model. The same prior doc
 
 The target `BayesianJointContinuous` includes the individual random effects as unknowns. When sampling in the fitted chart, each natural-scale density requires the Jacobian described above. The NUTS sampler uses standardized effects $w_i$ with $\eta_i=B w_i$ and $BB^\mathsf{T}=\Omega$. The Metropolis-within-Gibbs sampler uses the centered effects. Both target the joint posterior.
 
+### Checking coverage before sampling
+
+Try substituting `clearance.json` for `prior.json` in the NUTS command below. MANTRA names four uncovered coordinates, `log_V`, `log_KA`, `log_SD` and `omega_log_cholesky_0_0`. The last is the log of the Cholesky diagonal of the one-dimensional random-effect covariance. The absence of a factor in a MAP calculation supplies no probability law for a sampler. Every sampled population coordinate needs explicit coverage. Either full request above supplies it. Use `prior.json` to reproduce the numerical comparison.
+
+Omission also differs from an explicit `flat` factor. A flat factor declares an improper density with respect to a specified measure. A density constant in clearance is proportional to $\exp(x)$ in $x=\log CL$. A density constant in $x$ assigns the same mass to the interval from 1 to 2 L/h as to the interval from 2 to 4 L/h. Neither density can supply a proper prior draw across the whole positive domain. The posterior sampler also refuses a chart-measure flat factor on a covariance unit.
+
 ~~~sh
 mantra fit ../oral/model.json ../oral/events.json \
   --population-prior prior.json --optimizer nuts \
@@ -138,6 +201,20 @@ In the first chain, `chains[0].sampling.omega_exact_draws` was 100. There were n
 Each of two chains had 100 warm-up transitions and 100 retained draws. The warm-up period included 26 divergences and five failed transitions. Neither occurred after warm-up. Nevertheless, for log clearance the rank-normalized split $\hat R$ was 1.18 and the bulk effective sample size was only 9.6 out of 200 draws. The result failed the qualification criteria.
 
 Agreement between chains and the effective number of draws concern the numerical calculation. Calibration of posterior intervals requires a different experiment. For example, in repeated simulations from the prior and observation model, one can examine the rank of the generating parameter among the posterior draws. A calculation that repeatedly misses an important region of the posterior can give quite misleading ranks.
+
+### Plotting retained draws
+
+A trace of the objective during optimization contains one record per optimization step. A chain plot requires a value of the same parameter at every retained transition in each chain. The command `mantra plot trace` reads the former. To draw the latter, use the [chain script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/chains.py) on the ordinary stage results.
+
+~~~sh
+python3 chains.py sample.json log_CL nuts.svg --exp
+python3 chains.py centered.json log_CL gibbs.svg --exp
+python3 chains.py sample.json log_V volume-log.svg
+~~~
+
+In `payload.result.coordinates` find the index of the named coordinate. For each record in `payload.result.draws` take the entry at that index in `population`. Group by `chain` and sort by `draw` within each chain. The first retained draw has index zero. The script labels it 1. Joining the end of one chain to the start of another introduces a jump the sampler never made.
+
+Here `--exp` converts log clearance to L/h before plotting. The third command leaves volume on the log scale. The transformation depends on the coordinate. Exponentiating a log Cholesky diagonal in the single-effect example gives an SD. A variance requires the square of that SD. For a block of several effects reconstruct the full covariance from the factor. Compare plots on common scales and check the qualification and transition counts even when both traces cover the same range.
 
 ### Following the disagreement across parameters
 

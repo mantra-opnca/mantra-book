@@ -63,6 +63,17 @@ At 8 hours the median observed concentration was 0.890 mg/L. The median of the s
 
 At 12 hours the observed 10th percentile was 0.145 mg/L, just above the lower limit of 0.137 mg/L. The other two percentiles were close to the centers of the simulated distributions. A discrepancy confined to the lowest concentrations suggests looking at the handling of samples below the reporting limit. A count of dots outside the ribbons would give little indication of where to look. Several percentiles from the same profiles are correlated.
 
+### Drawing the visit check in MANTRA
+
+The summary in `check.json` is sufficient to draw the ribbons. Continue in `examples/oral`.
+
+~~~sh
+mantra plot vpc check.json --points --output visits.json
+mantra plot render visits.json --format svg --output visits.svg
+~~~
+
+The `--points` option adds the observations that contributed to the comparison. It does not recover the 200 individual estimates behind each interval. The ridges in the book require `simulated.json` as well. Calculate the three percentiles separately for each combination of replicate and visit. A call to `mantra plot ridgeline` on a dense simulation of concentrations would show the distribution of concentrations, with an observation contributing a value. The curves in this chapter give each study one value per percentile.
+
 ### A discrepancy concealed by matching percentiles
 
 Imagine reallocating the 8-hour concentrations among participants at random while leaving all the other observations in place. Every percentile of the observations at every visit is unchanged. Even a perfect graphical comparison of the six marginal distributions could miss the resulting loss of association between late samples.

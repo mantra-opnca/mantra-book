@@ -49,6 +49,22 @@ The MANTRA crossover study compares this prediction with the calculated ratios. 
 
 The appropriate pairing depends on the contrast. Sharing the effects isolates the change in formulation under identical occasion conditions. Independent effects describe administrations on separate occasions under the specified model. In `mantra mie-be` a population calculation with occasion effects requires the choice in `iov_pairing`. The third option, `zero`, omits the occasion effects. For total area in this model, sharing and setting to zero give the same ratio even though the individual areas can differ. Agreement of ratios alone cannot establish which option was used.
 
+### Running the paired population analysis
+
+The [crossover example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/applications/crossover) uses separate event documents for estimation and simulation. The two periods in `events.json` supply the data for estimation. The scenario supplies the dosing and covariate history for the paired comparisons. MANTRA applies the test and reference interventions to that scenario. Substituting the observed concentrations for simulated counterfactuals would change the question.
+
+~~~sh
+cd examples/applications/crossover
+mantra fit model.json events.json --held-request held.json \
+  --uncertainty-draws 1000 --threads 2 --output fit.json
+mantra mie-be model.json events.json request.json --fit fit.json \
+  --scenario scenario.json --output paired.json
+~~~
+
+The fit holds the three off-diagonal between-participant covariance cells at zero. The variances are still estimated. Check `converged` and `uncertainty.qualification.qualified` separately. Omitting the held request in this example gives a converged fit with an unqualified uncertainty report. The default analysis refuses that ensemble. Restoring the prespecified covariance structure reproduces the intended analysis. Choosing a covariance structure on the basis of the resulting verdict would invalidate the comparison.
+
+The request pairs occasion effects (`iov_pairing` set to `shared`) and uses 50 virtual participants per parameter draw. Under `denominators`, the 1,000 draws, 50 pairs and three metrics account for 150,000 successful metric pairs and zero failures. The central 90% interval for the population geometric mean ratio of peak concentrations is 0.8351 to 0.8880. All three primary metrics meet the declared rule. The typical-participant analysis below sets the random effects to zero and gives slightly different limits.
+
 ### Reconstructing one draw
 
 Set `report_subject_metrics` in the analysis request and examine one population draw. Check the count of complete test and reference pairs and the failure counts. For a complete draw, compute the difference of the two log peaks in each pair, average those differences and exponentiate. For draw zero in the validation comparison this gives 0.837245. The ratio of arithmetic means is 0.838089. A report rounded to two decimal places would give 0.84 either way.

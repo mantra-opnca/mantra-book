@@ -34,6 +34,20 @@ The same comparison made over a complete day at periodic steady state gives a di
 
 Thus an exposure target specified only as a daily area leaves an important ambiguity. For the first day the request needs an initial state, the timing of both administrations and a window ending at 24 hours. For a steady-state comparison the initial state must reflect the preceding schedule. Using a zero initial amount for one calculation and a periodic initial amount for the other confounds timing with accumulation.
 
+### Checking a finite set of dose amounts
+
+For the oral example suppose the objective is an area of 12 mg h/L through 12 hours. Use the [amount request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/applications/amount/request.json) to compare 40, 60, 80 and 100 mg. The choice is illustrative. The input model contains the starting clearance of 4 L/h. No fitting step occurs in this calculation.
+
+~~~sh
+cd examples/applications/amount
+mantra design ../../oral/model.json ../../oral/events.json request.json \
+  --output amounts.json
+~~~
+
+The selector `all_doses` assigns the same candidate amount to the 30 single doses. Inspect the `bindings` of each candidate before interpreting a result. In a multiple-dose study the same selector would also change the loading dose. Each candidate uses the integral of the residual-free concentration over 0 to 12 hours, starting on the postdose side of the event.
+
+In enumeration order the root mean square log ratios are 0.448, 0.042, 0.246 and 0.469. The value 1 in `selection.selected` is a zero-based index. In `candidates[1].assignment.dose` the amount is 60 mg. The request makes an overshoot by a factor of two as costly as an undershoot by the same factor. A safety limit requires a separate constraint. Selection here says nothing about the probability of exceeding such a limit in a new participant.
+
 ## Amounts, intervals and banded policies {#sec-dose-selection-2}
 
 The command `mantra design MODEL EVENTS REQUEST` evaluates decisions against a model and a template of events. An amount can apply to all doses, doses with a particular tag or doses for specified participants. Selecting the second dose by tag makes the intended change unambiguous if the data are sorted by participant and time. Two changes to the same field of the same dose are an error.

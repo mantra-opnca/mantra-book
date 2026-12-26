@@ -99,9 +99,11 @@ We can estimate how often the rule favors B by simulating studies from A, fittin
 
 The [comparison files](https://github.com/mantra-opnca/mantra-book/tree/main/examples/selection) use first-order absorption into the central compartment. In model B the net rate of transfer to the peripheral compartment is $Q(C_c-C_p)$, where $Q$ is the intercompartmental clearance and the two concentrations refer to the central and peripheral compartments. As peripheral volume decreases, very little drug is needed to bring the two concentrations into equilibrium.
 
-Run the generator once from `examples/selection` as in Chapter 14. The following commands use the original study and the generated model `study/two.json`.
+Start at the root of the book. The following commands use the original study and the generated model `study/two.json`. Use a fresh directory for `study`.
 
 ~~~sh
+cd examples/selection
+python3 generate.py study
 mantra discriminate apply ../oral/model.json study/two.json \
   ../oral/events.json compare.json --output observed.json
 mantra discriminate study ../oral/model.json study/two.json \

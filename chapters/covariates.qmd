@@ -77,6 +77,22 @@ For clearance the estimate from one step, $u/I_e$, was 0.659. The request specif
 
 For a larger set of candidates it may be impractical to refit every combination. In `mantra search-covariates`, COSSAC uses samples from the conditional distributions of individual parameters to prioritize covariate relationships for testing. MANTRA implements the covariate step of SAMBA by fitting regression models to sampled individual parameters. See [Ayral and colleagues (2021)](https://doi.org/10.1002/psp4.12612) and [Prague and Lavielle (2022), equation 5](https://doi.org/10.1002/psp4.12742). In either case the candidate set determines which relationships can be selected. Two highly correlated measures of body size can give similar fits and rather different selections from sample to sample.
 
+### Following a search from the null model
+
+The [search request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/selection/search.json) offers a linear weight effect on clearance and one on volume. Both use 70 kg as the reference. It specifies COSSAC with seed 365 and the Laplace backend. Start at the book root and use a fresh directory for the generated data.
+
+~~~sh
+cd examples/selection
+python3 generate.py candidates
+mantra fit ../oral/model.json candidates/weight.json --output baseline.json
+mantra search-covariates ../oral/model.json candidates/weight.json \
+  --fit-result baseline.json --request search.json --output path.json
+~~~
+
+The output names `clearance~WT:linear` under `selected` and records zero failed fits. Look at `steps` before interpreting a missing statistic. The model can change before the search reaches a candidate in the list. The corresponding entry gives a reason for leaving the statistic undefined. Assigning a value of zero would imply a comparison that never took place.
+
+The base model places a random effect on clearance alone. A correlation with an individual deviation in volume cannot guide selection in that model. The final stepwise phase addresses the groups without a random effect. Restricting the review to the correlation step would therefore leave one of the two scientific hypotheses unexamined.
+
 ### Repeating the screen at a different reference weight
 
 If changing the reference weight changes the conclusion of a screen, we ought to be able to explain why. Consider the null model in which $\beta=0$. The derivative of log clearance with respect to the candidate coefficient is $\log(W/70)$. Replacing 70 by 50 adds the constant $\log(70/50)$ to the derivative for every participant. Precisely the same constant shift in log clearance can be obtained by changing the intercept.

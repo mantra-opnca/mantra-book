@@ -108,6 +108,19 @@ The value 0.874 is a smoothed probability. The filtered value at the first visit
 
 The second assessment also updates the second state. From the predictive probability of 0.5, a positive result gives $0.8/(0.8+0.1)=0.889$. The probabilities 0.874 and 0.889 concern different visits, despite being conditional on exactly the same observations.
 
+### Reading the probabilities for a count record
+
+For a numerical example with more than two visits, use the [simulated count series](https://github.com/mantra-opnca/mantra-book/tree/main/examples/applications/states). One participant has a sequence of counts with two underlying states, `calm` and `cluster`. The latter adds a positive increment to the Poisson mean. Run from the book root.
+
+~~~sh
+cd examples/applications/states
+mantra decode model.json events.json --output decoded.json
+~~~
+
+This command takes the population parameters from the supplied package. For a fitted analysis supply the matching fit with `--fit-result`. Read `endpoints[0].states` before interpreting any probability vector. The order here is calm followed by cluster. In `subjects[0].records[0]` for this endpoint the first count is 7. The second element of `predicted` is 0.332, the probability of a cluster before conditioning the state on that count. After the update, `filtered` gives 0.170. Using the remaining observations, `smoothed` gives 0.088.
+
+These comparisons condition on the reported individual effect. Even the filtered state probability can depend on later information through an individual effect estimated from the full profile. A prospective exercise must also restrict the records available to estimate that effect. The records at weeks 7 and 8 are marked missing. The smoothed probabilities of a cluster over the measured visits sum to 6.124 across 24 scored records. This is an expected number of visits. Counting the visits labelled `cluster` along the Viterbi path gives a different statistic.
+
 ## Item response models and composite scores {#sec-joint-models-4}
 
 A symptom questionnaire may have several ordinal responses at a visit. For an item with categories 0, 1 and 2 and probabilities 0.5, 0.3 and 0.2, the expected score under the identity mapping is 0.7. If the response is scored in reverse, the expectation is 1.3.

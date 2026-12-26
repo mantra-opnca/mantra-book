@@ -73,6 +73,19 @@ The expectation is over the measured concentrations. This calculation uses the a
 
 For comparison, the observed Hessian of `LaplaceContinuous` at the fitted point uses the actual measurements. It includes the dependence of the conditional modes and the integration correction on the parameters. The full Hessian in Chapter 12 also includes coordinates for the two sources of variation. Inverting $I_0$ would answer a different question about precision.
 
+### Checking the coordinates in a numerical report
+
+Run this calculation from the book root using the starting parameters. Leaving out a fit here is deliberate.
+
+~~~sh
+cd examples/oral
+mantra information model.json events.json --output local.json
+~~~
+
+The report identifies `individual_expected_fim_at_eta_zero`. The expectation is over continuous observations conditional on zero individual deviations, with no marginalization. The three entries in `parameters` are `log_CL`, `log_V` and `log_KA`, in that order. The first row of `values` is approximately 17191.68, 9587.61 and −330.99. The last number describes a cross term for log clearance and log absorption rate. It is neither a correlation nor a negative variance.
+
+The positive Cholesky result in `factorization_status` applies to that three-coordinate matrix. To investigate precision after estimating residual SD and between-participant variance, use the fitted-model uncertainty calculation in [Chapter 12](https://book.mantra.tools/uncertainty.html). Inverting the three by three matrix would leave both sources of variation fixed.
+
 ## Rank and weak directions {#sec-identifiability-4}
 
 Each term in $I_0$ has rank at most one. With a common dose and the same sample time for everyone, the 30 terms are identical. Multiplication by 30 increases the single positive eigenvalue and leaves two directions without information.

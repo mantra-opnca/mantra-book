@@ -3,6 +3,7 @@ from html import escape
 import json
 from pathlib import Path
 import re
+import recipes
 from catalog import SNAPSHOT, validate, has_r, r_name
 
 DATA=json.loads(SNAPSHOT.read_text())
@@ -78,7 +79,7 @@ def example_links(items):
     links={}
     for index,item in enumerate(items,1):
         sections=re.split(r'^## (.+?) \{#(sec-[\w-]+)\}$',
-                          Path('chapters',item['key']+'.qmd').read_text(),flags=re.M)
+                          recipes.chapter(item['key']),flags=re.M)
         number=str(index) if index<=30 else chr(65+index-31)
         for i in range(1,len(sections),3):
             title,key,body=sections[i:i+3]
@@ -223,7 +224,7 @@ def related(i,body,items,web):
 
 def validate_examples(items):
     for item in items:
-        text=Path('chapters',item['key']+'.qmd').read_text()
+        text=recipes.chapter(item['key'])
         for block in re.findall('~~~(?:sh|bash)\\n(.*?)~~~',text,re.S):
             for row in block.replace('\\\n',' ').splitlines():
                 if not row.startswith('mantra '):

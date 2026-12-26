@@ -10,6 +10,7 @@ items=json.loads(Path("contents.json").read_text())
 appendices_only='--appendices' in sys.argv
 if not appendices_only:
     subprocess.run([sys.executable,'examples/illustrations/figures.py'],check=True)
+    subprocess.run([sys.executable,'scripts/check_practice.py'],check=True)
     for check in ('check_oral','check_alternatives','visits','restore','evidence'):
         subprocess.run([sys.executable,f'examples/comparisons/{check}.py'],check=True)
     subprocess.run([sys.executable,'examples/longitudinal/check.py'],check=True)
@@ -35,7 +36,7 @@ for directory, keys in [
     subprocess.run([sys.executable,'examples/'+directory+'/check.py'],check=True)
     for key in keys:
         entry = dict(digest=fingerprint(key))
-        if (directory == 'applications' and key != 'experimental-design') or key in {
+        if key in {
                 'migration','notation','technical-reading','cases'}:
             entry['kind'] = 'arithmetic'
         else:

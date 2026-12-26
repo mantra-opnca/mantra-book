@@ -17,3 +17,11 @@ The nonparametric study distinguishes weight optimization from grid refinement. 
 The [individual](vi.json) and [amortized](encoder.json) requests specify the same optimizer, seed, fixed draw count and budget. Both implementations use the Gaussian variational criterion documented for the research stage. The closing estimates have separate simulation errors. Neither run met a stationarity test.
 
 The [size generator](groups.py) calls the [weight generator](../selection/generate.py), adds a deterministic proxy and reserves participants P25 through P30. The [penalty](penalty.json) applies to two single-coefficient groups. The grouped selection study and documentation distinguish a proximal solution, a posterior distribution and a recycled fit. Only the penalized estimate was computed here. The warning about unavailable uncertainty is expected.
+
+## Adapting posterior plots
+
+[Clearance alone](clearance.json) is sufficient for the partial MAP and prior predictive examples. [The correlated block](correlated.json) replaces two separate factors and supplies complete coverage together with the other factors. [The sampler request](sampling.json) specifies the short runs illustrated in Chapter 16.
+
+From this directory run `python3 chains.py sample.json log_CL trace.svg --exp` on the ordinary posterior stage output. Omit `--exp` to stay on the chart. The script looks up a coordinate by name, keeps all chains and uses the recorded retained draw counters. Use only an ordinary stage file with embedded draws. A bundle stores a separate stream. The chapter's overlay of both samplers is drawn from the checked log clearance series by [the comparison generator](../investigations/figures.py).
+
+The [PostRe request](bank.json) uses one population axis and a separate diagnostic scramble. The groups generator supplies training and held-out events. The bank uses only the training participants.

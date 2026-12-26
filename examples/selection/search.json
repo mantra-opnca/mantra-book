@@ -1,0 +1,42 @@
+{
+  "schema_version": "mantra.covariate-search-request/v1alpha1",
+  "candidates": {
+    "groups": [
+      {
+        "individual_parameter": "clearance",
+        "covariate": "WT",
+        "entry": "multiplicative",
+        "chart": {
+          "kind": "log"
+        },
+        "forms": [
+          {
+            "kind": "linear",
+            "reference": 70.0
+          }
+        ]
+      },
+      {
+        "individual_parameter": "volume",
+        "covariate": "WT",
+        "entry": "multiplicative",
+        "chart": {
+          "kind": "log"
+        },
+        "forms": [
+          {
+            "kind": "linear",
+            "reference": 70.0
+          }
+        ]
+      }
+    ]
+  },
+  "backend": {
+    "estimator": "laplace"
+  },
+  "search": {
+    "method": "cossac",
+    "seed": 365
+  }
+}

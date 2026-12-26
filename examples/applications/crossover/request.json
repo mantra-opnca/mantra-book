@@ -1,0 +1,140 @@
+{
+  "schema_version": "mantra.mie-bioequivalence-request/v1alpha1",
+  "design": {
+    "kind": "two_by_two_crossover",
+    "formulation": {
+      "covariate": "TRT",
+      "test": 1.0,
+      "reference": 0.0
+    },
+    "period": {
+      "covariate": "PER",
+      "levels": [
+        0.0,
+        1.0
+      ],
+      "reference": 0.0
+    },
+    "sequence": {
+      "covariate": "SEQ",
+      "reference": 0.0,
+      "levels": [
+        {
+          "value": 0.0,
+          "order": [
+            "reference",
+            "test"
+          ]
+        },
+        {
+          "value": 1.0,
+          "order": [
+            "test",
+            "reference"
+          ]
+        }
+      ]
+    }
+  },
+  "effects": {
+    "treatment": [
+      "LF_TRT",
+      "LKA_TRT"
+    ],
+    "period": [
+      "LF_PER",
+      "LKA_PER"
+    ],
+    "sequence": [
+      "LF_SEQ",
+      "LKA_SEQ"
+    ],
+    "absorption_parameters": [
+      "F_i",
+      "Ka_i"
+    ]
+  },
+  "endpoint": "DV",
+  "metrics": [
+    {
+      "primary": true,
+      "trajectory": {
+        "kind": "continuous_prediction",
+        "window": {
+          "start": 0.0,
+          "end": 24.0
+        },
+        "event_side": "after",
+        "end_event_side": "before"
+      },
+      "metric": {
+        "id": "cmax",
+        "kind": "maximum"
+      }
+    },
+    {
+      "primary": true,
+      "trajectory": {
+        "kind": "continuous_prediction",
+        "window": {
+          "start": 0.0,
+          "end": 24.0
+        },
+        "event_side": "after",
+        "end_event_side": "before"
+      },
+      "metric": {
+        "id": "auc_0_24",
+        "kind": "integral"
+      }
+    },
+    {
+      "primary": true,
+      "trajectory": {
+        "kind": "continuous_prediction",
+        "window": {
+          "start": 0.0,
+          "end": 24.0
+        },
+        "event_side": "after",
+        "end_event_side": "before"
+      },
+      "metric": {
+        "id": "auc_0_inf",
+        "kind": "integral_to_infinity"
+      }
+    }
+  ],
+  "target": {
+    "kind": "population",
+    "virtual_subjects": 50
+  },
+  "interval": {
+    "confidence_level": 0.9,
+    "quantile_type": "type7"
+  },
+  "limits": {
+    "lower": 0.8,
+    "upper": 1.25,
+    "boundary": "exclusive"
+  },
+  "combination": "all_primary",
+  "monte_carlo": {
+    "resolution": "required",
+    "level": 0.95
+  },
+  "failures": {
+    "max_failed_draw_fraction": 0.0
+  },
+  "numerics": {
+    "absolute_tolerance": 1e-10,
+    "relative_tolerance": 1e-09,
+    "maximum_refinements": 30
+  },
+  "seed": 237,
+  "prespecification": {
+    "declared": true,
+    "statement": "the analysis model, effects, metrics, limits and rule were fixed before the simulated study was generated"
+  },
+  "iov_pairing": "shared"
+}

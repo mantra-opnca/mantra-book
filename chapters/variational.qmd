@@ -60,6 +60,20 @@ For $s^2=1$ the conditional precision has diagonal entries 2 and off-diagonal en
 
 The oral study has only one individual effect. The large discrepancy between the two training results cannot be attributed to an inability to represent a correlation between individual effects in this example. The optimization histories and the quality of the approximations at the two terminal points require separate examination.
 
+### Checking the contribution of the encoder
+
+Repeat the fit with [the encoder request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/encoder.json). The optimizer and objective option select the variational calculation. The `amortization` section of the request supplies the encoder specification.
+
+~~~sh
+cd examples/advanced
+mantra fit ../oral/model.json ../oral/events.json \
+  --optimizer variational \
+  --population-objective gaussian-variational-bound \
+  --variational-request encoder.json --threads 1 --output encoded.json
+~~~
+
+Read `payload.result.amortization_gap.subjects` before interpreting the total of 15.444. P11 accounts for 6.537. The request permits four diagnostic refinement steps. Reducing `gap_steps` to one gives a total of 15.337 with the same model parameters. This change measures how far the diagnostic optimization proceeded. It supplies no evidence that the encoder learned a better approximation. The stage stopped on the iteration budget in both runs.
+
 ## Stationarity on fixed draws {#sec-variational-4}
 
 ~~~sh

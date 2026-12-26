@@ -134,6 +134,8 @@ The report gives `planned` and `ran` as 2, with zero failures and zero stages sk
 
 The transfer is limited to the estimates written into the model package. The second fit starts a new optimization with a new calculation of the conditional modes. A final marginal stage must meet the specified convergence rule to be authoritative. Had this fit failed, the estimate of 4.752 L/h would still have been available, but there would have been no converged estimate from the requested marginal analysis.
 
+In `stages.json` locate `authoritative_stage` by stage identifier. Here the identifier is `marginal`. Each successful stage has a result header under `outcome.result.header`. Read the objective in that header before comparing estimates. A pipeline ending after `linear` could supply starting values for a new analysis. It could not supply a final marginal fit for a likelihood comparison, even if the linearized fit met the stopping rule.
+
 ### Reading the handoff
 
 A practical way of checking a pipeline is to extract three sets of numbers. Record the original package values, the terminal values of the preliminary stage and the initial values read by the final stage. A parameter present in both stages may still be held or explicitly excluded from transfer. For a covariance block, check the effect identifiers and variances as well as the numerical entries. The number 0.20 has a different consequence if it denotes an SD in one table and a variance in another.

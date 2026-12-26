@@ -1,0 +1,120 @@
+{
+  "capability_requirements": [],
+  "data_bindings": [],
+  "extensions": {},
+  "schema_version": "mantra.model-package/v1alpha5",
+  "scientific_model": {
+    "components": [
+      {
+        "compartments": [
+          "Rate"
+        ],
+        "derivatives": [
+          {
+            "arg": {
+              "args": [
+                {
+                  "id": "K_i",
+                  "op": "individual"
+                },
+                {
+                  "left": {
+                    "id": "Rate",
+                    "op": "state"
+                  },
+                  "op": "subtract",
+                  "right": {
+                    "id": "B_i",
+                    "op": "individual"
+                  }
+                }
+              ],
+              "op": "multiply"
+            },
+            "op": "negate"
+          }
+        ],
+        "dosing": {
+          "dose_compartment": "Rate",
+          "mode": "direct"
+        },
+        "id": "TREND",
+        "initial_state": {
+          "Rate": {
+            "source": "literal",
+            "value": 0
+          }
+        },
+        "kind": "generic_ode"
+      }
+    ],
+    "endpoints": [
+      {
+        "id": "BOUND",
+        "component": "TREND",
+        "prediction": {
+          "compartment": {
+            "id": "Rate"
+          }
+        },
+        "likelihood": {
+          "kind": "additive_normal",
+          "sigma_add": "SD"
+        }
+      }
+    ],
+    "id": "fraction-bound",
+    "individual_parameters": [
+      {
+        "id": "B_i",
+        "unit": {
+          "symbol": "1"
+        },
+        "expression": {
+          "op": "fixed",
+          "id": "B"
+        }
+      },
+      {
+        "id": "K_i",
+        "unit": {
+          "symbol": "1/min"
+        },
+        "expression": {
+          "op": "fixed",
+          "id": "K"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "id": "K",
+        "role": "structural",
+        "domain": "positive",
+        "value": 0.4,
+        "unit": {
+          "symbol": "1/min"
+        }
+      },
+      {
+        "id": "B",
+        "role": "structural",
+        "domain": "positive",
+        "value": 0.5,
+        "unit": {
+          "symbol": "1"
+        }
+      },
+      {
+        "id": "SD",
+        "role": "residual",
+        "domain": "positive",
+        "value": 0.01,
+        "unit": {
+          "symbol": "1"
+        }
+      }
+    ],
+    "random_effects": []
+  }
+}

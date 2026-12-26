@@ -1,0 +1,276 @@
+{
+  "capability_requirements": [],
+  "data_bindings": [],
+  "extensions": {},
+  "schema_version": "mantra.model-package/v1alpha5",
+  "scientific_model": {
+    "components": [
+      {
+        "compartments": [
+          "Rate"
+        ],
+        "derivatives": [
+          {
+            "arg": {
+              "args": [
+                {
+                  "id": "K_i",
+                  "op": "individual"
+                },
+                {
+                  "left": {
+                    "id": "Rate",
+                    "op": "state"
+                  },
+                  "op": "subtract",
+                  "right": {
+                    "id": "RINF_i",
+                    "op": "individual"
+                  }
+                }
+              ],
+              "op": "multiply"
+            },
+            "op": "negate"
+          }
+        ],
+        "dosing": {
+          "dose_compartment": "Rate",
+          "mode": "direct"
+        },
+        "id": "TREND",
+        "initial_state": {
+          "Rate": {
+            "id": "R0_i",
+            "source": "individual"
+          }
+        },
+        "kind": "generic_ode"
+      }
+    ],
+    "endpoints": [
+      {
+        "component": "TREND",
+        "id": "SEIZURES",
+        "likelihood": {
+          "initial": [
+            {
+              "state": "calm"
+            },
+            {
+              "logit": {
+                "residual": {
+                  "id": "PI"
+                }
+              },
+              "state": "cluster"
+            }
+          ],
+          "kind": "hidden_markov_likelihood",
+          "states": [
+            {
+              "emission": {
+                "family": "poisson",
+                "kind": "distribution",
+                "parameters": {
+                  "lambda": {
+                    "shifted": {
+                      "link": "identity",
+                      "shift": {
+                        "constant": {
+                          "value": 0.0
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "id": "calm"
+            },
+            {
+              "emission": {
+                "family": "poisson",
+                "kind": "distribution",
+                "parameters": {
+                  "lambda": {
+                    "shifted": {
+                      "link": "identity",
+                      "shift": {
+                        "residual": {
+                          "id": "BURST"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "id": "cluster"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "calm",
+              "to": [
+                {
+                  "state": "calm"
+                },
+                {
+                  "logit": {
+                    "residual": {
+                      "id": "T_CB"
+                    }
+                  },
+                  "state": "cluster"
+                }
+              ]
+            },
+            {
+              "from": "cluster",
+              "to": [
+                {
+                  "logit": {
+                    "residual": {
+                      "id": "T_BC"
+                    }
+                  },
+                  "state": "calm"
+                },
+                {
+                  "state": "cluster"
+                }
+              ]
+            }
+          ]
+        },
+        "prediction": {
+          "compartment": {
+            "id": "Rate"
+          }
+        }
+      }
+    ],
+    "id": "weekly-seizure-hidden-chain",
+    "individual_parameters": [
+      {
+        "expression": {
+          "args": [
+            {
+              "id": "R0",
+              "op": "fixed"
+            },
+            {
+              "arg": {
+                "id": "ETA_R0",
+                "op": "random_effect"
+              },
+              "op": "exp"
+            }
+          ],
+          "op": "multiply"
+        },
+        "id": "R0_i",
+        "unit": {
+          "symbol": "1/wk"
+        }
+      },
+      {
+        "expression": {
+          "id": "K",
+          "op": "fixed"
+        },
+        "id": "K_i",
+        "unit": {
+          "symbol": "1/wk"
+        }
+      },
+      {
+        "expression": {
+          "id": "RINF",
+          "op": "fixed"
+        },
+        "id": "RINF_i",
+        "unit": {
+          "symbol": "1/wk"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "domain": "positive",
+        "id": "R0",
+        "role": "structural",
+        "unit": {
+          "symbol": "1/wk"
+        },
+        "value": 6.0
+      },
+      {
+        "domain": "positive",
+        "id": "K",
+        "role": "structural",
+        "unit": {
+          "symbol": "1/wk"
+        },
+        "value": 0.15
+      },
+      {
+        "domain": "positive",
+        "id": "RINF",
+        "role": "structural",
+        "unit": {
+          "symbol": "1/wk"
+        },
+        "value": 2.5
+      },
+      {
+        "domain": "positive",
+        "id": "BURST",
+        "role": "residual",
+        "unit": {
+          "symbol": "1"
+        },
+        "value": 6.0
+      },
+      {
+        "domain": "real",
+        "id": "PI",
+        "role": "residual",
+        "unit": {
+          "symbol": "1"
+        },
+        "value": -0.7
+      },
+      {
+        "domain": "real",
+        "id": "T_CB",
+        "role": "residual",
+        "unit": {
+          "symbol": "1"
+        },
+        "value": -1.4
+      },
+      {
+        "domain": "real",
+        "id": "T_BC",
+        "role": "residual",
+        "unit": {
+          "symbol": "1"
+        },
+        "value": -0.6
+      }
+    ],
+    "random_effects": [
+      {
+        "covariance": [
+          [
+            0.09
+          ]
+        ],
+        "effects": [
+          "ETA_R0"
+        ],
+        "id": "IIV"
+      }
+    ]
+  }
+}

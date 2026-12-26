@@ -172,6 +172,19 @@ The [worked calculation](https://github.com/mantra-opnca/mantra-book/tree/main/e
 
 For P01 the 8-hour predictive mean fell from 1.775 to 1.646 mg/L. After that sample the filtered mean was 1.157 mg/L. Comparing the latter with the measurement of 1.072 mg/L as a forecast would use the result twice. The sum of log predictive densities improved to $-88.6523$. The large errors during absorption remained. An improvement under an assumed change process gives little evidence of a physiological change when the common absorption parameters are so poorly specified.
 
+### Replaying the observation updates
+
+The following exercise starts at the book root. The [study generator](https://github.com/mantra-opnca/mantra-book/blob/main/examples/longitudinal/study.py) fits the support distribution and writes two requests bound to the same file. Choose a new directory.
+
+~~~sh
+python3 examples/longitudinal/study.py filter-run
+mantra imm examples/oral/model.json examples/oral/events.json \
+  --support-distribution filter-run/original.json \
+  --imm-request filter-run/mobile-request.json --output mobile.json
+~~~
+
+Replace `mobile-request.json` with `fixed-request.json` and choose a second output file. Both requests update at each observation. The jump probability changes from 0.05 to zero. Check `failed_subjects` before comparing the 30 subject histories. Each request includes the digest of `original.json`, so a new support fit requires a matching request. The original population was estimated with all 30 participants. A comparison of these filters on the same profiles addresses updating within that population. Evaluating prediction in a new participant requires a separate training fit.
+
 ## Prediction in participants outside the estimation sample {#sec-support-forecast}
 
 For a second analysis we reserved P25 through P30 before fitting any population parameters. The other 24 participants contributed 144 measurements. The `LaplaceContinuous` fit gave a clearance of 5.039 L/h, a volume of 24.962 L, an absorption rate constant of 1.407 per hour and a residual SD of 0.0552 mg/L. We used this clearance as the reference and fixed the shared parameters at these estimates for the discrete analysis. The grid retained 12 points in 828 point evaluations without failure. This compares two mixing distributions conditional on the same shared values. Those values were estimated under the Gaussian model, which gives that model a role in both analyses.

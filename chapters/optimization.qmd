@@ -153,6 +153,12 @@ In `multistart` the finite scores determine which starts receive local fits. In 
 
 When several regions are retained for a final local fit, examine `global_search.polish`. For example, suppose the two best returned objectives are −197.33 after exhausting an iteration budget and −196.15 after meeting a stopping criterion. The lower objective determines the reported fit, which in this example is unconverged. Discarding the first result on the basis of the stopping flag would remove evidence of a better point. Conversely, separated starts that converge to the same estimates provide evidence for only one solution. Under the declared distance and objective tolerances the report distinguishes `same_optimum` from `alternative_optimum`. For a pair of alternatives compare predictions over the actual study and over a design that might distinguish the two models.
 
+### Comparing the cost of two runs
+
+In `natural.json` and `scoring.json` inspect `iterations`. Each entry has an `evaluations` record. Sum the counts for `trial` across iterations and do the same for `gradient` and `metric`. Keep the three totals separate. An algorithm can evaluate several trial points without forming a new metric at each point. Reporting only the number of accepted steps makes those evaluations invisible.
+
+For the final comparison take `objective` and `converged` from the result and check `population_evaluation.objective_name`. A trace entry describes the point at which a step was proposed. The last accepted step can change the objective after that entry. [Chapter 10](https://book.mantra.tools/convergence.html#sec-convergence-1) shows how to read the corresponding history.
+
 ## Stopping rules and evaluation budgets {#sec-optimization-5}
 
 The comparison at the beginning of the chapter can be reproduced from the book repository with the commands below.

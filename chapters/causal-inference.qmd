@@ -50,6 +50,21 @@ If the baseline prevalence of a low biomarker was only 0.10, substituting that p
 
 This finite sum illustrates the integration. The continuous mediator transition in the MANTRA example requires an integral over possible values. Nonlinearity of a logistic hazard also means that substituting the mean mediator value need not give the mean event probability. Simulating histories retains the distribution needed for that average.
 
+### Following one contrast through the report
+
+The [simulated study](https://github.com/mantra-opnca/mantra-book/tree/main/examples/applications/causal) includes the baseline biomarker `B0`, a series of biomarker measurements `B` and an event indicator `R`. The PK records and the two series share participant identifiers. The first command fits the concentration data. The second constructs the interval exposures at the individual conditional modes and estimates the specified transition and event models.
+
+~~~sh
+cd examples/applications/causal
+mantra fit model.json events.json --threads 2 --output fit.json
+mantra causal-er model.json events.json request.json \
+  --fit fit.json --output risks.json
+~~~
+
+Read `grids[0].table` first. The analysis includes 60 participants, 28 events and 469 rows. All 469 exposure imputations succeeded. Under `contrasts`, changing the constant interval exposure from 1 to 2 mg/L gives a risk difference of $-0.00876$ and a Monte Carlo standard error of 0.00086. The request specifies four draws per participant. Increasing `numerics.draws_per_subject` addresses simulation error. With `uncertainty.method` set to `none`, this report supplies no sampling interval for the contrast.
+
+The numerical precision is misleading if read without `positivity`. The first level of this contrast is classified as sparse and the second as dominated by extrapolation. The successful calculation therefore gives a particularly useful example of an estimate with little empirical support. Examine the interval and biomarker strata that contribute to each verdict before choosing a contrast to interpret.
+
 ## Positivity {#sec-causal-inference-3}
 
 A concentration commonly observed after an uninterrupted dose may be entirely absent after a low biomarker measurement. The study-wide concentration range gives little indication of this problem.

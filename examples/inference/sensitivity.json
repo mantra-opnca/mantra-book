@@ -1,0 +1,12 @@
+{
+  "schema_version":"mantra.local-sensitivity-request/v1alpha1",
+  "anchor":{"kind":"fit_report"},
+  "target":{"kind":"trajectory","trace":{
+    "schema_version":"mantra.output-trace-request/v1alpha1",
+    "context":{"kind":"typical_for_subject"},
+    "schedule":{"kind":"times","event_side":"after","values":[0.1,0.25,0.5,0.75,1,1.5,2,3,4,5,6,7,8,9,10,11,12]}
+  }},
+  "parameters":["CL","V","KA"],
+  "definition":{"kind":"absolute"},
+  "chart":"model_chart"
+}

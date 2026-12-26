@@ -28,6 +28,16 @@ In the first matrix a row identifies the source of a relation and a column the d
 
 In the dependency view, volume occurs twice. It relates the amount in the central compartment to the concentration, and it also enters the rate of elimination. This second dependence would be missed if a change in volume were simulated simply by rescaling a plot of concentration against time.
 
+The same model can be inspected as a diagram. Continue in `examples/oral`.
+
+~~~sh
+mantra plot model-map model.json --output structure.json
+mantra plot render structure.json --width 1200 --height 1100 \
+  --format svg --output structure.svg
+~~~
+
+A diagram that does not fit the requested page can be rendered again from `structure.json` with larger dimensions. Changing the model calls for a new specification. On replacing volume, for example, check both routes by which the change reaches the predicted concentration before comparing simulations.
+
 ## Absorption, distribution and elimination {#sec-structural-models-3}
 
 To separate these effects, consider changing clearance while leaving the volume and the rate of absorption unchanged. The following edit writes a separate model with clearance increased from 4 to 8 L/h. Both simulations use the parameter values in the respective packages.

@@ -67,6 +67,19 @@ The covariance term accounts for the loss of information when individual paramet
 
 For `mantra information --kind complete_data_louis` the target is the observed information of the marginal likelihood integrated over the latent variables. MANTRA estimates both terms from conditional samples and reports Monte Carlo errors by matrix entry. The choice of latent variables matters for numerical precision. Where the model permits a location parameterization, holding the individual parameter fixed can reduce cancellation. An uncertainty report based on this stochastic reference calculation is unqualified. See [Louis (1982)](https://doi.org/10.1111/j.2517-6161.1982.tb01203.x).
 
+### Estimating observed information at the fitted point
+
+Use the [Louis request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/geometry/louis.json) to keep the parameter estimates fixed while changing the way information is obtained.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --threads 1 --output reference.json
+mantra uncertainty model.json events.json --fit-result reference.json \
+  --request ../geometry/louis.json --output louis-report.json
+~~~
+
+The request specifies four chains, 200 burn-in sweeps, 500 draws and seed 20260054. In `qualification` the metric is positive definite and the report is unqualified. These findings concern different properties. A positive definite estimate admits a factorization. The entries of this observed information still contain Monte Carlo error. When comparing results from two seeds, examine that error before attributing a change in curvature to the data.
+
 ### An information calculation with a known answer
 
 Suppose $X$ is an unobserved individual log parameter with population mean $\theta$ and variance $\tau^2$. We observe $Y=X+e$ with independent normal error variance $s^2$. Take both variances as known. If $X$ were observed, the score for $\theta$ would be $(X-\theta)/\tau^2$ and the negative second derivative would be $1/\tau^2$.
@@ -92,7 +105,10 @@ $$
 
 The mean weight estimates the integral. Taking the negative logarithm after averaging gives the contribution to `ImportanceSamplingContinuous`. In the following calculation the parameters are held at the original starting values so that we can compare the result directly with Chapter 7.
 
+Start in the root of the book.
+
 ~~~sh
+cd examples/advanced
 mantra fit ../oral/model.json ../oral/events.json \
   --optimizer importance-sampling \
   --population-objective importance-sampling-continuous \
@@ -152,7 +168,10 @@ The reported objective is calculated by importance sampling on separate streams 
 
 ### Following a weighted update in the oral study
 
+Start in the root of the book.
+
 ~~~sh
+cd examples/advanced
 mantra fit ../oral/model.json ../oral/events.json \
   --optimizer importance-em --population-objective importance-sampling-em \
   --threads 4 --output weighted.json

@@ -25,6 +25,8 @@ For P01 in replicate 0, the random effect on clearance was 0.09163. The simulate
 
 Although the identifier P01 is the same as in Chapter 1, the random effect was drawn anew. Using the original dose and time of collection does not condition the simulation on the concentration measured at that time.
 
+For a check on the pairing, join the two outputs by `replicate`, `subject` and `source_row`. Within each pair compare `eta` and `prediction`. They agree in this example. In `profiles.json` the field `simulated_observation` equals the prediction. In `study.json` the difference between those two fields is the simulated observation error. Subtracting the original measured concentration instead would mix two different realizations of both the individual effect and the assay error.
+
 ### Repeating the study or repeating the assay
 
 Consider a new concentration at 8 hours in P25. At least three experiments can be simulated with the same dosing and sampling records. In the first we know the participant's clearance and repeat the assay, drawing a new residual error each time. In the second we know the results through 4 hours and allow for the remaining uncertainty about clearance. In the third we sample a new participant with no measurements. The difference between the last two experiments is especially important when interpreting a prediction interval.

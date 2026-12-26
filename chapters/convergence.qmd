@@ -2,6 +2,17 @@ At iterations 4 and 5 of the oral fit the objective was 38.2878914. The gradient
 
 ## Iteration traces and rejected trials {#sec-convergence-1}
 
+To follow a rejected step, use the iteration history from an ordinary fit. Start at the book root.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --threads 1 --output trace-fit.json
+mantra plot trace trace-fit.json --output steps.json
+mantra plot render steps.json --format svg --output steps.svg
+~~~
+
+The first command writes a fit. The second selects quantities from that fit and writes a plot specification. The third draws the specification. When two objective values coincide, locate the corresponding iteration numbers in the fit before drawing conclusions from the horizontal segment. At iteration 5, `rejection_reason` is `poor-model-agreement` and `gradient_norm` is 16.26. The optimizer retained the same point after trying a step.
+
 For this example it is useful to examine the entire entry for iteration 5 in `iterations`. The reported step was zero and the rejection reason was `poor-model-agreement`. A trial was evaluated, although the trial point did not replace the estimate at iteration 4.
 
 | Iteration | Trust-region radius | Step | Objective |

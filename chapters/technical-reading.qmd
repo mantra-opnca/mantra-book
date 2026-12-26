@@ -47,3 +47,70 @@ A very small positive pivot can be compatible with a positive definite matrix an
 A dense symmetric curvature matrix in $p$ coordinates has $p(p+1)/2$ distinct entries. At 100 coordinates that is 5,050 entries. At 1,000 it is 500,500. A method that requires only a product of this matrix with a specified vector can avoid storing the whole array during a step. An analysis requesting the complete covariance may still require substantial additional work.
 
 For stochastic approximation EM the number of participants, chains, transitions and evaluations per transition determine much of the cost. Doubling the number of retained states has little benefit if a chain moves so slowly that the effective sample size scarcely changes. Chapter 17 describes how to separate simulation error in an evaluation from uncertainty about the population parameters.
+
+## Choosing a subset of parameters for a prior {#sec-prior-subsets}
+
+The two-coordinate example in [Chapter 16](https://book.mantra.tools/bayesian-inference.html#sec-bayesian-inference-1) uses log clearance and log volume. Suppose the estimates are reported in that order with covariance
+
+$$
+C = \begin{pmatrix}0.04&0.03\\0.03&0.09\end{pmatrix}.
+$$
+
+A new analysis uses only the information about clearance. Retaining the first row and column of $C$ gives variance 0.04. If the report instead supplies the precision $P=C^{-1}$, first recover the required marginal covariance. Here $P_{11}=0.09/(0.04\times0.09-0.03^2)$, so $1/P_{11}=0.03$. This smaller value describes the uncertainty in log clearance if log volume is known. Treating it as a marginal variance would reduce the prior SD from 0.20 to 0.173.
+
+For the marginal prior, use a one-coordinate Gaussian block with the same chart and the first mean from the joint request.
+
+~~~json
+{
+  "kind": "multivariate_normal",
+  "parameters": ["CL"],
+  "measure": "chart",
+  "charts": ["log_positive"],
+  "mean": [1.3862943611198906],
+  "covariance": [[0.04]]
+}
+~~~
+
+Place the block in the `factors` array in place of the two-coordinate factor. A scalar lognormal density specified on the natural measure can describe the same probability law. The density maximized for MAP depends on the measure, so preserve that choice when comparing MAP fits.
+
+| Calculation | Consequence of leaving volume out of the prior |
+|:--|:--|
+| `mantra prior predictive` | Volume retains the package value across population draws. |
+| `mantra fit` with a MAP objective | Volume remains free unless separately held. The estimate can change through the likelihood. |
+| Joint posterior sampling | A sampled volume needs a factor. A missing factor causes the request to fail. |
+
+For a covariance among more than two population estimates, use one ordered list of eligible parameter identifiers. Permute both matrix axes and the mean vector when reordering the identifiers. A separate scalar factor for a member of the block would count information twice. For a covariance among individual deviations, identify the random-effect block and effects instead. An inverse-Wishart factor requires the complete covariance unit, a convention for the input matrix and degrees of freedom. These cannot be recovered from the point estimate of a variance alone.
+
+## Reproducing and adapting figures {#sec-reproduce}
+
+Each online figure has a *Reproduce this figure* entry. The link in a printed caption opens the same instructions. Start in a fresh copy of the [book repository](https://github.com/mantra-opnca/mantra-book). A command beginning with `cd examples/` assumes that the working directory is the root of that copy. Use Python 3.10 or later and put the MANTRA executable on the search path for a new analysis. The analytical diagrams and plots of recorded results can be redrawn with Python alone.
+
+### Changing the study
+
+To plot an individual profile, supply the matching event document and diagnostics to `mantra plot observations`. To change the participant, use `--subject`. To change the underlying fit, regenerate the diagnostics. Reusing a figure specification while changing the name of the input dataset in a caption leaves the plotted numbers unchanged.
+
+| Quantity | Input to the figure | Command or program |
+|:--|:--|:--|
+| Observed and predicted concentrations | Events and matching diagnostics | `mantra plot observations` |
+| Objective during optimization | Fit with recorded iterations | `mantra plot trace` |
+| Parameter across retained draws | Ordinary posterior stage result | [chains.py](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/chains.py) |
+| Correlation and spectrum | Parameter uncertainty report or matching bundle | `mantra plot correlation` and `mantra plot spectrum` |
+| Profiled likelihood | Exploration bundle with the point table | `mantra plot slice` |
+| Change in a prediction with a parameter | Local sensitivity report | `mantra plot sensitivity` |
+| Visit or derived percentiles | Predictive check summary | `mantra plot vpc` |
+| Ranks of individual peaks | Noncompartmental check summary | `mantra plot nca-check` |
+
+A plot builder writes a specification. To preserve the data and change the presentation, render the same specification at two sizes. To change the analysis, regenerate the report before building the specification. [Chapter 30](https://book.mantra.tools/figures.html#sec-figures-1) works through both steps.
+
+### Reproducing the illustration
+
+The book sometimes adds a second calculation to a native plot. For example, 18 intervals in the oral predictive check describe the variation of three percentiles at six visits. The density ridges require the replicate percentiles themselves. Those values are in [the recorded evidence](https://github.com/mantra-opnca/mantra-book/blob/main/examples/inference/profile-evidence.json). Run the following commands from the book root to check the simulation and redraw the figure.
+
+~~~sh
+python3 examples/inference/check.py
+python3 examples/redraw.py predictive copy.svg
+~~~
+
+The first command repeats the example with MANTRA. The second draws from the checked numerical record in a temporary directory and verifies the result against the published SVG. For a diagram of assumptions, the generator defines the relationships directly. For the native project export in Chapter 30, a fresh run has a new identifier. The check compares the graphical elements and verifies the new export against the project record.
+
+When adapting a plot, keep a separate copy of the generator. Change the source records, labels and units together. Recalculate derived values such as ranks or within-participant differences before drawing. The reproduction checks deliberately detect a changed figure. A successful comparison with the published illustration establishes agreement for the book example alone.

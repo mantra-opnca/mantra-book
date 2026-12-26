@@ -1,0 +1,15 @@
+{
+  "schema_version": "mantra.population-prior/v1alpha1",
+  "factors": [
+    {
+      "kind": "scalar",
+      "parameter": "CL",
+      "measure": "natural",
+      "family": {
+        "kind": "lognormal",
+        "median": 4.0,
+        "gsd": 1.2
+      }
+    }
+  ]
+}

@@ -198,6 +198,17 @@ The request selects `complete_data_louis_information` with four Metropolis–Has
 
 The target is the observed information of the integrated likelihood at the supplied estimates. The estimates themselves came from `LaplaceContinuous`. Evaluating a different curvature at this point leaves those estimates unchanged. The clearance standard error was 0.19013 L/h and the estimated matrix was positive definite. Nevertheless `qualification.qualified` was false. The diagnostic `metric_monte_carlo` identifies simulation error in the entries of the matrix. The calculation of the covariance from the inverse does not propagate that error. The entrywise errors are available through `mantra information --kind complete_data_louis`. Requests for a connection correction or a dOFV check with this stochastic metric are refused.
 
+### Inspecting the reported coordinates
+
+Use `observed.json` from the oral example. The native correlation and spectrum plots answer different questions. The former shows relationships between pairs of estimates. A weak direction can involve several parameters even when no single pair has an extreme correlation.
+
+~~~sh
+mantra plot spectrum observed.json --output eigenvalues.json
+mantra plot render eigenvalues.json --format svg --output eigenvalues.svg
+~~~
+
+When interpreting a direction, match the entries to `metric_spectrum.parameters` in order. Here the last coordinate is `omega_log_cholesky_0_0`. In this single-effect model a step of 0.1 in that coordinate multiplies the SD by $\exp(0.1)$ and the variance by $\exp(0.2)$. A small loading expressed on the log SD scale need not imply a small relative change in variance.
+
 ## Spectrum, stationary reference and regularization {#sec-uncertainty-2}
 
 Inverting the observed Hessian requires some care even when the optimizer has converged. Consider a version of the oral model in which we also estimate absolute bioavailability $B$. For first-order absorption the typical concentration after a single dose is

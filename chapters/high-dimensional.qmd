@@ -79,6 +79,22 @@ The two approaches have different limitations. For the draw bank a proposed cova
 
 Projection asks how closely a simpler structure can reproduce predictions from a reference distribution. The choice of loss and the population over which to average it determine what counts as a close approximation. When `mantra postre export` is used to prepare a direct Bayesian analysis, the selected structure and initial values are transferred. The posterior from the search is not a source of independent prior information for the refit.
 
+### Constructing the bank from training participants
+
+Start in the book root. The generator writes a training set of 24 participants, a separate set of six and a model with both size terms. For the bank start from the oral model before adding either size term. The training events contain both covariates.
+
+~~~sh
+cd examples/advanced
+python3 groups.py bank-data
+mantra fit ../oral/model.json bank-data/train.json --output training.json
+mantra postre bank ../oral/model.json bank-data/train.json \
+  --fit-result training.json --request bank.json --output surface.json
+~~~
+
+The [bank request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/bank.json) names `CL` as the population axis. In `axes` the corresponding individual parameter is `clearance` and the coordinate is `log_CL`. The anchor is followed by three scrambles of 32 points and one diagnostic scramble of the same size. The 129 points require $129\times24=3096$ participant evaluations. The reported counts of failed points and failed rows are both zero.
+
+Before reusing these evaluations check `checks.anchor_difference`. Here the sum at the anchor reproduces the fitted objective with a reported difference of zero. This check concerns the value at the fit. It gives no assurance about a proposed effect that moves a participant well beyond the sampled range. Changing the base fit or the training participants calls for a new bank. The six remaining participants have contributed to neither the fit nor the bank.
+
 ### Reusing a likelihood evaluation
 
 Let $\phi_{ik}$ be the individual parameter vector in draw $k$ for participant $i$. In a draw bank the expensive quantities are the conditional observation log likelihood $\ell_{ik}$ and the proposal log density $\log q_i(\phi_{ik})$. Suppose a new covariate model changes the mean $\mu_i$ of a Gaussian distribution of the individual parameters and permits a change in $\Omega$. The contribution to `ImportanceRecycledMarginalContinuous` is

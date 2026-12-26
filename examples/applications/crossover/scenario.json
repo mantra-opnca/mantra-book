@@ -1,0 +1,86 @@
+{
+  "schema_version": "mantra.events/v1alpha5",
+  "units": {
+    "time": "h",
+    "amount": "mg",
+    "concentration": "mg/L"
+  },
+  "covariates": [
+    {
+      "id": "SEQ",
+      "value": {
+        "type": "numeric",
+        "unit": "1",
+        "lower": 0.0,
+        "upper": 1.0
+      },
+      "missingness": {
+        "policy": "forbidden"
+      }
+    }
+  ],
+  "series": [
+    {
+      "id": "TRT",
+      "value": {
+        "type": "numeric",
+        "unit": "1",
+        "lower": 0.0,
+        "upper": 1.0
+      },
+      "missingness": {
+        "policy": "forbidden"
+      }
+    },
+    {
+      "id": "PER",
+      "value": {
+        "type": "numeric",
+        "unit": "1",
+        "lower": 0.0,
+        "upper": 1.0
+      },
+      "missingness": {
+        "policy": "forbidden"
+      }
+    }
+  ],
+  "records": [
+    {
+      "subject": "virtual",
+      "time": 0.0,
+      "order": 0,
+      "source_row": 0,
+      "kind": "covariate_value",
+      "covariate": "SEQ",
+      "value": 0.0
+    },
+    {
+      "subject": "virtual",
+      "time": 0.0,
+      "order": 1,
+      "source_row": 1,
+      "kind": "series_event",
+      "series": "TRT",
+      "value": 0.0
+    },
+    {
+      "subject": "virtual",
+      "time": 0.0,
+      "order": 2,
+      "source_row": 2,
+      "kind": "series_event",
+      "series": "PER",
+      "value": 0.0
+    },
+    {
+      "subject": "virtual",
+      "time": 0.0,
+      "order": 3,
+      "source_row": 3,
+      "kind": "dose",
+      "administration": "extravascular",
+      "amount": 4.0
+    }
+  ]
+}

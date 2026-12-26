@@ -40,3 +40,9 @@ python3 scripts/verify.py
 Use the refresh command only after reconciling differences. Inspect the proposed public metadata, especially free text from the CLI. The collector excludes host and build metadata. Never stage the raw catalogs or private inputs. The help excerpts are reference material drawn from the executable. Edit the source of the help for substantive changes. Keep the worked explanations in the book.
 
 Public CI requires no private credentials. It checks the snapshot digest, typed document links, shell examples, evergreen language, appendix dependencies, chapter links, command and argument anchors, search entries and rendered PDF. Its tests deliberately change a default, remove an option and a schema and add a nested command. Only a build with MANTRA can detect an upstream change absent from the snapshot. Refreshing evidence invalidates any approval of the earlier revision.
+
+## Worked commands and figure instructions
+
+Register every captioned figure in [the recipe file](examples/figures.json) by SVG stem. Include the relative path to the Python generator, a short explanation of the data, and runnable commands for the corresponding MANTRA analysis or plot where available. Explain differences in the quantities plotted. For a conceptual diagram state which relationships are assumed. The HTML and PDF instructions and command atlas backlinks use this record.
+
+The ordinary build checks coverage, command spellings, figure anchors, alternative text and published assets. The full example check also runs [the worked commands](scripts/check_practice.py) in disposable copies of the examples. Run `python3 scripts/check_practice.py --figures` with MANTRA on the path to repeat every recipe and verify every redraw before publication. Run `python3 examples/redraw.py --help` for the list of names. New runs of the project VPC compare graphical marks and retain fresh provenance.

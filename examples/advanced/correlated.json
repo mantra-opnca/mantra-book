@@ -1,0 +1,67 @@
+{
+  "schema_version": "mantra.population-prior/v1alpha1",
+  "factors": [
+    {
+      "kind": "multivariate_normal",
+      "parameters": [
+        "CL",
+        "V"
+      ],
+      "measure": "chart",
+      "charts": [
+        "log_positive",
+        "log_positive"
+      ],
+      "mean": [
+        1.3862943611198906,
+        3.4011973816621555
+      ],
+      "covariance": [
+        [
+          0.04,
+          0.03
+        ],
+        [
+          0.03,
+          0.09
+        ]
+      ]
+    },
+    {
+      "kind": "scalar",
+      "parameter": "KA",
+      "measure": "natural",
+      "family": {
+        "kind": "lognormal",
+        "median": 1.0,
+        "gsd": 1.6
+      }
+    },
+    {
+      "kind": "scalar",
+      "parameter": "SD",
+      "measure": "natural",
+      "family": {
+        "kind": "lognormal",
+        "median": 0.08,
+        "gsd": 1.5
+      }
+    },
+    {
+      "kind": "inverse_wishart",
+      "block": "between",
+      "effects": [
+        "etaCL"
+      ],
+      "input": {
+        "convention": "mode",
+        "matrix": [
+          [
+            0.09
+          ]
+        ],
+        "df": 4
+      }
+    }
+  ]
+}

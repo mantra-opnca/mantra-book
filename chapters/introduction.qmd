@@ -87,6 +87,18 @@ mantra references LaplaceContinuous
 
 The help for a command describes the inputs accepted by the installed build. The references command provides the method description and supporting literature. The version and a checksum identifying the executable used for the example are included with the [study files and evidence note](https://github.com/mantra-opnca/mantra-book/tree/main/examples/oral).
 
+### Finding the files for an example
+
+Download or clone the [book repository](https://github.com/mantra-opnca/mantra-book). The examples use relative paths to share a model or a study across chapters. Keeping the directory structure intact allows the same `model.json` to serve in an estimation example and in a simulation based on the resulting fit.
+
+~~~sh
+git clone https://github.com/mantra-opnca/mantra-book.git
+cd mantra-book
+python3 examples/oral/verify.py
+~~~
+
+Start a new exercise at the root of this copy unless the text specifies another directory. A command that creates a bundle or a study directory needs an unused name. If you repeat an analysis, use another directory so that the fit, diagnostics and simulation can be traced to one set of inputs. [Appendix G](https://book.mantra.tools/technical-reading.html#sec-reproduce) explains how to reproduce the illustrations.
+
 ## Specification of the analysis {#sec-analysis}
 
 The values of $CL$, $V$, $k_a$ and $\sigma$ in `model.json` are starting estimates for the fit. The same file can be used to simulate concentrations, in which case these are the values used in the calculation. It is easy enough to simulate from the starting estimates inadvertently, particularly when the analysis and the simulation are run from the same directory.
