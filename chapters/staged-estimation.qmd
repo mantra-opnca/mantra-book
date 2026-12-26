@@ -29,6 +29,10 @@ $$
 
 The product inside the outer integral expresses independence conditional on $b$. Integrating $b$ separately in each term would describe two different participants. A group effect shared by several participants requires the same reasoning one level higher.
 
+![Two occasions for one participant. Each result depends on a distinct occasion effect and on the same participant effect. The example assumes no carryover between occasions.](assets/occasion-effects.svg){#fig-occasion-effects fig-alt="One participant effect branches to both results. Each of the two independent occasion effects contributes only to the corresponding result."}
+
+Trace the two paths from the upper box to the measurements. Subtracting one result from the other removes the contribution along both paths. Averaging the results retains it.
+
 For a simple example let the measured log clearances relative to the population mean be $z_1=0.3$ and $z_2=0.1$. Suppose the measurement is exact and $z_j=b+u_j$, with variances 0.04 for $b$ and 0.01 for each $u_j$. The occasion difference of 0.2 contains no $b$. The average, 0.2, measures $b$ with error variance 0.005. Applying the normal calculation in Chapter 4 gives a conditional mean $0.2(0.04/0.045)=0.178$ for $b$. Fitting the first occasion alone would give $0.3(0.04/0.05)=0.24$. The second measurement changes the estimate of the shared effect and hence the explanation of the first occasion.
 
 If the boundary between occasions is unknown, a likelihood for a proposed boundary must account for which measurements share an effect. Suppose two possible boundaries have likelihoods in the ratio 3 to 1 and equal prior probabilities. Conditional on these being the only alternatives, posterior mass is 0.75 and 0.25. Treating the higher likelihood boundary as known removes the second explanation from every subsequent prediction.

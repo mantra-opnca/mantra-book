@@ -102,6 +102,8 @@ $$
 \frac{(2/3)0.59}{(2/3)0.59+(1/3)0.17}=0.874.
 $$
 
+![Probability of symptoms at two visits with positive assessments. Read across the top, down the right side and back to the first visit. The return arrow indicates information supplied by the second result.](assets/two-assessments.svg){#fig-two-assessments fig-alt="The filtered probability of 0.667 at visit one leads to a prediction of 0.500 for visit two. After a positive second assessment the probabilities are 0.874 and 0.889 for visits one and two."}
+
 The value 0.874 is a smoothed probability. The filtered value at the first visit remains $2/3$. Using the smoothed value to evaluate a decision that had to be made at the first visit would give the decision maker information from the second visit. For retrospective classification the same information can be quite appropriate.
 
 The second assessment also updates the second state. From the predictive probability of 0.5, a positive result gives $0.8/(0.8+0.1)=0.889$. The probabilities 0.874 and 0.889 concern different visits, despite being conditional on exactly the same observations.

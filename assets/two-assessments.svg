@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="340" viewBox="0 0 720 340" role="img">
+<title>Symptom probability after one and two positive assessments</title>
+<g font-family="Arial, Helvetica, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0.00" y="0.00" width="720.00" height="340.00" rx="9" fill="#faf9f4" stroke="none" stroke-width="1.6"/>
+<text x="137.00" y="35.00" font-weight="700" fill="#123745" font-size="20" text-anchor="middle">Visit 1</text>
+<text x="581.00" y="35.00" font-weight="700" fill="#123745" font-size="20" text-anchor="middle">Visit 2</text>
+<polyline points="40.00,50.00 680.00,50.00" stroke="#c8d6d4" stroke-width="1.5" fill="none"/>
+<rect x="31.50" y="74.00" width="211.00" height="62.00" rx="7" fill="#c7e6dd" stroke="none" stroke-width="1.6"/>
+<text x="137.00" y="102.00" font-weight="700" fill="#123745" font-size="18" text-anchor="middle">After one positive</text>
+<text x="137.00" y="124.00" font-weight="400" fill="#123745" font-size="16" text-anchor="middle">Filtered   0.667</text>
+<rect x="475.50" y="74.00" width="211.00" height="62.00" rx="7" fill="#dfe8f6" stroke="none" stroke-width="1.6"/>
+<text x="581.00" y="102.00" font-weight="700" fill="#123745" font-size="18" text-anchor="middle">Before assessment</text>
+<text x="581.00" y="124.00" font-weight="400" fill="#123745" font-size="16" text-anchor="middle">Predicted   0.500</text>
+<polyline points="243.00,105.00 468.00,105.00" stroke="#00675f" stroke-width="2.5" fill="none"/>
+<polyline points="473.00,105.00 462.00,100.00 462.00,110.00 473.00,105.00" stroke="#00675f" stroke-width="1" fill="#00675f"/>
+<text x="358.00" y="91.00" font-weight="400" fill="#00675f" font-size="17" text-anchor="middle">State transition</text>
+<polyline points="581.00,137.00 581.00,232.00" stroke="#365596" stroke-width="2.5" fill="none"/>
+<polyline points="581.00,237.00 586.00,226.00 576.00,226.00 581.00,237.00" stroke="#365596" stroke-width="1" fill="#365596"/>
+<text x="561.00" y="182.00" font-weight="400" fill="#365596" font-size="17" text-anchor="end">Second</text>
+<text x="561.00" y="204.00" font-weight="400" fill="#365596" font-size="17" text-anchor="end">positive</text>
+<rect x="475.50" y="239.00" width="211.00" height="62.00" rx="7" fill="#dfe8f6" stroke="none" stroke-width="1.6"/>
+<text x="581.00" y="267.00" font-weight="700" fill="#123745" font-size="18" text-anchor="middle">At visit 2</text>
+<text x="581.00" y="289.00" font-weight="400" fill="#123745" font-size="16" text-anchor="middle">Filtered   0.889</text>
+<rect x="31.50" y="239.00" width="211.00" height="62.00" rx="7" fill="#f8dfc6" stroke="none" stroke-width="1.6"/>
+<text x="137.00" y="267.00" font-weight="700" fill="#123745" font-size="18" text-anchor="middle">Back at visit 1</text>
+<text x="137.00" y="289.00" font-weight="400" fill="#123745" font-size="16" text-anchor="middle">Smoothed   0.874</text>
+<polyline points="475.00,270.00 250.00,270.00" stroke="#a04220" stroke-width="2.6" fill="none" stroke-dasharray="6 4"/>
+<polyline points="245.00,270.00 256.00,275.00 256.00,265.00 245.00,270.00" stroke="#a04220" stroke-width="1" fill="#a04220"/>
+<text x="359.00" y="253.00" font-weight="400" fill="#a04220" font-size="17" text-anchor="middle">Use both results</text>
+<polyline points="137.00,136.00 137.00,238.00" stroke="#42606a" stroke-width="1.8" fill="none" stroke-dasharray="2 5"/>
+<rect x="51.00" y="164.00" width="172.00" height="45.00" rx="0" fill="#faf9f4" stroke="none" stroke-width="1.6"/>
+<text x="137.00" y="181.00" font-weight="400" fill="#42606a" font-size="17" text-anchor="middle">Same state,</text>
+<text x="137.00" y="203.00" font-weight="400" fill="#42606a" font-size="17" text-anchor="middle">more evidence</text>
+</g>
+</svg>

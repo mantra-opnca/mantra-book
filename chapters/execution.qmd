@@ -82,6 +82,10 @@ For a running job `mantra job attach JOB` follows the stream. A cancellation req
 
 For a remote job, `job sync` obtains the records and the status from the manager. A failed connection leaves the outcome unresolved. After the job ends, `job retrieve` checks each transferred file against the digest calculated at the site. A run bundle must also pass verification before being placed at the requested destination.
 
+![One possible sequence after a lost acknowledgment. Time runs down the page. The manager received the submission. The local record alone cannot establish that fact.](assets/remote-job.svg){#fig-remote-job fig-alt="A submission reaches the manager, but the reply is lost. The original job is found by lookup. The project obtains the status and retrieves files after completion."}
+
+In this sequence the lookup finds the job. A second submission in place of the lookup would produce two executions of the same request. Neither the acknowledgment nor a successful file transfer tells us whether the fit converged.
+
 ### Reconstructing a run after closing the terminal
 
 For the project in Chapter 28, open the attempt saved as `fit.json` in the exercise directory. The job identifier leads to the records of the local supervisor. The following code reads only the event types and sequence numbers, so it can also be used on the short fit.

@@ -72,6 +72,8 @@ For the corrected view we recorded four candidates in a comparison named `choice
 
 The comparison counted three results and one failure. Of the three results, only two satisfied the convergence criterion. Both gave a `LaplaceContinuous` objective of $-197.329445$ to six decimal places. We selected the fit from the prespecified start. Agreement between starts provides a check on optimization over this range. Both fits could be equally affected by a misspecified model.
 
+![Selection of the reported clearance after correcting the amount for P01. Both starting values and estimates are in L/h. The four candidates on the corrected view make up the comparison.](assets/project-lineage.svg){#fig-project-lineage fig-alt="The received dose leads to an estimate outside the ranking. Two corrected fits agree at 5.054 L/h. The fit started at 4 L/h supplies the report. Two other attempts remain recorded."}
+
 The decision named `selected` records the chosen attempt, the comparison, the criterion and the reason. The additional run on four threads in Chapter 29 checks reproducibility and lies outside this comparison.
 
 ### Retrieving the analysis behind a decision

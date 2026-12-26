@@ -20,6 +20,8 @@ A convenient way to review the analysis is to write one row per interval before 
 | Days 7 to 14 | Baseline and $B_2$ | $e$ | Event before day 14 among those at risk |
 | Days 14 to 21 | Baseline and $B_3$ | $e$ | Event before day 21 among those at risk |
 
+![Selected pathways for participants still at risk in the second week. In the observed course, the biomarker can affect exposure through a dose interruption. Under the intervention the same exposure level is assigned each week.](assets/exposure-paths.svg){#fig-exposure-paths fig-alt="Fixing exposure removes the arrow from the second biomarker to the second exposure. The pathway from first exposure through the biomarker to the event remains."}
+
 The measurement $B_2$ may be affected by the first exposure. In the observed course it may also determine whether the second dose is interrupted. Under the static exposure intervention we generate $B_2$ from the fitted transition using the first assigned exposure. We then assign the second exposure regardless of the dosing rule that produced the observed data. If no one with a very low $B_2$ could receive that exposure, the transition and hazard models may have to predict in a region with little support.
 
 ## Exposure construction and factorization {#sec-causal-inference-2}

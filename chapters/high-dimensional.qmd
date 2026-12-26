@@ -51,6 +51,8 @@ Run the [penalty comparison](https://github.com/mantra-opnca/mantra-book/tree/ma
 
 All five `lasso(LaplaceContinuous)` fits satisfied the proximal stopping rule. The final column is `group_lasso.components.likelihood`, excluding the penalty. It gives the fit to the training observations at each penalized estimate. A minimum of that column would be a poor criterion for choosing the penalty. The least shrinkage has the greatest freedom to improve the training fit.
 
+![Two fitted exponents and the sum along the penalty path for 24 participants. The five settings are equally spaced for display. Segments connect the separate fits.](assets/penalty-series.svg){#fig-penalty-series fig-alt="The exponents start on opposite sides of zero. The proxy reaches zero at 1, and from there the sum coincides with the weight exponent. All three vanish at 15 and 30."}
+
 Why do two large coefficients disappear with so little change in the likelihood? Write $x=\log(WT/70)$ and $z=\log(SIZE/70)$. The contribution to log clearance can be written as
 
 $$

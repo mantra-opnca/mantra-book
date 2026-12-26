@@ -40,6 +40,8 @@ $$
 
 This follows by taking the expectation of the two normal log densities under the proposed distribution. At $m=b$ and $v=s^2$ the difference is zero. At the correct mean with half the correct variance the difference is about 0.0966 per participant. Across 30 independent participants with the same discrepancy the total is 2.90 log units. Moving the mean by one conditional SD at the correct variance costs 0.5 per participant.
 
+![A normal conditional density (dashed) and two proposed approximations (solid). Each gap is the Kullback–Leibler divergence from the proposed distribution to the exact conditional distribution for one participant.](assets/gaussian-gaps.svg){#fig-gaussian-gaps fig-alt="Halving the variance narrows the curve about the correct center, with a gap of 0.0966. Shifting the center by one SD gives a gap of 0.5."}
+
 The amount by which the approximation misses the conditional means can itself depend on the population parameters. A candidate model can have a higher marginal likelihood and still have a lower bound if the conditional distribution is particularly difficult to approximate. The size of this effect cannot be inferred from the number of free population parameters.
 
 ## Amortized inference {#sec-variational-3}

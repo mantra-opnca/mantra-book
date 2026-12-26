@@ -130,6 +130,8 @@ $$
 \frac{0.10-0.50(0.60)}{1-0.50^2}=-0.2667.
 $$
 
+![Expected standardized log clearance at a given age. The dashed line averages over the conditional distribution of log weight at each age. The solid line holds log weight at the population mean.](assets/adjusted-age.svg){#fig-adjusted-age fig-alt="Across two standard deviations on either side of mean age, the slope is positive for age alone and negative when log weight is held fixed."}
+
 The sign of the age coefficient changes. The marginal comparison allows weight to vary with age. The adjusted comparison holds weight fixed. The remaining variance with weight alone is $1-0.60^2=0.64$. With both it is $1-0.7333(0.60)+0.2667(0.10)=0.5867$. Thus an age measurement explains about $(0.64-0.5867)/0.64=8.3\%$ of the variation left after observing weight, even though age alone explains only 1% of the original variance.
 
 For a person one SD above the weight mean with age unmeasured, the standardized prediction is 0.60. Setting age to the population mean in the adjusted equation would give 0.7333. If the missing age is integrated out, the conditional mean age given weight is 0.50 SD above the age mean. The adjusted calculation then gives $0.7333-0.2667(0.50)=0.60$. This provides a useful check on a prediction procedure for incomplete covariates.

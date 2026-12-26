@@ -84,6 +84,8 @@ For P01 the mode was 0.03005 and the curvature about 661.22. Let $u=(\eta-0.0300
 | 2 | 0.10783 | 2.0075 | 2.0000 |
 | 3 | 0.14672 | 4.5216 | 4.5000 |
 
+![Joint density of the six concentrations and the log clearance deviation for P01 at the starting parameters. Both curves are scaled to one at the mode. The lower panel shows the signed difference on a finer vertical scale.](assets/laplace-density.svg){#fig-laplace-density fig-alt="The exact and quadratic curves overlap near the peak. The exact relative density is slightly higher to the left of the mode and lower to the right."}
+
 There is a slight asymmetry. At three local SDs below the mode, the density relative to the peak is $\exp(-4.4555)=0.0116$. Above the mode at the same distance the relative density is 0.0109. The relative difference is appreciable, but both ordinates are small. The error in an integral depends on how much probability the region contributes. This also explains why agreement on a short interval around one mode is insufficient in the presence of a second mode.
 
 For a quadratic $Q$, the change of variable contributes a factor $1/\sqrt{H}$ and the remaining integral of $\exp(-u^2/2)$ is $\sqrt{2\pi}$. Taking the negative logarithm gives the curvature adjustment above. For several effects the analogous factor is the product of the inverse square roots of the eigenvalues. A single very small eigenvalue can account for much of the adjustment.

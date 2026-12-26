@@ -80,6 +80,10 @@ $$
 
 Consider the 0.1 mg/L limit in Chapter 2 with $a=0.08$ mg/L. If $\mu=0.03$ mg/L, the probability is about 0.81. At $\mu=0.30$ mg/L it is 0.0062. Both predictions are possible, although the same laboratory report is about 130 times as likely under the first prediction. This is a comparison at two specified concentrations. No population parameters were fitted to the altered study.
 
+![Probability of an assay result below 0.10 mg/L under two additive normal laws. Both have an SD of 0.08 mg/L. Shading extends to the same reporting limit in each panel.](assets/censoring-area.svg){#fig-censoring-area fig-alt="The shaded probability falls from 80.92% at a mean of 0.03 mg/L to 0.62% at 0.30 mg/L. The second shaded region lies in the far left tail."}
+
+The shaded region includes negative assay results allowed by the additive normal model. Truncating the integral at zero would change the probability assigned to the report.
+
 The built-in `additive_normal` likelihood accepts left censoring. The normal law in the `distribution` family also accommodates right and interval censoring. A binding can therefore describe a record accurately even when a particular endpoint likelihood cannot be used to analyze it.
 
 ### Changing the measurement scale

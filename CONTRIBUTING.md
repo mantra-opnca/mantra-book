@@ -6,6 +6,8 @@ Start from the chapter issue in the [roadmap](https://github.com/mantra-opnca/ma
 
 Read the [book writing guide](docs/editorial/writing.md) before drafting or editing a chapter. It covers voice, examples, evidence, evergreen wording and the final editorial checks.
 
+See the [visual survey](docs/editorial/visual-evidence.md) for the purpose and evidence behind the figures. The [Python illustration generators](examples/illustrations) run during the build and compare the generated SVGs against the published files.
+
 ## Scientific review
 
 The stage (Outline, Draft, In review or Complete) is independent of approval. A human reviewer reads the chapter, verifies the evidence and considers the interpretation. Only the owner or a scientific reviewer explicitly added by the owner to `approved_reviewers` in `reviews.json` can sign off. Changes to that list and the verification code require owner review.

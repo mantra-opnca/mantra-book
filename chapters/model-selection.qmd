@@ -81,6 +81,8 @@ The estimand `PlugInHeldOutDensity` holds the population estimates fixed. MANTRA
 | P29 | 6.450 | 6.409 | −0.041 |
 | P30 | 6.678 | 6.794 | 0.116 |
 
+![Contribution of each withheld profile to the change in log predictive density. The population estimates from the 24 training participants are fixed in both models.](assets/paired-scores.svg){#fig-paired-scores fig-alt="The largest gain is 0.941 for P28 and the largest loss is 0.762 for P26. Three of the six profiles favor each model."}
+
 Changes were calculated before rounding. Both reports were qualified. Each participant contributed 4,096 draws from a Student proposal with four degrees of freedom. The lowest effective sample size exceeded 3,800. The sums were 30.877 and 31.091, each with Monte Carlo standard error about 0.009.
 
 The gain of 0.214 is large relative to the integration error. Is it also large relative to the variation between participants? Let $d_i$ denote a paired difference in the last column. Estimating the variance of the sum by six times the sample variance of $d_i$ gives a standard error of 1.34, conditional on the two training fits. Dropping P28 alone would reverse the sign of the sum.

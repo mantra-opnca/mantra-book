@@ -42,6 +42,10 @@ $$
 
 Holding $v$ fixed gives a standard error of 0.10 for $u$. When $v$ is estimated, minimizing the quadratic for a given $u$ gives $v=-0.9u$. Substitution leaves a curvature of $100-90^2/100=19$. The standard error is $1/\sqrt{19}=0.229$. The upper left entry of $H^{-1}$ is indeed $1/19$. The reciprocal of the first diagonal entry of $H$ would answer the question with $v$ fixed.
 
+![Contour at a rise of 0.5 in the quadratic negative log likelihood. The horizontal distances to the two marked points give the local standard errors for $u$ with $v$ fixed or estimated.](assets/profile-contour.svg){#fig-profile-contour fig-alt="The horizontal line reaches the ellipse at 0.10. Allowing the second coordinate to decrease moves the rightmost attainable value to 0.229."}
+
+The largest value of $u$ on the ellipse occurs where the tangent is vertical. At that point a small change in $v$ alone has no first-order effect on the objective.
+
 The same distinction is appreciable for volume in the oral study. Taking the reciprocal square root of 118,837 gives 0.00290. Taking the square root of the corresponding diagonal entry in `coordinate_matrix_summary.covariance` gives 0.00580. Much of the apparent precision obtained by holding the other parameters fixed disappears when the absorption rate is estimated.
 
 For log clearance the corresponding standard error from the inverse is 0.03762, close to the calculation assuming known individual clearances. Multiplication by 5.054 gives a standard error of 0.190 L/h. Transforming the ends of the symmetric 95% interval on the log scale gives 4.69 to 5.44 L/h.

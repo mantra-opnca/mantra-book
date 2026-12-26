@@ -5,5 +5,6 @@ python3 scripts/catalog.py --source "$source_dir"
 python3 examples/investigations/evidence.py --source "$source_dir"
 python3 examples/aggregate/check.py --arithmetic --source "$source_dir"
 python3 examples/comparisons/evidence.py --source "$source_dir"
+python3 examples/illustrations/figures.py
 python3 scripts/test_atlas.py
 python3 scripts/evergreen.py

@@ -94,6 +94,10 @@ $$
 
 Substitution in the first equation gives $s_V=100/(49977-21032^2/12598)=0.00673$ and $s_{k_a}=0.0112$. The larger component of the step is in the parameter with zero derivative. Changing that parameter allows a larger increase in volume for the same local change in the predictions.
 
+![Proposed changes in log volume and log absorption rate. The ellipses are contours of the illustrative quadratic with gradient $(-100,0)$ and curvature $G$, the expected information conditional on zero clearance deviation under additive normal error.](assets/metric-step.svg){#fig-metric-step fig-alt="From the origin, the diagonal step goes right by 0.002. The full step points up the oblique valley to changes of 0.00673 and 0.01123."}
+
+The horizontal step crosses the narrow part of the ellipse. Following the long axis more closely allows both coordinates to move farther. The center marks the minimum of this local quadratic. The objective at the proposed point still requires evaluation.
+
 These are directions before the line search. The decrease predicted from the linear term is 0.200 for the diagonal calculation and 0.673 for the dense calculation. Under the Armijo condition a fraction $\alpha$ of the second step must decrease the objective by at least $c_1\alpha(0.673)$. At the default $c_1=0.01$ a half step needs a decrease of about 0.00337. The test uses the slope of the objective being minimized. A favorable value of a design criterion at the trial point would be of little help.
 
 ### Truncating the quadratic calculation

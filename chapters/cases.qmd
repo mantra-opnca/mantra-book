@@ -40,6 +40,8 @@ In the output of `examples/longitudinal/study.py`, read the six lines following 
 | P29 | 0.727 | 0.759 | −0.032 |
 | P30 | 1.158 | 1.183 | −0.026 |
 
+![Prediction errors at eight hours for each withheld participant under the Gaussian population model. Open circles use no individual concentrations. Filled circles use the four results through four hours.](assets/forecast-errors.svg){#fig-forecast-errors fig-alt="Five errors move closer to zero. For P27 the forecast changes from an overprediction of 0.062 mg/L to an underprediction of 0.114 mg/L."}
+
 The errors were calculated before rounding. With no measurements from these six participants the common mean was 0.945 mg/L. P27 had an error of −0.062 mg/L. After four measurements the forecast for P27 was further from the observation and on the other side of it.
 
 For the six participants together the root mean squared error decreased from 0.191 to 0.061 mg/L. P27 accounts for about 59% of the remaining sum of squared errors. This fraction is easy to check by squaring 0.114 and dividing by the sum of the six squared errors. Dropping this participant after inspecting the errors would give a favorable estimate for a group defined in part by the outcome being predicted.

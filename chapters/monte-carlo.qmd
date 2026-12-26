@@ -107,6 +107,10 @@ Across all 30 participants the estimate was 2,862.573 with a standard error of 0
 
 Suppose four weights are 1, 1, 1 and 9. The mean weight is 3 and the effective size is $12^2/(1+1+1+81)=1.71$. The last draw supplies three quarters of the estimate. If a numerical failure at that draw were silently treated as a zero weight, the mean would fall to 0.75. Omitting it from the denominator would give 1. Neither calculation estimates the missing weight.
 
+![Two importance samples with four draws, total weight 12 and mean weight 3. The numbers are raw weights. Each width gives the fraction of the sum supplied by one draw.](assets/weight-shares.svg){#fig-weight-shares fig-alt="The four equal weights supply a quarter each. With weights 1, 1, 1 and 9, the last draw occupies three quarters of the bar."}
+
+The same mean can therefore be supported by very different numbers of draws. The effective size describes the concentration of the weights among the points sampled. It gives no count of important regions the sample missed.
+
 For a valid nonnegative integrand a zero contribution has a precise meaning. It belongs in the sum and in the attempted count. An evaluation failure leaves the integrand unknown. Preserve the reason and participant identifier when assessing the reported qualification. Repeating the calculation with an independent seed tests Monte Carlo variability. It cannot establish that a region where the integrand is unevaluable has negligible mass.
 
 Let $\hat L$ be an unbiased likelihood estimate with variance $v$ and mean $L>0$. A second-order expansion of $\log\hat L$ around $L$ gives an approximate bias of $-v/(2L^2)$. This explains how a small bias can accumulate over participants when log likelihood contributions are summed. For highly variable weights the Taylor expansion itself can be unreliable.

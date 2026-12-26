@@ -14,6 +14,10 @@ The [source table](https://github.com/mantra-opnca/mantra-book/tree/main/example
 | 720 | S, 532 ng/mL | Result excluded from the analysis |
 | 1,440 | S, limit of 100 ng/mL | Concentration below 0.1 mg/L |
 
+![The nine records for P01 in event order. Tube shading encodes concentration in ng/mL. Horizontal spacing separates records, irrespective of elapsed time.](assets/event-order.svg){#fig-event-order fig-alt="A missing sample precedes a 100 mg dose at time zero. Five results follow, then an excluded result at 12 hours and a result below 100 ng/mL at 24 hours."}
+
+At 12 hours the laboratory supplied a number and the analysis excludes it. At 24 hours the laboratory supplied a bound and the analysis can use it. An indicator for the presence of a numeric result would classify both samples incorrectly for this purpose.
+
 The conversion from minutes to hours applies to the sampling times as well as the dose time. Similarly, both the reported concentrations and the quantification limit are multiplied by 0.001. Converting the measurements alone would leave the upper bound for the last concentration at 100 mg/L, a fairly generous definition of an unquantifiable result in this study.
 
 ## CSV and CDISC ADPPK bindings {#sec-study-data-2}

@@ -9,11 +9,17 @@ class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
         self.targets=set()
+        self.enlargements=set()
+        self.images={}
         self.ids=set()
         self.source=path.read_text()
         self.feed(self.source)
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
+        if tag=='img' and 'src' in a:
+            self.images[a['src']]=a.get('alt','')
+        if tag=='a' and 'lightbox' in a.get('class','').split():
+            self.enlargements.add(a.get('href'))
         if 'id' in a:
             self.ids.add(a['id'])
         if tag in ('a','link','img','script'):
@@ -62,6 +68,11 @@ for item in items:
     for asset in item.get('evidence',[]):
         if asset.startswith('assets/'):
             assert (base/asset).read_bytes()==Path(asset).read_bytes(),asset
+    rendered=pages[item['key']+'.html']
+    chapter=Path('chapters',item['key']+'.qmd').read_text()
+    for asset in re.findall(r'^!\[.*?\]\((assets/[^)]+\.svg)\)',chapter,re.M):
+        assert asset in rendered.enlargements, (asset,'figure cannot be enlarged')
+        assert rendered.images.get(asset,'').strip(), (asset,'missing alternative text')
 from atlas import CMD, DOC, ROOT, anchor, option
 atlas=pages['commands.html']
 search=json.loads((base/'search.json').read_text())
