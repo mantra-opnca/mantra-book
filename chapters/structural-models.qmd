@@ -28,6 +28,8 @@ In the first matrix a row identifies the source of a relation and a column the d
 
 In the dependency view, volume occurs twice. It relates the amount in the central compartment to the concentration, and it also enters the rate of elimination. This second dependence would be missed if a change in volume were simulated simply by rescaling a plot of concentration against time.
 
+A [worked PharmPy example](https://book.mantra.tools/interchange.html#sec-pharmpy-units) adds a peripheral compartment to this model and checks the concentrations before fitting.
+
 The same model can be inspected as a diagram. Continue in `examples/oral`.
 
 ~~~sh

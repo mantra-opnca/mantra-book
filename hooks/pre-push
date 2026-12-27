@@ -8,6 +8,13 @@ python3 examples/comparisons/evidence.py --source "$source_dir"
 python3 examples/illustrations/figures.py
 python3 scripts/test_atlas.py
 python3 examples/interfaces/check.py
+adapter=${MANTRA_PHARMPY_PYTHON:-"$source_dir/adapters/pharmpy/.venv/bin/python"}
+if [ -n "${MANTRA_PHARMPY_PYTHON:-}" ] || [ -x "$adapter" ]; then
+    "$adapter" examples/adapter/study.py
+else
+    echo "PharmPy environment unavailable. Checking the oral calculation only."
+    python3 examples/adapter/study.py --offline
+fi
 python3 examples/optimization/check.py --source "$source_dir"
 python3 examples/neural/check.py --source "$source_dir"
 python3 examples/workflow/threads.py --source "$source_dir" --repeats 1

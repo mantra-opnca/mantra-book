@@ -56,3 +56,5 @@ python3 examples/interfaces/check.py --r --agents ../mantra/agents
 ~~~
 
 This compares the R results to the CLI output byte for byte and checks a pending and an accepted proposal through the diagnostics specialist with the stub provider. No provider credentials are required. Check warnings about differing catalogs before relying on a wrapper. For updates to the agent documentation, compare the command lists and provider settings with the specialist definitions and the agent guide in the agent checkout.
+
+The [PharmPy study](examples/adapter/README.md) runs under the Python interpreter in `$MANTRA_SOURCE/adapters/pharmpy/.venv` or the interpreter named by `MANTRA_PHARMPY_PYTHON`. The local pre-push hook and appendix checks repeat the translations and MANTRA fits when that environment is present. Without it, the offline calculation still runs and `--record` leaves the example records for Appendices H and I untouched.

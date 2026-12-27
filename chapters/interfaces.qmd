@@ -97,4 +97,105 @@ cmp work/interfaces/fit.json work/interfaces/mantralite.json
 
 With matching implementations in this example, both comparisons finish silently. On a difference, compare the command arguments, model, events, objective name and stopping record before comparing rounded estimates. All three calls use MANTRA. Agreement tests the passage of the analysis through the interfaces. An [independent calculation](https://book.mantra.tools/marginal-likelihood.html) addresses the numerical method.
 
+## Editing a model in PharmPy and fitting it in MANTRA {#sec-pharmpy-fit}
+
+Suppose we want to fix the absorption rate constant at 1.25 per hour for the oral study. We can make that change in PharmPy. If we send only the resulting model package to `mantra fit`, the estimate of $k_a$ is 1.410 per hour. The model contains the new starting value. The instruction to hold that value is in a separate document.
+
+`mantra-pharmpy` translates between a MANTRA model package and a PharmPy `Model` object. This lets an analyst use `pharmpy.modeling` to edit a model in Python and MANTRA to fit the edited model. The adapter does not register MANTRA as an `esttool` for `pharmpy.tools.fit` or for the automated PharmPy model searches. A Python program can call the MANTRA executable explicitly and read the result as JSON.
+
+### Preparing the example
+
+Start at the root of the [book repository](https://github.com/mantra-opnca/mantra-book) with `mantra` on the search path. The example uses the adapter in the MANTRA source tree. If the two repositories are siblings and the adapter submodule is present, prepare the Python environment with `uv` and run the [analysis script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/adapter/study.py) as follows. Choose an unused output directory.
+
+~~~sh
+adapter=../mantra/adapters/pharmpy
+uv sync --project "$adapter" --frozen
+uv run --no-sync --project "$adapter" \
+  python examples/adapter/study.py work/adapter
+~~~
+
+With `mantra_pharmpy` and PharmPy already installed in a Python environment, run `python examples/adapter/study.py work/adapter` in that environment instead. The script writes the translated packages, certificates and results. The following excerpts explain how to make the same edits interactively from the book root.
+
+~~~python
+import json
+from pathlib import Path
+import pharmpy.modeling as pm
+from mantra_pharmpy import to_pharmpy, from_pharmpy
+
+package = json.loads(Path("examples/oral/model.json").read_text())
+model, export = to_pharmpy(package)
+assert export["accepted"] and not export["lossy_approved"]
+control, check = from_pharmpy(model)
+assert check["accepted"] and control == package
+~~~
+
+The unedited model returns the same package. This check is useful because the original package gives a familiar result. Fitting the reconstructed model to the same 180 concentrations gives the same estimate of typical clearance, 5.0542 L/h, as the command line calculation at the beginning of this appendix.
+
+### A starting estimate and a fixed value
+
+In PharmPy, setting the initial estimate changes the number. Fixing the parameter also changes how the number is used. Both edits are needed in this example.
+
+~~~python
+start = pm.set_initial_estimates(model, {"KA": 1.25})
+fixed = pm.fix_parameters(start, ["KA"])
+rebuilt, certificate = from_pharmpy(fixed)
+assert certificate["accepted"] and not certificate["lossy_approved"]
+held = certificate["held_parameter_request"]
+print(held)
+~~~
+
+The reconstructed package contains the value 1.25 for `KA`. The certificate supplies a separate analysis request.
+
+~~~json
+{
+  "schema_version": "mantra.held-parameter-request/v1alpha1",
+  "held": [{"kind": "parameter", "id": "KA"}]
+}
+~~~
+
+Notice that the request gives the name of the parameter. The numerical value comes from the package. Applying this request to the original model would fix $k_a$ at 1 per hour. Applying it to `fixed.json` fixes $k_a$ at 1.25 per hour.
+
+Use the files written by the script to repeat the two fits. The event document is the same one used throughout this appendix.
+
+~~~sh
+mantra fit work/adapter/fixed.json examples/oral/events.json \
+  --threads 1 --max-iterations 100 --output work/adapter/estimate.json
+mantra fit work/adapter/fixed.json examples/oral/events.json \
+  --held-request work/adapter/held.json --threads 1 \
+  --max-iterations 100 --output work/adapter/constrain.json
+~~~
+
+| Quantity | Estimated $k_a$ | Fixed $k_a$ |
+|:--|--:|--:|
+| Absorption rate constant (1/h) | 1.4102 | 1.2500 |
+| Typical clearance (L/h) | 5.0542 | 5.1671 |
+| Volume (L) | 25.0084 | 23.6766 |
+| Residual SD (mg/L) | 0.05693 | 0.07441 |
+| `LaplaceContinuous` negative log likelihood | −197.3294 | −156.9696 |
+
+Both fits converged with all 30 participants and qualified uncertainty reports. In the second result, check `held` for `KA`. Seeing the requested value among the estimates alone would be a poor check. An optimizer can return a value close to the start even when the parameter was free to vary.
+
+Fixing the absorption rate reduced the estimate of volume by about 5% and increased the residual SD by about 31%. A smaller volume raises early concentrations and partly compensates for slower absorption. The increase in residual SD gives some indication of how much variation remained after adjusting the other parameters. A standard error of clearance from this fit describes precision conditional on the specified absorption rate. It makes no allowance for uncertainty in the choice of 1.25 per hour.
+
+### Calling MANTRA from Python
+
+The same analysis can be part of a Python script. Pass the hold explicitly and check the fit after checking that the command completed.
+
+~~~python
+import subprocess
+
+args = ["mantra", "fit", "work/adapter/fixed.json",
+        "examples/oral/events.json", "--threads", "1",
+        "--max-iterations", "100", "--held-request",
+        "work/adapter/held.json"]
+fit = json.loads(subprocess.check_output(args))
+assert fit["held"] == held
+assert fit["converged"]
+assert fit["population_evaluation"]["failed_subjects"] == 0
+assert fit["uncertainty"]["qualification"]["qualified"]
+print({p["id"]: p["value"] for p in fit["model"]["parameters"]})
+~~~
+
+A structural edit can introduce parameters for which the adapter needs additional information. [Appendix H](https://book.mantra.tools/interchange.html#sec-pharmpy-units) uses a peripheral compartment to illustrate how to supply units and compare predictions before fitting.
+
 [Appendix J](https://book.mantra.tools/ai-assisted.html#sec-ai-assisted-1) uses the same results to check a proposed interpretation and a request for the standard error of clearance.

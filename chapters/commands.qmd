@@ -4,6 +4,8 @@ For an analysis that uses population priors, begin with [the prior examples](htt
 
 For an example of the correspondence between a command and an R function, see [fitting from R](https://book.mantra.tools/interfaces.html#sec-interfaces-3). For programmatic use of the command catalog, see [working directly with JSON](https://book.mantra.tools/ai-assisted.html#sec-ai-assisted-1).
 
+The separate `mantra-pharmpy` executable translates model objects. [Appendix H](https://book.mantra.tools/interchange.html#sec-interchange-1) covers translation and [Appendix I](https://book.mantra.tools/interfaces.html#sec-pharmpy-fit) shows how to fit a model edited in Python.
+
 ## Global options and command families {#sec-commands-1}
 
 A search for `fit` returns commands that perform a fit as well as those that read one. Searching for [`fit --population-objective`](https://book.mantra.tools/commands.html#cmd-fit--population-objective) restricts the results. Within the entry, each argument name is a link to that argument. Use the full command name for a nested operation such as `project starter-plotset`. Press Enter in the online filter to open a matching entry. Expand *Worked examples* to return to a section containing the command. In a listing, select the command name to see the complete entry or an underlined option to see the argument. The copy button copies the original shell text.

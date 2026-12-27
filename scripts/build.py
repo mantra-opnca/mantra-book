@@ -20,6 +20,7 @@ assert plot()==Path('assets/oral.svg').read_text()
 sys.path.insert(0,str(root/'examples/oral'))
 from generate import trial
 assert trial()==json.loads(Path('examples/oral/events.json').read_text())
+subprocess.run([sys.executable,'examples/adapter/study.py','--offline'],check=True)
 subprocess.run([sys.executable,'examples/oral/verify.py'],check=True)
 subprocess.run([sys.executable,'examples/profiles/check.py','--arithmetic'],check=True)
 subprocess.run([sys.executable,'examples/estimation/integrate.py'],check=True)

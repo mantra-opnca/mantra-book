@@ -2,11 +2,99 @@ A translated model can be readable, executable and numerically different from th
 
 ## PharmPy translation certificates {#sec-interchange-1}
 
-The PharmPy adapter translates between a MANTRA package and a PharmPy model object within a defined subset. The commutability studies include compartmental models, observation laws and covariance structures. A certificate concerns the specific translation that produced it. It cannot establish that every transformation of the resulting model is expressible in both systems.
+The `mantra-pharmpy` adapter translates a model package to a PharmPy `Model` object and reconstructs a package from a supported object. A certificate describes one translation. The `entries` give a construct, a classification and an explanation. An exact entry for the compartmental structure can occur in a rejected translation. Read `accepted` for the result as a whole.
 
-As a simple check, compare a simulation with an oral dose and one with a bolus for a model declaring both routes. Inspect the depot and central amounts at time zero. Repeat at nonzero random effects and with unequal diagonal variances. A permutation of the effects can be difficult to detect with an identity covariance and zero individual deviations.
+The [worked example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/adapter) uses two independent edits of the oral model. [Appendix I](https://book.mantra.tools/interfaces.html#sec-pharmpy-fit) fits the model with a fixed absorption rate. Here we add a peripheral compartment to the **original** model, with the absorption rate still at 1 per hour. The two programs should agree on predictions for each model. The original and extended models should generally give different predictions.
 
-If a parameter is renamed during a transformation, identify the parameter by the relationship it enters and check the units. Record the correspondence before transferring estimates. Agreement in the number of parameters alone is insufficient.
+## Units for a peripheral compartment {#sec-pharmpy-units}
+
+Use the adapter environment described in [Appendix I](https://book.mantra.tools/interfaces.html#sec-pharmpy-fit). Run the Python example from the book root.
+
+~~~python
+import json
+from pathlib import Path
+import pharmpy.modeling as pm
+from mantra_pharmpy import to_pharmpy, from_pharmpy
+
+package = json.loads(Path("examples/oral/model.json").read_text())
+model, export = to_pharmpy(package)
+assert export["accepted"] and not export["lossy_approved"]
+extended = pm.add_peripheral_compartment(model)
+_, refusal = from_pharmpy(extended)
+assert not refusal["accepted"]
+for entry in refusal["entries"]:
+    if entry["class"] == "unsupported":
+        print(entry["construct"])
+~~~
+
+Four entries lack units. The added compartment requires an intercompartmental clearance and a peripheral volume. PharmPy gives a name to each population parameter and a second name to each individual quantity used by the compartmental system. Here every participant has the same values for these two quantities. The distinction between the names still matters for translation.
+
+| Quantity | Population parameter | Individual quantity | Unit |
+|:--|:--|:--|:--|
+| Intercompartmental clearance | `POP_QP1` | `QP1` | L/h |
+| Peripheral volume | `POP_VP1` | `VP1` | L |
+
+One way to check the declarations is to form the rate constant for return to the central compartment. Dividing 4 L/h by 1.5 L gives approximately 2.67 per hour. Calling the clearance a rate constant would give the wrong dimensions even if the numerical predictions happened to look reasonable.
+
+~~~python
+units = {"POP_QP1": "L/h", "QP1": "L/h",
+         "POP_VP1": "L", "VP1": "L"}
+two, certificate = from_pharmpy(extended, unit_overrides=units)
+assert certificate["accepted"] and not certificate["lossy_approved"]
+~~~
+
+### Comparing predictions at fixed values
+
+Use the six collection times for P01 following the 100 mg oral dose. We specify a log clearance deviation of 0.2. At a typical clearance of 4 L/h this gives an individual clearance of $4\exp(0.2)=4.886$ L/h. Setting the deviation to zero would give identical results whether or not the translator had retained the effect of the deviation on clearance.
+
+~~~python
+from mantra_pharmpy import evaluate_pharmpy_predictions
+
+times = [0.5, 1, 2, 4, 8, 12]
+pred = evaluate_pharmpy_predictions(
+    extended, times, dose=100, etas={"etaCL": 0.2})
+~~~
+
+The [study script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/adapter/study.py) writes the P01 records to `p01.json` and the declared deviation to `eta.json`. After running the script, repeat the calculation from the book root.
+
+~~~sh
+cd work/adapter
+mantra simulate two.json p01.json --supplied-draws eta.json \
+  --no-residual-noise --threads 1 --output repeat.json
+~~~
+
+Check `records` in `repeat.json`. Match the participant and time, verify `eta` and compare `prediction` with the corresponding element of `pred`. Comparing to the measured concentration would introduce an additional source of disagreement even if translation were exact.
+
+| Time (h) | One compartment (mg/L) | Two compartments (mg/L) |
+|--:|--:|--:|
+| 0.5 | 1.2553 | 1.2265 |
+| 1 | 1.9186 | 1.8550 |
+| 2 | 2.3360 | 2.2475 |
+| 4 | 2.0028 | 1.9443 |
+| 8 | 1.0808 | 1.0821 |
+| 12 | 0.5641 | 0.5835 |
+
+At two hours the difference between the structures is about 0.089 mg/L. At eight hours the difference is only 0.0013 mg/L. A comparison confined to the eight-hour sample would be particularly insensitive to the presence of this peripheral compartment. Within each column the adapter evaluation of the PharmPy object and the MANTRA simulation agreed to within $10^{-9}$ mg/L at every time. This check concerns the concentration curve at the stated parameter values. It gives no assessment of the precision with which the peripheral volume can be estimated.
+
+### Files and companion requests
+
+The adapter also has a command line interface. With `mantra-pharmpy` on the search path, run these commands in `work/adapter` to repeat the fixed-parameter translation from Appendix I.
+
+~~~sh
+mantra-pharmpy export-model fixed.json object.json \
+  --held-request held.json --certificate to-python.json
+mantra-pharmpy import-model object.json returned.json \
+  --held-request-output returned-held.json \
+  --certificate from-python.json
+~~~
+
+Compare the contents of `returned.json` and `returned-held.json` with the two inputs as parsed JSON. Dropping the hold on export would change which parameters PharmPy treats as fixed. Dropping it on import would free the absorption rate in a subsequent MANTRA fit.
+
+### Occasion effects and the event record
+
+For a participant observed in periods A, B and A again, the second A may identify a return to the same occasion or the start of another independent occasion. A selector based only on the label A reuses the same effect. In a model with a new independent effect at every change this would alter the correlation between the first and third sets of observations.
+
+For supported shared-covariance PharmPy occasion slices the adapter records the correspondence in `occasion_binding`. Inspect the category levels, the series used to define changes and the rule for a repeated label. MANTRA represents those values by an explicit series. A rule based on successive doses may require the event history to construct a column for PharmPy. An explicitly authorized lossy conversion for one history requires a fresh assessment if the dosing schedule changes. See the [occasion models](https://book.mantra.tools/random-effects.html#sec-random-effects-5) for the statistical consequences.
 
 ## SBML, PEtab and OMEX {#sec-interchange-2}
 

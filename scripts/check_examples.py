@@ -9,6 +9,14 @@ version=subprocess.check_output(["mantra","--version"],text=True).strip().replac
 items=json.loads(Path("contents.json").read_text())
 appendices_only='--appendices' in sys.argv
 subprocess.run([sys.executable,'examples/interfaces/check.py'],check=True)
+source=Path(os.environ.get("MANTRA_SOURCE","../mantra"))
+adapter=os.environ.get("MANTRA_PHARMPY_PYTHON") or source/"adapters/pharmpy/.venv/bin/python"
+have_adapter=bool(os.environ.get("MANTRA_PHARMPY_PYTHON")) or Path(adapter).is_file()
+if have_adapter:
+    subprocess.run([str(adapter),'examples/adapter/study.py'],check=True)
+else:
+    print("PharmPy unavailable. Leaving the example records for H and I unchanged.")
+    subprocess.run([sys.executable,'examples/adapter/study.py','--offline'],check=True)
 if not appendices_only:
     subprocess.run([sys.executable,'examples/illustrations/figures.py'],check=True)
     subprocess.run([sys.executable,'examples/neural/check.py'],check=True)
@@ -39,6 +47,8 @@ for directory, keys in [
         continue
     subprocess.run([sys.executable,'examples/'+directory+'/check.py'],check=True)
     for key in keys:
+        if not have_adapter and key in ('interfaces','interchange'):
+            continue
         entry = dict(digest=fingerprint(key))
         if key in {
                 'migration','notation','technical-reading','cases'}:

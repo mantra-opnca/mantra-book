@@ -22,6 +22,8 @@ The diagnostic identifies `CL` and the violated positive domain. Without the com
 
 A parameter can also be held at a specified value for an analysis. This is quite a different assumption from requiring the value to be positive. For example, fixing $k_a$ on the basis of a study with frequent early samples removes uncertainty in $k_a$ from a subsequent fit, even if the original estimate was fairly imprecise.
 
+[Appendix I](https://book.mantra.tools/interfaces.html#sec-pharmpy-fit) compares the oral fit with and without a hold on the absorption rate after a PharmPy edit. The model package is identical in the two fits.
+
 ## Covariate relationships {#sec-random-effects-2}
 
 Suppose that the clearance of 4 L/h refers specifically to a participant weighing 70 kg. A possible relationship between body weight $W_i$ and clearance is
