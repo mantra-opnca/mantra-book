@@ -114,13 +114,28 @@ If the terminal closes during a long fit, locate the original job before startin
 
 In a remote execution there is an additional distinction between the last status received locally and the status at the site. A submission may have reached the manager even though the acknowledgment was lost. Looking up the original job before repeating a submission protects against two executions of an expensive study and two plausible copies of the result.
 
-## Strict and relaxed reductions, thread invariance and performance measurement {#sec-execution-5}
+## Parallel computation and thread invariance {#sec-execution-5}
+
+The 30 participants in the oral study need 30 conditional mode searches at each population parameter vector. Given that vector, a search for participant 8 can begin without knowing the mode for participant 7. The next population step, however, requires the contributions from all 30 participants. A slow search for one participant can leave several workers waiting at the end of the step.
+
+### Choosing the unit of work
+
+The unit of independent work depends on the analysis. With a shared random effect the observations from members of a group contribute to the same conditional mode search. In a simulation-estimation study whole replicate fits can proceed concurrently. In a posterior calculation different chains can advance independently, although the next transition within a chain depends on the preceding one.
+
+The thread count specified by [`--threads`](https://book.mantra.tools/commands.html#cmd-fit--threads) gives MANTRA a budget for a run. An inner calculation inherits the available workers. Consider eight threads and two independent tasks, each of which evaluates a population. When MANTRA divides this outer calculation between two workers, each receives a pool of four threads for the inner work. With 40 replicate fits the same budget can instead keep eight fits in progress, each with one thread. A worker claims another replicate on completing a fit. The result for replicate 12 still occupies position 12, regardless of how many fits finished before it.
+
+Starting eight independent MANTRA processes from a shell is different. Each process has a separate budget. On a machine allocated eight cores, eight commands requesting eight threads each can compete for the same cores. For a set of models compare elapsed time to complete the set with a fixed allocation. For an interactive fit the waiting time for one model may matter more.
+
+A [lane](https://book.mantra.tools/commands.html#cmd-fit--lanes) is a position in a calculation carried out on several inputs together. For example, in a NUTS gradient evaluation, participants with the same record count can share a pass through a supported model. Other participants are evaluated separately. Changing the lane width leaves the number of chains, draws and worker threads alone. For a Metropolis-within-Gibbs update there is no corresponding gradient calculation to combine.
+
+### The order of summation
+
 
 Consider adding the likelihood contributions of 30 participants. The calculation for participant 8 may finish before the calculation for participant 7. Accumulating the values in order of completion would make the rounding of a sum depend on how long the calculations took.
 
 In strict mode MANTRA accumulates in canonical index order. We repeated the corrected fit on four threads and compared the fit estimates with the one-thread result. After removing the declared thread count from the uncertainty runtime record, all fields agreed exactly. The selected estimate, the individual predictions and the diagnostics were included in the comparison.
 
-Relaxed mode uses a fixed pairwise tree for the population objective and associated derivatives. Grouping changes the rounding even at fixed parameter values. The MANTRA execution validation compares the objective, gradient and Hessian separately with strict reduction, using a tolerance of $10^{-12}$ relative to the largest absolute entry of each quantity. For the 15 of 20 audited fits that converged, the comparison of final objective values used an absolute tolerance of $10^{-6}$. The other five failed to converge in both modes.
+Changing [`--numerical-mode`](https://book.mantra.tools/commands.html#cmd-fit--numerical-mode) from `strict` to `relaxed` changes the grouping of the terms. Relaxed mode uses a fixed pairwise tree for the population objective and associated derivatives. For four contributions the last addition combines the two pair sums. Strict mode has already added the first three terms before adding the fourth. Rounding can differ even at fixed parameter values. The MANTRA execution validation compares the objective, gradient and Hessian separately with strict reduction, using a tolerance of $10^{-12}$ relative to the largest absolute entry of each quantity. For the 15 of 20 audited fits that converged, the comparison of final objective values used an absolute tolerance of $10^{-6}$. The other five failed to converge in both modes.
 
 A timing comparison needs the same work in both runs. Record the number of participants, thread count, numerical mode, iteration counts and outcome beside elapsed time. A shorter run caused by an early failed evaluation tells little about the cost of evaluating all 30 participants.
 
@@ -131,6 +146,62 @@ The one-thread and four-thread attempts have different job identifiers, start ti
 An indiscriminate removal of the entire uncertainty section would also remove numerical results that should agree. Restrict exclusions to known execution metadata and state the comparison rule. A tolerance chosen for comparing relaxed with strict reduction would make a much weaker test than exact agreement when repeating a strict calculation.
 
 For a simulation experiment compare the records by replicate and participant as well as the summary statistics. Reassigning the same simulated values to other participants can leave the mean and variance unchanged and spoil a paired design comparison. The matching identifiers are part of the numerical experiment.
+
+### Repeating four analyses at different thread counts
+
+From the book directory run the [thread comparison](https://github.com/mantra-opnca/mantra-book/blob/main/examples/workflow/threads.py). The first two commands illustrate the comparison for a single method. The script runs trust-region and limited-memory BFGS fits, a simulation with seed 178 and the Chapter 16 posterior calculation at each requested count.
+
+~~~sh
+mantra fit examples/oral/model.json examples/oral/events.json \
+  --optimizer rtr --max-iterations 100 --threads 1 --output one.json
+mantra fit examples/oral/model.json examples/oral/events.json \
+  --optimizer rtr --max-iterations 100 --threads 4 --output four.json
+python3 examples/workflow/threads.py --threads 1 2 4 8 --repeats 3
+~~~
+
+For each method the first one-thread run supplies the reference. The script alternates the order of the thread counts between repetitions and times each command from launch through writing the result. Comparison takes place outside the timed interval. The 48 commands gave the following results.
+
+| Calculation | What agreed across thread counts |
+|:---|:---|
+| Trust region, `rtr` | All 17 iteration records, estimates, diagnostics and uncertainty. |
+| Limited-memory BFGS, `lbfgs` | All 32 iteration records and the corresponding fit results. |
+| Simulation | All 3,600 records in 20 replicates, including the association of each draw with a participant. |
+| Metropolis within Gibbs | All 200 retained draws in two chains, transition counts, diagnostics and the unqualified status. |
+
+The two optimizers converged to a `LaplaceContinuous` objective of −197.329445 to six decimals. Compare each method to itself at one thread. Comparing iteration 10 of one optimizer with iteration 10 of another would test a different claim. The script compares the serialized scientific fields exactly after sorting object keys. It excludes only the reported thread count in the fits and simulation and the measured wall time in the sampling stage.
+
+For the stochastic calculations the seed is only part of the specification. If a worker drew the next value from a common stream whenever a task arrived, the order of arrival would determine which participant received it. MANTRA assigns streams to the units of the experiment. The [simulation example](https://book.mantra.tools/simulation.html#sec-simulation-3) exploits that assignment to compare doses. For the [Bayesian example](https://book.mantra.tools/bayesian-inference.html#sec-bayesian-inference-5) the chain identifier matters. Repeating an unqualified sample exactly confirms reproducibility while leaving the warning about mixing intact.
+
+### Measuring speedup
+
+Let $T_n$ be the median elapsed time on $n$ threads for the same work. The speedup is $S_n=T_1/T_n$ and the parallel efficiency is $S_n/n$. A twofold speedup on eight threads gives an efficiency of 25%. The analyst saves half the waiting time. Whether that saving justifies eight threads depends on what else could be running.
+
+Run the comparison with the rest of the machine as quiet as possible. Keep the individual timings if a difference of a few milliseconds matters. A change in the number of workers that share a busy processor can reverse a small apparent advantage. The oral exercise includes startup and writing the result. In a small simulation these costs can obscure the time saved computing the predictions. To measure the population calculation separately, the [parallel validation study](https://github.com/mantra-opnca/mantra-book/blob/main/examples/workflow/README.md#parallel-execution) used 300 participants with 181 daily doses each and a mixture of intensive and sparse sampling schedules. The table shows median times from three runs on a 14-core machine. The first calculation evaluates the population objective. The second computes the gradient and observed Hessian of `LaplaceContinuous` together with the participant contributions at one parameter vector.
+
+| Threads | Objective (ms) | Derivatives (ms) | Derivative speedup | Efficiency |
+|---:|---:|---:|---:|---:|
+| 1 | 66 | 534 | 1.00 | 100% |
+| 2 | 40 | 306 | 1.75 | 87.3% |
+| 4 | 19 | 152 | 3.52 | 88.0% |
+| 8 | 10 | 81 | 6.61 | 82.6% |
+| 14 | 9 | 63 | 8.49 | 60.7% |
+
+Ratios use the unrounded times. At all five thread counts the objective, gradient and observed Hessian agreed bit for bit with the one-thread calculation. Going from eight to 14 threads saved about 18 ms per derivative calculation and only about 1 ms per objective evaluation. The benefit over a complete fit depends on how many times the optimizer requests each calculation.
+
+A useful description of the derivative timings is Amdahl’s model
+
+$$
+T_n=a+\frac{b}{n}.
+$$
+
+Fitting the five medians gave $a=0.026$ s and $b=0.517$ s to three decimals. Even perfect division of the second term leaves the first. Suppose an improvement halves $b$ while leaving $a$ alone. The fraction $b/(a+b)$ falls from about 95% to 91% even though the calculation takes less time at **every** thread count. This is why the validation checks limit the estimated serial time in seconds. The fitted intercept also reflects costs of scheduling and differences between cores. These data come from ten performance cores and four efficiency cores.
+
+A separate comparison on that cohort timed 24 configurations on one and 14 threads. The recorded speedups were 7.11 for a trust-region step, 6.95 for a limited-memory BFGS step, 8.64 for the NUTS workload and 7.52 for Metropolis within Gibbs. Each configuration reproduced the one-thread objective exactly. The two posterior calculations used two chains with ten warm-up and ten retained transitions per chain. Despite the larger speedup for NUTS, on 14 threads the NUTS calculation took 7.025 s and Metropolis within Gibbs took 0.196 s. Speedup measures the saving relative to the one-thread cost of each method.
+
+The two chains also illustrate how a speedup can exceed the number of chains. A chain can distribute the calculation of a single transition across participants. Adding chains merely to occupy more cores changes the number of warm-up transitions and the sampling design.
+
+Choosing a sampler also requires the precision attained for the same quantity, the effective sample size and the cost of warm-up. Choosing an optimizer requires the time and failure rate for a complete fit.
+
 
 ## GPU acceleration of ODE calculations {#sec-execution-gpu}
 

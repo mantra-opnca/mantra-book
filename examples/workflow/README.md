@@ -9,3 +9,9 @@ The project, job and execution contracts distinguish the record of an attempt fr
 The plotset example checks the source attempt for each rendering of the observations and compares the PNG with the recorded digest before and after importing the archive. The deliberately omitted visual predictive check requires separate simulation inputs. The plotset validation studies describe how the source, theme, rendering and exports are recorded. The example leaves all figures in draft.
 
 The report and directories are local. Run records can contain user names, paths, machine information and analysis data. Inspect the archive before sharing any material.
+
+## Parallel execution
+
+From the book root, `python3 examples/workflow/threads.py --threads 1 2 4 8 --repeats 3` compares complete CLI results and prints median elapsed time, speedup and efficiency. The script requires the one-thread control. It compares every repetition to the same reference for each method. Times include process startup and writing the result. There is no minimum speedup requirement for this short oral study.
+
+For the independent 300-participant benchmark add `--source PATH_TO_MANTRA` to verify the reported measurements against `validation/parallel/reports/parallel_scaling_report.json` and `parallel_verification_summary.json`. The study times a population evaluation and one gradient and observed Hessian calculation separately. The optimizer measurements have a separate workload per configuration. The thread pool and ordered return rules are in `mantra-exec`, the numerical modes in the execution contract and the keyed chain and simulation streams in the respective analysis guides.

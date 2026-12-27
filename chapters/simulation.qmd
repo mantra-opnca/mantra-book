@@ -77,6 +77,8 @@ This pairing is useful for estimating a change in expected concentration. It wou
 
 For an actual two-period design, include the two administrations and the two distinct samples in one participant history. Specify between-occasion variability if the individual parameters can change between periods. The random stream used to compare two designs and the dependence between measurements within a design have different purposes. Matching the seed addresses the former. The event history and random effects address the latter.
 
+The [parallel execution exercise](https://book.mantra.tools/execution.html#sec-execution-5) checks the assignment of every simulated measurement in 20 replicates after a change in the number of worker threads.
+
 ## Output traces and derived events {#sec-simulation-4}
 
 In some instances the quantity of interest is the amount remaining at the site of absorption, which was never sampled. An output trace specifies the quantity and the times at which it is to be calculated. In `mantra outputs` the schedule can follow event records or specify additional times, including a regular grid. There is no need to add fictitious concentration measurements to the study.
