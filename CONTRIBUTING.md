@@ -46,3 +46,13 @@ Public CI requires no private credentials. It checks the snapshot digest, typed 
 Register every captioned figure in [the recipe file](examples/figures.json) by SVG stem. Include the relative path to the Python generator, a short explanation of the data, and runnable commands for the corresponding MANTRA analysis or plot where available. Explain differences in the quantities plotted. For a conceptual diagram state which relationships are assumed. The HTML and PDF instructions and command atlas backlinks use this record.
 
 The ordinary build checks coverage, command spellings, figure anchors, alternative text and published assets. The full example check also runs [the worked commands](scripts/check_practice.py) in disposable copies of the examples. Run `python3 scripts/check_practice.py --figures` with MANTRA on the path to repeat every recipe and verify every redraw before publication. Run `python3 examples/redraw.py --help` for the list of names. New runs of the project VPC compare graphical marks and retain fresh provenance.
+
+## Interface checks
+
+The example suite runs both oral fits, checks the TUI and result documents, and tests a standalone agent offline. With both R packages installed and a prepared agent checkout, also run the following command from the book root. Omit either optional argument to test the other interface alone.
+
+~~~sh
+python3 examples/interfaces/check.py --r --agents ../mantra/agents
+~~~
+
+This compares the R results to the CLI output byte for byte and checks a pending and an accepted proposal through the diagnostics specialist with the stub provider. No provider credentials are required. Check warnings about differing catalogs before relying on a wrapper. For updates to the agent documentation, compare the command lists and provider settings with the specialist definitions and the agent guide in the agent checkout.

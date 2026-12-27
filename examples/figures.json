@@ -190,7 +190,7 @@
   },
   "clearance-chains": {
     "source": "examples/investigations/figures.py",
-    "guide": "The optimizer trace cannot display posterior draws. The following commands make reusable panels from each stage file. The book overlays chains on common axes using the retained log clearance draws in examples/investigations/clearance.json. Both examples are unqualified.",
+    "guide": "MANTRA draws one trace plot per stage, with chain diagnostics, qualification and common limits. The book stacks the two panels using the recorded log clearance draws in examples/investigations/clearance.json. Both samples are unqualified. The independent Python script in examples/advanced/chains.py also draws a single stage.",
     "commands": [
       "cd examples/advanced",
       "mantra fit ../oral/model.json ../oral/events.json \\",
@@ -201,8 +201,14 @@
       "  --population-prior prior.json --optimizer metropolis-gibbs \\",
       "  --population-objective bayesian-joint-continuous \\",
       "  --sampling-request sampling.json --output centered.json",
-      "python3 chains.py sample.json log_CL nuts.svg --exp",
-      "python3 chains.py centered.json log_CL gibbs.svg --exp"
+      "mantra plot posterior-trace sample.json --coordinate log_CL \\",
+      "  --transform exp --label \"Typical clearance (L/h)\" \\",
+      "  --y-min 4.2 --y-max 5.8 --output nuts-trace.json",
+      "mantra plot render nuts-trace.json --format svg --output nuts.svg",
+      "mantra plot posterior-trace centered.json --coordinate log_CL \\",
+      "  --transform exp --label \"Typical clearance (L/h)\" \\",
+      "  --y-min 4.2 --y-max 5.8 --output gibbs-trace.json",
+      "mantra plot render gibbs-trace.json --format svg --output gibbs.svg"
     ]
   },
   "weight-shares": {

@@ -22,7 +22,7 @@ Open [the local book](http://localhost:8000/). The PDF includes drafted chapters
 
 [Editorial roadmap](https://github.com/mantra-opnca/mantra-book/issues/1) · [Writing and review](CONTRIBUTING.md)
 
-The public build uses the supplied synthetic data and recorded estimates. It does not run MANTRA. With a compatible executable on PATH, run `python3 scripts/check_examples.py` to repeat all the examples.
+The public build uses the supplied synthetic data and recorded estimates. It does not run MANTRA. With compatible `mantra` and `mantra-ui` executables on PATH, run `python3 scripts/check_examples.py` for the worked analyses. The [interface checks](CONTRIBUTING.md#interface-checks) also cover R and the optional agents.
 
 ## Appendices
 

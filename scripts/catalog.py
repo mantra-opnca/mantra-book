@@ -129,6 +129,9 @@ def source_record(path):
               'job guidance':'docs/job-contract.md',
               'project guidance':'docs/project-guide.md',
               'network guidance':'docs/neural-networks.md',
+              'terminal guidance':'docs/tui.md',
+              'agent guidance':'docs/agents.md',
+              'posterior guidance':'docs/posterior-sampling.md',
               'outcome guidance':'docs/cli-output.md',
               'model guidance':'docs/model-ir.md'}
     result={}

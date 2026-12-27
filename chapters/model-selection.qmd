@@ -105,10 +105,12 @@ Start at the root of the book. The following commands use the original study and
 cd examples/selection
 python3 generate.py study
 mantra discriminate apply ../oral/model.json study/two.json \
-  ../oral/events.json compare.json --output observed.json
+  ../oral/events.json compare.json --joint-pass direct --output observed.json
 mantra discriminate study ../oral/model.json study/two.json \
-  ../oral/events.json compare.json --output repeated.json
+  ../oral/events.json compare.json --joint-pass direct --output repeated.json
 ~~~
+
+Both commands specify the direct calculation of the joint derivatives. Near a vanishing peripheral volume, a small difference in rounding can affect the steps accepted by the optimizer. Keep the derivative calculation fixed when repeating the study with a different iteration budget.
 
 In the original data both fits gave −197.3294. The estimate of $Q$ was 54.65 L/h. In view of the negligible peripheral volume, interpreting this estimate as evidence for rapid distribution would be difficult to justify. The decision was `indeterminate`.
 

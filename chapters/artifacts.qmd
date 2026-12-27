@@ -2,6 +2,8 @@ An artifact can be identified by the contract that describes the contents even w
 
 The [online directory](https://book.mantra.tools/artifacts.html#atlas-search) lists document keys, schema identifiers, roles, authoring routes and links to matching command arguments. Search for a key such as `model-package` or a command such as `design-sampling`.
 
+[Appendix J](https://book.mantra.tools/ai-assisted.html#sec-ai-assisted-2) follows a proposed uncertainty request from a schema error to a reported standard error.
+
 A result saved with `--output` and an analysis directory saved with `--bundle` have different layouts. In the ordinary posterior stage file the retained records are in `payload.result.draws`. A posterior run bundle stores the draw stream in `posterior-draws.ndjson`. Verify the bundle before reading it, distinguish the header from the draw records and preserve the order of the population coordinates. The [chain example](https://book.mantra.tools/bayesian-inference.html#sec-bayesian-inference-5) reads the ordinary stage file.
 
 ## Model and event contracts {#sec-artifacts-1}

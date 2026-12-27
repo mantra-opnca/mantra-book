@@ -95,8 +95,20 @@ with TemporaryDirectory() as tmp:
         '--population-prior','clearance.json'],cwd=directory,text=True,capture_output=True)
     assert refused.returncode and all(x in refused.stderr for x in ['log_V','log_KA','log_SD','omega_log_cholesky_0_0'])
     run(work,'\n'.join(RECIPES['clearance-chains']['commands']))
-    for trace in ('nuts.svg','gibbs.svg'):
-        assert ET.parse(directory/trace).find('{*}title').text.endswith('unqualified')
+    for key,stage in [('nuts','sample'),('gibbs','centered')]:
+        spec=read(key+'-trace.json')
+        assert spec['analysis']=='posterior_trace' and spec['y']['limits']==[4.2,5.8]
+        assert 'NOT QUALIFIED' in (directory/(key+'.svg')).read_text()
+        columns={c['name']:c['values'] for c in spec['tables'][0]['columns']}
+        rows=read(stage+'.json')['payload']['result']
+        index=[c['name'] for c in rows['coordinates']].index('log_CL')
+        assert len(rows['draws'])==200 and not rows['qualification']['qualified']
+        for draw,chain,number,value in zip(rows['draws'],columns['chain']['codes'],
+                                           columns['draw']['data'],columns['value']['data'],strict=True):
+            assert chain==draw['chain'] and number==draw['draw']+1
+            assert abs(value-math.exp(draw['population'][index]))<1e-12
+    run(directory,'mantra plot posterior-trace sample.json --coordinate log_V --layout panels --output volume.json')
+    run(directory,'mantra plot render volume.json --format svg --output volume.svg')
     directory=example('nonparametric','--output mobile.json')
     assert not read('mobile.json')['failed_subjects'] and len(read('mobile.json')['subjects'])==30
     directory=example('high-dimensional','--output surface.json')

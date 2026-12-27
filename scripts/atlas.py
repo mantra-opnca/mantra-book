@@ -26,14 +26,16 @@ BY_CHAPTER={
  8:'fit optimizers benchmark-fit',9:'inspect-segmentation fit-pipeline',10:'laplace-adequacy',
  11:'explore explore-sensitivity information geometry identifiability structural-identifiability',
  12:'uncertainty sir',13:'vpc nca-check diagnostics',14:'screen-covariates search-covariates frem',
- 15:'held-out-density screen-models discriminate',16:'prior',18:'imm',20:'postre propose-effect',
+ 15:'average-models held-out-density screen-models discriminate',16:'prior',18:'imm',20:'postre propose-effect',
  21:'compose compose-stage compose-rebind-events decode score classify',22:'aggregate',
  23:'spatial-refinement qsp reduce',24:'design-sampling',25:'design',26:'causal-er',27:'mie-be design-mie-be',
- 28:'project verify-bundle',29:'global job site status ui',30:'plot',31:'schema document',37:'exchange'}
+ 28:'project verify-bundle',29:'global job site status',30:'plot mmf',31:'schema document',37:'exchange',39:'ui'}
 PARENTS={c:n for n,cmds in BY_CHAPTER.items() for c in cmds.split()}
 
 
 def chapter(name):
+    if name=='plot posterior-trace':
+        return 16
     if name in ('model add-network','model apply-network'):
         return 20
     if name.startswith('model '):

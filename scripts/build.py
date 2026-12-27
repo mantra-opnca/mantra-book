@@ -14,7 +14,7 @@ os.chdir(root)
 items=json.loads(Path("contents.json").read_text())
 recipes.check(items)
 reviews=json.loads(Path("reviews.json").read_text())
-assert len(items)==len({x['key'] for x in items})==38
+assert len(items)==len({x['key'] for x in items})==40
 assert set(reviews['comments']).issubset(x['key'] for x in items)
 assert plot()==Path('assets/oral.svg').read_text()
 sys.path.insert(0,str(root/'examples/oral'))

@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory() as tmp:
         print(name, result['gate'], result['confirm']['outcome'])
 
     inputs = [model, two, oral / 'events.json']
-    result = run('discriminate', 'apply', *inputs, here / 'compare.json')['observed']
+    result = run('discriminate', 'apply', *inputs, here / 'compare.json','--joint-pass','direct')['observed']
     assert result['decision'] == 'indeterminate' and result['objective_name'] == 'LaplaceContinuous'
     for name in ('a', 'b'):
         assert result[name]['converged']
@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert math.isclose(result['b']['estimates']['VP'], 9.2349e-33, rel_tol=.001)
 
     for request, first in [('compare.json', (0, 0, 20)), ('longer.json', (1, 5, 14))]:
-        report = run('discriminate', 'study', *inputs, here / request, '--threads', '4')
+        report = run('discriminate', 'study', *inputs, here / request, '--threads', '4','--joint-pass','direct')
         design, = report['designs']
         assert design['subjects'] == 30 and design['informative_records'] == 180
         for cell in design['cells']:

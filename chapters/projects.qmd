@@ -125,6 +125,8 @@ fit$objective
 
 The result is `TRUE` and approximately $-197.3294$. Obtaining the attempt identifier from the decision avoids a search for a similar objective value. Even six decimal places would leave two candidates in this example.
 
+For a new analysis in R, [Appendix I](https://book.mantra.tools/interfaces.html#sec-interfaces-3) compares the in-process package with the separate executable called by `mantralite`.
+
 ## Import, export and verification {#sec-projects-5}
 
 The example exports the project to `archive` and imports the archive into `reopened`. To repeat the verification on the imported copy, run

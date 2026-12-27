@@ -2,6 +2,8 @@ The estimated variance of log clearance in the oral study was 0.0416, with a sta
 
 It helps to ask how much larger the variance could be while remaining reasonably consistent with the observations. With five participants, a symmetric interval extending 1.96 standard errors in either direction gives an upper limit of 0.033 and a negative lower limit. Applying the same calculation to the logarithm of the standard deviation and transforming back gives an upper limit of 0.052. Reestimating the other parameters at a series of fixed variances gives an upper limit of 0.070 by the likelihood profile. The choice of calculation matters even if we have little interest in the lower limit.
 
+The [worked request in Appendix J](https://book.mantra.tools/ai-assisted.html#sec-ai-assisted-2) extracts the standard error of typical clearance from the uncertainty report.
+
 ## The covariance at the fitted point {#sec-uncertainty-1}
 
 The 30 participants each received 100 mg orally and supplied six concentrations. Typical clearance was estimated to be 5.054 L/h. With an estimated SD of 0.204 for the individual log clearance deviations, the central 95% of individual clearances under the fitted model lie between $5.054\exp(-1.96\times0.204)$ and $5.054\exp(1.96\times0.204)$ L/h, approximately 3.39 to 7.54 L/h.

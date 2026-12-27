@@ -204,17 +204,34 @@ Agreement between chains and the effective number of draws concern the numerical
 
 ### Plotting retained draws
 
-A trace of the objective during optimization contains one record per optimization step. A chain plot requires a value of the same parameter at every retained transition in each chain. The command `mantra plot trace` reads the former. To draw the latter, use the [chain script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/chains.py) on the ordinary stage results.
+For a plot of typical clearance against the retained draw number, use `mantra plot posterior-trace`. The input is a posterior stage result or a run bundle. The command `mantra plot trace` reads optimizer iterations. A line connecting successive objective values in a fit answers a different question from a line connecting successive values of clearance in a chain.
+
+Run the following in the directory containing the two samples. The first command for each sample writes a figure specification. The second renders the specification as SVG.
 
 ~~~sh
-python3 chains.py sample.json log_CL nuts.svg --exp
-python3 chains.py centered.json log_CL gibbs.svg --exp
-python3 chains.py sample.json log_V volume-log.svg
+mantra plot posterior-trace sample.json --coordinate log_CL \
+  --transform exp --label "Typical clearance (L/h)" \
+  --y-min 4.2 --y-max 5.8 --output nuts-trace.json
+mantra plot render nuts-trace.json --format svg --output nuts.svg
+mantra plot posterior-trace centered.json --coordinate log_CL \
+  --transform exp --label "Typical clearance (L/h)" \
+  --y-min 4.2 --y-max 5.8 --output gibbs-trace.json
+mantra plot render gibbs-trace.json --format svg --output gibbs.svg
 ~~~
 
-In `payload.result.coordinates` find the index of the named coordinate. For each record in `payload.result.draws` take the entry at that index in `population`. Group by `chain` and sort by `draw` within each chain. The first retained draw has index zero. The script labels it 1. Joining the end of one chain to the start of another introduces a jump the sampler never made.
+The coordinate `log_CL` is the logarithm of typical clearance. Exponentiating each draw gives L/h. The reported split $\hat R$ and effective sample sizes refer to `log_CL` even when the vertical axis reads L/h. The common limits make the extent of movement comparable. MANTRA counts draws outside the limits. Check this count before interpreting a flat stretch at the edge of a plot.
 
-Here `--exp` converts log clearance to L/h before plotting. The third command leaves volume on the log scale. The transformation depends on the coordinate. Exponentiating a log Cholesky diagonal in the single-effect example gives an SD. A variance requires the square of that SD. For a block of several effects reconstruct the full covariance from the factor. Compare plots on common scales and check the qualification and transition counts even when both traces cover the same range.
+For volume on the log scale, omit the transformation. Separate panels can help when one chain obscures another.
+
+~~~sh
+mantra plot posterior-trace sample.json --coordinate log_V \
+  --layout panels --output volume.json
+mantra plot render volume.json --format svg --output volume.svg
+~~~
+
+The plot numbers the retained draws from one within each chain. The stored draw index starts at zero. Joining two chains would introduce a transition the sampler never made. Warm-up is absent. A sample that fails qualification still produces a figure with the reasons for the warning. When the draws are stored beside the stage result, keep both files together. MANTRA verifies the digest before plotting.
+
+The [Python example](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/chains.py) illustrates the calculation for inline draws. In `payload.result.coordinates` locate the parameter by name, read that position in `population` for each draw and group by `chain`. Sort each group by `draw`. The book draws the two samples on the same scale with the [figure generator](https://github.com/mantra-opnca/mantra-book/blob/main/examples/investigations/figures.py). For a log Cholesky diagonal in this single-effect example, exponentiation gives an SD. A variance requires the square of that SD. For several effects reconstruct the covariance from the full factor.
 
 ### Following the disagreement across parameters
 

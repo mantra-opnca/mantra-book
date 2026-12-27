@@ -8,6 +8,7 @@ config=json.loads(path.read_text())
 version=subprocess.check_output(["mantra","--version"],text=True).strip().replace('mantra ','MANTRA ')
 items=json.loads(Path("contents.json").read_text())
 appendices_only='--appendices' in sys.argv
+subprocess.run([sys.executable,'examples/interfaces/check.py'],check=True)
 if not appendices_only:
     subprocess.run([sys.executable,'examples/illustrations/figures.py'],check=True)
     subprocess.run([sys.executable,'examples/neural/check.py'],check=True)

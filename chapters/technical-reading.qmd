@@ -141,7 +141,7 @@ To plot an individual profile, supply the matching event document and diagnostic
 |:--|:--|:--|
 | Observed and predicted concentrations | Events and matching diagnostics | `mantra plot observations` |
 | Objective during optimization | Fit with recorded iterations | `mantra plot trace` |
-| Parameter across retained draws | Ordinary posterior stage result | [chains.py](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/chains.py) |
+| Parameter across retained draws | Posterior stage result or bundle | `mantra plot posterior-trace` and [the two-sampler illustration](https://book.mantra.tools/bayesian-inference.html#recipe-clearance-chains) |
 | Correlation and spectrum | Parameter uncertainty report or matching bundle | `mantra plot correlation` and `mantra plot spectrum` |
 | Profiled likelihood | Exploration bundle with the point table | `mantra plot slice` |
 | Change in a prediction with a parameter | Local sensitivity report | `mantra plot sensitivity` |

@@ -69,6 +69,8 @@ On a short fit it is reasonable to look at the iteration record before proposing
 
 For example, if the first proposal is to display details, `accept 1` dispatches that command once and records the source as `agent` in the journal. A proposal to submit another fit warrants a separate check of the data view, revision and iteration limit. The local exercise requires no agent. The distinction between a proposal and an executed command applies equally when the proposed action only displays a result.
 
+[Appendix J](https://book.mantra.tools/ai-assisted.html#sec-ai-assisted-3) gives a reproducible session with the diagnostics agent. [Appendix I](https://book.mantra.tools/interfaces.html#sec-interfaces-2) shows how to inspect the same result directly in the terminal.
+
 ## Remote execution profiles and site checks {#sec-execution-3}
 
 An execution profile describes how to reach a site, where to stage files, which executable to invoke and how to communicate with the job manager. The profile belongs to the execution of an analysis. Moving the fit to another machine gives no reason to alter the event times, the initial clearance or the approximation to the marginal likelihood.

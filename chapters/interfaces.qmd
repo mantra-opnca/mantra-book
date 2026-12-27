@@ -1,0 +1,100 @@
+The run is listed as completed. The fit did not converge. Both statements describe the same analysis of the 180 concentrations in the [oral dose study](https://book.mantra.tools/introduction.html#sec-oral).
+
+Suppose an analyst is preparing a table of population parameter estimates in R. A colleague who ran the analysis from the command line has sent a file with estimates for every parameter, including clearance. Before copying any of the values into the table, we can establish how far the analysis progressed. We can do this even on a machine without R.
+
+## Results from the command line {#sec-interfaces-1}
+
+Run the following commands from the root of the [book repository](https://github.com/mantra-opnca/mantra-book) with a fresh output directory. Each of 30 participants received 100 mg orally. The model allows clearance to vary among participants. We restrict the optimizer to a single iteration and ask the command line interface (CLI) to write a separate account of command execution.
+
+~~~sh
+mkdir -p work/interfaces
+export MANTRA_OUTCOME=work/interfaces/outcome.json
+mantra fit examples/oral/model.json examples/oral/events.json \
+  --threads 1 --max-iterations 1 \
+  --output work/interfaces/short.json
+unset MANTRA_OUTCOME
+cat work/interfaces/outcome.json
+~~~
+
+The `status` in `outcome.json` reads `success`. MANTRA carried out the request for a fit with an iteration limit of one and wrote the result to `short.json`. A script that checks only the process exit code would proceed to prepare the table.
+
+Repeat the fit from the same starting values with an allowance of 100 iterations. Keep the first result. Reading the estimates from that result into the model before repeating the fit would change the starting values as well as the iteration limit.
+
+~~~sh
+mantra fit examples/oral/model.json examples/oral/events.json \
+  --threads 1 --max-iterations 100 --bundle work/interfaces/run \
+  --output work/interfaces/fit.json
+mantra verify-bundle work/interfaces/run
+python3 examples/interfaces/summary.py \
+  work/interfaces/short.json work/interfaces/fit.json
+~~~
+
+The [short Python script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/interfaces/summary.py) reads both results. Each row below describes one fit.
+
+| Limit | Iterations | LaplaceContinuous | Converged | Uncertainty qualified |
+|---:|---:|---:|:---:|:---:|
+| 1 | 1 | 2528.168662 | No | No |
+| 100 | 17 | −197.329445 | Yes | Yes |
+
+All 30 participants contributed to each reported evaluation. No participant failed evaluation. The large decrease in the objective gives some indication of how much work remained after one iteration. To see where the decrease occurred, examine the [iteration record](https://book.mantra.tools/convergence.html#sec-convergence-1). The stopping rule determines convergence. The assessment of the covariance used for standard errors is reported separately under `uncertainty.qualification`.
+
+The file `run/estimates.json` contains the same result as `fit.json`. A valid bundle establishes agreement between the files and the entries in the manifest. An analyst can also preserve a perfectly intact bundle from a fit that stopped early.
+
+## Inspecting a run in the terminal {#sec-interfaces-2}
+
+The terminal user interface (TUI) can open a result directly. The `mantra ui` command starts the `mantra-ui` executable. Install it beside `mantra` or on the search path, or set `MANTRA_UI` to the executable path.
+
+~~~sh
+mantra ui work/interfaces/short.json
+~~~
+
+Press **Ctrl+P**, type `details` and press **Enter**. Read the execution state and then locate the line with `LaplaceContinuous`. The workspace shows *completed* for the run and *not converged* for the fit. Check the count of participants evaluated. A failure to evaluate a participant would require a different investigation from the one suggested by the iteration limit.
+
+Use the palette again to enter `open work/interfaces/fit.json`. Under **runs**, select the second result and inspect `details`. **Tab** changes panels, **?** displays help and **q** quits. Opening the two results requires no new fit. For analyses stored together, open the project directory and use `runs` to locate the attempts. [Chapter 29](https://book.mantra.tools/execution.html#sec-execution-1) describes monitoring a job while the analysis runs.
+
+## Fitting from R {#sec-interfaces-3}
+
+The `mantra` package runs the command parser and analysis in the R process. The `mantralite` package starts a separate MANTRA executable. This distinction matters when reproducing an analysis performed on a colleague's machine. With `mantra` the implementation is part of the installed R package. With `mantralite` two installations matter, the R functions and the executable selected by the R session.
+
+For `mantralite`, inspect the selection before fitting.
+
+~~~r
+stopifnot(mantralite::mantra_cli_available())
+mantralite::mantra_cli_info()
+~~~
+
+The R option `mantralite.executable` takes precedence over the environment variable `MANTRA_CLI`, followed by a search for `mantra` on the system path. An explicit path to a missing file gives an error. If the command catalog differs from the one used to generate the R functions, examine the commands and arguments listed in the warning. For example, check for a wrapper for [posterior traces](https://book.mantra.tools/commands.html#cmd-plot-posterior-trace) with `"mantra_plot_posterior_trace" %in% getNamespaceExports("mantralite")`. The presence of the command in the executable alone says little about which functions R can call.
+
+Attach one package per session. The following calls are common to both. Use a fresh bundle directory for each fit.
+
+~~~r
+library(mantra)
+fit <- mantra_fit("examples/oral/model.json", "examples/oral/events.json",
+                  threads = 1, max_iterations = 100,
+                  bundle = "work/interfaces/r-run")
+stopifnot(mantra_verify_bundle("work/interfaces/r-run")$valid)
+attr(fit, "argv")
+stopifnot(isTRUE(fit$converged),
+          fit$population_evaluation$failed_subjects == 0,
+          isTRUE(fit$uncertainty$qualification$qualified))
+cl <- Filter(function(p) p$id == "CL", fit$model$parameters)
+stopifnot(length(cl) == 1L)
+cl[[1]]$value
+~~~
+
+Selecting `CL` by identifier makes the extraction independent of the order of parameters. The estimated typical clearance is 5.0542 L/h. In a `mantralite` session, `mantra_parameters(fit)` gives the estimate alongside a standard error of 0.1901 L/h. Dividing the unrounded standard error by the estimate and multiplying by 100 gives a relative standard error of 3.76%. This describes precision in the estimate of typical clearance. The variance of the random effect on log clearance occupies a separate row.
+
+## Comparing the saved results {#sec-interfaces-4}
+
+The [R script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/interfaces/fit.R) runs these checks and saves the original JSON from `attr(fit, "json")`. Saving the original text avoids changing the representation of arrays or the precision of numbers in a second conversion from R to JSON.
+
+~~~sh
+Rscript --vanilla examples/interfaces/fit.R mantra work/interfaces
+Rscript --vanilla examples/interfaces/fit.R mantralite work/interfaces
+cmp work/interfaces/fit.json work/interfaces/mantra.json
+cmp work/interfaces/fit.json work/interfaces/mantralite.json
+~~~
+
+With matching implementations in this example, both comparisons finish silently. On a difference, compare the command arguments, model, events, objective name and stopping record before comparing rounded estimates. All three calls use MANTRA. Agreement tests the passage of the analysis through the interfaces. An [independent calculation](https://book.mantra.tools/marginal-likelihood.html) addresses the numerical method.
+
+[Appendix J](https://book.mantra.tools/ai-assisted.html#sec-ai-assisted-1) uses the same results to check a proposed interpretation and a request for the standard error of clearance.

@@ -1,0 +1,123 @@
+Suppose an AI assistant gives 0.204 as the standard error of typical clearance. The value is quite close to the standard error of 0.190 L/h from the oral study. Both numbers can be recovered from the same fit. The first is the square root of the estimated variance of the random effect on log clearance. Even the units are wrong for the question.
+
+It helps to separate the work of preparing a calculation from the work of interpreting the result. A request for a standard error should identify the population parameter, the scale on which to report precision and the fit that supplies the estimates. With these choices made, an assistant can help locate the appropriate command, draft the input and identify the fields to examine. We can check each step against a MANTRA document.
+
+## Working directly with JSON {#sec-ai-assisted-1}
+
+Consider the two analyses in [Appendix I](https://book.mantra.tools/interfaces.html#sec-interfaces-1). To work through the example independently, run the following commands from the book repository. No agent or model provider is needed.
+
+~~~sh
+mkdir -p work/assist
+mantra fit examples/oral/model.json examples/oral/events.json \
+  --threads 1 --max-iterations 1 --output work/assist/short.json
+mantra fit examples/oral/model.json examples/oral/events.json \
+  --threads 1 --max-iterations 100 --output work/assist/fit.json
+python3 examples/interfaces/summary.py \
+  work/assist/short.json work/assist/fit.json
+~~~
+
+The [script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/interfaces/summary.py) selects fields from each fit. It omits the individual estimates and observations. The first record gives `converged: false` after one iteration, the second `converged: true` after 17. Both have zero failed evaluations among 30 participants. The second fit also has a qualified uncertainty report. When a report is absent the script returns `null` for qualification. A missing assessment and an unfavorable assessment call for different explanations.
+
+For an assistant working outside MANTRA, give the two summaries in a stated order and ask for a specific, verifiable response. For example,
+
+> Identify the fit that met the stopping rule. Cite the fields that support the choice. Draft a parameter uncertainty request for the full observed Hessian of LaplaceContinuous at that fit. Identify where to read the standard error of typical CL in L/h. Leave the model and observations unchanged. Return the request separately from the explanation.
+
+A response based on execution status alone could select either fit. A response that quotes a numerical standard error from these two summaries has gone beyond the supplied information.
+
+The command catalog gives the spelling of arguments and the document catalog identifies the available requests. Supply the relevant entries to the assistant, or inspect them alongside the proposed calculation.
+
+~~~sh
+mantra commands > work/assist/commands.json
+mantra document schemas --format json > work/assist/schemas.json
+mantra document show --schema parameter-uncertainty-request \
+  --at /metric_operator --format json
+~~~
+
+## Checking a proposed calculation {#sec-ai-assisted-2}
+
+Suppose the proposed value of `metric_operator` is `"observed"`. The [example files](https://github.com/mantra-opnca/mantra-book/tree/main/examples/interfaces) include this deliberate error. Run the following check separately. It exits with an error.
+
+~~~sh
+mantra document check --schema parameter-uncertainty-request \
+  --file examples/interfaces/invalid.json --format json
+~~~
+
+The diagnostic under `parse_schema` points to `/metric_operator`. The property exists, but the proposed value fails the schema check. Select the full observed Laplace Hessian from the allowed values. The corrected request in `observed.json` changes only this field.
+
+~~~json
+{
+  "schema_version": "mantra.parameter-uncertainty-request/v1alpha1",
+  "metric_operator": "full_observed_laplace_hessian"
+}
+~~~
+
+~~~sh
+mantra document check --schema parameter-uncertainty-request \
+  --file examples/interfaces/observed.json --format json
+mantra uncertainty examples/oral/model.json examples/oral/events.json \
+  --fit-result work/assist/fit.json \
+  --request examples/interfaces/observed.json \
+  --output work/assist/info.json
+~~~
+
+Read the two results separately. The document check gives `passed: true` with `execution` marked `not_run`. A valid request can still give an unqualified covariance, for example if the curvature fails to resolve a parameter direction. Inspect the report from `mantra uncertainty` before quoting a standard error.
+
+~~~python
+import json
+with open("work/assist/info.json") as source:
+    report = json.load(source)
+assert report["qualification"]["qualified"]
+cl, = (p["natural"] for p in report["parameter_summaries"]
+       if p["descriptor"]["parameter"] == "CL")
+print(cl["estimate"], cl["standard_deviation"])
+~~~
+
+The estimate is 5.0542 L/h and the standard error is 0.1901 L/h. The word `natural` matters here. A standard deviation on the log scale cannot be entered directly in a column headed L/h. The fit already uses the same curvature calculation. Repeating the calculation establishes which request produced the reported precision. [Chapter 12](https://book.mantra.tools/uncertainty.html#sec-uncertainty-1) considers how much confidence to place in a local approximation.
+
+## Reviewing a proposal in the terminal {#sec-ai-assisted-3}
+
+In the terminal workspace an agent receives a JSON request on standard input and returns a message and proposed commands on standard output. To examine the exchange without sending anything to a provider, open the short fit with the [small example program](https://github.com/mantra-opnca/mantra-book/blob/main/examples/interfaces/review.py).
+
+~~~sh
+mantra-ui --agent "python3 examples/interfaces/review.py" \
+  work/assist/short.json
+~~~
+
+Press **Ctrl+P** and enter `@Explain the stop`. The program reads the recorded convergence flag in `reported[0].fit.converged`. It answers *The fit did not converge* and proposes `details` if the command is available. The program gives the same answer for any question about this fit. This deliberate limitation makes it easy to see what the record supports. Determining why the optimizer stopped requires inspection of the fit.
+
+Read the proposed command, argument and rationale. Enter `accept 1` in the palette, inspect the fit and enter `report` to locate the accepted action in the journal. The workspace dispatches the command once, with the usual checks. Clicking a suggestion fills the palette. Use `reject 1` or `reject all` to set suggestions aside. A request to submit a new fit merits a check of the selected model revision, data, analysis settings and execution destination before acceptance.
+
+## The MANTRA agents {#sec-ai-assisted-4}
+
+The optional `mantra-agents` distribution provides six specialists. The choice depends on the work at hand.
+
+| Specialist | Example of a task |
+|:--|:--|
+| `navigator` | Locate the run and display the selected result. |
+| `diagnostics` | Inspect the standing of a fit and propose a residual plot. |
+| `request` | Prepare a fit request and follow the submitted job. |
+| `author` | Propose a typed edit to a draft model. |
+| `binding` | Inspect which source records supplied observations, doses or exclusions. |
+| `comparison` | Compare two attempts and propose recording the analyst's decision. |
+
+For example, try the diagnostics specialist with a fixed reply. Set `AGENTS` to the path of a prepared `mantra-agents` checkout with the Bun dependencies installed. Run from the book directory.
+
+~~~sh
+export MANTRA_AGENT_STUB="$PWD/examples/interfaces/stub.json"
+agent="$AGENTS/packages/agents/bin/mantra-agent-diagnostics.ts"
+mantra-ui --agent "bun $agent --provider stub" \
+  work/assist/short.json
+unset MANTRA_AGENT_STUB
+~~~
+
+Enter the same question. The specialist returns *Inspect the fit record* and proposes `details`. This exercises the packaged agent and the review step with a known answer. The `claude-cli` and `anthropic-api` providers send a prompt to a model. The `mantra-agent` orchestrator can also route a question among selected specialists. Under the default rules it consults up to two, combines duplicate proposals and identifies conflicting proposals for the analyst to resolve.
+
+## Information available to an assistant {#sec-ai-assisted-5}
+
+The workspace request includes a redacted screen record, available commands, reported results and a limited history of questions and proposal outcomes. The question itself passes through as typed. Keep identifying information out of the question. Check which fields are present before accepting an interpretation. For the short fit the agent can read the convergence flag even though the workspace request omits the qualification finding available in the full result.
+
+Giving a specialist `--project DIR` permits additional reads of the project run table and results for up to four attempts on screen, beginning with the selected attempt. Opening a project in the workspace and authorizing the specialist to read a directory are separate choices.
+
+An external assistant that uses the Model Context Protocol (MCP) can instead connect to `mantra-mcp`. Limit the project and bundle roots, select the `read` group and leave `allow_subject_level_resources` false for a review of run summaries. The terminal acceptance step applies to workspace proposals. A separate client has the permissions granted to that client. Use a trusted executable for the agent itself.
+
+Keep the proposed document, the corrected request and the report with the [analysis record](https://book.mantra.tools/projects.html). A colleague can then repeat the calculation without access to the conversation or the provider.

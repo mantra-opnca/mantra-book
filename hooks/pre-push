@@ -7,6 +7,7 @@ python3 examples/aggregate/check.py --arithmetic --source "$source_dir"
 python3 examples/comparisons/evidence.py --source "$source_dir"
 python3 examples/illustrations/figures.py
 python3 scripts/test_atlas.py
+python3 examples/interfaces/check.py
 python3 examples/neural/check.py --source "$source_dir"
 python3 examples/workflow/threads.py --source "$source_dir" --repeats 1
 python3 scripts/evergreen.py

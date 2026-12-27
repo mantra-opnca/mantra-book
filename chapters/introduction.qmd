@@ -99,6 +99,8 @@ python3 examples/oral/verify.py
 
 Start a new exercise at the root of this copy unless the text specifies another directory. A command that creates a bundle or a study directory needs an unused name. If you repeat an analysis, use another directory so that the fit, diagnostics and simulation can be traced to one set of inputs. [Appendix G](https://book.mantra.tools/technical-reading.html#sec-reproduce) explains how to reproduce the illustrations.
 
+[Appendix I](https://book.mantra.tools/interfaces.html) repeats the oral study from the command line and R, with instructions for inspecting both fits in the terminal workspace.
+
 ## Specification of the analysis {#sec-analysis}
 
 The values of $CL$, $V$, $k_a$ and $\sigma$ in `model.json` are starting estimates for the fit. The same file can be used to simulate concentrations, in which case these are the values used in the calculation. It is easy enough to simulate from the starting estimates inadvertently, particularly when the analysis and the simulation are run from the same directory.
