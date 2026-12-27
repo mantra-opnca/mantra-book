@@ -2,6 +2,8 @@ At iterations 4 and 5 of the oral fit the objective was 38.2878914. The gradient
 
 ## Iteration traces and rejected trials {#sec-convergence-1}
 
+For a [joint simultaneous fit](https://book.mantra.tools/optimization.html#sec-joint-simultaneous) the trace gives the merit at the carried deviations. Use the final evaluation for the marginal value and the [transfer record](https://book.mantra.tools/staged-estimation.html#sec-joint-pipeline) to identify the start of a subsequent stage.
+
 To follow a rejected step, use the iteration history from an ordinary fit. Start at the book root.
 
 ~~~sh

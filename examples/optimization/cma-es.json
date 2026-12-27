@@ -1,0 +1,46 @@
+{
+  "schema_version": "mantra.global-search-request/v1alpha1",
+  "algorithm": {
+    "kind": "cma_es",
+    "population": 4,
+    "initial_step": 0.25,
+    "initial_mean": "package_start",
+    "restarts": {
+      "kind": "none"
+    }
+  },
+  "coordinates": [
+    {
+      "label": "log_CL",
+      "range": {
+        "offset": [
+          -0.6931471805599453,
+          0.6931471805599453
+        ]
+      }
+    },
+    {
+      "label": "log_KA",
+      "range": {
+        "offset": [
+          -0.6931471805599453,
+          0.6931471805599453
+        ]
+      }
+    }
+  ],
+  "held": "package_values",
+  "box_policy": {
+    "kind": "reflect"
+  },
+  "budget": {
+    "evaluations": 8
+  },
+  "seed": 306,
+  "stops": {
+    "sigma_tolerance": 1e-12,
+    "flat_window": 2,
+    "flat_resolution": 0.0,
+    "max_consecutive_refusals": 1
+  }
+}

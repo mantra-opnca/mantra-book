@@ -1,6 +1,6 @@
 After 30 iterations the estimate of typical clearance obtained by limited-memory BFGS was 5.05418 L/h. Increasing the maximum number of iterations to 100 gave 5.05418 L/h. Although the additional calculation made little difference to the reported value, only the second fit met the convergence criterion.
 
-A comparison of numerical methods is considerably easier to interpret if the objective is specified first. In the following calculations all methods minimize `LaplaceContinuous` for the same 30 participants. In particular, none of the differences between estimates can be attributed to the choice of quadrature rule.
+A comparison of numerical methods is considerably easier to interpret if the objective is specified first. For each local fit we evaluate `LaplaceContinuous` at the reported population estimates for the same 30 participants. One method, `joint-simultaneous`, uses a different calculation to judge intermediate steps. Even within a single fit the last number on the trace can differ from the value we need for comparison.
 
 ## Parameter charts and scaling {#sec-optimization-1}
 
@@ -76,6 +76,48 @@ The negative natural gradient is the solution of $G s=-g$ for a positive definit
 
 For the oral fit the default `rtr` method uses a Riemannian trust region. The local objective includes curvature from differentiating the marginal approximation, including the change in the conditional modes. The metric used to measure a step and the curvature used to predict the decrease have separate roles. [Absil, Baker and Gallivan (2007), Algorithms 1 and 2](https://doi.org/10.1007/s10208-005-0179-9) describe the trust-region procedure and the truncated conjugate gradient calculation used for the local problem.
 
+### The optimizer catalog
+
+The [`--optimizer` option](https://book.mantra.tools/commands.html#cmd-fit--optimizer) also selects several estimation procedures for which a comparison of final objective values would be inappropriate. Use `mantra optimizers` to obtain the names, method families, objectives and supported latent structures on the analysis machine.
+
+~~~sh
+mantra optimizers
+mantra fit --help
+~~~
+
+Start with the quantity to be estimated. For example, a conditional linearization and a marginal integration can each involve a trust region. Switching between them changes the statistical calculation even if both trust regions work perfectly.
+
+| Calculation | Selection in MANTRA |
+|:--|:--|
+| Line search in the population coordinates | `euclidean`, `bfgs`, `lbfgs`, `natural-gradient`, `fisher`, `rbfgs` |
+| Trust region for a marginal objective | `rtr` (also `riemannian-trust-region`) |
+| [Joint step with marginal reevaluation](https://book.mantra.tools/optimization.html#sec-joint-simultaneous) | `joint-simultaneous` |
+| [Search for starting values](https://book.mantra.tools/optimization.html#sec-optimization-4) | `multistart`, `gage`, `cma-es`, experimental `ess` |
+| [Linearized Gaussian laws](https://book.mantra.tools/staged-estimation.html#sec-staged-estimation-3) | `full-fisher-rao-trust-region` |
+| [Gaussian two-stage estimation](https://book.mantra.tools/staged-estimation.html#sec-staged-estimation-4) | `iterative-two-stage` |
+| [Stochastic and importance-sampling EM](https://book.mantra.tools/monte-carlo.html#sec-monte-carlo-2) | `saem`, [`importance-em`](https://book.mantra.tools/monte-carlo.html#sec-monte-carlo-5) |
+| [Marginal evaluation at a specified point](https://book.mantra.tools/monte-carlo.html#sec-monte-carlo-4) | `importance-sampling` |
+| [Posterior sampling](https://book.mantra.tools/bayesian-inference.html#sec-bayesian-inference-4) | `nuts`, `metropolis-gibbs` |
+| [Discrete mixing distribution](https://book.mantra.tools/nonparametric.html) | `npag` |
+| [Variational bound](https://book.mantra.tools/variational.html) | Experimental `variational` |
+| [Penalized estimation](https://book.mantra.tools/high-dimensional.html#sec-high-dimensional-1) | `group-lasso` |
+
+The model can narrow the choice considerably. For example, in a standalone fit with both group and occasion effects, `bfgs`, `lbfgs` and `rtr` can each fit the marginal model. The availability of `rbfgs` for group effects alone does not imply that the same method accepts the combination. Check the declared structure before preparing a series of fits.
+
+### Curvature from successive gradients
+
+With `euclidean` the search direction is the negative gradient in the chosen chart. There is no adjustment for the different curvatures in the volume and absorption directions. A length short enough to make progress along the steep direction may do very little along the other. In the oral example this method tried 682 step lengths in 100 iterations.
+
+For `bfgs` let $s$ be an accepted displacement and $y$ the change in gradient. An inverse curvature approximation $C$ updated to satisfy $Cy=s$ would map the observed gradient change back to the displacement that produced it. BFGS incorporates such information while retaining curvature information in other directions. With `lbfgs` the calculation uses a short history of pairs. This is particularly useful when storing a dense matrix would dominate the calculation.
+
+In `rbfgs` the metric can change between the two points. Subtracting two gradients requires putting them in the same tangent space. If $G_k=L_k L_k^\mathsf{T}$, MANTRA transports a direction $v_k$ from step $k$ to step $k+1$ by solving
+
+$$
+L_{k+1}^\mathsf{T} v_{k+1}=L_k^\mathsf{T}v_k.
+$$
+
+Squaring the length of both sides shows that the transport preserves the metric length of the direction. MANTRA transports the inverse curvature approximation as well. This construction gives no assurance that every accepted point admits the derivative calculation required to continue. The oral study provides a fairly striking counterexample.
+
 ### A step in two correlated parameters
 
 Consider just log volume and log absorption rate at the starting values of the oral study. For this calculation hold clearance and the two variance parameters fixed. Using the six samples in each of 30 people, the expected information for the two log parameters under additive normal error at zero clearance deviation is approximately
@@ -135,6 +177,136 @@ All three fits evaluated all 30 participants at the reported point. The trial co
 
 The trust-region fit made the least progress on the first iteration and reached the lowest objective. Fisher scoring stopped at a substantially higher value. The estimated clearance was 5.019 L/h, quite close to 5.054 L/h from the trust-region calculation. The discrepancy becomes apparent when comparing the two estimates of variability. [Chapter 10](https://book.mantra.tools/convergence.html#sec-boundary-slice) follows the scoring fit along the variance coordinate.
 
+## Joint simultaneous optimization {#sec-joint-simultaneous}
+
+After six iterations of `joint-simultaneous` the last value on the objective panel of `mantra plot trace` was 109.956. The result file gave 103.737. There were 30 participants in both calculations, and every population parameter, down to the last decimal place, was the same. The discrepancy arose from the values of the 30 individual clearance deviations.
+
+### The variables in a trial step
+
+Consider P01. If we raise typical clearance while leaving the individual clearance unchanged, the deviation for P01 must decrease. In fact, doubling typical clearance requires subtracting $\log 2$ from the deviation. This preserves the predicted concentrations for P01, although the probability density of the deviation under the population model changes. The optimizer has to allow for both consequences of changing clearance.
+
+For `rtr` a trial specifies new population parameters $\theta$. At those values MANTRA solves for the conditional mode $\hat\eta_i(\theta)$ of each participant before evaluating the marginal approximation. The previous modes can provide useful starting values. Each trial still requires a solution of the conditional problems. Rejecting the trial discards a population step for which much of the work has already been done.
+
+In MANTRA’s joint simultaneous method the conditional modes initialize the calculation. Each iteration proposes changes to the population parameters **and** the individual deviations in the same step. The trial is scored at the proposed deviations. On acceptance the next iteration begins with those deviations, even when a separate conditional search would have moved them further.
+
+In the oral study the five population coordinates describe clearance, volume, absorption rate, residual SD and the Cholesky factor for the variance of log clearance. With one deviation for each of 30 participants the optimizer has 35 coordinates. Conditional on the population parameters, changing the deviation for P01 has no effect on the contribution from P02. Consequently, the matrix of second derivatives has a particularly convenient form.
+
+![Structure of the joint quadratic model for the oral study. A colored cell denotes a possible interaction. The two blue rectangles are transposes of one another.](assets/joint-blocks.svg){#fig-joint-blocks fig-alt="The five population rows and columns form two dense strips. The remaining thirty by thirty square has entries only on the diagonal."}
+
+Write $A$ for the population block, $D_i$ for the block within participant $i$ and $B_i$ for the population by participant block. To apply the matrix to a trial direction $(u,v_1,\ldots,v_N)$, the population calculation is $Au+\sum_i B_i v_i$. The calculation for participant $i$ is simply $B_i^\mathsf{T}u+D_i v_i$. For P01, $D_i$ is a single number. With $q$ deviations per participant, each $D_i$ is $q$ by $q$. The individual part of the calculation can still be performed a participant at a time.
+
+MANTRA uses this arrowhead structure in the truncated conjugate gradient calculation. A block diagonal (block Jacobi) metric measures the length of the joint step. The cross terms remain in the quadratic model. Removing them there would lose the compensation between typical and individual clearance that motivated the calculation.
+
+### Scoring a trial away from the conditional modes
+
+In the notation of [Chapter 7](https://book.mantra.tools/marginal-likelihood.html#sec-marginal-likelihood-3), $Q_i$ is the negative log joint density of the observations and the deviation for participant $i$. Write $H_i(\eta_i;\theta)$ for the Hessian of $Q_i$ with respect to $\eta_i$. For this single-level model the quantity used to judge the joint step, called the *merit*, is
+
+$$
+M(\theta,\eta)=\sum_i\left[
+Q_i(\eta_i;\theta)+\tfrac12\log\det H_i(\eta_i;\theta)
+-\tfrac{q}{2}\log(2\pi)\right].
+$$
+
+At the conditional modes this expression gives the `LaplaceContinuous` negative log likelihood. Away from the modes the distinction matters even with exact derivatives. For the single random effect in the example, holding $\theta$ fixed gives
+
+$$
+\frac{\partial M}{\partial\eta_i}
+= Q_i'(\eta_i)+\frac{Q_i'''(\eta_i)}{2Q_i''(\eta_i)}.
+$$
+
+Here primes denote differentiation with respect to the deviation. At the mode the first term is zero. The second term is zero for a quadratic $Q_i$. In the oral model the predicted concentration is nonlinear in log clearance, so the curvature can change as the deviation changes. Even at a conditional mode there can be a direction in which moving the deviation lowers the merit. This explains why a small joint gradient alone cannot establish stationarity of the marginal objective.
+
+The determinant also explains part of the computational cost. The first derivative of the log determinant requires third derivatives of $Q_i$. MANTRA evaluates this gradient and uses changes in the gradient to approximate the determinant contribution to curvature by a symmetric rank-one update for each participant. This saves a fourth derivative calculation. A safeguard checks for excessive growth of an individual gradient even when the aggregate decrease looks favorable.
+
+### Reproducing the two values
+
+Run these commands from the book root. The first fit stops at the point of greatest discrepancy in this example. The second has enough iterations to meet the joint stopping rule.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --optimizer joint-simultaneous \
+  --threads 1 --max-iterations 6 --output six.json
+mantra fit model.json events.json --optimizer joint-simultaneous \
+  --threads 1 --max-iterations 100 --output joint.json
+mantra plot trace joint.json --output joint-trace.json
+mantra plot render joint-trace.json --format svg --output joint.svg
+~~~
+
+Read `iterations[-1].objective` and the top-level `objective` from each file. The former is the merit at the retained point. For the latter MANTRA holds the final population parameters fixed, solves the conditional problems again and evaluates `LaplaceContinuous`. The reported individual modes belong to this final evaluation. In `objective_decomposition` the value `joint_merit` of `trace_kind` explains why the decomposition gives marginal values at the start and finish only.
+
+~~~python
+import json
+for name in ("six.json", "joint.json"):
+    with open(name) as source:
+        fit = json.load(source)
+    last = fit["iterations"][-1]
+    print(len(fit["iterations"]), fit["converged"],
+          last["objective"], fit["objective"])
+~~~
+
+To recover the marginal value at intermediate points, the [comparison script](https://github.com/mantra-opnca/mantra-book/tree/main/examples/optimization) runs the fit separately with limits from 1 through 15. Each run has the same iteration history up to the limit. The subtraction in the figure compares two calculations at the end of **one** run.
+
+![Joint merit less the marginal negative log likelihood after solving for the conditional modes. The panel on the right enlarges the last three differences and multiplies the vertical scale by 1,000.](assets/joint-gap.svg){#fig-joint-gap fig-alt="The difference rises to 6.218 at limits six and seven and declines to slightly below zero at limits thirteen through fifteen."}
+
+The seventh trial was rejected for poor agreement with the quadratic model. This accounts for the two identical differences of 6.2184. The seventh trial has index 6 in the plot because numbering starts at zero. By iteration 15 the merit was −197.329982 and the marginal value was −197.329445. The small negative difference is permissible. Minimizing $Q_i$ alone and minimizing $Q_i+\tfrac12\log\det H_i$ can give different deviations.
+
+For a comparison with `rtr` use the reevaluated marginal value. The two fits agree to six decimal places in this study. When the difference is consequential, [a second stage](https://book.mantra.tools/staged-estimation.html#sec-joint-pipeline) can check how far a marginal optimizer moves from the joint estimates.
+
+### Centered and non-centered coordinates
+
+With the default [`--latent-coordinates centered`](https://book.mantra.tools/commands.html#cmd-fit--latent-coordinates) the optimizer carries the deviation $\eta_i$ between iterations. For a proposed change in the variance of log clearance, holding $\eta_i$ fixed preserves the individual clearance at fixed typical clearance. If the SD halves, the same deviation is twice as many standard deviations from zero.
+
+With `--latent-coordinates non-centered` the variable carried between iterations is $w_i$, where $\eta_i=B(\theta)w_i$ and $B B^\mathsf{T}=\Omega$. In the same example, holding $w_i$ fixed as the SD halves also halves the deviation. When a variance approaches zero, moving the deviations with the SD can avoid a difficult step in the centered coordinates. Even the centered solver rescales the linear system for a step. The important distinction is what remains fixed as the covariance changes between points.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --optimizer joint-simultaneous \
+  --latent-coordinates non-centered --threads 1 \
+  --max-iterations 100 --output non-centered.json
+~~~
+
+Both parameterizations assess the gradient in $(\theta,w)$ coordinates. Here the centered calculation took 15 iterations and the non-centered calculation took 21. Both gave typical clearance of 5.0542 L/h. When a variance appears to be approaching zero, compare the covariance factors, the marginal evaluations and the [conditional Hessian audit](https://book.mantra.tools/convergence.html#sec-convergence-3) in addition to the iteration counts.
+
+### Choice of a joint fit
+
+The appeal of a simultaneous step is greatest when repeated conditional solves are expensive. A separate concern is whether the data locate the individual deviations well enough. In a [MANTRA validation study](https://github.com/mantra-opnca/mantra-book/blob/main/examples/optimization/README.md#evidence) with sparse oral sampling and correlated random effects, the joint trust region with the participant safeguard converged in 17 of 20 replicates. The marginal trust region converged in 20 of the same 20. The safeguard can prevent an extreme individual step without making the remaining steps converge.
+
+The joint method is an opt-in calculation for a single-level fit under `LaplaceContinuous`. Explicit occasion or group blocks and full random-effects covariate models require a different method. The joint method also declines a request for an individual mode predictor. There is no sequence of conditional solves at successive trial points for the predictor to accelerate. If failures are captured during initialization, a participant excluded at the start stays excluded throughout the joint fit. Inspect both the failure inventory and the original denominator before comparing results.
+
+### Comparing the local methods
+
+The [worked analysis](https://github.com/mantra-opnca/mantra-book/tree/main/examples/optimization) uses the same starting model, events, one thread and an allowance of 100 iterations for each method. Repeat the comparison from the book root.
+
+~~~sh
+python3 examples/optimization/check.py
+~~~
+
+The table uses the top-level `objective` in every case. The last column gives the qualification of the uncertainty report, a separate assessment from convergence. All 30 participants contributed to every final evaluation.
+
+| Method | Iterations | LaplaceContinuous | Converged | Qualified |
+|:--|--:|--:|:--:|:--:|
+| `euclidean` | 100 | −182.0053 | No | No |
+| `natural-gradient` | 100 | −196.9870 | No | No |
+| `fisher` | 24 | −36.1443 | Yes | No |
+| `bfgs` | 38 | −197.3294 | Yes | Yes |
+| `lbfgs` | 32 | −197.3294 | Yes | Yes |
+| `rbfgs` | 3 | 1452.7923 | No | Unavailable |
+| `rtr` | 17 | −197.3294 | Yes | Yes |
+| Joint, centered | 15 | −197.3294 | Yes | Yes |
+| Joint, non-centered | 21 | −197.3294 | Yes | Yes |
+
+The shortest run illustrates why we need the returned estimates as well as the convergence flag. Examine the last accepted point with the following command.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --optimizer rbfgs \
+  --max-iterations 100 --threads 1 --output transported.json
+~~~
+
+The derivative calculation required to continue failed after three iterations. The returned model has a typical clearance above $10^9$ L/h. The `boundary_diagnostics` describe the failure and `uncertainty_unavailable` explains the absence of standard errors. Increasing the iteration budget alone would leave the failed calculation unchanged. The appropriate comparison includes the unsuccessful attempt.
+
+The contrasts with `fisher` and `natural-gradient` are useful. The first passed a stopping test at a poor solution. The second used the full budget and came much closer to the best value in the table. Those findings suggest different follow-up calculations. Examine the variance boundary for the scoring fit. For the natural gradient fit, inspect the remaining slope and the progress over the last few steps before deciding on a larger allowance.
+
 ## Initial values, multistart, GAGE, CMA-ES and experimental eSS {#sec-optimization-4}
 
 In a one-compartment model an oral profile can sometimes be described equally well by a relatively rapid absorption process followed by slow elimination or by reversing the rates and adjusting the volume. A local fit begun near one combination may give little indication that another combination is plausible.
@@ -153,11 +325,55 @@ In `multistart` the finite scores determine which starts receive local fits. In 
 
 When several regions are retained for a final local fit, examine `global_search.polish`. For example, suppose the two best returned objectives are −197.33 after exhausting an iteration budget and −196.15 after meeting a stopping criterion. The lower objective determines the reported fit, which in this example is unconverged. Discarding the first result on the basis of the stopping flag would remove evidence of a better point. Conversely, separated starts that converge to the same estimates provide evidence for only one solution. Under the declared distance and objective tolerances the report distinguishes `same_optimum` from `alternative_optimum`. For a pair of alternatives compare predictions over the actual study and over a design that might distinguish the two models.
 
+### A search followed by three local fits
+
+The [four search requests](https://github.com/mantra-opnca/mantra-book/tree/main/examples/optimization) use the clearance and absorption box just described. In `multistart.json`, `coordinates` gives offsets from the package values on the log scale. The other parameters retain the package values during the search. The local fit is free to change those parameters. The distinction matters here because the volume starts at 30 L and ends near 25 L.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --optimizer multistart \
+  --search-request ../optimization/multistart.json \
+  --threads 1 --max-iterations 100 --output starts.json
+~~~
+
+The request specifies five starting points from a scrambled Sobol sequence and includes the package start. Thus `global_search.totals` records six evaluations. All six were finite. The three lowest values supplied starting points for `rtr`. In `global_search.polish.fits` the score before local optimization is `representative.value`. The selected fit is stored at the top level. Read the remaining fits under `result` in the corresponding entries.
+
+| Starting negative log likelihood | Local iterations | Final negative log likelihood |
+|--:|--:|--:|
+| 700.030 | 17 | −197.329445 |
+| 1503.986 | 18 | −197.329445 |
+| 2862.576 | 17 | −197.329445 |
+
+All three converged. The package start ranked third among the six and required as few local iterations as the best start. Ranking by the starting objective tells us little about the curvature along the path to the solution.
+
+### A budget for candidates and a budget for iterations
+
+Run the remaining searches on the same data. Seed 306 and the coordinate limits are common to the requests. The algorithms spend the budgets differently.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --optimizer gage \
+  --search-request ../optimization/gage.json \
+  --threads 1 --max-iterations 100 --output genetic.json
+mantra fit model.json events.json --optimizer cma-es \
+  --search-request ../optimization/cma-es.json \
+  --threads 1 --max-iterations 100 --output adapted.json
+mantra fit model.json events.json --optimizer ess \
+  --search-request ../optimization/ess.json \
+  --threads 1 --max-iterations 100 --output scatter.json
+~~~
+
+The first two requests each allow eight scores and specify no local fit. All eight were finite in each run. The best values were 193.110 for `gage` and 254.501 for `cma-es`. Both exhausted the search budget and both reported `converged` as false. Increasing `--max-iterations` alone would leave the eight-score allowance unchanged. For an unpolished search, a declared test such as `objective_flat` concerns the population of candidates. It supplies no test of a zero gradient.
+
+The enhanced scatter search used 36 of 36 scores, including a fresh score for one point obtained by local optimization during the search. The final polish took another 14 trust-region iterations and converged at −197.329445. As with multistart, `global_search.stop` reads `budget_exhausted` even though the returned local fit converged. The two fields describe different calculations. The different allowances for scoring and local fitting make these runs unsuitable for ranking algorithms.
+
+A [validation study of starting strategies](https://github.com/mantra-opnca/mantra-book/blob/main/examples/optimization/README.md#evidence) compared the methods on a wider range of problems. At approximately matched work, multistart reached the reference minimum in 25 of 41 held-out search boxes, compared with 13 for the genetic search and 14 for covariance matrix adaptation. The boxes were defined without knowledge of the generating values. This is a reason to try multistart when the plausible range is wide. Missing the reference in 16 of the 41 cases also gives some indication of the limits of that advice.
+
 ### Comparing the cost of two runs
 
 In `natural.json` and `scoring.json` inspect `iterations`. Each entry has an `evaluations` record. Sum the counts for `trial` across iterations and do the same for `gradient` and `metric`. Keep the three totals separate. An algorithm can evaluate several trial points without forming a new metric at each point. Reporting only the number of accepted steps makes those evaluations invisible.
 
-For the final comparison take `objective` and `converged` from the result and check `population_evaluation.objective_name`. A trace entry describes the point at which a step was proposed. The last accepted step can change the objective after that entry. [Chapter 10](https://book.mantra.tools/convergence.html#sec-convergence-1) shows how to read the corresponding history.
+For the final comparison take `objective` and `converged` from the result and check `population_evaluation.objective_name`. For these two line searches the trace describes the point at which a step was proposed. The last accepted step can change the objective after that entry. The joint trace contains a merit and omits the evaluation counts. A missing count cannot be treated as zero. [Chapter 10](https://book.mantra.tools/convergence.html#sec-convergence-1) shows how to read the corresponding history.
 
 ## Stopping rules and evaluation budgets {#sec-optimization-5}
 

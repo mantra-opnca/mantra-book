@@ -162,3 +162,98 @@ The file names identify the estimators that supplied the parameter values. Both 
 The contributions from individual participants are instructive. Match `subjects` by identifier and subtract the final `laplace_nll` from the preliminary value under the same objective. Seventeen differences were positive. The largest, 1.2444, was for P28. The most negative was −0.8900. Every conditional search converged at both points. It would be unreasonable to require an improvement for every participant when estimating common parameters.
 
 This comparison tells us what was gained by continuing estimation. To decide whether staging saved time we would also need a direct marginal fit, the cost of the preliminary stage and comparable stopping rules. A large initial decrease alone provides little evidence of a computational saving.
+
+## A joint step followed by marginal optimization {#sec-joint-pipeline}
+
+For the oral study, the sixth joint step in [Chapter 8](https://book.mantra.tools/optimization.html#sec-joint-simultaneous) left a merit of 109.956. The joint fit reported a marginal negative log likelihood of 103.737. Suppose we want to use that point to start a marginal trust-region fit. A decrease from 109.956 to 103.737 would be an encouraging start for a single iteration. In fact, the second optimizer has taken no step at all.
+
+The [request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/optimization/pipeline.json) gives the first stage a budget of six iterations. The first stage supplies a finite starting point even though the joint stopping criterion is unmet. An explicit continuation rule permits this use of the estimates.
+
+~~~json
+{
+  "schema_version": "mantra.fit-pipeline-request/v1alpha1",
+  "stages": [
+    {"id": "joint", "optimizer": "joint-simultaneous",
+     "config": {"max_iterations": 6}, "continuation": "allow_finite_seed"},
+    {"id": "marginal", "optimizer": "rtr", "from": "joint",
+     "config": {"max_iterations": 100}}
+  ]
+}
+~~~
+
+~~~sh
+cd examples/oral
+mantra fit-pipeline model.json events.json ../optimization/pipeline.json \
+  --threads 1 --bundle joint-run --output joint-stages.json
+~~~
+
+![The population parameter estimates pass to the second stage. Evaluating the original observations at those estimates gives the same marginal value on both sides of the transfer.](assets/joint-transfer.svg){#fig-joint-transfer fig-alt="At iteration six the joint merit is 109.956. Reevaluation and the fresh marginal fit both give 103.737 at a typical clearance of 4.153 L/h."}
+
+### Reading the two stage results
+
+In `stages[0].outcome.result.header`, `converged` is false, `finite_accepted_point` is true and `standing.objective` is 103.737. All 30 participants contributed. In the second stage, `transfer_in.continued_from_unconverged` is true. Read `transfer_in.transfer.parameters` to see the values that crossed. These include a typical clearance of 4.15277 L/h and a variance of 0.08996 for the individual deviations on log clearance.
+
+The second stage receives no carried deviations, trust radius or secant history. To check the starting value, read the initial point of the objective decomposition. The first iteration in the `rtr` trace already includes the effect of the first trial.
+
+~~~python
+import json
+with open("joint-stages.json") as source:
+    report = json.load(source)
+first, second = report["stages"]
+source = first["outcome"]["result"]
+target = second["outcome"]["result"]["payload"]["result"]
+initial = target["objective_decomposition"]["initial"]["population"]
+print(source["payload"]["result"]["iterations"][-1]["objective"])
+print(source["header"]["standing"]["objective"], initial["total_nll"])
+print(target["iterations"][0]["objective"], target["objective"])
+print(report.get("authoritative_stage"))
+~~~
+
+The marginal value fell from 103.737 to 69.544 on the first iteration. The fit converged after 13 iterations at −197.329445. The [comparison script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/optimization/check.py) also inserts the scientific model from the first header into a copy of the original package and runs `mantra fit` independently. Every iteration agrees with the second stage. Reproducing the fit requires the package and the analysis settings. Replaying the preceding six joint steps is unnecessary.
+
+### The two objective histories
+
+Run the following commands from the same oral study directory. The bundle preserves the analysis request, the pipeline result and a separate file for each stage.
+
+~~~sh
+mantra verify-bundle joint-run
+mantra objective-decomposition joint-run/stage-joint.json --format json
+mantra objective-decomposition joint-run/stage-marginal.json --format json
+~~~
+
+The first report gives `path.trace_kind` as `joint_merit` and `path.accepted_points` as zero. Six iterations took place. None supplied an intermediate evaluation at newly solved conditional modes, so the only marginal transition is from the initial value to 103.737. The second report gives `optimizer_iterations` and 12 accepted points in 13 iterations. Concatenating the two iteration histories would mix two different quantities. Read the initial and final marginal values on each side of the transfer instead.
+
+For this pipeline the second stage has a qualified uncertainty report. The preliminary joint stage has no uncertainty report. The standard error of the final estimate cannot be assigned to the preliminary estimate simply because the same population parameters occur in both stages.
+
+### Continuation and the status of the final fit
+
+Repeat the example with the following changes to the request. The limits refer to the joint and marginal stages in that order.
+
+| Limits | First stage continuation | Stages run | Authoritative stage |
+|:--|:--|--:|:--|
+| 6, 100 | `require_converged` | 1 | None |
+| 6, 100 | `allow_finite_seed` | 2 | `marginal` |
+| 6, 1 | `allow_finite_seed` | 2 | None |
+| 100, 100 | `allow_finite_seed` | 2 | `marginal` |
+
+Omitting `continuation` gives the first row. The report records one stage run, zero failures and one stage skipped. The joint optimizer returned a result but did not meet the requested condition for continuing. In the third row both stages ran and `failed` was again zero. The second stage had time for only one step. Neither report contains an `authoritative_stage`. Checking for a successful process exit or counting failures would miss both cases.
+
+In the fourth row the joint fit converged in 15 iterations and the marginal fit in one. With the second stage removed, the converged joint stage alone qualifies as authoritative in the pipeline. This designation tells us which stage met the requested rule. The final marginal evaluation of the joint fit still gives no separate test of a zero marginal gradient. Include a marginal optimization stage when that check is part of the analysis.
+
+For comparison, a direct `rtr` fit took 17 iterations. Adding six joint iterations to 13 marginal iterations, or 15 joint iterations to one marginal iteration, gives little information about the cost. The conditional searches occur at different points in the two calculations. Include initialization, final evaluations and unsuccessful trials when measuring the time required to obtain a usable fit.
+
+### Individual starting values and recovery
+
+A preliminary `iterative-two-stage` fit can also supply a `latent_seed`. This contains individual modes in standardized coordinates, the covariance factor and effect identifiers. When the destination can use this information, the transferred values initialize the first conditional searches. Each search must still meet the stopping rule. Check `transfer_in.latent_seed` for `seeded`, `discarded` or `none`. A joint simultaneous destination computes the initial modes itself and discards an incoming latent seed. The joint-to-marginal example above reports `none`.
+
+For a calculation that fails, the `on_failure` policy can stop execution or direct it to a named later stage. The `from` field in the destination specifies an earlier source of estimates. A fallback intended to recover from a failed stage needs a usable source, such as the original package or a successful earlier stage. Record the branch taken and keep the failed attempt in the account of the analysis.
+
+For example, the [recovery request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/optimization/recovery.json) keeps the six-iteration limit, requires convergence and adds a stage named `direct`. The first stage declares `"on_failure": {"kind": "fallback", "stage": "direct"}`. The last stage omits `from`, so the trust-region fit starts at the original population values.
+
+~~~sh
+cd examples/oral
+mantra fit-pipeline model.json events.json ../optimization/recovery.json \
+  --threads 1 --output recovery.json
+~~~
+
+The planned, run, failed and skipped counts are 3, 2, 0 and 1. The skipped stage is `marginal`, the one that depended on a converged joint fit. The result names `direct` as authoritative. The initial marginal value of 2,862.576 confirms that the fit began at the original package. A report giving only the last value of −197.329445 would make this route indistinguishable from the fit that continued from the finite point.

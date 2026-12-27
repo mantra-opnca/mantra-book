@@ -57,6 +57,8 @@ The change in typical clearance looks modest beside the change in the variance. 
 
 In `mantra project stale`, the replacement analysis is found by computing the fingerprint expected after substituting the corrected view. Keeping the revision and the estimation request fixed gives this comparison a useful interpretation. Changing the starting clearance at the same time would leave some doubt as to which change mattered. The separate fit from the alternate start addresses precisely that concern.
 
+For a [fitting pipeline](https://book.mantra.tools/staged-estimation.html#sec-joint-pipeline) submitted with `mantra project submit`, each stage runs as a separate attempt. A stage receiving estimates runs on a revision initialized from the source attempt. Follow that link to establish whether the final fit began at the declared package values or at a preliminary estimate. A stage that continued from an unconverged fit records that decision in the transfer.
+
 ## Recording comparisons and decisions {#sec-projects-3}
 
 The command `mantra project runs --project trial` lists the attempts. A comparison between the corrected and erroneous data gives the ranking verdict `incompatible`. Matching sample counts do not establish that the same data entered the likelihood.

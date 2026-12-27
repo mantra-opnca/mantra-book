@@ -314,5 +314,34 @@
       "mantra plot simulation typical.json --subject P002 --output plot.json",
       "mantra plot render plot.json --format svg --output native.svg"
     ]
+  },
+  "joint-blocks": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The diagram shows the sparsity implied by the oral model and the 30 participants. Colors mark possible couplings, independent of the numerical entries. Inspect the fit and the number of subject records to identify the blocks. The matrix diagram is drawn in examples/illustrations/optimization.py.",
+    "commands": [
+      "cd examples/oral",
+      "mantra fit model.json events.json --optimizer joint-simultaneous \\",
+      "  --threads 1 --max-iterations 100 --output joint.json"
+    ]
+  },
+  "joint-gap": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The native trace draws the joint merit and gradient norm. The book subtracts the reevaluated marginal value at each iteration limit using examples/optimization/results.json. Run python3 examples/optimization/check.py from the book root to reproduce all 15 pairs.",
+    "commands": [
+      "cd examples/oral",
+      "mantra fit model.json events.json --optimizer joint-simultaneous \\",
+      "  --threads 1 --max-iterations 100 --output joint.json",
+      "mantra plot trace joint.json --output trace.json",
+      "mantra plot render trace.json --format svg --output trace.svg"
+    ]
+  },
+  "joint-transfer": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The pipeline report gives the stage results and the transfer record. The book diagram uses the six-iteration fit and the request in examples/optimization. The comparison script also repeats the final fit outside the pipeline.",
+    "commands": [
+      "cd examples/oral",
+      "mantra fit-pipeline model.json events.json ../optimization/pipeline.json \\",
+      "  --threads 1 --output joint-stages.json"
+    ]
   }
 }

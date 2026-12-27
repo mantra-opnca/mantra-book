@@ -1,0 +1,238 @@
+{
+  "natural-gradient": [
+    "line-search",
+    "production",
+    "marginal-integral",
+    [
+      "single_level",
+      "occasion"
+    ],
+    true
+  ],
+  "fisher": [
+    "line-search",
+    "production",
+    "marginal-integral",
+    [
+      "single_level"
+    ],
+    true
+  ],
+  "euclidean": [
+    "line-search",
+    "production",
+    "marginal-integral",
+    [
+      "single_level"
+    ],
+    true
+  ],
+  "bfgs": [
+    "line-search",
+    "production",
+    "marginal-integral",
+    [
+      "single_level",
+      "occasion",
+      "group",
+      "group_chain",
+      "group_occasion",
+      "segmented_occasion"
+    ],
+    true
+  ],
+  "lbfgs": [
+    "line-search",
+    "production",
+    "marginal-integral",
+    [
+      "single_level",
+      "occasion",
+      "group",
+      "group_chain",
+      "group_occasion",
+      "segmented_occasion"
+    ],
+    true
+  ],
+  "rbfgs": [
+    "line-search",
+    "production",
+    "marginal-integral",
+    [
+      "single_level",
+      "group",
+      "group_chain"
+    ],
+    true
+  ],
+  "rtr": [
+    "trust-region",
+    "default",
+    "marginal-integral",
+    [
+      "single_level",
+      "occasion",
+      "group",
+      "group_chain",
+      "group_occasion",
+      "segmented_occasion"
+    ],
+    true
+  ],
+  "joint-simultaneous": [
+    "joint-trust-region",
+    "opt-in",
+    "marginal-integral",
+    [
+      "single_level"
+    ],
+    false
+  ],
+  "gage": [
+    "population-search",
+    "opt-in",
+    "marginal-integral",
+    [
+      "single_level",
+      "occasion",
+      "group",
+      "group_chain",
+      "group_occasion",
+      "segmented_occasion"
+    ],
+    true
+  ],
+  "cma-es": [
+    "population-search",
+    "opt-in",
+    "marginal-integral",
+    [
+      "single_level",
+      "occasion",
+      "group",
+      "group_chain",
+      "group_occasion",
+      "segmented_occasion"
+    ],
+    true
+  ],
+  "multistart": [
+    "population-search",
+    "opt-in",
+    "marginal-integral",
+    [
+      "single_level",
+      "occasion",
+      "group",
+      "group_chain",
+      "group_occasion",
+      "segmented_occasion"
+    ],
+    true
+  ],
+  "full-fisher-rao-trust-region": [
+    "first-order-trust-region",
+    "opt-in",
+    "first-order-gaussian",
+    [
+      "single_level",
+      "occasion"
+    ],
+    false
+  ],
+  "iterative-two-stage": [
+    "expectation-maximization",
+    "opt-in",
+    "iterative-two-stage-gaussian",
+    [
+      "single_level",
+      "occasion"
+    ],
+    false
+  ],
+  "saem": [
+    "expectation-maximization",
+    "opt-in",
+    "stochastic-approximation-em",
+    [
+      "single_level",
+      "occasion"
+    ],
+    false
+  ],
+  "importance-sampling": [
+    "evaluation",
+    "opt-in",
+    "importance-sampling-continuous",
+    [
+      "single_level",
+      "occasion"
+    ],
+    false
+  ],
+  "importance-em": [
+    "expectation-maximization",
+    "opt-in",
+    "importance-sampling-em",
+    [
+      "single_level",
+      "occasion"
+    ],
+    false
+  ],
+  "variational": [
+    "variational-inference",
+    "experimental",
+    "gaussian-variational-bound",
+    [
+      "single_level"
+    ],
+    false
+  ],
+  "nuts": [
+    "posterior-sampling",
+    "opt-in",
+    "bayesian-joint-continuous",
+    [
+      "single_level"
+    ],
+    false
+  ],
+  "metropolis-gibbs": [
+    "posterior-sampling",
+    "opt-in",
+    "bayesian-joint-continuous",
+    [
+      "single_level"
+    ],
+    false
+  ],
+  "npag": [
+    "nonparametric",
+    "opt-in",
+    "discrete-mixing-continuous",
+    [
+      "single_level"
+    ],
+    false
+  ],
+  "group-lasso": [
+    "penalized-proximal-newton",
+    "opt-in",
+    "marginal-integral",
+    [
+      "single_level"
+    ],
+    false
+  ],
+  "ess": [
+    "population-search",
+    "experimental",
+    "marginal-integral",
+    [
+      "single_level"
+    ],
+    true
+  ]
+}

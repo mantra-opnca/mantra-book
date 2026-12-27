@@ -1,0 +1,11 @@
+{
+  "schema_version": "mantra.fit-pipeline-request/v1alpha1",
+  "stages": [
+    {"id": "joint", "optimizer": "joint-simultaneous",
+     "config": {"max_iterations": 6},
+     "on_failure": {"kind": "fallback", "stage": "direct"}},
+    {"id": "marginal", "optimizer": "rtr", "from": "joint",
+     "config": {"max_iterations": 100}},
+    {"id": "direct", "optimizer": "rtr", "config": {"max_iterations": 100}}
+  ]
+}

@@ -140,7 +140,9 @@ To plot an individual profile, supply the matching event document and diagnostic
 | Quantity | Input to the figure | Command or program |
 |:--|:--|:--|
 | Observed and predicted concentrations | Events and matching diagnostics | `mantra plot observations` |
-| Objective during optimization | Fit with recorded iterations | `mantra plot trace` |
+| Objective or joint merit during optimization | Fit with recorded iterations | `mantra plot trace`. For the [joint step](https://book.mantra.tools/optimization.html#sec-joint-simultaneous) the trace displays the merit. |
+| Joint and marginal values at the same point | Separate fits with limits 1 through 15 | [Paired calculation](https://book.mantra.tools/optimization.html#recipe-joint-gap) and [matrix structure](https://book.mantra.tools/optimization.html#recipe-joint-blocks) |
+| Transfer of estimates | `mantra fit-pipeline` result | [Transfer diagram](https://book.mantra.tools/staged-estimation.html#recipe-joint-transfer) |
 | Parameter across retained draws | Posterior stage result or bundle | `mantra plot posterior-trace` and [the two-sampler illustration](https://book.mantra.tools/bayesian-inference.html#recipe-clearance-chains) |
 | Correlation and spectrum | Parameter uncertainty report or matching bundle | `mantra plot correlation` and `mantra plot spectrum` |
 | Profiled likelihood | Exploration bundle with the point table | `mantra plot slice` |
