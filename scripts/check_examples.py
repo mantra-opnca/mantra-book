@@ -10,6 +10,7 @@ items=json.loads(Path("contents.json").read_text())
 appendices_only='--appendices' in sys.argv
 if not appendices_only:
     subprocess.run([sys.executable,'examples/illustrations/figures.py'],check=True)
+    subprocess.run([sys.executable,'examples/neural/check.py'],check=True)
     subprocess.run([sys.executable,'scripts/check_practice.py'],check=True)
     for check in ('check_oral','check_alternatives','visits','restore','evidence'):
         subprocess.run([sys.executable,f'examples/comparisons/{check}.py'],check=True)

@@ -131,3 +131,83 @@ The one-thread and four-thread attempts have different job identifiers, start ti
 An indiscriminate removal of the entire uncertainty section would also remove numerical results that should agree. Restrict exclusions to known execution metadata and state the comparison rule. A tolerance chosen for comparing relaxed with strict reduction would make a much weaker test than exact agreement when repeating a strict calculation.
 
 For a simulation experiment compare the records by replicate and participant as well as the summary statistics. Reassigning the same simulated values to other participants can leave the mean and variance unchanged and spoil a paired design comparison. The matching identifiers are part of the numerical experiment.
+
+## GPU acceleration of ODE calculations {#sec-execution-gpu}
+
+At each step of a simulation the next amount depends on the amount at the preceding step. There is much more scope for parallel work across people. For a given participant, several draws of the parameters also give trajectories that can be calculated independently. MANTRA groups these calculations into batches. A GPU can be busy with thousands of trajectories even when there are only a few dozen participants.
+
+The [device option](https://book.mantra.tools/commands.html#cmd-global--device) selects the processor for eligible batches. The default, `off`, uses the host threads. With `cuda`, MANTRA uses the first available CUDA device. This research option requires the command line program built with `device-cuda`, an NVIDIA GPU, a compatible driver and the NVRTC runtime compiler. The R package runs on the host. A missing driver or an unsupported analysis produces an error when CUDA is requested.
+
+### A short training run
+
+Consider the [neural transfer model](https://book.mantra.tools/high-dimensional.html#sec-high-dimensional-5). We have 32 participants and four draws per participant for a training evaluation. Each of the 128 combinations requires a solution with different individual parameters. To obtain a gradient we also need the effect of changes in the parameters on the predictions along each trajectory. The checkpointed adjoint saves the starting states of accepted steps and works back through the integration. This allows the GPU to do much of the work in both directions.
+
+From the book directory prepare the simulated observations and run the calculation on the host. The [request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/neural/training.json) specifies a joint variational update and five iterations. Retain the outcome separately from the scientific result.
+
+~~~sh
+python3 examples/neural/models.py work/device
+cd work/device
+mantra simulate hybrid.json study.json --seed 472 --threads 2 \
+  --generic-ode-solver-value-only vern7_jet --output sim.json
+python3 ../../examples/neural/observed.py study.json sim.json data.json
+export MANTRA_OUTCOME=host-outcome.json
+mantra fit estimate.json data.json --optimizer variational \
+  --population-objective gaussian-variational-bound \
+  --variational-request ../../examples/neural/training.json \
+  --generic-ode-solver-value-only vern7_jet \
+  --generic-ode-solver-first-order vern7_jet \
+  --ode-gradient checkpointed_adjoint --device off --output host.json
+unset MANTRA_OUTCOME
+~~~
+
+The outcome was `success`. In `payload.result` the field `gradient_route` was `checkpointed_adjoint`, the second coordinate $W$ had moved from 0.7 to 0.72148 and the stop was `budget`. All 32 participants contributed. The final evaluation uses 16 draws per participant. Even a single iteration can require several evaluations, so 128 is a batch size and cannot serve as the number of trajectories for the whole run. This short calculation checks execution. The bound failed to reach stationarity and cannot be compared numerically with the `LaplaceContinuous` objective in Chapter 20.
+
+On a CUDA installation repeat the calculation in the same directory. Leave the seed, thread policy, methods and data unchanged.
+
+~~~sh
+export MANTRA_OUTCOME=gpu-outcome.json
+mantra fit estimate.json data.json --optimizer variational \
+  --population-objective gaussian-variational-bound \
+  --variational-request ../../examples/neural/training.json \
+  --generic-ode-solver-value-only vern7_jet \
+  --generic-ode-solver-first-order vern7_jet \
+  --ode-gradient checkpointed_adjoint --device cuda --output gpu.json
+unset MANTRA_OUTCOME
+cmp host.json gpu.json
+~~~
+
+The two stage results should agree byte for byte. The two outcome records answer a different question. In `gpu-outcome.json`, inspect `device.name`, `compiler` and `items_on_device`. Read `items_on_host` for the reasons some solves ran on the host. A trajectory that exhausts the available device steps can be evaluated by the host. If that evaluation fails, the failure still belongs to the analysis. An equal result with no work done on the GPU would establish little about acceleration.
+
+For a supported observation law MANTRA can evaluate the observation term on the device as well. Sending one number back per trajectory can cost much less than sending every predicted state. The counts `items_scored_on_device` and `items_scored_on_host` distinguish scoring from solving. The host checks the first score for each distinct record set. A disagreement in even one bit prevents further device scoring for that set.
+
+### Matching an analysis to a device
+
+The explicit methods `tsit45_jet` and `vern7_jet` have a batched implementation. Declare the value-only method and the method at each derivative order the analysis requires. The implicit BDF method has no such CUDA route. For a stiff system, first determine whether an explicit method is suitable by comparing predictions, the number of steps and the failures at the required accuracy. A large number of very short steps can undo the advantage of parallel execution.
+
+| Calculation | Work performed in batches |
+|:---|:---|
+| Simulation, including posterior prediction | Individual trajectories for the requested replicates. |
+| Importance sampling, NPAG and held-out density | Evaluations at draws or support points. |
+| Metropolis within Gibbs | Proposals across chains and participants at a given update. Successive updates within a chain remain ordered. |
+| SAEM and complete-data Louis information | Chain calculations and eligible second derivatives. Specify the second-order method as well. The second-order device calculation admits up to 12 coordinates. |
+| Variational inference | Forward and backward passes with `checkpointed_adjoint`, an explicit first-order method and a joint schedule or the amortized encoder. |
+| SIR, PostRe surface construction and population search | Conditional mode searches across points and subjects for eligible single-level `LaplaceContinuous` calculations. Local polishing remains on the host. |
+
+For example, specifying a GPU for the ordinary trust-region fit in Chapter 20 is refused. Changing to variational inference to use a GPU changes the statistical calculation. In contrast, choosing a device for the same variational request changes where the calculations run. [Global options](https://book.mantra.tools/commands.html#cmd-global--device) list the eligible commands, including the systems pharmacology analyses.
+
+A model with delays, algebraic states, transit dosing or model events is outside the batched solver. A step change in a covariate can be placed on the integration schedule. Smooth interpolation between covariate values sends the affected participant to the host. These distinctions matter when estimating the likely benefit for a study with complex dosing histories.
+
+### The cost of starting a GPU
+
+The [accelerator study](https://github.com/mantra-opnca/mantra-book/blob/main/examples/neural/README.md) compared 20 threads on an Intel Core i9-10850K with an RTX 4070 SUPER. In the following two importance-sampling calculations the hybrid neural ODE had a hidden layer of width 32. The number of participants stayed at 32. The elapsed times include startup with a populated compiler cache. The warm ratio excludes the time spent starting the device and compiling kernels.
+
+| Draws per participant | Trajectories | Host (s) | GPU (s) | Host/GPU | Warm ratio |
+|---:|---:|---:|---:|---:|---:|
+| 64 | 2,048 | 4.83 | 4.66 | 1.04 | 1.22 |
+| 1,024 | 32,768 | 30.11 | 8.85 | 3.40 | 3.69 |
+
+For the smaller calculation, removing startup gives an impression of a 22% gain in throughput. The analyst running a single command saved about 0.17 seconds. For the larger calculation the saving was more than 21 seconds. These were importance evaluations of a different model from the training exercise. A batch of 32,768 is by no means a general threshold for choosing a GPU.
+
+Across 82 comparisons the scientific outputs agreed byte for byte. No comparison failed. Even after excluding device startup, 28 calculations took longer on the GPU. In five of roughly 12.1 million items the engine completed a solve that passed the device step budget. Those items remain in the comparison.
+
+When repeating the study on another installation, record elapsed time for the whole command and `device.start_seconds` separately. The runtime compiler builds kernels for the model. A writable persistent compiler cache matters for repeated runs, particularly in containers. Compare a first invocation and repeated calls with a populated cache. Setting `MANTRA_BATCH_SPLIT` gives times for individual parts of a batch and the volume transferred in each direction. The extra synchronization affects elapsed time, so use a separate run to measure throughput.

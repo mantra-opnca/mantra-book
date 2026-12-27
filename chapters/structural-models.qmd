@@ -106,6 +106,8 @@ Suppose the central and peripheral concentrations at one instant are 2 and 0.5 m
 
 Adding the differential equations for the two compartments removes the exchange term. If elimination occurs from the central compartment only, total area under the central concentration curve still equals the available dose divided by clearance. Duration of sampling matters in applying this relation. At a finite time the amount remaining includes drug in the peripheral compartment, even if the measured central concentration is quite low.
 
+A model can retain this cancellation even when the equation for distribution is unknown. In [Chapter 20](https://book.mantra.tools/high-dimensional.html#sec-high-dimensional-5) one network supplies the rate of transfer in both equations. A second model gives the network both derivatives. Adding the derivatives reveals a difference in elimination that is difficult to detect at the lower dose.
+
 ## Initial conditions, model events and state-dependent dosing {#sec-structural-models-5}
 
 In the oral example the dose changes the depot amount from 0 to 100 mg. A second dose at 2 hours would increase the depot amount from 13.53 to 113.53 mg, with no immediate change in central concentration. Starting the calculation at the second dose with empty compartments would therefore introduce two errors, one for the residual amount at the absorption site and one for the amount already in circulation.

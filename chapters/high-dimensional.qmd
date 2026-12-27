@@ -141,11 +141,127 @@ With a single continuous measurement we might consider powers, logarithms and in
 
 A proposed function can be examined by replaying the calculations on the source records. At a minimum the reference value, domain and units need checking. A logarithm of a ratio of weights is unchanged when both weights are converted to grams. Changing only the recorded values would shift the predicted clearance for every participant.
 
-## Neural covariate, structural and ODE components {#sec-high-dimensional-5}
+## Neural networks in structural models {#sec-high-dimensional-5}
 
-A feed-forward network can be declared once and used in an individual parameter expression. For instance, a network can estimate a function of baseline measurements on the log clearance scale. Exponentiating the output ensures positive clearance but places no requirement on the direction of the change with weight.
+Consider two explanations for a gradual decline in the amount of drug in plasma after an intravenous bolus. Distribution into tissue may slow as the amount in plasma increases. Elimination may also slow relative to the amount available. A network can describe either process. The choice of where to put the network determines which of these explanations the model can entertain.
 
-The same construction can supply a term in a structural model or a rate in a differential equation. In a transfer between compartments, including the rate as a loss from one compartment and an equal gain in the other preserves the total amount. Estimating the two derivatives independently would leave that property to be learned from the data. This is a substantial assumption when concentrations are observed in only one compartment.
+### A neural transfer rate
+
+In [Chapter 3](https://book.mantra.tools/structural-models.html#sec-structural-models-4) we wrote the rate of transfer between two compartments as an intercompartmental clearance times a difference in concentrations. For this exercise we work with amounts in mg. Let $A$ and $B$ be the amounts in the central and peripheral compartments. Only $A$ is measured. Define two dimensionless quantities
+
+$$
+h_A=\tanh(A/50),\qquad h_B=\tanh(B/50),
+$$
+
+where the denominator in each case is 50 mg. Our network gives the net rate of transfer to the peripheral compartment in mg/h,
+
+$$
+J=10(h_A-h_B).
+$$
+
+This is a small feed-forward network. The first layer applies the same function separately to two inputs. The second takes a weighted sum. We can interpret every weight because we chose the function in advance. At small amounts $J$ is close to $0.2(A-B)$ mg/h for numerical values of $A$ and $B$ in mg. At large $A$ with $B=0$, the outward rate approaches 10 mg/h. The sign reverses when $B>A$.
+
+The hybrid neural ODE retains first-order elimination. Between doses,
+
+$$
+\frac{dA}{dt}=-k_i A-J,\qquad \frac{dB}{dt}=J,
+\qquad k_i=K\exp(\eta_i).
+$$
+
+With $K=0.1$ per hour and $\eta_i=0$, immediately after a 100 mg bolus the outward transfer is $10\tanh(2)=9.640$ mg/h. The central compartment loses 19.640 mg/h. Adding the two equations leaves a loss of exactly 10 mg/h from the body. This cancellation holds for every value of every weight as long as the two equations use the same $J$ with opposite signs.
+
+### Giving the network both derivatives
+
+Keep the same two inputs and hidden units. Give the output layer two rows of weights and a scale of 10 mg/h for each row.
+
+$$
+\begin{pmatrix} dA/dt \\ dB/dt \end{pmatrix}
+=10\begin{pmatrix}-1.5&1\\1&-1\end{pmatrix}
+\begin{pmatrix}h_A\\h_B\end{pmatrix}.
+$$
+
+Both derivatives come from the network. The peripheral equation is unchanged. Adding the rows reveals that elimination is $5h_A$ mg/h. Near zero this is approximately $0.1A$, just as in the typical participant in the hybrid model. After 100 mg the initial elimination rate is only 4.820 mg/h. Increasing the dose separates two models with almost identical behavior at low doses.
+
+Run the [amount example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/neural) from the book directory. The two boluses are given to separate participants. The seven sampling times per participant are marked missing so that we can inspect predictions without supplying observations.
+
+~~~sh
+python3 examples/neural/models.py work/exchange
+cd work/exchange
+mantra inspect-model hybrid.json
+mantra simulate hybrid.json pair.json \
+  --generic-ode-solver-value-only vern7_jet --output hybrid-pred.json
+mantra simulate full.json pair.json \
+  --generic-ode-solver-value-only vern7_jet --output full-pred.json
+~~~
+
+Read `prediction` at hour 4. After 5 mg the respective central amounts are 2.091 and 2.092 mg. After 100 mg they are 48.04 and 57.06 mg. The discrepancy starts in the elimination rate and extends to distribution as soon as the two central amounts differ.
+
+![Elimination at a given central amount and the resulting difference between predicted central amounts. The right panel gives the fully neural prediction less the hybrid prediction at the seven sampling times, divided by dose.](assets/neural-exchange.svg){#fig-neural-exchange fig-alt="At 100 mg the linear elimination rate is twice the saturating rate. At hour four the predicted central amounts differ by nine percent of the 100 mg dose and almost coincide after 5 mg."}
+
+A useful check on a fully neural system is to add the derivatives, set each state separately to zero and evaluate the rates on the remaining boundary. Here $dA/dt$ at $A=0$ is $10h_B$, so drug can return to an empty central compartment. Change the upper right weight from 1 to 1.2 and repeat the addition. The total rate becomes $-5h_A+2h_B$. With drug only in the peripheral compartment the model creates drug between doses. All layer dimensions and units still agree. If mass balance is essential, a common transfer rate makes it much easier to retain during estimation.
+
+A hidden state need not represent an amount of drug. For example, a network can use a dimensionless state for a delayed response and a second output for the change in that state per hour. Adding the two derivatives would then have no physical interpretation. A proposed interpretation of a hidden state should specify how the state is initialized, which inputs can change it and how a change can be detected at an observed endpoint.
+
+### Reading a network declaration
+
+Open `hybrid.json` at `scientific_model.networks`. The input names describe the intended order. The expressions in each call supply the values **by position**. Interchanging the two state expressions reverses the direction of transfer and passes a check of units. Evaluating the call at $(100,0)$ and $(0,100)$ gives a simple test of the order.
+
+| Entry in the package | Choice in the transfer network |
+|:---|:---|
+| `inputs` | Central, then peripheral amount. Subtract zero and divide by 50 mg for each. |
+| First dense layer | Rows $(1,0)$ and $(0,1)$, no bias, `tanh` activation. |
+| Second dense layer | One row $(1,-1)$, no bias, `identity` activation. |
+| `outputs` | `Flux`, zero offset, scale 10 mg/h, identity transform. |
+| `components` | A `generic_ode` with a direct dose to `Central` and two derivatives reading `Flux`. |
+
+MANTRA evaluates a call that reads a state during integration. Evaluating $J$ only at observation times would hold the exchange rate constant over the very intervals in which the two amounts change most. The two reads of `Flux` with the same inputs constitute one distinct call in `mantra inspect-model`. For `full.json` the two reads select different outputs of one call. The dose changes the central state through the declared route. Time enters the network only if supplied as an input. A random effect can enter as another input or in the surrounding expression, as in $k_i$.
+
+A rate that must be positive and a signed net flux require different output transformations. With zero offset and a positive scale, `positive` applies the softplus function before scaling. Applied to $h_A-h_B$ it would give $10\log 2$ mg/h at equal amounts, including two empty compartments. The identity transform preserves the zero and both directions of exchange. [Appendix G](https://book.mantra.tools/technical-reading.html#sec-network-design) gives the layer arithmetic and checks for editing a package.
+
+### Estimating a weight
+
+Replace the first coefficient of the output layer by $W$, giving $J=10(Wh_A-h_B)$. The [generator](https://github.com/mantra-opnca/mantra-book/blob/main/examples/neural/models.py) writes this model to `estimate.json`. Five slots are constants. The sixth refers to a dimensionless structural parameter on the real line with a starting value of 0.7. A second occurrence of the same parameter name would share the estimate. A constant in the model and a parameter held for one analysis can have the same value and imply different possibilities for a refit.
+
+Simulate 16 participants at each dose under $W=1$, with variance 0.04 for $\eta_i$ and independent additive normal errors of SD 0.5 mg. Continue in `work/exchange`. The simulation design contains observation slots. The script replaces every placeholder with the simulated measurement after checking the participant, time and source row. Only `data.json` supplies observations for fitting.
+
+~~~sh
+mantra simulate hybrid.json study.json --seed 472 --threads 2 \
+  --generic-ode-solver-value-only vern7_jet --output sim.json
+python3 ../../examples/neural/observed.py study.json sim.json data.json
+mantra inspect-model estimate.json
+mantra fit estimate.json data.json --optimizer rtr --max-iterations 100 \
+  --generic-ode-solver-value-only vern7_jet \
+  --generic-ode-solver-first-order vern7_jet \
+  --generic-ode-solver-second-order vern7_jet \
+  --generic-ode-solver-higher-order vern7_jet \
+  --ode-gradient contracted_adjoint --output conditional.json
+~~~
+
+The `LaplaceContinuous` fit converged with all 32 participants evaluated. The estimate of $W$ was 0.99848, $K$ was 0.10275 per hour, the residual SD was 0.495 mg and the variance of $\eta_i$ was 0.0287. The fitted transfer is slightly negative at equal positive amounts. Estimating $W$ preserved the balance of the two equations but relaxed the assumption of zero net transfer at equal amounts. Placing $W$ outside the difference would preserve both properties.
+
+Inspect `uncertainty.conditional_on_network_weights`. The default calculation holds one weight at the fitted value when evaluating uncertainty. The resulting standard error for $K$ is 0.003869 per hour. There is no standard error for $W$ and the report is unqualified. Repeat the command with the [joint request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/neural/joint.json), which sets `network_weights` to `included`.
+
+~~~sh
+mantra fit estimate.json data.json --optimizer rtr --max-iterations 100 \
+  --generic-ode-solver-value-only vern7_jet \
+  --generic-ode-solver-first-order vern7_jet \
+  --generic-ode-solver-second-order vern7_jet \
+  --generic-ode-solver-higher-order vern7_jet \
+  --ode-gradient contracted_adjoint \
+  --uncertainty-request ../../examples/neural/joint.json --output joint-fit.json
+~~~
+
+At the same objective of 204.985 the joint observed curvature gave standard errors of 0.003915 per hour for $K$ and 0.009377 for $W$. The correlation of the estimates was −0.154. Both elimination and outward transfer can account for an early decline in central amount, so some compensation is plausible. The joint report qualified. [Chapter 12](https://book.mantra.tools/uncertainty.html) explains the rank and curvature checks. Qualification of this local covariance gives no coverage result for an entire learned function.
+
+### Networks evaluated once and networks evaluated along a trajectory
+
+For a baseline covariate effect such as $CL_i=CL\,g(WT_i,AGE_i)\exp(\eta_i)$, the same network value can serve every time point. If the typical clearance is to refer to a 70 kg participant aged 40, dividing $g$ by $g(70,40)$ enforces that interpretation for a positive function. Centering the inputs at 70 and 40 alone leaves the output at the origin free to change with the biases.
+
+The distinction matters in computation. A call depending only on participant characteristics can be differentiated through the small set of outputs with `network_reverse`. For a rate evaluated at a changing state, changing a weight also changes the state supplied to every subsequent call. The forward route propagates these sensitivities with the solution. The contracted adjoint works back through the steps and accounts for the change in conditional modes in the marginal calculation. Inspect `gradient_realization` in the fit. The example requests `contracted_adjoint` explicitly and uses the same explicit method at all four derivative orders for this nonstiff system.
+
+In the [neural inference study](https://github.com/mantra-opnca/mantra-book/blob/main/examples/neural/README.md) a 337-weight model was fitted to four simulated data sets by BFGS under `LaplaceContinuous`. The median processor times were 257 seconds with forward differentiation and 97 with the contracted adjoint. Median peak memory was 705 and 224 MiB. Neither route failed on any of the four data sets. Both reached the 100-iteration limit. The comparison concerns the cost and predictive performance at that budget. The agreement in held-out scores to the reported precision cannot establish convergence.
+
+For `bfgs` or `lbfgs`, [`--block-schedule`](https://book.mantra.tools/commands.html#cmd-fit--block-schedule) with the value `5,5` gives the network weights five steps and the other population coordinates five steps in turn. Every trial still requires a new conditional mode search and the stopping test considers the whole gradient. Alternation alone provides no reduction in the number of participants or measurements contributing to each trial. [Chapter 19](https://book.mantra.tools/variational.html#sec-variational-3) describes a different use of a network to infer individual effects. [Chapter 29](https://book.mantra.tools/execution.html#sec-execution-gpu) uses the exchange model to examine which calculations can run on a GPU.
 
 ## Selection bias and independent evaluation {#sec-high-dimensional-6}
 
@@ -158,3 +274,11 @@ Only the penalized fit was run in this illustration. The six reserved profiles p
 Suppose two penalties and three network sizes are under consideration. Within the 24 training participants, make four folds of six complete profiles. For each of the six combinations train on three folds and score the remaining fold, rotating the omitted fold. This requires 24 training attempts before any final refit. Any centering, effect discovery or selection of inputs that depends on concentrations belongs within each training fold.
 
 Prespecify the rule for a combination with an unsuccessful fold. A mean over the easiest three folds is a poor comparator for a mean over all four. Once a combination has been chosen, fit it to the 24 profiles and apply the resulting rule to the six reserved participants once. This describes an evaluation design. The single penalized fit reported above does not estimate the performance of this larger selection procedure.
+
+### Forecasts for participants outside the training sample
+
+In a theophylline analysis, nine participants supplied the training data. For each of the three remaining participants the last three observations were set aside for forecasting. The model included a neural ODE with two states. The encoder learned to describe individual variation from a profile. To compare the fitted population models under a common rule for individual prediction, the investigators also computed conditional modes from the early samples.
+
+Across six splits the reported root mean square error for these conditional-mode forecasts was 0.818 mg/L for the empirical Bayes variational autoencoder. With five times as much training, the median training negative log likelihood fell from 125.6 to 84.8 and the forecast error rose to 1.74 mg/L. A two-compartment model gave 0.294 mg/L. All three calculations completed on all six splits. The [study notes](https://github.com/mantra-opnca/mantra-book/blob/main/examples/neural/README.md) identify the split design and the separate importance-sampling evaluation used to compare the models.
+
+The early measurements permit some adjustment to an individual with an unusual profile. They cannot guarantee that a rate learned over nine other participants describes the decline after the last available measurement. Choosing training length on the basis of that decline would require another group for a fair assessment of forecasting error.

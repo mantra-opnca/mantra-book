@@ -34,6 +34,8 @@ PARENTS={c:n for n,cmds in BY_CHAPTER.items() for c in cmds.split()}
 
 
 def chapter(name):
+    if name in ('model add-network','model apply-network'):
+        return 20
     if name.startswith('model '):
         return 4 if 'effect' in name or 'covariance' in name else 5 if 'residual' in name else 3
     if name.startswith('project ') and any(t in name for t in ('figure','theme','plotset','starter')):

@@ -48,6 +48,54 @@ A dense symmetric curvature matrix in $p$ coordinates has $p(p+1)/2$ distinct en
 
 For stochastic approximation EM the number of participants, chains, transitions and evaluations per transition determine much of the cost. Doubling the number of retained states has little benefit if a chain moves so slowly that the effective sample size scarcely changes. Chapter 17 describes how to separate simulation error in an evaluation from uncertainty about the population parameters.
 
+## Specifying and checking a network {#sec-network-design}
+
+For a dense layer with $p$ inputs and $q$ units, write $x_k=(v_k-c_k)/s_k$ at the input to the network. The call supplies $v_k$ in the declared unit. Both the center $c_k$ and scale $s_k$ are specified in that unit. For subsequent layers the preceding activations supply $x$. With zero-based indices the calculation is
+
+$$
+h_j=f\left(b_j+\sum_{k=0}^{p-1}w_{jp+k}x_k\right).
+$$
+
+MANTRA reads the weights one row at a time. The bias vector is optional. The available dense activations are `identity`, `tanh`, `expit` and `softplus`. A dense layer with `relu` is refused. A `skip_from` connection adds the specified vector **after** activation and requires equal widths. Index zero refers to the standardized inputs. The final output is the offset plus the scale times the transformed activation in the declared output unit.
+
+For a two-input layer with weights $(1,2,3,4)$, zero biases and identity activation, inputs $(1,0)$ give $(1,3)$. A column-major interpretation gives $(1,2)$. Testing only at the origin would accept both. Similarly, the symmetric weight matrix of the fully neural [exchange example](https://book.mantra.tools/high-dimensional.html#sec-high-dimensional-5) is unchanged by transposition. To check a general importer use an asymmetric test case.
+
+### Starting values and fixed functions
+
+A layer with $q$ biases has $q(p+1)$ slots. Two inputs, four hidden units and a scalar output with biases at both layers give $4(2+1)+(4+1)=17$ slots. Repeating a parameter across slots and declaring constant weights both reduce the number of distinct free parameters. Use `mantra inspect-model` to check the count before fitting.
+
+Use `mantra model add-network` to generate weights and a recorded initialization. Glorot uniform initialization for a layer with widths $p,q$ draws within $\pm\sqrt{6/(p+q)}$ with zero biases. In an ODE a large initial flux can dominate the mechanism before fitting begins. [`--init-output-gain`](https://book.mantra.tools/commands.html#cmd-model-add-network--init-output-gain) scales the output layer draws while leaving the hidden weights at the prescribed scale. Check the resulting rate in physical units. A zero input to a softplus transformation still gives $\log 2$. The initialization digest checks the generating recipe. The parameter values in the fitted package give the fitted function.
+
+For a known function use `mantra model apply-network` to supply a [network edit](https://book.mantra.tools/artifacts.html#doc-network-edit) containing the declaration and all changed expressions. Use the `package_hash` from `mantra model check` as `base_digest`. Declare new reads and shared parameters, and supply checks at informative inputs. A stale digest, an ambiguous weight order or an undeclared read prevents the edit. An edit can replace a derivative, an individual parameter expression or an output port. An all-constant network adds no fitted coordinate and takes no initialization recipe.
+
+### Adding a learned correction to a transfer rate
+
+A small output gain is useful when a network represents a departure from a reasonable starting model. In the [exchange exercise](https://book.mantra.tools/high-dimensional.html#sec-high-dimensional-5) suppose we retain $J$ and add a correction $g(A,B)-g(B,A)$. This makes the correction zero when the two amounts are equal, whatever the weights. The following commands create the 17 parameters described above. The first inspection shows zero calls to `Learn`. Adding a network to the package has no effect on predictions until an expression reads an output.
+
+~~~sh
+python3 examples/neural/models.py work/correction
+cd work/correction
+mantra model add-network hybrid.json Learn \
+  --input Central:mg:0:50 --input Peripheral:mg:0:50 \
+  --hidden 4:tanh --network-output Rate:mg/h:identity:0:10 \
+  --seed 17 --init-output-gain 0.1 --output wide.json
+mantra inspect-model wide.json
+python3 ../../examples/neural/attach.py wide.json rates.json
+mantra inspect-model rates.json
+mantra simulate rates.json pair.json \
+  --generic-ode-solver-value-only vern7_jet --output adjusted.json
+~~~
+
+The [editing script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/neural/attach.py) uses the same network twice with reversed inputs, then inserts the corrected flux with opposite signs in the two derivatives. The second inspection gives two distinct calls to `Learn` and 17 free parameters. With the 100 mg dose, the central amount at 4 hours was 45.06 mg. Repeating the edit from `hybrid.json` with gain 1 gave 37.98 mg. Both predictions precede any estimation. The unmodified model gave 48.04 mg.
+
+There is a small trap in this construction. Write the output as $g(A,B)=10\{v^Th(A,B)+b\}$. Subtracting the reversed call eliminates $b$ exactly. No concentration measured at any dose can inform this bias. Before fitting, omit the output bias or hold that parameter fixed. A count of 17 free parameters says how many distinct parameters the declaration contains. Determining which can be estimated requires examining the expression that uses the outputs.
+
+### Comparing functions
+
+For a prespecified series of network edits, `mantra propose-effect replay` uses separate training, visible and hidden participants. The training sample supplies estimates. The visible sample determines the gain in plug-in held-out density over the parent. The hidden sample evaluates the selected model at the training estimates. A rejected, duplicate or failed proposal consumes a trial. A failed subject precludes a complete score. The journal permits an interrupted search to resume and is sealed before the hidden sample is read.
+
+A weight penalty depends on how the function is parameterized. The `network_roughness` prior penalizes curvature of the function instead. For example, vary the central amount from 0 to 100 mg at a peripheral amount of 20 mg. A line with 21 equally spaced nodes gives a 5 mg spacing for composite Simpson integration. The penalty concerns second derivatives along this line. It says little about mixed derivatives or behavior at 80 mg in the peripheral compartment. A network with all slots fixed has no weights to estimate and cannot take a roughness prior. For a learned curve, check predictions over the training range and a prespecified extrapolation range separately. Neither a small weight norm nor small curvature demonstrates a plausible response outside the observed range.
+
 ## Choosing a subset of parameters for a prior {#sec-prior-subsets}
 
 The two-coordinate example in [Chapter 16](https://book.mantra.tools/bayesian-inference.html#sec-bayesian-inference-1) uses log clearance and log volume. Suppose the estimates are reported in that order with covariance

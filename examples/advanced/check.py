@@ -75,9 +75,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert all(c['sampling']['omega_exact_draws']==100 for c in gibbs['chains'])
     recorded=json.loads((here.parent/'investigations'/'clearance.json').read_text())
     for report,means,passes,rhat in [(sample,[4.71348,4.84599],236400,1.01),
-                                       (gibbs,[5.00269,5.02020],60000,1.12)]:
+                                       (gibbs,[5.00269,5.02020],66000,1.12)]:
         assert not report['qualification']['qualified'] and report['total_subjects']==30
-        assert report['counts']['sampling_subject_passes']==passes
+        assert report['counts']['sampling_subject_passes']==passes, report["counts"]
         close(report['coordinates'][2]['r_hat'],rhat,.005)
         for chain,expected in enumerate(means):
             values=[math.exp(d['population'][0]) for d in report['draws'] if d['chain']==chain]

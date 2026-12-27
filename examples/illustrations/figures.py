@@ -15,7 +15,7 @@ args = parser.parse_args()
 items = data('../contents.json')
 for group, plots in [
     (foundations, ('history','censoring','laplace','steps','shared','nuisance')),
-    (inference, ('age','scores','weights','approximation','penalty','errors')),
+    (inference, ('age','scores','weights','approximation','penalty','exchange','errors')),
     (applications, ('states','studies','pairing','intervention','decisions','project','remote')),
 ]:
     for plot in plots:

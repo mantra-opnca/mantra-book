@@ -150,3 +150,39 @@ def errors():
         c.dot(x(updated[person]),y,7,col)
     c.text(366,332,'Observed minus predicted concentration at 8 hours (mg/L)',17)
     c.save('forecast-errors',34)
+
+
+def exchange():
+    from math import tanh
+    values = data('neural/predictions.json')
+    c = Canvas(338, 'Elimination and the effect of dose on the difference in central amounts')
+    y = scale(0,10,265,82)
+    for left, xmax, xticks, title, unit, xlabel in [
+        (46,100,[0,25,50,75,100],'Rate of elimination','mg/h','Central amount (mg)'),
+        (395,24,[0,4,8,12,16,20,24],'Difference in central amount','% of dose','Time (h)')]:
+        x = scale(0,xmax,left,left+290)
+        c.heading(left,31,title)
+        c.text(left,59,unit,16,MUTED,'start')
+        for tick in [0,2,4,6,8,10]:
+            c.path([(left,y(tick)),(left+290,y(tick))],GRID,1)
+            c.text(left-11,y(tick)+5,tick,15,MUTED,'end')
+        for tick in xticks:
+            c.text(x(tick),288,tick,15,MUTED)
+        c.text(left+145,319,xlabel,17)
+        if xmax==100:
+            c.path([(x(0),y(0)),(x(100),y(10))],SEA,3)
+            c.path([(x(a),y(5*tanh(a/50))) for a in series(0,100)],CLAY,3,'7 5')
+            c.text(x(60),y(8),'Hybrid',16,SEA,bold=True)
+            c.text(x(72),y(3),'Fully neural',16,CLAY,bold=True)
+        else:
+            for i,dose,color in [(0,5,BLUE),(1,100,CLAY)]:
+                points=[]
+                for j,t in enumerate([.5,1,2,4,8,12,24],start=7*i):
+                    gap=values['full'][j]-values['hybrid'][j]
+                    points.append((x(t),y(100*gap/dose)))
+                c.path(points,color,2.5,'5 4' if i==0 else '')
+                for px,py in points:
+                    c.dot(px,py,4.2,color,PAPER,1.2)
+            c.text(x(12),y(7.7),'100 mg',16,CLAY,bold=True)
+            c.text(x(18),y(.9),'5 mg',16,BLUE,bold=True)
+    c.save('neural-exchange',20)

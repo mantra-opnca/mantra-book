@@ -296,5 +296,17 @@
     "commands": [
       "python3 examples/longitudinal/study.py forecasts"
     ]
+  },
+  "neural-exchange": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The native plot shows the residual-free central amount after 100 mg. Repeat for full.json or use P001 for 5 mg. The book uses the two elimination equations and differences of paired predictions divided by dose. The generator reads the checked predictions in examples/neural/predictions.json.",
+    "commands": [
+      "python3 examples/neural/models.py work/exchange",
+      "cd work/exchange",
+      "mantra simulate hybrid.json study.json --no-random-effects --no-residual-noise \\",
+      "  --seed 472 --generic-ode-solver-value-only vern7_jet --output typical.json",
+      "mantra plot simulation typical.json --subject P002 --output plot.json",
+      "mantra plot render plot.json --format svg --output native.svg"
+    ]
   }
 }
