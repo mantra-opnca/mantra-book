@@ -29,7 +29,9 @@ base=Path('.build/html/_book')
 pages={p.name:Page(p) for p in base.glob('*.html')}
 assert (base/'curves.svg').read_bytes()==Path('assets/curves.svg').read_bytes()
 assert (base/'search.json').stat().st_size>1000
+notice='MANTRA is a research tool and has not been validated for clinical, diagnostic, or regulatory use.'
 for name,page in pages.items():
+    assert page.source.count(notice)==1,name
     for target in page.targets:
         u=urlsplit(target)
         if u.scheme or u.netloc or not target or target=='#':
@@ -47,6 +49,7 @@ for i,item in enumerate(items):
     if i<30:
         assert f'data-number="{i+1}.1"' in pages[name].source,name
 text=subprocess.check_output(['pdftotext',base/'mantra-book.pdf','-'],text=True)
+assert notice in ' '.join(re.sub(r'-\s*\n','',text).split()),'PDF preface'
 stamp=re.search(r'Working Draft · [0-9-]+ · [a-z0-9]+',pages['index.html'].source)[0]
 assert stamp in text and 'P01' in text and 'MANTRA' in text
 pdf_links=set(row.split()[-1] for row in subprocess.check_output(

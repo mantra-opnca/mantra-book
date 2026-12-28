@@ -4,6 +4,8 @@
 
 This book is a guide to population modeling with MANTRA. It is written for pharmacometricians who would like to use the software and for readers interested in how the estimates and predictions from a nonlinear mixed-effects model are obtained.
 
+MANTRA is a research tool and has not been validated for clinical, diagnostic, or regulatory use.
+
 Chapters are public while they are being written. The notice at the start of each chapter distinguishes the writing stage from scientific review and example checks. The drafts were prepared with AI assistance. The [worked examples](examples/) include evidence notes and calculations that can be repeated using Python alone. The notes describe which checks require MANTRA.
 
 ## Local edition

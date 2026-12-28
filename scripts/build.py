@@ -90,7 +90,8 @@ for path in (web,pdf):
     shutil.copytree('assets',path/'assets')
 for file in Path('assets').glob('*'):
     shutil.copy(file,web/file.name)
-preface=Path('preface.qmd').read_text()
+notice='MANTRA is a research tool and has not been validated for clinical, diagnostic, or regulatory use.'
+preface=Path('preface.qmd').read_text().replace('\n\n','\n\n'+notice+'\n\n',1)
 (web/'index.qmd').write_text(f"""---
 toc: false
 ---
@@ -107,6 +108,7 @@ Population Modeling and Inference *with MANTRA*
 
 {preface}
 """)
+footer=f'\n\n<footer class="intended-use">{notice}</footer>\n'
 index=['# Review status {.unnumbered}',stamp,'A draft can be read before human review. “Example arithmetic checked” refers to calculations in the text. “Example reproduced” identifies a run with MANTRA. Neither designation implies independent replication of a cited validation study. The linked issues describe the remaining work.']
 contents=[]
 print_toc=[]
@@ -127,7 +129,7 @@ for i,item in enumerate(items):
         else:
             chapters=[(n,c) for n,c in enumerate(items,1) if c['part']==part]
             filename='part-'+str(part_index+1)+'.qmd'
-            (web/filename).write_text(epigraphs.opening(part_index,part,chapters,True))
+            (web/filename).write_text(epigraphs.opening(part_index,part,chapters,True)+footer)
             contents.extend(['    - part: '+filename,'      chapters:'])
             print_chapters.append(epigraphs.opening(part_index,part,chapters,False))
             part_index+=1
@@ -172,8 +174,8 @@ for i,item in enumerate(items):
             print_chapters.append(f"# {chapter}\n\n> {note}\n\n{printed}")
     else:
         raise ValueError(stage)
-    (web/(key+'.qmd')).write_text(f"# {chapter} {{#sec-{key}}}\n\n> {note}\n\n{body}")
-(web/'review.qmd').write_text('\n\n'.join(index)+'\n')
+    (web/(key+'.qmd')).write_text(f"# {chapter} {{#sec-{key}}}\n\n> {note}\n\n{body}"+footer)
+(web/'review.qmd').write_text('\n\n'.join(index)+footer)
 (web/'_quarto.yml').write_text(Path('book.yml').read_text().replace('    # CONTENTS','\n'.join(contents)))
 (pdf/'mantra-book.qmd').write_text(f"""---
 title: "{title}"
