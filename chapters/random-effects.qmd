@@ -99,6 +99,89 @@ For this one-effect model MANTRA reports enough information to check the size of
 
 The conditional distribution in the oral model need not be normal. Also, with several effects the determinant is a product of eigenvalues. Taking the reciprocal cannot give the variance of any particular effect. Chapter 7 uses integration when the quantity required is a conditional expectation.
 
+## Reporting the coefficient of variation {#sec-cv}
+
+The variance of log clearance in the fit to 30 participants was 0.04164. The corresponding row in a report could read “Between-participant variability in clearance, 20.62% CV by integration.” The fit also gives an approximate CV of 20.40% and a relative standard error of 26.21% for the variance.
+
+For a positive parameter $P$ at a specified set of covariate values, the coefficient of variation expressed as a percentage is
+
+$$
+\mathrm{CV}\%(P)=100\,\frac{\sqrt{E(P^2)-E(P)^2}}{E(P)}.
+$$
+
+Both moments refer to the distribution of $P$ among participants. For clearance, the denominator is the arithmetic mean in L/h. In the oral model, setting the random effect to zero gives the median clearance of 5.054 L/h. The mean is 5.160 L/h and the SD is 1.064 L/h. Dividing 1.064 by 5.160 gives **20.62%** after conversion to a percentage.
+
+Open `individual-run/diagnostics.json` from the preceding fit. In `variability`, find the row with `parameter_id` equal to `CL` and `eta_id` equal to `etaCL`. The same row appears in `diagnostics.variability` in `population.json`.
+
+| Quantity in the fit | Value | Field in the row |
+|:--------------------------|--------------:|:--------------------------------------------|
+| SD of the raw deviation | 0.20405 | `omega` |
+| Mean (L/h) | 5.16050 | `natural_mean` |
+| SD (L/h) | 1.06405 | `natural_standard_deviation` |
+| CV by integration (%) | 20.62 | `conventional_integration_cv_percent` |
+| CV by linearization (%) | 20.40 | `conventional_delta_cv_percent` |
+
+The integration follows the approach described by [Prybylski (2024)](https://doi.org/10.1007/s40262-023-01343-2) and illustrated in [pmxcv](https://cran.r-project.org/package=pmxcv). MANTRA evaluates the individual parameter at 32 Gauss–Hermite nodes and averages the values and the squared values separately. The `provenance` in the row identifies the chart, quadrature rule, number of nodes and reference. Both CV fields already contain percentages.
+
+For $CL_i=CL\exp(\eta_i)$ with $\eta_i\sim N(0,\omega^2)$, [Appendix F](https://book.mantra.tools/notation.html#sec-cv-conversion) gives a check on the integration. The result is $100\sqrt{\exp(\omega^2)-1}$. Linearizing the exponential at zero gives $CL_i\simeq CL(1+\eta_i)$, so that the approximate SD is $CL\,\omega$ and the approximate mean is $CL$. This accounts for the 20.40%. The remaining percentage, 26.21%, describes [uncertainty in the estimate of the variance](https://book.mantra.tools/uncertainty.html#sec-cv-precision).
+
+It is easy to obtain a fourth answer by running the following command in `examples/oral`.
+
+~~~sh
+mantra diagnostics model.json events.json --output starting.json
+~~~
+
+The integrated CV in `starting.json` is 30.69%. The command evaluates the supplied package, in which the variance is 0.09. Supplying the observations used for the fit leaves that variance unchanged.
+
+### Bioavailability on the logit scale {#sec-cv-bounded}
+
+If $F_i$ is the fraction of a dose reaching the systemic circulation, the fraction lost is $1-F_i$. A difference of 0.05 between two participants in the fraction reaching the circulation implies a difference of precisely 0.05 in the opposite direction in the fraction lost. The two SDs must agree. The two CVs can differ considerably.
+
+Let $f$ denote the typical bioavailability and suppose that the SD of the logit is 1. The individual bioavailability is
+
+$$
+F_i=\frac{1}{1+[(1-f)/f]\exp(-\eta_i)},\qquad \eta_i\sim N(0,1).
+$$
+
+Consider two formulations with typical bioavailabilities of 0.10 and 0.90. Since the normal distribution is symmetric, replacing $f$ by $1-f$ gives the distribution of $1-F_i$. The SD is consequently the same in the first and last rows of the table.
+
+| Typical | Mean | SD | CV (%) | Delta (%) |
+|--:|--:|--:|--:|--:|
+| 0.10 | 0.13387 | 0.11253 | 84.06 | 90.00 |
+| 0.50 | 0.50000 | 0.20828 | 41.66 | 50.00 |
+| 0.90 | 0.86613 | 0.11253 | 12.99 | 10.00 |
+
+: Between-participant variation in bioavailability at a common logit SD of 1. The first three columns give fractions of the dose. The last two give the CV by integration and by the delta method.
+
+For the first formulation an SD of 0.11253 corresponds to 11.25 percentage points of the dose, or 84.06% of the mean bioavailability. Dividing by the typical value of 0.10 would give 112.53%. Even a correctly calculated SD gives a misleading CV if the denominator is wrong.
+
+The derivative of $F_i$ at $\eta_i=0$ is $f(1-f)$. Dividing the resulting approximate SD by $f$ gives the last column after multiplication by 100. In the middle row the mean is exactly 0.5 by symmetry. The entire discrepancy there can be attributed to the approximation of the SD.
+
+The field `intrinsic_riemannian_dispersion` is 1 in all three rows. MANTRA reports the raw random-effect SD here. This provides a way of comparing dispersion on the logit scale even when the means are quite different. Multiplying by 100 would give the same answer for all three rows.
+
+To reproduce the table, run the [variability example](https://github.com/mantra-opnca/mantra-book/blob/main/examples/variability/check.py) from the book root. Choose a new directory for the output.
+
+~~~sh
+python3 examples/variability/check.py --output cv-study
+mantra diagnostics cv-study/fraction-0.1.json \
+  examples/oral/events.json --output cv-study/low.json
+~~~
+
+In `fraction-0.1.json`, the individual parameter `fraction` refers to the population parameter `F` with bounds 0 and 1. The `bounded_variability` declaration assigns `etaF` to `fraction` with `form` set to `inverse_logit`. The dose uses `fraction` as the bioavailability. Clearance is common to all participants in these three packages. The concentrations provide records for the diagnostic calculation. The comparison uses specified bioavailabilities throughout. Estimating absolute bioavailability from these oral concentrations alone would confound the fraction reaching the circulation with the scale of clearance and volume.
+
+### A transformation of the random effect {#sec-cv-transform}
+
+A positive domain for clearance alone is insufficient to justify the lognormal formula. For example, in `cv-study/box-cox.json` the variance of `etaCL` is 0.09 as in the starting package, but a `box_cox` declaration under `random_effect_transforms` changes the deviation entering the exponential. With the parameterization of [Petersson et al. (2009)](https://doi.org/10.1007/s11095-009-9931-1),
+
+$$
+CL_i=4\exp\{T(\eta_i)\},\qquad
+T(u)=\frac{\exp(\lambda u)-1}{\lambda}.
+$$
+
+At $\lambda=-2$ the derivative of $T$ at zero is 1. The delta CV therefore remains 30%. The mean clearance decreases from 4.184 to 3.853 L/h and the integrated CV from 30.69% to 29.66%. Compare `start.json` and `skew.json` in the output directory. At each quadrature node $z$, MANTRA applies the declared transformation to $\omega z$. Multiplying $T(z)$ by $\omega$ would describe a different population.
+
+The diagnostic describes one random effect at a time. Check the parameter and effect identifiers against the model before using a row. A `bounded_variability` declaration supplies the association explicitly. For an expression that combines several fixed parameters and deviations, the association inferred from the expression need not describe the quantity of interest. For example, a CV for the elimination rate requires the joint distribution of clearance and volume. [Appendix F](https://book.mantra.tools/notation.html#sec-cv-report) describes the fallback for an unmatched effect and the checks to make before reporting a zero.
+
 ## Covariance factors, block structures and shared parameters {#sec-random-effects-4}
 
 Allowing volume to vary as well introduces a choice regarding the relationship between clearance and volume. For example, let the random effects on log clearance and log volume have SDs of 0.30 and 0.20 and a correlation of 0.50. In that order the covariance matrix $\Omega$ and a lower triangular factor $B$ satisfying $BB^\mathsf{T}=\Omega$ are
@@ -125,7 +208,7 @@ $$
 0.30^2+0.20^2-2(0.75)(0.30)(0.20)=0.04.
 $$
 
-Ignoring the covariance gives 0.13. The two models make identical marginal statements about clearance and identical marginal statements about volume. The predicted variation in terminal slopes differs by more than a factor of three on the variance scale. Simulating clearance and volume independently from two correctly specified marginal distributions can therefore give a poor check of a joint model.
+Ignoring the covariance gives 0.13. With jointly normal log deviations, the two variances imply between-participant CVs of 20.20% and 37.26% for $CL/V$. The two models make identical marginal statements about clearance and identical marginal statements about volume. The predicted variation in terminal slopes differs by more than a factor of three on the variance scale. Simulating clearance and volume independently from two correctly specified marginal distributions can therefore give a poor check of a joint model.
 
 For a simulation using independent standard normals $z_1,z_2$, take $\eta_{CL}=0.30z_1$ and $\eta_V=0.15z_1+\sqrt{0.0175}z_2$. The covariance is $0.30(0.15)=0.045$. The second diagonal entry of this lower triangular factor describes variation in log volume remaining after accounting for clearance. Substituting the marginal SD of 0.20 in that position would inflate the variance of log volume to 0.0625.
 
@@ -148,3 +231,17 @@ A population mixture describes another situation. If participants belong to one 
 Suppose the between-participant and between-occasion variances of log clearance are 0.04 and 0.01. Two occasions in one participant have covariance 0.04 and correlation 0.8. The variance of the average of the two deviations is $0.04+0.01/2=0.045$. For one occasion in each of two independent participants, averaging gives $0.05/2=0.025$.
 
 The paired design is more efficient for estimating a within-participant contrast and less efficient for estimating the population mean in this example. Resampling occasions separately in a bootstrap for the population mean would break the dependence that determines the difference. The unit for constructing a new dataset should follow the intended repetition of the study.
+
+### Variability on a randomly selected occasion
+
+For a participant selected at random on a single occasion the log variance is $0.04+0.01=0.05$. Integrating over both deviations gives a clearance CV of 22.64%. Adding the between-participant CV of 20.20% to the within-participant CV of 10.03% would give 30.23%.
+
+The same two variances on the logit scale of bioavailability, with $f=0.5$, give a total CV of 11.04%. With independent normal participant and occasion effects, the MANTRA engine routine `compute_iov_variance_decomposition` integrates over both effects. On the natural scale the variance between participants is the variance of the participant means over occasions. Adding the average within-participant variance gives the total variance,
+
+$$
+\operatorname{Var}(F)=
+\operatorname{Var}_{\eta}\{E_{\kappa}(F\mid\eta)\}
++E_{\eta}\{\operatorname{Var}_{\kappa}(F\mid\eta)\}.
+$$
+
+This calculation is separate from the one-effect rows in `variability`.

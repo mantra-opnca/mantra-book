@@ -83,6 +83,8 @@ A short account of the corrected analysis might read as follows.
 
 > Thirty simulated participants each received a single oral dose of 100 mg. Concentrations were measured six times over 12 hours. A one-compartment model with first-order absorption and lognormal between-participant variability in clearance was fitted to the 180 observations by minimizing the `LaplaceContinuous` objective. Both starting values gave a population clearance estimate of 5.054 L/h to three decimal places.
 
+A row for variability in the same report might read “Between-participant CV of clearance, 20.62% (SE 2.76 percentage points).” The [CV](https://book.mantra.tools/random-effects.html#sec-cv) was calculated by integrating over the fitted normal distribution of log clearance deviations. The [standard error](https://book.mantra.tools/uncertainty.html#sec-cv-precision) was calculated by the delta method from the estimated variance of log clearance and the standard error of that estimate.
+
 The second start checks sensitivity to initialization. It supplies no replication of the study. An estimate of precision belongs with the uncertainty calculation in Chapter 12. The caption for the observations panel should also distinguish the recorded maximum from an estimate of the peak of a continuous curve.
 
 The short report includes the one-iteration result and the rejected request separately. Beside the caption it identifies the decision, attempt and figure. The alternative text describes the range of sampling times and the time of the highest observation. A reader who cannot see the plot can still follow the comparison.

@@ -122,6 +122,21 @@ The off-diagonal coordinate $b$ can be negative. Changing $b$ changes both the c
 
 A held parameter contributes no free coordinate. A repeated covariance block can have several reported entries determined by the same coordinates. Use the parameter names and `descriptor.derivation` when matching rows across the two scales. A held value has no estimated standard error. A missing percent relative standard error can also indicate that a ratio to the estimate is inappropriate. For the variance of log clearance the ratio is meaningful and equals $100(0.01091/0.04164)$, about 26%.
 
+### Precision of an estimated CV {#sec-cv-precision}
+
+In `uncertainty.parameter_summaries`, find the entry for `omega_variance[etaCL]`. Dividing `natural.standard_deviation` by `natural.estimate` and multiplying by 100 gives the `relative_standard_error_percent` of 26.21% with the unrounded values. This is the relative standard error of the **variance** of log clearance. Placing 26.21% in parentheses after the [clearance CV of 20.62%](https://book.mantra.tools/random-effects.html#sec-cv) would suggest that the CV was estimated with that relative error.
+
+We can calculate an approximate standard error for the CV itself. Write $v=\omega^2$ and $c(v)=100\sqrt{\exp(v)-1}$. For the lognormal model,
+
+$$
+\operatorname{SE}\{c(\hat v)\}\simeq
+\frac{50\exp(\hat v)}{\sqrt{\exp(\hat v)-1}}\,\operatorname{SE}(\hat v).
+$$
+
+With $\hat v=0.04164$ and a standard error of 0.01091, the estimated clearance CV is 20.62% with a standard error of **2.76 percentage points**. The linearization here propagates sampling uncertainty through the lognormal formula. The delta CV in `diagnostics.variability` linearizes the individual clearance as a function of the random effect and answers a different question.
+
+For bioavailability on the logit scale the CV also depends on the typical bioavailability. If both the typical value and the logit variance are estimated, evaluating the CV at each joint draw of the typical value and variance preserves the dependence between the estimates. Varying the variance alone treats the typical value as known.
+
 ## Observed and expected information {#sec-uncertainty-metrics}
 
 The same parameter estimates can have different standard errors depending on which matrix is inverted. The [parameter uncertainty request](https://book.mantra.tools/artifacts.html#doc-parameter-uncertainty-request) selects the matrix with `metric_operator`. For the oral study the following calculations use a single fit. Each request also asks for 200 draws so that the effect of using a different matrix can be followed beyond the covariance calculation.

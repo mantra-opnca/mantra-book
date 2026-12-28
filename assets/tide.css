@@ -177,3 +177,15 @@ main .figure-recipe details[open] summary {margin-bottom:.3rem}
 
 /* Software citations include long, unbroken source file names. */
 main #sec-method-references a {overflow-wrap:anywhere}
+
+/* Give each JSON field a full line and keep measured values together on phones. */
+@media (max-width: 640px) {
+  main #sec-cv > table, main #sec-cv > table tbody {display:block}
+  main #sec-cv > table colgroup {display:none}
+  main #sec-cv > table thead {position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden}
+  main #sec-cv > table tbody tr {display:grid; grid-template-columns:1fr auto}
+  main #sec-cv > table td:nth-child(-n+2) {border:0; padding-bottom:0}
+  main #sec-cv > table td:last-child {grid-column:1/-1; padding-top:0}
+  main #sec-cv-bounded :is(th,td) {padding-inline:0.2rem; overflow-wrap:normal}
+  main #sec-cv-bounded td {white-space:nowrap; font-variant-numeric:tabular-nums}
+}

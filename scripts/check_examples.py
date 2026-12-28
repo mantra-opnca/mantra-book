@@ -24,6 +24,7 @@ if not appendices_only:
     subprocess.run([sys.executable,'examples/neural/check.py'],check=True)
     subprocess.run([sys.executable,'examples/workflow/threads.py','--repeats','1'],check=True)
     subprocess.run([sys.executable,'scripts/check_practice.py'],check=True)
+    subprocess.run([sys.executable,'examples/variability/check.py'],check=True)
     subprocess.run([sys.executable,'examples/planning/check.py'],check=True)
     subprocess.run([sys.executable,'examples/optimization/check.py'],check=True)
     for check in ('check_oral','check_alternatives','visits','restore','evidence'):

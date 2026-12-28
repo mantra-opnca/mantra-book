@@ -27,6 +27,8 @@ In MANTRA the normal observation laws specify how $v$ depends on the prediction.
 
 The variance in `combined_normal` is obtained for the sum of two independent centered errors. Expanding the last expression gives the additional term $2ab\lvert\mu\rvert$. The relative difference between the two variances is greatest where the additive and proportional contributions to the SD are equal, as in the example at the beginning of the chapter.
 
+For $\mu>0$, the conditional CV of a measured concentration is $100\sqrt{v}/\mu$ percent. At 0.8 mg/L the example gives 14.14% under `combined_normal` and 20% under `combined_sd_normal`. Only the purely proportional model gives 10% at every positive prediction. A report of “10% residual error” for the combined model would omit the part of the error most apparent at low concentrations. These percentages describe repeated measurements at fixed individual parameters. [Chapter 4](https://book.mantra.tools/random-effects.html#sec-cv) concerns variation in the parameters themselves.
+
 At a prediction of zero, proportional error alone gives a variance of zero. A sample taken immediately before a first dose could therefore present a problem even if the measured concentration were exactly zero. The normal density in the calculation above requires a positive variance. Whether the predose measurement was quantifiable, whether an endogenous concentration is expected and whether the residual SD is appreciable near zero all bear on the model choice.
 
 ### Comparing two predictions when the variance changes
