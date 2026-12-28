@@ -1,0 +1,177 @@
+{
+  "schema_version": "mantra.model-package/v1alpha5",
+  "scientific_model": {
+    "id": "decision-oral-allometric",
+    "parameters": [
+      {
+        "id": "CL",
+        "value": 4.0,
+        "unit": {
+          "symbol": "L/h"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "V",
+        "value": 20.0,
+        "unit": {
+          "symbol": "L"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "Ka",
+        "value": 1.2,
+        "unit": {
+          "symbol": "1/h"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "SIGMA_ADD",
+        "value": 0.05,
+        "unit": {
+          "symbol": "mg/L"
+        },
+        "domain": "nonnegative",
+        "role": "residual"
+      }
+    ],
+    "random_effects": [
+      {
+        "id": "IIV",
+        "effects": [
+          "ETA_CL",
+          "ETA_V"
+        ],
+        "covariance": [
+          [
+            0.09,
+            0.0
+          ],
+          [
+            0.0,
+            0.09
+          ]
+        ]
+      }
+    ],
+    "individual_parameters": [
+      {
+        "id": "CL_i",
+        "unit": {
+          "symbol": "L/h"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "fixed",
+              "id": "CL"
+            },
+            {
+              "op": "pow",
+              "base": {
+                "op": "divide",
+                "numerator": {
+                  "op": "covariate",
+                  "id": "WT"
+                },
+                "denominator": {
+                  "op": "constant",
+                  "value": 70.0
+                }
+              },
+              "exponent": {
+                "op": "constant",
+                "value": 0.75
+              }
+            },
+            {
+              "op": "exp",
+              "arg": {
+                "op": "random_effect",
+                "id": "ETA_CL"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "V_i",
+        "unit": {
+          "symbol": "L"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "fixed",
+              "id": "V"
+            },
+            {
+              "op": "divide",
+              "numerator": {
+                "op": "covariate",
+                "id": "WT"
+              },
+              "denominator": {
+                "op": "constant",
+                "value": 70.0
+              }
+            },
+            {
+              "op": "exp",
+              "arg": {
+                "op": "random_effect",
+                "id": "ETA_V"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "Ka_i",
+        "unit": {
+          "symbol": "1/h"
+        },
+        "expression": {
+          "op": "fixed",
+          "id": "Ka"
+        }
+      }
+    ],
+    "components": [
+      {
+        "kind": "one_compartment_linear",
+        "id": "PK",
+        "administration": "extravascular_first_order",
+        "clearance": "CL_i",
+        "volume": "V_i",
+        "absorption_rate": "Ka_i"
+      }
+    ],
+    "endpoints": [
+      {
+        "id": "DV",
+        "component": "PK",
+        "prediction": "central_concentration",
+        "likelihood": {
+          "kind": "additive_normal",
+          "sigma_add": "SIGMA_ADD"
+        }
+      }
+    ]
+  },
+  "data_bindings": [],
+  "capability_requirements": [
+    "pk.one_compartment",
+    "route.extravascular_first_order",
+    "iiv.lognormal",
+    "covariate.time_invariant"
+  ],
+  "extensions": {}
+}

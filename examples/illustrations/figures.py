@@ -6,6 +6,7 @@ from xml.etree import ElementTree
 import applications
 import foundations
 import inference
+import planning
 import optimization
 from draw import ROOT, data, drawn
 
@@ -16,6 +17,7 @@ args = parser.parse_args()
 items = data('../contents.json')
 for group, plots in [
     (foundations, ('history','censoring','laplace','steps','shared','nuisance')),
+    (planning, ('limits','bands','frontier','rounding')),
     (optimization, ('structure','gap','handover')),
     (inference, ('age','scores','weights','approximation','penalty','exchange','errors')),
     (applications, ('states','studies','pairing','intervention','decisions','project','remote')),

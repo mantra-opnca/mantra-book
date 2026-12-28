@@ -277,11 +277,15 @@ In the [occasion uncertainty calculation](https://book.mantra.tools/artifacts.ht
 
 For a [shared group effect](https://book.mantra.tools/artifacts.html#doc-group-parameter-uncertainty-request), linearization extends across the members of a group. A laboratory effect shared by ten participants occurs once in the group covariance alongside the ten individual effects. Adding a participant in that laboratory and adding a participant in a new laboratory have different implications for estimating between-laboratory variability. Use the request for the fitted structure and read the parameter order in the report. The order of residual and covariance coordinates differs across structures.
 
-### An observation below the reporting limit
+### An observation below the reporting limit {#sec-assay-uncertainty}
 
 For an observation reported only as being below $L$, the additive normal likelihood contribution conditional on a prediction $m$ is $\Phi((L-m)/\sigma)$. If $m$ lies several residual SDs below $L$, a small change in $m$ scarcely changes that probability. An observed numerical value from the same normal law would have expected information $1/\sigma^2$ for $m$.
 
 The observed curvature of `LaplaceContinuous` differentiates the censored likelihood contribution. The single-level expected block product and the corresponding structured approximations that weight censored records as reported values can give too much information. The report identifies the affected count and withholds qualification. In the oral study all 180 concentrations were measured. The separate [record binding example](https://book.mantra.tools/study-data.html) includes a censored sample.
+
+For expected information under the assay rule, declare the limit for each affected endpoint in `observation_limits.limits` in the uncertainty request. An entry for a concentration endpoint could read `{"endpoint": "DV", "lloq": 0.05, "unit": "mg/L"}`. The limit applies even to participants with every concentration above 0.05 mg/L. A repeat of the study could yield censored observations for any of them. MANTRA checks the declaration against observed and left-censored records and leaves missing, excluded and dose records distinct.
+
+The calculation averages the outer product of the `LaplaceContinuous` score for the joint reported history of each independent block. Specify `samples`, `seed` and `maximum_relative_monte_carlo_error` under `observation_limits`. Inspect failed blocks, the largest relative Monte Carlo error of a standard error and `largest_score_shift` before interpreting the covariance. [Chapter 24](https://book.mantra.tools/experimental-design.html#sec-design-limits) illustrates why the mean score matters and how to specify a limit when sampling times are under study.
 
 ### Conditioning on fitted quantities
 

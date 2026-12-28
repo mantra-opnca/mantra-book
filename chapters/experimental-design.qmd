@@ -180,9 +180,86 @@ The scenario weights sum to one. An unevaluable scenario prevents an aggregate r
 
 Read `selected.design.groups` in `times.json` and identify the group before looking up the slot names `t1`, `t2` and `t3`. Record the dose time, time unit and permitted windows alongside those values. The three numbers alone do not describe the experiment. If a clinic collects only at multiples of 15 minutes, times of 0.858 and 3.532 hours cannot be implemented exactly. Treat a rounded schedule as a separate candidate. Evaluate it under the same parameter scenarios and constraints before quoting the efficiency calculated for the unrounded design.
 
+## Sampling under a limit of quantification {#sec-design-limits}
+
+After a 100 mg intravenous bolus, a one-compartment model with a clearance of 4 L/h and a volume of 20 L gives a concentration of $5\exp(-0.2t)$ mg/L. At 8 hours the concentration is 1.01 mg/L. At 20 hours the concentration is 0.092 mg/L. The two samples are well separated for estimating a slope on the log scale. With a lower limit of quantification of 0.292 mg/L, however, the laboratory may supply only one of the two concentrations.
+
+A report of less than 0.292 mg/L at 20 hours is evidence against a sufficiently slow decline. A second such report several hours later, when almost any plausible clearance would give a concentration below the limit, adds little. The value of a late visit depends on the chance of obtaining a concentration **and** on what the alternative report would tell us.
+
+### Information in a censored record
+
+Consider a single measurement $Y$ with a normal distribution, mean $\mu$ and known standard deviation $\sigma$. Write $a=(L-\mu)/\sigma$, where $L$ is the reporting limit. With $\phi$ and $\Phi$ denoting the standard normal density and distribution function, the score for the mean is
+
+$$
+s_\mu =
+\begin{cases}
+-\phi(a)/[\sigma\Phi(a)] & Y<L,\\
+(Y-\mu)/\sigma^2 & Y\ge L.
+\end{cases}
+$$
+
+For the first line we differentiated the log probability of the report. For the second we differentiated the log density of the measured value. Averaging the squared score over the two possibilities gives
+
+$$
+\sigma^2 E(s_\mu^2)
+=\frac{\phi(a)^2}{\Phi(a)}+\int_a^\infty z^2\phi(z)\,dz
+=\frac{\phi(a)^2}{\Phi(a)}+a\phi(a)+1-\Phi(a).
+$$
+
+The left side is the fraction of the information about $\mu$ retained under the limit. When $L=\mu$, half the measurements are censored and the study retains $1/2+1/\pi$, or about 82% of the information. A discount in proportion to the expected number of censored records would give 50%.
+
+For several samples from the same participant even this calculation is inadequate. A high concentration at 8 hours changes the probability of a censored report at 20 hours through the individual clearance and volume. MANTRA draws the observations for a virtual participant, applies the reporting rule at each time and evaluates the score of the **joint history** after integrating over the random effects. The outer product is formed once for that history. A missed visit supplies neither branch of the score.
+
+### Declaring the assay and checking a search
+
+In the [sampling example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/planning) the standard deviations of the individual effects on log clearance and log volume are 0.3 and 0.2. The residual error is proportional, with coefficient 0.15. Forty participants follow one schedule. The entry for the last sample in `design.groups[0].samples` is
+
+~~~json
+{
+  "id": "s3", "time": 20.0, "role": "movable",
+  "lloq": {"value": 0.292, "unit": "mg/L"}
+}
+~~~
+
+Declare the limit on **each** affected sample, in the unit of the observed endpoint. The declaration follows the sample as the time moves. MANTRA refuses a search operator that would treat every value as quantifiable. The [uncertainty calculation after fitting](https://book.mantra.tools/uncertainty.html#sec-assay-uncertainty) takes a separate declaration by endpoint.
+
+Run the short calculation from the book repository.
+
+~~~sh
+cd examples/planning
+mantra design-sampling model.json events.json limits.json \
+  --threads 1 --output sampling.json
+~~~
+
+The operator `adaptive_gauss_hermite_expected_under_declared_limits` uses nine nodes per random effect, or 81 points on the two-dimensional tensor grid. The criterion is the log determinant of the expected score outer product in six coordinates. Three are the logs of clearance, volume and residual scale. The other three are the log-Cholesky coordinates of the covariance. The 64 virtual participants estimate the expectation for each proposed schedule. Increasing this number improves numerical precision without adding anyone to the study.
+
+Read the baseline entry of `reporting_limits.designs` first. At 1, 8 and 20 hours the fractions below the limit are 0/64, 4/64 and 52/64. The pooled fraction of 56/192 obscures how often the last sample gives only an upper bound. The baseline criterion is 28.24. In `operator_comparisons` the same calculation on the same draws with every value reported gives 29.98. This paired comparison holds the integration method and the schedule fixed.
+
+The selected schedule scores 29.05 on the search draws. On independent draws, `fresh_draws` gives 29.18 for the selection and 28.92 for the baseline. The apparent gain falls from 0.81 to 0.26. Moreover, `search.branches[0].starts[0].reason` is `MaxIterations`. Four iterations suffice to inspect a report. They give little assurance that the search has located a good schedule.
+
+### Checking the approximation
+
+Two numerical difficulties have different remedies. Moving a sampling time can carry a simulated measurement across the limit. On fixed draws the criterion then jumps. For the third visit in `time_derivative_check` the estimated slope at baseline is about 0.136 per hour with a step of 1% of the 24-hour horizon (0.24 hours) and 0.065 per hour with a step of 0.1% (0.024 hours). When the slope depends appreciably on the step, compare feasible times on a grid and repeat the comparison with fresh draws.
+
+A second difficulty concerns the integration over random effects. Under the model generating the observations the exact marginal score has expectation zero. A one-sided conditional distribution can make the approximation in `laplace_expected_under_declared_limits` inaccurate enough to give a nonzero mean score. The outer product then includes a contribution from that mean. Maximizing the criterion can favor the very schedules for which the approximation is poor. This is a reason to use quadrature for the search and to check sensitivity to the number of nodes.
+
+In `reporting_limits.score_shifts` MANTRA expresses the largest estimated displacement of a parameter in standard errors. The magnitude must exceed both 0.25 standard errors and four Monte Carlo errors for MANTRA to flag a material shift. Here the largest baseline displacement is about 1.46 standard errors with Monte Carlo error 0.79. MANTRA leaves the shift unflagged because the simulation is too imprecise to resolve the shift. Increasing the number of virtual participants addresses this uncertainty.
+
+### Recovery in simulated studies
+
+The larger validation study uses 256 virtual participants and four starts. A search with `laplace_expected` assumes every value is available. A second search declares the assay limit and uses the nine-node quadrature rule per effect. Both selected schedules and the conventional schedule undergo the same test. Each of 200 simulated studies per schedule uses the 0.292 mg/L limit for reporting and retains censored observations in the likelihood.
+
+![Three schedules for 40 participants. The percentage below the limit is an expectation over samples. Convergence refers to 200 simulated studies per schedule.](assets/assay-schedules.svg){#fig-assay-schedules fig-alt="The last sample moves from 24.1 to 9.5 hours between the two searches. The number of converged fits increases from 120 to 200."}
+
+With times of 0.1, 0.6 and 24.1 hours, the only late visit frequently yields a bound. Of the 200 `LaplaceContinuous` refits, 120 converged and supplied an interval for log clearance. Ninety intervals covered the generating value. Coverage conditional on obtaining an interval was 90/120, or 75%. Across the requested studies, the chance of obtaining an interval that covered was 90/200, or 45%.
+
+The search under the limit placed the samples at about 0.2, 2.5 and 9.5 hours. All 200 fits converged and 182 intervals covered (91%). The conventional schedule also gave 200 converged fits, with 187 intervals covering (93.5%). Maximizing a determinant over six coordinates does not maximize coverage for clearance. Moreover, both the reporting assumption and the integration method differ between the searches. To isolate the effect of reporting alone, use the paired comparison at a fixed schedule.
+
+Minimizing the fraction below the limit would give a different design problem. In the companion study with six samples per participant, 24 participants and a limit of 0.221 mg/L, the search under the limit retained a sample at 22.45 hours. The expected fraction below the limit was slightly higher with the limit supplied to the search (16% versus 15%). Both schedules gave 200 converged fits. With samples at 4.83 and 10.42 hours the estimate of the decline depends less on the last visit.
+
 ## Simulation-estimation studies {#sec-experimental-design-5}
 
-The request includes 20 simulated studies per schedule. The simulations draw individual effects and residual errors, with common random numbers for the paired designs. Each study is fitted from displaced starting values. All 40 fits converged and all 40 covariance calculations succeeded.
+Returning to the oral study of 30 participants, the request in the [sampling example](https://book.mantra.tools/experimental-design.html#sec-experimental-design-3) includes 20 simulated studies per schedule. The simulations draw individual effects and residual errors, with common random numbers for the paired designs. Each study is fitted from displaced starting values. All 40 fits converged and all 40 covariance calculations succeeded.
 
 | SD across estimates | Proposed times | Selected times |
 |:--|--:|--:|

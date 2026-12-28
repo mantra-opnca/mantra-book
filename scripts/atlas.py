@@ -34,6 +34,8 @@ PARENTS={c:n for n,cmds in BY_CHAPTER.items() for c in cmds.split()}
 
 
 def chapter(name):
+    if name=='plot decision':
+        return 25
     if name=='plot posterior-trace':
         return 16
     if name in ('model add-network','model apply-network'):

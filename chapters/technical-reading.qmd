@@ -144,6 +144,10 @@ To plot an individual profile, supply the matching event document and diagnostic
 | Joint and marginal values at the same point | Separate fits with limits 1 through 15 | [Paired calculation](https://book.mantra.tools/optimization.html#recipe-joint-gap) and [matrix structure](https://book.mantra.tools/optimization.html#recipe-joint-blocks) |
 | Transfer of estimates | `mantra fit-pipeline` result | [Transfer diagram](https://book.mantra.tools/staged-estimation.html#recipe-joint-transfer) |
 | Parameter across retained draws | Posterior stage result or bundle | `mantra plot posterior-trace` and [the two-sampler illustration](https://book.mantra.tools/bayesian-inference.html#recipe-clearance-chains) |
+| Sampling under a reporting limit | `mantra design-sampling` report and simulation study | [Schedules and convergence](https://book.mantra.tools/experimental-design.html#recipe-assay-schedules) |
+| Fitted dose bands | `band_dp` and simulated weights | [Assignment by weight](https://book.mantra.tools/dose-selection.html#recipe-decision-bands) |
+| Two group objectives | Pareto decision report | `mantra plot decision` and [the annotated front](https://book.mantra.tools/dose-selection.html#recipe-decision-front) |
+| A common amount under uncertainty | Candidates and reoptimization by draw | [Frequencies and costs](https://book.mantra.tools/dose-selection.html#recipe-decision-loss) |
 | Correlation and spectrum | Parameter uncertainty report or matching bundle | `mantra plot correlation` and `mantra plot spectrum` |
 | Profiled likelihood | Exploration bundle with the point table | `mantra plot slice` |
 | Change in a prediction with a parameter | Local sensitivity report | `mantra plot sensitivity` |

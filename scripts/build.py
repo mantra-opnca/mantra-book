@@ -47,6 +47,8 @@ from catalog import local_binary
 binary=local_binary(source)
 if 'MANTRA_SOURCE' in os.environ and not source.is_dir():
     raise SystemExit('MANTRA_SOURCE must point to a MANTRA checkout')
+subprocess.run([sys.executable,'examples/planning/check.py','--offline',
+                *(['--source',str(source)] if source.is_dir() else [])],check=True)
 subprocess.run([sys.executable,'examples/optimization/check.py','--offline',
                 *(['--source',str(source)] if source.is_dir() else [])],check=True)
 subprocess.run([sys.executable,'examples/neural/check.py','--arithmetic',

@@ -1,0 +1,43 @@
+{
+  "schema_version": "mantra.events/v1alpha5",
+  "units": {
+    "time": "h",
+    "amount": "mg",
+    "concentration": "mg/L"
+  },
+  "records": [
+    {
+      "subject": "g",
+      "time": 0.0,
+      "order": 0,
+      "source_row": 0,
+      "kind": "dose",
+      "administration": "iv",
+      "amount": 100.0
+    },
+    {
+      "subject": "g",
+      "time": 1.0,
+      "order": null,
+      "source_row": 1,
+      "kind": "observation",
+      "value": 1.0
+    },
+    {
+      "subject": "g",
+      "time": 8.0,
+      "order": null,
+      "source_row": 2,
+      "kind": "observation",
+      "value": 1.0
+    },
+    {
+      "subject": "g",
+      "time": 20.0,
+      "order": null,
+      "source_row": 3,
+      "kind": "observation",
+      "value": 1.0
+    }
+  ]
+}

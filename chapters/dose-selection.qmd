@@ -54,7 +54,35 @@ The command `mantra design MODEL EVENTS REQUEST` evaluates decisions against a m
 
 For the comparison above we can supply two event schedules. When the number of doses is fixed and the interval is chosen from a list, MANTRA evaluates the allowed intervals directly. A choice of 12 or 24 hours gives no authority to administer a dose at 18 hours.
 
-An `ordered_bands` policy assigns an amount to each interval of a numeric covariate such as weight. If the loss is additive over participants, dynamic programming can compare contiguous partitions subject to a minimum band size and, when required, monotone amounts. A limit on the proportion exceeding a threshold in the study as a whole couples the bands and requires a different search.
+A decision with `bands` assigns an amount to each interval of a numeric covariate such as weight. If the loss is additive over participants, dynamic programming can compare contiguous partitions subject to a minimum band size and, when required, monotone amounts. A limit on the proportion exceeding a threshold in the study as a whole couples the bands and requires a different search.
+
+### Fitting the cutpoints {#sec-decision-bands}
+
+Consider a simulated study with 12 participants weighing 6 to 70 kg. Typical clearance is $4(W/70)^{0.75}$ L/h, where $W$ is weight in kg. Doses are given at 0 and 12 hours and the target area over the first 12 hours is 12 mg h/L. With a common amount, the lightest participants tend to have the largest areas. Suppose four amounts can be specified, one for each of four weight bands, with at least two participants per band.
+
+From the [book repository](https://github.com/mantra-opnca/mantra-book/tree/main/examples/planning) run
+
+~~~sh
+cd examples/planning
+mantra design decision_oral.model.json decision_oral.events.json \
+  bands.json --output policy.json
+~~~
+
+In `bands.json` the three entries in `decisions[0].bands.cutpoints` give four bands. Under `ordered_band_dp` the **number** of cutpoints is fixed and the locations are fitted. Each distinct weight above the smallest is a possible start of a new band. The field `min_group_size` rules out putting the 6 kg participant in a band alone.
+
+To see how the calculation works, arrange the participants by weight. For each permissible block of adjacent participants, evaluate each of the ten amounts and keep the smallest sum of squared log errors, $C(i,j)$, from participant $i$ through $j$. If the last band begins at $i$, the best total for $k$ bands ending at $j$ is obtained by minimizing
+
+$$
+F(k,j)=\min_i\{F(k-1,i-1)+C(i,j)\}.
+$$
+
+Here $F(1,j)=C(1,j)$. The search can reuse the best division of the first $i-1$ participants for every possible end of the last band. In this example the amounts are free to increase or decrease. A monotonicity constraint also requires keeping track of the preceding amount.
+
+![A fitted rule for the simulated weights. The three cutpoints belong to the bands on the right.](assets/decision-bands.svg){#fig-decision-bands fig-alt="The selected amounts increase from 10 to 40 mg over four bands with three, two, two and five participants."}
+
+In `policy.json` read `band_dp.cutpoints` together with `values` and `band_sizes`. A weight of 16 kg receives 20 mg. A weight just below 16 kg receives 10 mg. No participant weighs between 12 and 16 kg, so the data give exactly the same loss for a boundary at 14 kg as at 16 kg. The fitted cutpoint reflects the candidate grid. Before adopting a rule, evaluate the fixed bands in another simulated population with weights near the boundaries.
+
+The sum of squared errors in `additive_total` is 0.38448. The reported error is $\sqrt{0.38448/12}=0.1790$. Averaging four band-specific root mean squares would give equal weight to bands containing two and five participants. Check the bindings as well. The rule changes 24 administrations, although exposure over the first interval alone determines the loss.
 
 ## Multiple criteria and trade-offs {#sec-dose-selection-3}
 
@@ -69,6 +97,28 @@ Return to the three clearances in the table and, for illustration, give each a p
 Suppose instead that a value below 19 mg h/L is unacceptable in any of the three scenarios. The divided schedule fails the constraint at 5 L/h. The single dose remains feasible. If a second hard constraint limits area to 28 mg h/L, the single dose also fails, at 3 L/h. There is no feasible member of this two-schedule set. Reporting the schedule with the smaller mean loss as the solution would discard both restrictions.
 
 A useful report in this case identifies the limiting scenario and the distance from each bound. The divided schedule falls short of 19 by about 0.84 mg h/L in one scenario. The single dose exceeds 28 by about 1.97 mg h/L in another. These margins help determine whether the candidate set should be enlarged or whether the intended policy requires additional information on clearance.
+
+### One amount for two groups {#sec-decision-front}
+
+Suppose only one amount can be supplied to the same 12 participants. The dose records carry a `GROUP` tag with six participants in each of `LIGHT` and `HEAVY`. Keep the 12-hour target and calculate the root mean square log error separately in each group. Weight enters the clearance equation as a number. The tag determines which participants contribute to each objective.
+
+In `pareto.json` both criteria have the role `objective`, with separate `dose_tag` scopes. The `all_doses` selector still applies a single amount to everyone. Run the following commands from `examples/planning`.
+
+~~~sh
+mantra design decision_oral.model.json decision_oral.events.json \
+  pareto.json --output shared.json
+mantra plot decision shared.json --view objectives \
+  --x light --y heavy --output errors.json
+mantra plot render errors.json --format svg --output errors.svg
+~~~
+
+At 50 mg the errors are 1.295 and 0.259. At 42 mg they fall to 1.131 and 0.195. Anyone who prefers less error in each group can discard 50 mg because 42 mg **dominates** 50 mg. Reducing the amount from 42 to 24 mg improves the error in the lighter group to 0.641 but increases the other to 0.595. The choice between these amounts requires an additional judgment.
+
+![Errors for a shared amount in two groups of six. Smaller values favor the lower left corner.](assets/decision-front.svg){#fig-decision-front fig-alt="The 15 nondominated amounts run from 14 to 42 mg. Increasing the dose along this arc reduces error in the heavier group at the expense of the lighter group."}
+
+The `selection.front` array gives candidate indices. The first is 6, corresponding to 14 mg on a grid beginning at 2 mg with increments of 2 mg. Fifteen of the 60 candidates remain, ending at 42 mg. For example, if an error of at most 0.60 in the heavier group is required, 22 mg fails (0.678) and 24 mg passes (0.595). Among the candidates meeting that requirement, 24 mg minimizes the error in the lighter group. The illustrative bound supplies a preference absent from the original request.
+
+Use `--view decisions --x dose` to see how each error changes with amount. With more than two objectives `--view parallel` displays the members of the archive on separate scaled axes in a parallel coordinates plot. A projection onto two objectives can hide the third criterion that keeps an amount on the front. Enumeration gives the full front for the specified grid. For continuous decisions, `pareto_optimize` returns an approximation based on the feasible candidates examined.
 
 ## Sensitivity and uncertainty {#sec-dose-selection-4}
 
@@ -130,13 +180,26 @@ The covariance of the three log parameters supplied by the draws gave $J\Sigma J
 
 ### Restricting the allowed amounts
 
+Reproduce the comparisons from `examples/planning`. The three requests use the same model, event template and 20 draws.
+
+~~~sh
+mantra design target.model.json target.events.json continuous.json \
+  --parameter-uncertainty-report draws.json --output continuous-result.json
+mantra design target.model.json target.events.json discrete.json \
+  --parameter-uncertainty-report draws.json --output discrete-result.json
+mantra design target.model.json target.events.json squared.json \
+  --parameter-uncertainty-report draws.json --output squared-result.json
+~~~
+
 A grid of 5 mg increments from 5 to 120 mg gives 24 choices. The common decision on this grid was 75 mg. On reoptimization, two draws selected 70 mg, nine selected 75 mg and nine selected 80 mg. Choosing the amount most frequently selected after reoptimization gives a tie. Minimizing the average loss gives a definite choice because the distances from the targets also matter.
 
 A small change in clearance can leave a grid choice fixed until the preferred amount jumps to a neighboring value. MANTRA refuses a differential covariance for enumeration. The frequencies, costs and regrets remain interpretable. No hard constraints were specified in this comparison. Where a constraint applies, establish feasibility before comparing the losses of the alternatives.
 
 ### The cost of rounding a dose
 
-The tie between 75 and 80 mg is worth examining in some detail. Nine votes apiece tells us little about what a decision in favor of either amount would cost. We can recover that information even from the continuous optimum and the average regret given above.
+Read `criteria[0].statistic.reduction` before comparing costs. In `discrete.json` the reduction is `rmse`. For one typical participant per draw, the root of a single squared log error is the absolute log error. Averaging over draws gives 0.03655 at 75 mg and 0.04720 at 80 mg. Squaring either average would lose the variation across draws.
+
+For a direct comparison with the continuous calculation, `squared.json` retains the grid and specifies `mean_squared_error`. Within a draw, squaring an absolute error preserves the ordering of the amounts. Across draws, the larger errors receive more weight and the preferred common amount can change. In this example both reductions select 75 mg.
 
 Put $x=\log D$ and $x_w=\log D_w$, expressing all amounts in mg. On expanding the squared difference about the mean $\bar x$ we obtain
 
@@ -149,7 +212,7 @@ The cross product vanishes because the deviations from the mean sum to zero. The
 
 | Amount (mg) | Additional loss | Mean loss |
 |--:|--:|--:|
-| 70 | 0.008257 | 0.009726 |
+| 70 | 0.008258 | 0.009727 |
 | 75 | 0.000479 | 0.001948 |
 | 80 | 0.001820 | 0.003289 |
 
@@ -157,9 +220,11 @@ The 80 mg amount incurs nearly four times the **additional** loss of 75 mg. Repo
 
 We can also determine how much the analysis would have to change before we preferred a different tablet count. Equal loss for 75 and 80 mg requires a midpoint on the log scale, or $\sqrt{75\times80}=77.46$ mg. The corresponding lower boundary is 72.46 mg. The common optimum of 76.66 mg lies less than 1 mg from the upper boundary. A small change in the exposure target could therefore change the selected amount while making very little difference to the value of the criterion.
 
+![Reoptimization by draw and selection of one common amount under squared log error. Only the three amounts selected in at least one draw are shown.](assets/decision-loss.svg){#fig-decision-loss fig-alt="Nine draws select each of 75 and 80 mg. Mean loss at 75 mg is 0.001948 compared with 0.003289 at 80 mg."}
+
 ### Checking the decision across parameter draws
 
-With `mantra design`, specify the available amounts for enumeration and set `robustness.reoptimize_per_world` in the request. The same search is applied to each realization of the population parameters. In `reoptimization.worlds` compare the cost of 75 mg with the cost at the best **available** amount in that realization. The difference should be zero in each realization in which 75 mg was selected. A patient needing 76 mg in the continuous calculation could still have zero regret on this grid.
+With `mantra design`, specify the available amounts for enumeration and set `robustness.reoptimize_per_world` in the request. The same search is applied to each realization of the population parameters. In `reoptimization.worlds` compare the cost of 75 mg with the cost at the best **available** amount in that realization. The difference should be zero in each realization in which 75 mg was selected. In the first draw the continuous optimum is 71.22 mg. On the grid, 70 mg wins. The absolute log errors at 70 and 75 mg are 0.01731 and 0.05168, giving regret of 0.03436 for selecting 75 mg. With squared error the same comparison gives $0.05168^2-0.01731^2$, about 0.00237. Averaged over the 20 draws, regret on the grid under squared error is 0.001584. The total mean loss of 0.001948 includes the error that remains even after choosing the best available strength in each draw.
 
 The distinction affects the interpretation of a sensitivity analysis. If the concern is the expense of supplying a finer range of strengths, the continuous comparison above is useful. If the concern is choosing the wrong strength from the available stock, the calculation on the grid is appropriate. MANTRA also reports violations of hard constraints under reoptimization. A small increase in average loss would be little consolation if one of the alternatives regularly violated a prespecified exposure limit.
 

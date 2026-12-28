@@ -343,5 +343,40 @@
       "mantra fit-pipeline model.json events.json ../optimization/pipeline.json \\",
       "  --threads 1 --output joint-stages.json"
     ]
+  },
+  "assay-schedules": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The short search gives reporting_limits and operator_comparisons. The illustrated schedules and refit counts come from the full simulation study in examples/planning/studies.json. The planning README describes the two runs.",
+    "commands": [
+      "cd examples/planning",
+      "mantra design-sampling model.json events.json limits.json --threads 1 --output sampling.json"
+    ]
+  },
+  "decision-bands": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "Read band_dp and the bindings of the assembled candidate. The book places the simulated WT values over the corresponding steps.",
+    "commands": [
+      "cd examples/planning",
+      "mantra design decision_oral.model.json decision_oral.events.json bands.json --output policy.json"
+    ]
+  },
+  "decision-front": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The native objectives view includes every candidate. The book enlarges the region containing the front and labels selected amounts. For errors against amount, use --view decisions --x dose.",
+    "commands": [
+      "cd examples/planning",
+      "mantra design decision_oral.model.json decision_oral.events.json pareto.json --output shared.json",
+      "mantra plot decision shared.json --view objectives --x light --y heavy --output errors.json",
+      "mantra plot render errors.json --format svg --output errors.svg"
+    ]
+  },
+  "decision-loss": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "Read the dose from reoptimization.worlds and the cost from candidates. The book counts the former and plots the latter. The squared and discrete requests differ in the loss reduction.",
+    "commands": [
+      "cd examples/planning",
+      "mantra design target.model.json target.events.json squared.json \\",
+      "  --parameter-uncertainty-report draws.json --output grid.json"
+    ]
   }
 }

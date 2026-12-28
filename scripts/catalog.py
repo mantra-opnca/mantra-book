@@ -133,6 +133,9 @@ def source_record(path):
               'agent guidance':'docs/agents.md',
               'posterior guidance':'docs/posterior-sampling.md',
               'outcome guidance':'docs/cli-output.md',
+              'design guidance':'docs/experimental-design.md',
+              'decision guidance':'docs/decision-analysis.md',
+              'limit guidance':'docs/observation-limits.md',
               'model guidance':'docs/model-ir.md'}
     result={}
     for name,pattern in families.items():
