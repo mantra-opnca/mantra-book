@@ -50,7 +50,7 @@ Why did the second fit take nine extra iterations? Relative to the data, the sta
 
 Let $g$ denote the gradient in the selected coordinates and $s$ a proposed change. To first order, the predicted change in the objective is $g^\mathsf{T}s$. Even if this quantity is negative, there is no assurance that taking the proposed step decreases the objective. The error of the linear approximation generally increases as we move away from the point at which the gradient was calculated.
 
-A line search tries different distances along a selected direction. For example, if the predicted decrease is substantial and the observed decrease is negligible, the Armijo sufficient decrease condition can reject the step even though the objective improved slightly. This is useful when the proposed change in a variance amounts to several orders of magnitude.
+A line search tries different distances along a selected direction. For example, if the predicted decrease is substantial and the observed decrease is negligible, the sufficient decrease condition of [Armijo (1966)](https://doi.org/10.2140/pjm.1966.16.1) can reject the step even though the objective improved slightly. This is useful when the proposed change in a variance amounts to several orders of magnitude.
 
 For a trust region the size of the step is constrained while the direction is being selected. With $H$ denoting the matrix of second derivatives used in the local quadratic model, the predicted decrease is
 
@@ -70,9 +70,9 @@ In more than one dimension the meaning of a radius depends on the metric. A disp
 
 ## Quasi-Newton, natural-gradient and trust-region methods {#sec-optimization-3}
 
-BFGS approximates curvature from the changes in coordinates and gradients between accepted points. Limited-memory BFGS (`lbfgs`) uses a restricted number of recent pairs, which can substantially reduce storage when there are many parameters. The limited-memory update is described by [Nocedal (1980)](https://doi.org/10.1090/S0025-5718-1980-0572855-7) and [Liu and Nocedal (1989)](https://doi.org/10.1007/BF01589116).
+BFGS approximates curvature from the changes in coordinates and gradients between accepted points. [Goldfarb (1970)](https://doi.org/10.1090/S0025-5718-1970-0258249-6) and [Shanno (1970)](https://doi.org/10.1090/S0025-5718-1970-0274029-X) give two derivations of variable metric updates based on such differences. Limited-memory BFGS (`lbfgs`) uses a restricted number of recent pairs, which can substantially reduce storage when there are many parameters. The limited-memory update is described by [Nocedal (1980)](https://doi.org/10.1090/S0025-5718-1980-0572855-7) and [Liu and Nocedal (1989)](https://doi.org/10.1007/BF01589116).
 
-The negative natural gradient is the solution of $G s=-g$ for a positive definite metric $G$. The choice of metric specifies the relative sizes of changes in different directions. The same metric can be used to define a trust region by requiring $s^\mathsf{T}G s$ to be no larger than the squared radius.
+In the terminology of [Amari (1998)](https://doi.org/10.1162/089976698300017746), the negative natural gradient is the solution of $G s=-g$ for a positive definite metric $G$. The choice of metric specifies the relative sizes of changes in different directions. The same metric can be used to define a trust region by requiring $s^\mathsf{T}G s$ to be no larger than the squared radius.
 
 For the oral fit the default `rtr` method uses a Riemannian trust region. The local objective includes curvature from differentiating the marginal approximation, including the change in the conditional modes. The metric used to measure a step and the curvature used to predict the decrease have separate roles. [Absil, Baker and Gallivan (2007), Algorithms 1 and 2](https://doi.org/10.1007/s10208-005-0179-9) describe the trust-region procedure and the truncated conjugate gradient calculation used for the local problem.
 
@@ -110,7 +110,7 @@ With `euclidean` the search direction is the negative gradient in the chosen cha
 
 For `bfgs` let $s$ be an accepted displacement and $y$ the change in gradient. An inverse curvature approximation $C$ updated to satisfy $Cy=s$ would map the observed gradient change back to the displacement that produced it. BFGS incorporates such information while retaining curvature information in other directions. With `lbfgs` the calculation uses a short history of pairs. This is particularly useful when storing a dense matrix would dominate the calculation.
 
-In `rbfgs` the metric can change between the two points. Subtracting two gradients requires putting them in the same tangent space. If $G_k=L_k L_k^\mathsf{T}$, MANTRA transports a direction $v_k$ from step $k$ to step $k+1$ by solving
+In `rbfgs` the metric can change between the two points. Subtracting two gradients requires putting them in the same tangent space. [Ring and Wirth (2012)](https://doi.org/10.1137/11082885X) and [Huang et al. (2015)](https://doi.org/10.1137/140955483) describe the role of vector transport in Riemannian quasi-Newton methods. If $G_k=L_k L_k^\mathsf{T}$, MANTRA transports a direction $v_k$ from step $k$ to step $k+1$ by solving
 
 $$
 L_{k+1}^\mathsf{T} v_{k+1}=L_k^\mathsf{T}v_k.
@@ -144,7 +144,7 @@ These are directions before the line search. The decrease predicted from the lin
 
 ### Truncating the quadratic calculation
 
-For a trust region consider the quadratic model along a search direction $d$ from an intermediate step $s$. The second derivative with respect to distance along that line is $d^\mathsf{T} H d$. When this quantity is negative and the slope is downhill, there is no interior minimum along the forward ray. In a truncated conjugate gradient calculation we can follow the ray to the boundary. The required distance is the positive root of
+For a trust region consider the quadratic model along a search direction $d$ from an intermediate step $s$. The second derivative with respect to distance along that line is $d^\mathsf{T} H d$. When this quantity is negative and the slope is downhill, there is no interior minimum along the forward ray. In the truncated conjugate gradient calculation of [Steihaug (1983)](https://doi.org/10.1137/0720042) we can follow the ray to the boundary. The required distance is the positive root of
 
 $$
 (d^\mathsf{T}Gd)t^2+2(s^\mathsf{T}Gd)t
@@ -154,6 +154,8 @@ $$
 Starting at zero with a radius $\Delta=1$ and $d^\mathsf{T}Gd=16$ gives $t=0.25$. The same boundary calculation applies when curvature is positive but the unrestricted minimizer lies outside the region. Consequently, seeing a succession of steps equal to the radius in the trace is insufficient to diagnose negative curvature. The agreement between predicted and realized decreases determines whether the local model can be used over a larger region.
 
 ### Changing the metric in a fit
+
+The scoring principle described by [Fisher (1925)](https://doi.org/10.1017/S0305004100009580) uses the information to scale the score. A choice of blocks can make this step quite different from a Newton step even when the two calculations use exactly the same gradient.
 
 For the single-level oral study, `natural-gradient` and `fisher` both use a dense block for the structural parameters. At the starting values this block is the expected information conditional on zero individual deviation. Both omit cross terms between structural parameters, residual variation and between-participant variation when constructing the direction. The two methods differ in the treatment of the last two blocks. The former uses diagonal observed curvature and the latter uses expected information from a linearization. A single variance parameter in each block is sufficient for the difference to matter.
 
@@ -311,7 +313,7 @@ The contrasts with `fisher` and `natural-gradient` are useful. The first passed 
 
 In a one-compartment model an oral profile can sometimes be described equally well by a relatively rapid absorption process followed by slow elimination or by reversing the rates and adjusting the volume. A local fit begun near one combination may give little indication that another combination is plausible.
 
-When several starting points are of interest, a [`--search-request`](https://book.mantra.tools/commands.html#cmd-fit--search-request) specifies the coordinates to vary and the bounds in those coordinates. With `multistart` the starting points are scored and local fits are run from selected finite candidates. For `gage` a population of candidates is modified by genetic operators. For `cma-es` the distribution used to generate candidates adapts to the ranking of earlier samples. MANTRA uses positive recombination weights as described in [Hansen’s tutorial, Appendix A](https://arxiv.org/abs/1604.00772v2). The experimental enhanced scatter search (`ess`) also performs local fits during the search.
+When several starting points are of interest, a [`--search-request`](https://book.mantra.tools/commands.html#cmd-fit--search-request) specifies the coordinates to vary and the bounds in those coordinates. With `multistart` the starting points are scored and local fits are run from selected finite candidates. For `gage` a population of candidates is modified by genetic operators. [Pillai et al. (2017)](https://www.page-meeting.org/?abstract=7356) give a pharmacokinetic example of coupling a genetic search with local refinement. For `cma-es` the distribution used to generate candidates adapts to the ranking of earlier samples. MANTRA uses positive recombination weights as described in [Hansen’s tutorial, Appendix A](https://arxiv.org/abs/1604.00772v2). The experimental enhanced scatter search (`ess`) also performs local fits during the search.
 
 For each candidate the conditional search starts at the prior mean. A candidate for which a participant cannot be evaluated is recorded as failed and excluded from selection. A search that ends because the evaluation budget was used provides no evidence of local stationarity. When a separate local fit is requested after a search, the convergence assessment refers to that fit.
 
@@ -319,9 +321,9 @@ For each candidate the conditional search starts at the prior mean. A candidate 
 
 Suppose the search varies just $\log CL$ and $\log k_a$. A box extending $\log 2$ on either side of the starting values 4 L/h and 1 per hour covers clearances of 2 to 8 L/h and absorption rates of 0.5 to 2 per hour. The exchanged solution in Chapter 3 has an absorption rate of $4/30$ per hour and also requires a change in volume. Increasing the number of candidates inside this box cannot put a candidate at that solution. A local fit started inside the box is a separate calculation.
 
-The candidates play different roles in the four searches. In `gage` the composition of the next generation depends on which candidates survive selection, which are bred and which are supplied as immigrants. In `cma-es` the displacements of highly ranked candidates update a center, a covariance and a step size. In the presence of the compensation between volume and absorption just described, the covariance can favor sampling along an oblique region. This covariance concerns the distribution of proposals. Treating it as a sampling covariance of the estimates would make the estimated precision depend on how far the search had contracted.
+The candidates play different roles in the four searches. In `gage` the composition of the next generation depends on which candidates survive selection, which are bred and which are supplied as immigrants. In `cma-es` the covariance adaptation described by [Hansen and Ostermeier (2001)](https://doi.org/10.1162/106365601750190398) uses the displacements of highly ranked candidates to update a center, a covariance and a step size. In the presence of the compensation between volume and absorption just described, the covariance can favor sampling along an oblique region. This covariance concerns the distribution of proposals. Treating it as a sampling covariance of the estimates would make the estimated precision depend on how far the search had contracted.
 
-In `multistart` the finite scores determine which starts receive local fits. In `ess` local optimization also supplies candidates during exploration. The end point of such a fit is scored afresh for comparison with other candidates. Counting generations alone would give a misleading comparison of these methods.
+In `multistart` the finite scores determine which starts receive local fits. [Raue et al. (2013)](https://doi.org/10.1371/journal.pone.0074335) evaluated multistart local optimization in dynamic models. In `ess` local optimization also supplies candidates during exploration. The reference set and recombination rules follow the [pyscat implementation](https://github.com/ICB-DCM/pyscat). The end point of such a fit is scored afresh for comparison with other candidates. Counting generations alone would give a misleading comparison of these methods.
 
 When several regions are retained for a final local fit, examine `global_search.polish`. For example, suppose the two best returned objectives are −197.33 after exhausting an iteration budget and −196.15 after meeting a stopping criterion. The lower objective determines the reported fit, which in this example is unconverged. Discarding the first result on the basis of the stopping flag would remove evidence of a better point. Conversely, separated starts that converge to the same estimates provide evidence for only one solution. Under the declared distance and objective tolerances the report distinguishes `same_optimum` from `alternative_optimum`. For a pair of alternatives compare predictions over the actual study and over a design that might distinguish the two models.
 
@@ -336,7 +338,7 @@ mantra fit model.json events.json --optimizer multistart \
   --threads 1 --max-iterations 100 --output starts.json
 ~~~
 
-The request specifies five starting points from a scrambled Sobol sequence and includes the package start. Thus `global_search.totals` records six evaluations. All six were finite. The three lowest values supplied starting points for `rtr`. In `global_search.polish.fits` the score before local optimization is `representative.value`. The selected fit is stored at the top level. Read the remaining fits under `result` in the corresponding entries.
+The request specifies five starting points from a scrambled Sobol sequence and includes the package start. The direction numbers of [Joe and Kuo (2008)](https://doi.org/10.1137/070709359) determine the underlying sequence. Scrambling randomizes the points while preserving the stratification of the sequence. Thus `global_search.totals` records six evaluations. All six were finite. The three lowest values supplied starting points for `rtr`. In `global_search.polish.fits` the score before local optimization is `representative.value`. The selected fit is stored at the top level. Read the remaining fits under `result` in the corresponding entries.
 
 | Starting negative log likelihood | Local iterations | Final negative log likelihood |
 |--:|--:|--:|

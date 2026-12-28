@@ -123,6 +123,7 @@ def source_record(path):
     families={'command implementation':'crates/mantra-cli/src/**/*.rs',
               'schema definitions':'schemas/*.json','R interface':'bindings/r/R/commands.R',
               'methods':'docs/references/methods.json',
+              'bibliography':'docs/references/bibliography.json',
               'document guidance':'docs/document-authoring.md',
               'execution guidance':'docs/execution-contract.md',
               'interchange guidance':'docs/exchange.md',

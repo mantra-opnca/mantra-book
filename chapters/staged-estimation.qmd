@@ -45,7 +45,7 @@ $$
 L_i=\pi L_{i1}+(1-\pi)L_{i2}.
 $$
 
-For equal class probabilities and a likelihood three times as large under class 1, the conditional probability of class 1 is 0.75. This calculation uses likelihoods on the original scale. Taking the arithmetic mean of two negative log likelihoods and exponentiating the negative of that mean would instead give the geometric mean of the likelihoods.
+For equal class probabilities and a likelihood three times as large under class 1, the conditional probability of class 1 is 0.75. This calculation uses likelihoods on the original scale. Taking the arithmetic mean of two negative log likelihoods and exponentiating the negative of that mean would instead give the geometric mean of the likelihoods. [Krzyzanski (2026)](https://doi.org/10.1007/s10928-026-10048-5) uses these probabilities to assign participants to subpopulations.
 
 With continuous random effects in both classes there are two conditional mode searches for the participant. If the search fails for one class, assigning the entire probability to the other would make a numerical failure appear to be unusually strong evidence of class membership.
 
@@ -59,7 +59,7 @@ $$
 
 With one random effect, the covariance between two different observations $j$ and $k$ in this law is $J_jJ_k\omega^2$. Thus even a linear approximation with independent residual errors gives correlated concentrations within a participant.
 
-The expansion point for `FirstOrderGaussianContinuous` is the mean of the random effects, $\eta_0=0$. Expanding about the conditional mode for each participant gives `FirstOrderConditionalGaussianContinuous`. The mode depends on the population parameters and this dependence enters the derivatives. For both objectives the residual variance is evaluated at the population prediction. The distinction between evaluating the variance at the population or individual prediction disappears for constant additive error.
+[Bauer (2019)](https://doi.org/10.1002/psp4.12422) describes the first-order approximation in terms of linearizing the response to the individual effects. The expansion point for `FirstOrderGaussianContinuous` is the mean of the random effects, $\eta_0=0$. Expanding about the conditional mode for each participant gives `FirstOrderConditionalGaussianContinuous`. The mode depends on the population parameters and this dependence enters the derivatives. For both objectives the residual variance is evaluated at the population prediction. The distinction between evaluating the variance at the population or individual prediction disappears for constant additive error.
 
 These are separate Gaussian objectives. In MANTRA both are fitted by `full-fisher-rao-trust-region`. The estimated covariance of the population parameters for either law is based on the full expected Fisher information for that Gaussian law in the fitted parameter chart, with the random effects integrated through the linearization. The estimate from one of these stages pertains to the specified approximation even when the calculation is used solely to obtain starting values.
 
@@ -78,6 +78,8 @@ For a linearization at $b$ the affine expansion is $f(b)-g_b b+g_b\eta$. Omittin
 ## Iterative two-stage estimation {#sec-staged-estimation-4}
 
 A sample variance calculated from the conditional modes of poorly informed individual effects may be very small. For a Gaussian approximation with conditional mean $m_i$ and variance $s_i^2$, the conditional second moment is $m_i^2+s_i^2$. Omitting the second term has the greatest effect when the individual parameters are least precisely estimated.
+
+In the EM formulation of [Dempster et al. (1977)](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x), the individual effects would enter the calculation as unobserved data. The approximation in the iterative two-stage calculation concerns the distribution used to take the conditional expectation.
 
 `IterativeTwoStageGaussian` uses a normal approximation at the conditional mode with covariance calculated from the observed conditional curvature. The approximate moments enter the population update. This recovery stage provides starting values and no uncertainty estimate. [Steimer and colleagues (1984)](https://doi.org/10.3109/03602538409015066) describe an iterative two-stage approach in population PK. [Bauer (2019)](https://doi.org/10.1002/psp4.12422) discusses the use of approximate individual distributions for initialization in the section on iterative two-stage estimation.
 

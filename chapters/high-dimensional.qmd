@@ -19,7 +19,7 @@ mantra fit size/paired.json size/train.json --optimizer group-lasso \
   --group-lasso-request penalty.json --output penalized.json
 ~~~
 
-With one coefficient per group, unit weights and $\lambda=1$, the weight exponent was 0.391 and the coefficient of the second measurement was zero. The negative log likelihood was −165.114 and the penalty was 0.391. The report gives the sum as `lasso(LaplaceContinuous)`. The proximal optimality test was satisfied in seven iterations.
+With one coefficient per group, unit weights and $\lambda=1$, the weight exponent was 0.391 and the coefficient of the second measurement was zero. The negative log likelihood was −165.114 and the penalty was 0.391. The report gives the sum as `lasso(LaplaceContinuous)`. The proximal optimality test was satisfied in seven iterations. [Lee et al. (2014)](https://doi.org/10.1137/130921428) describe the proximal Newton construction. Only the smooth part of the objective receives a quadratic approximation. Retaining the group norm in the subproblem allows a whole group to reach zero in one step.
 
 The warning about unavailable uncertainty is relevant even when the optimization succeeds. An inverse likelihood Hessian would ignore both shrinkage and the choice of which coefficients to retain. Refitting the selected structure without the penalty removes the penalty from the estimates. Selection on these same data remains a source of uncertainty.
 
@@ -65,9 +65,9 @@ The `zeroed` entry for each group distinguishes the exact solution at zero from 
 
 ## Bayesian grouped shrinkage {#sec-high-dimensional-2}
 
-An alternative is to estimate a distribution for the coefficients under a prior favoring small effects. In a regularized horseshoe prior a global scale controls the extent of shrinkage across groups. Local scales permit some groups to have appreciable effects, with the slab limiting the spread for large local scales. A Bayesian group LASSO uses another mixing distribution for the group scales.
+An alternative is to estimate a distribution for the coefficients under a prior favoring small effects. In the regularized horseshoe prior of [Piironen and Vehtari (2017)](https://doi.org/10.1214/17-EJS1337SI), a global scale controls the extent of shrinkage across groups. Local scales permit some groups to have appreciable effects, with the slab limiting the spread for large local scales. The Bayesian group LASSO of [Kyung et al. (2010)](https://doi.org/10.1214/10-BA607) uses another mixing distribution for the group scales.
 
-Both are population-prior factors for posterior sampling in MANTRA. The scale distributions must be specified. The sampled hyperparameters are reported separately from the population parameter coordinates. Even if the posterior assigns considerable probability to very small coefficients, a continuous distribution assigns no probability to a coefficient being exactly zero. A decision to omit the proxy would require a rule in addition to the prior.
+Both are population-prior factors for posterior sampling in MANTRA. The scale distributions must be specified. The sampled hyperparameters are reported separately from the population parameter coordinates. Even if the posterior assigns considerable probability to very small coefficients, a continuous distribution assigns no probability to a coefficient being exactly zero. A decision to omit the proxy would require a rule in addition to the prior. [Pourzanjani and Davis (2026)](https://doi.org/10.1002/psp4.70198) illustrate how the regularized horseshoe can be used for covariate selection in population models.
 
 For two correlated predictors it can be more informative to examine the posterior distribution of a predicted contrast than the probability of a positive coefficient for either predictor. The predicted change for two measurements increasing together can be quite precise even when the effect of varying just one measurement is poorly determined.
 
@@ -77,7 +77,7 @@ In a search over many covariate structures most of the work in fitting the struc
 
 The two approaches have different limitations. For the draw bank a proposed covariate relationship can place substantial mass in a region represented by very few draws. For a surface approximation the proposed values may extend beyond the region over which the approximation was checked. The reports distinguish `ImportanceRecycledMarginalContinuous` and `SurfaceRecycledLaplaceContinuous` from direct evaluation of the model.
 
-Projection asks how closely a simpler structure can reproduce predictions from a reference distribution. The choice of loss and the population over which to average it determine what counts as a close approximation. When `mantra postre export` is used to prepare a direct Bayesian analysis, the selected structure and initial values are transferred. The posterior from the search is not a source of independent prior information for the refit.
+In the projection approach of [Piironen et al. (2020)](https://doi.org/10.1214/20-EJS1711), we ask how closely a simpler structure can reproduce predictions from a reference distribution. The choice of loss and the population over which to average it determine what counts as a close approximation. When `mantra postre export` is used to prepare a direct Bayesian analysis, the selected structure and initial values are transferred. The posterior from the search is not a source of independent prior information for the refit.
 
 ### Constructing the bank from training participants
 
@@ -137,7 +137,7 @@ When evaluating a projection, record the population over which the discrepancy i
 
 ## Effect-function discovery and replay {#sec-high-dimensional-4}
 
-With a single continuous measurement we might consider powers, logarithms and interactions with another measurement. Sparse symbolic regression in `mantra propose-effect propose` searches a specified library of functions. The library determines which hypotheses are possible. For a state measured just before a dose, the sampling context also determines the meaning of the proposed expression.
+With a single continuous measurement we might consider powers, logarithms and interactions with another measurement. Sparse symbolic regression in `mantra propose-effect propose` searches a specified library of functions. The sequential thresholding calculation follows the sparse regression strategy of [Brunton et al. (2016)](https://doi.org/10.1073/pnas.1517384113). Here the response for the regression is a fitted effect evaluated at specified inputs. In the dynamical systems application the response is a time derivative. The library determines which hypotheses are possible. For a state measured just before a dose, the sampling context also determines the meaning of the proposed expression.
 
 A proposed function can be examined by replaying the calculations on the source records. At a minimum the reference value, domain and units need checking. A logarithm of a ratio of weights is unchanged when both weights are converted to grams. Changing only the recorded values would shift the predicted clearance for every participant.
 

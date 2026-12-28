@@ -1,6 +1,6 @@
 In a study with dose interruptions, a low biomarker value at a visit can explain why a participant received little drug over the following week. The same value may predict an event during that week. If exposure also affects the biomarker, the value measured at the visit lies on a pathway from earlier exposure to the event.
 
-Comparing participants with high and low average exposure ignores the circumstances of the interruption. Including every biomarker measurement as a covariate in a single regression can remove part of the effect of interest. The parametric g-formula offers a way to account for the sequence in which these observations arise. [Keil et al. (2014)](https://doi.org/10.1097/EDE.0000000000000160) give a worked example for time-to-event data.
+Comparing participants with high and low average exposure ignores the circumstances of the interruption. Including every biomarker measurement as a covariate in a single regression can remove part of the effect of interest. The parametric g-formula offers a way to account for the sequence in which these observations arise. [Taubman et al. (2009)](https://doi.org/10.1093/ije/dyp192) apply this approach to interventions on time-varying risk factors. [Keil et al. (2014)](https://doi.org/10.1097/ede.0000000000000160) give a worked example for time-to-event data.
 
 ## Interventions and estimands {#sec-causal-inference-1}
 

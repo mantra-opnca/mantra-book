@@ -2,6 +2,8 @@ About a quarter of the fitted population in this example had a clearance of 4.16
 
 ## Discrete mixing distributions {#sec-nonparametric-1}
 
+In a nonparametric likelihood analysis the distribution of individual effects is itself estimated. [Lindsay (1983)](https://doi.org/10.1214/aos/1176346059) describes the geometry of this problem. The likelihood depends on the mixture density assigned to each observed history, so different representations of the same densities can yield the same likelihood.
+
 In the oral model let $a_j$ denote a possible value of the log clearance deviation and $\pi_j$ the probability assigned to this value. With $L_i(a_j)$ denoting the conditional likelihood for all six measurements from participant $i$, the population log likelihood is
 
 $$
@@ -58,7 +60,7 @@ mantra fit ../oral/model.json ../oral/events.json \
 
 The nonparametric adaptive grid (NPAG) calculation began with 64 points. At a given set of points the likelihoods $L_i(a_j)$ are fixed. The remaining problem is to choose nonnegative weights summing to one. A point with very little weight may have appreciable likelihood for one participant and still contribute little to the population likelihood.
 
-The stage reports `DiscreteMixingContinuous`. The Gaussian random-effect variance from the original model does not enter the mixture. The residual error model is evaluated at each prediction, as in [Yamada and colleagues (2021), equation 7](https://doi.org/10.3390/pharmaceutics13010042). Evaluating a concentration-dependent assay error at the observed concentration can give different weights. For the constant additive error in this example the distinction disappears.
+The stage reports `DiscreteMixingContinuous`. The Gaussian random-effect variance from the original model does not enter the mixture. The residual error model is evaluated at each prediction, as in [Yamada and colleagues (2021), equation 7](https://doi.org/10.3390/pharmaceutics13010042). In the Pmetrics procedure described by [Neely et al. (2012)](https://doi.org/10.1097/ftd.0b013e31825c4ba6) the assay error is evaluated at the observed concentration. A concentration-dependent error can therefore give different weights under the two procedures. For the constant additive error in this example the distinction disappears.
 
 ### Reading the support distribution
 

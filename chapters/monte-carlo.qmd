@@ -14,7 +14,7 @@ If the proposal increases $Q$ by 2, the probability is about 0.135. Rejecting th
 
 ## Stochastic approximation EM {#sec-monte-carlo-2}
 
-An expectation-maximization (EM) algorithm uses expectations under these conditional distributions in the update of the population parameters. With stochastic approximation EM (SAEM), an estimate of a sufficient statistic can be updated from a simulation $S_k$ by
+The expectation-maximization (EM) algorithm of [Dempster et al. (1977)](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x) uses expectations under these conditional distributions in the update of the population parameters. With stochastic approximation EM (SAEM), an estimate of a sufficient statistic can be updated from a simulation $S_k$ by
 
 $$
 \bar S_k=\bar S_{k-1}+\gamma_k(S_k-\bar S_{k-1}).

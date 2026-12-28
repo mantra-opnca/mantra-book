@@ -17,6 +17,8 @@ if have_adapter:
 else:
     print("PharmPy unavailable. Leaving the example records for H and I unchanged.")
     subprocess.run([sys.executable,'examples/adapter/study.py','--offline'],check=True)
+subprocess.run([sys.executable,'scripts/method_sources.py',
+                *(['--source',str(source)] if source.is_dir() else [])],check=True)
 if not appendices_only:
     subprocess.run([sys.executable,'examples/illustrations/figures.py'],check=True)
     subprocess.run([sys.executable,'examples/neural/check.py'],check=True)

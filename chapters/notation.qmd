@@ -42,3 +42,11 @@ Use `mantra references` with a command name to inspect method credits. For examp
 For the oral model, integration of the concentration curve checks mass balance. Direct numerical integration over one deviation checks the marginal likelihood at fixed parameters. Repeated simulation and estimation address the performance of an estimator under a specified data-generating model. Withheld concentrations address prediction under a specified information set.
 
 The scope of each check is limited by the values, model and endpoint chosen. An accurate one-dimensional integral gives no bound on integration error for a large correlated block. The [case directory](https://book.mantra.tools/cases.html) identifies the corresponding examples.
+
+## Method references {#sec-method-references}
+
+The entries below group the verified references from `mantra references` by method. The [command atlas](https://book.mantra.tools/commands.html) links each command to the corresponding entries. Search by author or title to find a paper.
+
+*General method* identifies the underlying idea. *Formulation* identifies a particular calculation used in MANTRA. A *pharmacometric application* illustrates the use of the method in the field. *Tutorial or evaluation* and *software precedent* distinguish an explanation or comparison from a documented implementation. For example, two programs can estimate discrete mixing distributions and still evaluate the assay error at different concentrations.
+
+Some chapters cite additional papers for a derivation, a comparison or a worked study. Those citations appear beside the relevant calculation. Only credits with both a checked passage and a verified bibliographic record in the MANTRA registry enter this index.

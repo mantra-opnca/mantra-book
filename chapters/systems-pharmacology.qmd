@@ -48,9 +48,9 @@ For a first kinetic experiment, maintain a concentration of 2 nmol/L after start
 
 ## Virtual patients and population weighting {#sec-systems-pharmacology-3}
 
-A virtual patient in this setting is a set of mechanistic parameter values. The bounds and sampling distribution used to generate the cohort matter. A uniform distribution on the log rate gives equal probability to equal fold changes, so the interval from 0.1 to 1 receives the same weight as the interval from 1 to 10.
+Following the virtual population approach of [Allen et al. (2016)](https://doi.org/10.1002/psp4.12063), we represent a virtual patient by a set of mechanistic parameter values. The bounds and sampling distribution used to generate the cohort matter. A uniform distribution on the log rate gives equal probability to equal fold changes, so the interval from 0.1 to 1 receives the same weight as the interval from 1 to 10.
 
-The `mantra qsp cohort` calculation evaluates candidates under the protocol and records outcomes in a ledger. A plausibility rule might require occupancy to fall within an experimental range at a specified time. The `qsp vpop` calculation assigns weights to the cohort to reproduce declared population summaries.
+The `mantra qsp cohort` calculation evaluates candidates under the protocol and records outcomes in a ledger. A plausibility rule might require occupancy to fall within an experimental range at a specified time. The `qsp vpop` calculation assigns weights to the cohort to reproduce declared population summaries. In entropy balancing, [Hainmueller (2012)](https://doi.org/10.1093/pan/mpr025) imposes constraints on the weighted summaries. MANTRA penalizes discrepancies from the target summaries along with the departure of the weights from equal weighting. A target mean can therefore differ from the weighted mean even when an exact match is possible.
 
 If nearly all the weight is assigned to a few candidates, apparently good agreement with the summaries may depend on a very small portion of the simulated cohort. In the binding example even perfect agreement with the two equilibrium means would leave the distribution of association rates largely dependent on how the candidates were generated.
 
@@ -128,7 +128,7 @@ $$
 \frac{\pi(\theta)}{\sum_j w_j K(\theta\mid\theta_j)}.
 $$
 
-The denominator accounts for the concentration of proposals near successful earlier points. A failed simulation cannot be accepted. If the attempt limit for a particle is exhausted the run stops and retains the last completed generation. Check the attained tolerance before interpreting the result.
+In the population Monte Carlo sampler of [Beaumont et al. (2009)](https://doi.org/10.1093/biomet/asp052) the denominator accounts for the concentration of proposals near successful earlier points. A failed simulation cannot be accepted. If the attempt limit for a particle is exhausted the run stops and retains the last completed generation. Check the attained tolerance before interpreting the result.
 
 The binding study used tolerances of 8, 4, 2 and 1 with 100 particles in each of 200 simulated experiments. The generating observation noise was uniform over the final ball. The smallest final effective size was 88. In a separate comparison against an $801\times801$ grid for one experiment, the largest discrepancies in cumulative probability at the reported quantiles were 1.55 and 1.44 estimated standard errors for the association and dissociation constants. The grid checks how well the particles represent the declared target. Whether a tolerance of one is appropriate for an experimental assay requires a model of that assay.
 

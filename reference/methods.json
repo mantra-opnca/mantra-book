@@ -1,0 +1,3021 @@
+{
+  "methods": {
+    "marginal-integral": {
+      "title": "Laplace approximation of the marginal likelihood",
+      "commands": [
+        "evaluate-point",
+        "evaluate-population",
+        "fit",
+        "fit-pipeline",
+        "laplace-adequacy"
+      ],
+      "credits": {
+        "bauer2019": [
+          "advocacy"
+        ]
+      }
+    },
+    "agq-nodes": {
+      "title": "Adaptive Gauss-Hermite quadrature",
+      "commands": [
+        "design-sampling",
+        "evaluate-population",
+        "fit",
+        "fit-pipeline",
+        "inspect-segmentation",
+        "laplace-adequacy"
+      ],
+      "credits": {
+        "golub1969": [
+          "variant_implemented"
+        ],
+        "ferx2026": [
+          "software_precedent"
+        ]
+      }
+    },
+    "expected-curvature": {
+      "title": "Laplace term with expected-information curvature",
+      "commands": [
+        "evaluate-population",
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "bauer2019": [
+          "advocacy"
+        ]
+      }
+    },
+    "first-order-gaussian-continuous": {
+      "title": "First-order Gaussian law of the records",
+      "commands": [
+        "evaluate-population",
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "bauer2019": [
+          "advocacy"
+        ]
+      }
+    },
+    "laplace-adequacy": {
+      "title": "Laplace adequacy (second-order correction)",
+      "commands": [
+        "laplace-adequacy"
+      ],
+      "credits": {
+        "shun1995": [
+          "origin"
+        ]
+      }
+    },
+    "iterative-two-stage": {
+      "title": "Iterative two-stage EM",
+      "commands": [
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "steimer1984": [
+          "pharmacometric_introduction"
+        ],
+        "dempster1977": [
+          "origin"
+        ],
+        "bauer2019": [
+          "advocacy"
+        ]
+      }
+    },
+    "saem": {
+      "title": "Stochastic approximation EM",
+      "commands": [
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "delyon1999": [
+          "origin"
+        ],
+        "kuhn2004": [
+          "variant_implemented"
+        ],
+        "nlmixr2est_saem": [
+          "software_precedent"
+        ]
+      }
+    },
+    "complete-data-louis": {
+      "title": "Louis observed information",
+      "commands": [
+        "information",
+        "uncertainty"
+      ],
+      "credits": {
+        "louis1982": [
+          "origin"
+        ]
+      }
+    },
+    "importance-sampling": {
+      "title": "Importance-sampling marginal likelihood",
+      "commands": [
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "bauer2019": [
+          "software_precedent"
+        ]
+      }
+    },
+    "importance-em": {
+      "title": "Importance-sampling (Monte Carlo) EM",
+      "commands": [
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "caffo2005": [
+          "variant_implemented"
+        ],
+        "bauer2019": [
+          "software_precedent"
+        ]
+      }
+    },
+    "variational": {
+      "title": "Variational EM with a Gaussian posterior per subject",
+      "commands": [
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "kucukelbir2016": [
+          "variant_implemented"
+        ],
+        "ong2017": [
+          "variant_implemented"
+        ],
+        "lin2020": [
+          "advocacy"
+        ],
+        "kingma2014": [
+          "variant_implemented"
+        ],
+        "baaz2026": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "npag": {
+      "title": "Nonparametric adaptive grid (NPAG)",
+      "commands": [
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "lindsay1983": [
+          "origin"
+        ],
+        "yamada2021": [
+          "variant_implemented"
+        ],
+        "neely2012": [
+          "software_precedent"
+        ],
+        "pharmsol2026": [
+          "software_precedent"
+        ]
+      }
+    },
+    "imm": {
+      "title": "Interacting multiple-model filter",
+      "commands": [
+        "imm"
+      ],
+      "credits": {
+        "bayard2004": [
+          "pharmacometric_introduction"
+        ],
+        "macdonald2008": [
+          "advocacy"
+        ]
+      }
+    },
+    "frem": {
+      "title": "Full random-effects covariate model (FREM)",
+      "commands": [
+        "frem construct",
+        "frem predict",
+        "frem report",
+        "frem simulate",
+        "postre frem"
+      ],
+      "credits": {
+        "karlsson2012": [
+          "origin"
+        ],
+        "yngman2022": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "classify": {
+      "title": "Posterior class membership of a mixture",
+      "commands": [
+        "classify"
+      ],
+      "credits": {
+        "krzyzanski2026": [
+          "variant_implemented"
+        ],
+        "bauer2019": [
+          "software_precedent"
+        ]
+      }
+    },
+    "natural-gradient": {
+      "title": "Natural gradient",
+      "commands": [
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "amari1998": [
+          "origin"
+        ]
+      }
+    },
+    "fisher": {
+      "title": "Fisher scoring",
+      "commands": [
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "fisher1925": [
+          "origin"
+        ]
+      }
+    },
+    "bfgs": {
+      "title": "BFGS quasi-Newton",
+      "commands": [
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "goldfarb1970": [
+          "origin"
+        ],
+        "shanno1970": [
+          "origin"
+        ],
+        "liu1989": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "lbfgs": {
+      "title": "Limited-memory BFGS",
+      "commands": [
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "nocedal1980": [
+          "origin"
+        ],
+        "liu1989": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "rbfgs": {
+      "title": "Riemannian BFGS",
+      "commands": [
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "ringwirth2012": [
+          "variant_implemented"
+        ],
+        "huang2015": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "rtr": {
+      "title": "Riemannian trust region",
+      "commands": [
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "absil2004": [
+          "origin"
+        ],
+        "absil2007": [
+          "variant_implemented"
+        ],
+        "absil2008": [
+          "variant_implemented"
+        ],
+        "steihaug1983": [
+          "origin"
+        ]
+      }
+    },
+    "gage": {
+      "title": "Genetic-algorithm global start (gage)",
+      "commands": [
+        "fit"
+      ],
+      "credits": {
+        "pillai2017": [
+          "pharmacometric_introduction"
+        ],
+        "lee2026": [
+          "advocacy"
+        ]
+      }
+    },
+    "cma-es": {
+      "title": "CMA-ES global start",
+      "commands": [
+        "fit"
+      ],
+      "credits": {
+        "hansen2001": [
+          "variant_implemented"
+        ],
+        "hansen2016": [
+          "variant_implemented"
+        ],
+        "auger2005": [
+          "variant_implemented"
+        ],
+        "hansen2011": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "multistart": {
+      "title": "Multistart local fits",
+      "commands": [
+        "fit"
+      ],
+      "credits": {
+        "raue2013": [
+          "advocacy"
+        ],
+        "joe2008": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "ess": {
+      "title": "Enhanced scatter search (experimental)",
+      "commands": [
+        "fit"
+      ],
+      "credits": {
+        "pyscat": [
+          "software_precedent"
+        ],
+        "penas2017": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "full-fisher-rao-trust-region": {
+      "title": "Fisher-Rao trust region on a Gaussian law",
+      "commands": [
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "amari1998": [
+          "advocacy"
+        ]
+      }
+    },
+    "group-lasso": {
+      "title": "Group LASSO penalized fit (proximal Newton)",
+      "commands": [
+        "fit",
+        "postre lasso"
+      ],
+      "credits": {
+        "yuan2006": [
+          "variant_implemented"
+        ],
+        "lee2014": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "damped-newton": {
+      "title": "Damped Newton conditional-mode search",
+      "commands": [
+        "aggregate check",
+        "aggregate evaluate",
+        "aggregate fit",
+        "aggregate moments",
+        "aggregate simulate",
+        "average-models",
+        "benchmark-fit",
+        "causal-er",
+        "design-mie-be",
+        "discriminate apply",
+        "discriminate check",
+        "discriminate geometry",
+        "discriminate mapped",
+        "discriminate parametric",
+        "discriminate study",
+        "fit",
+        "fit-pipeline",
+        "held-out-density",
+        "mie-be",
+        "postre bank",
+        "postre frem",
+        "postre full-model",
+        "postre lasso",
+        "postre library",
+        "postre projpred",
+        "postre refit",
+        "postre search",
+        "postre select",
+        "postre stepwise",
+        "propose-effect refit",
+        "propose-effect replay",
+        "propose-effect sample",
+        "qsp abc",
+        "qsp cohort",
+        "qsp fit",
+        "qsp pareto",
+        "qsp posterior",
+        "qsp profile",
+        "qsp sensitivity",
+        "qsp simulate",
+        "qsp surrogate-cohort",
+        "reduce limit",
+        "reduce trace",
+        "screen-covariates",
+        "screen-models",
+        "search-covariates"
+      ],
+      "credits": {
+        "armijo1966": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "fisher-scoring": {
+      "title": "Fisher-scoring conditional-mode search",
+      "commands": [
+        "aggregate check",
+        "aggregate evaluate",
+        "aggregate fit",
+        "aggregate moments",
+        "aggregate simulate",
+        "average-models",
+        "benchmark-fit",
+        "causal-er",
+        "design-mie-be",
+        "discriminate apply",
+        "discriminate check",
+        "discriminate geometry",
+        "discriminate mapped",
+        "discriminate parametric",
+        "discriminate study",
+        "fit",
+        "fit-pipeline",
+        "held-out-density",
+        "mie-be",
+        "postre bank",
+        "postre frem",
+        "postre full-model",
+        "postre lasso",
+        "postre library",
+        "postre projpred",
+        "postre refit",
+        "postre search",
+        "postre select",
+        "postre stepwise",
+        "propose-effect refit",
+        "propose-effect replay",
+        "propose-effect sample",
+        "qsp abc",
+        "qsp cohort",
+        "qsp fit",
+        "qsp pareto",
+        "qsp posterior",
+        "qsp profile",
+        "qsp sensitivity",
+        "qsp simulate",
+        "qsp surrogate-cohort",
+        "reduce limit",
+        "reduce trace",
+        "screen-covariates",
+        "screen-models",
+        "search-covariates"
+      ],
+      "credits": {
+        "fisher1925": [
+          "origin"
+        ],
+        "armijo1966": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "trust-region": {
+      "title": "Steihaug-Toint trust-region conditional-mode search",
+      "commands": [
+        "aggregate check",
+        "aggregate evaluate",
+        "aggregate fit",
+        "aggregate moments",
+        "aggregate simulate",
+        "average-models",
+        "benchmark-fit",
+        "causal-er",
+        "design-mie-be",
+        "discriminate apply",
+        "discriminate check",
+        "discriminate geometry",
+        "discriminate mapped",
+        "discriminate parametric",
+        "discriminate study",
+        "fit",
+        "fit-pipeline",
+        "held-out-density",
+        "mie-be",
+        "postre bank",
+        "postre frem",
+        "postre full-model",
+        "postre lasso",
+        "postre library",
+        "postre projpred",
+        "postre refit",
+        "postre search",
+        "postre select",
+        "postre stepwise",
+        "propose-effect refit",
+        "propose-effect replay",
+        "propose-effect sample",
+        "qsp abc",
+        "qsp cohort",
+        "qsp fit",
+        "qsp pareto",
+        "qsp posterior",
+        "qsp profile",
+        "qsp sensitivity",
+        "qsp simulate",
+        "qsp surrogate-cohort",
+        "reduce limit",
+        "reduce trace",
+        "screen-covariates",
+        "screen-models",
+        "search-covariates"
+      ],
+      "credits": {
+        "steihaug1983": [
+          "origin"
+        ]
+      }
+    },
+    "coleman-li-trust-region": {
+      "title": "Coleman-Li interior trust region over a box",
+      "commands": [
+        "fit",
+        "fit-pipeline",
+        "qsp fit"
+      ],
+      "credits": {
+        "coleman1996": [
+          "origin"
+        ],
+        "frohlich2022": [
+          "software_precedent"
+        ],
+        "fides2026": [
+          "software_precedent"
+        ]
+      }
+    },
+    "armijo-line-search": {
+      "title": "Armijo sufficient-decrease line search",
+      "commands": [
+        "fit",
+        "fit-pipeline",
+        "screen-models"
+      ],
+      "credits": {
+        "armijo1966": [
+          "origin"
+        ]
+      }
+    },
+    "saddle-audit": {
+      "title": "Saddle audit and escape",
+      "commands": [
+        "fit",
+        "fit-pipeline",
+        "screen-models"
+      ],
+      "credits": {
+        "bjugardnyberg2020": [
+          "pharmacometric_introduction"
+        ]
+      }
+    },
+    "nuts": {
+      "title": "No-U-Turn sampler",
+      "commands": [
+        "fit",
+        "fit-pipeline",
+        "postre projpred",
+        "qsp posterior"
+      ],
+      "credits": {
+        "hoffman2014": [
+          "origin",
+          "variant_implemented"
+        ],
+        "betancourt2017": [
+          "variant_implemented"
+        ],
+        "betancourt2016": [
+          "variant_implemented"
+        ],
+        "stan2026": [
+          "software_precedent"
+        ]
+      }
+    },
+    "metropolis-gibbs": {
+      "title": "Metropolis-within-Gibbs sampler",
+      "commands": [
+        "fit",
+        "fit-pipeline"
+      ],
+      "credits": {
+        "tierney1994": [
+          "advocacy"
+        ],
+        "roberts2009": [
+          "variant_implemented"
+        ],
+        "bauer2019": [
+          "software_precedent"
+        ]
+      }
+    },
+    "chain-diagnostics": {
+      "title": "MCMC convergence diagnostics (R-hat, ESS, MCSE)",
+      "commands": [
+        "fit",
+        "postre projpred"
+      ],
+      "credits": {
+        "vehtari2021": [
+          "variant_implemented"
+        ],
+        "gelman1992": [
+          "origin"
+        ],
+        "geyer1992": [
+          "origin"
+        ],
+        "stanposterior2026": [
+          "software_precedent"
+        ]
+      }
+    },
+    "population-prior": {
+      "title": "Population priors (MAP estimation)",
+      "commands": [
+        "fit",
+        "prior check",
+        "prior from-fit",
+        "prior predictive"
+      ],
+      "credits": {
+        "gisleskog2002": [
+          "pharmacometric_introduction"
+        ],
+        "nmhelpnwpri": [
+          "software_precedent"
+        ],
+        "bauer2022": [
+          "software_precedent"
+        ],
+        "johnston2024": [
+          "advocacy"
+        ],
+        "gelman2006": [
+          "advocacy"
+        ]
+      }
+    },
+    "regularized-horseshoe": {
+      "title": "Grouped regularized horseshoe prior",
+      "commands": [
+        "fit",
+        "postre export",
+        "postre projpred",
+        "prior check",
+        "prior predictive"
+      ],
+      "credits": {
+        "piironen2017": [
+          "origin"
+        ],
+        "pourzanjani2026": [
+          "pharmacometric_introduction"
+        ]
+      }
+    },
+    "bayesian-group-lasso": {
+      "title": "Bayesian group LASSO prior",
+      "commands": [
+        "fit",
+        "postre export",
+        "postre projpred",
+        "prior check",
+        "prior predictive"
+      ],
+      "credits": {
+        "kyung2010": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "held-out-density": {
+      "title": "Held-out log predictive density",
+      "commands": [
+        "held-out-density"
+      ],
+      "credits": {
+        "pourzanjani2026": [
+          "variant_implemented"
+        ],
+        "vehtari2024": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "projpred": {
+      "title": "Projection predictive variable selection",
+      "commands": [
+        "postre projpred"
+      ],
+      "credits": {
+        "piironen2020": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "postre-decide": {
+      "title": "Selection decision from posterior draws",
+      "commands": [
+        "postre decide"
+      ],
+      "credits": {
+        "pourzanjani2026": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "posterior-predictive": {
+      "title": "Posterior predictive simulation",
+      "commands": [
+        "simulate"
+      ],
+      "credits": {
+        "gelman1996": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "d-ofv": {
+      "title": "dOFV distribution check",
+      "commands": [
+        "sir",
+        "uncertainty"
+      ],
+      "credits": {
+        "niebecker2013": [
+          "origin"
+        ],
+        "dosne2016b": [
+          "variant_implemented"
+        ],
+        "dosne2016a": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "sir": {
+      "title": "Sampling importance resampling",
+      "commands": [
+        "sir"
+      ],
+      "credits": {
+        "dosne2013": [
+          "pharmacometric_introduction"
+        ],
+        "dosne2016a": [
+          "pharmacometric_introduction"
+        ],
+        "dosne2017": [
+          "variant_implemented"
+        ],
+        "psn2024": [
+          "software_precedent"
+        ]
+      }
+    },
+    "first-order-fisher-rao": {
+      "title": "First-order population Fisher information for design",
+      "commands": [
+        "design-sampling",
+        "screen-covariates"
+      ],
+      "credits": {
+        "stromberg2016": [
+          "variant_implemented"
+        ],
+        "hooker2014": [
+          "software_precedent"
+        ],
+        "leroux2022": [
+          "software_precedent"
+        ]
+      }
+    },
+    "robust-cvar": {
+      "title": "Robust design by conditional value-at-risk",
+      "commands": [
+        "design-sampling"
+      ],
+      "credits": {
+        "rockafellar2000": [
+          "origin"
+        ]
+      }
+    },
+    "scrambled-sobol": {
+      "title": "Scrambled Sobol' sequences",
+      "commands": [
+        "design",
+        "explore",
+        "identifiability"
+      ],
+      "credits": {
+        "joe2008": [
+          "variant_implemented"
+        ],
+        "owen2023": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "qsp-virtual-population": {
+      "title": "Virtual patients and prevalence-weighted virtual populations",
+      "commands": [
+        "design",
+        "qsp cohort",
+        "qsp vpop"
+      ],
+      "credits": {
+        "allen2016": [
+          "pharmacometric_introduction"
+        ],
+        "hainmueller2012": [
+          "origin"
+        ]
+      }
+    },
+    "gradient-activity": {
+      "title": "Derivative-based global sensitivity measures",
+      "commands": [
+        "explore"
+      ],
+      "credits": {
+        "kucherenko2017": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "vpc": {
+      "title": "Visual predictive check",
+      "commands": [
+        "plot vpc",
+        "vpc"
+      ],
+      "credits": {
+        "holford2005": [
+          "pharmacometric_introduction"
+        ],
+        "karlsson2008": [
+          "advocacy",
+          "variant_implemented"
+        ]
+      }
+    },
+    "pcvpc": {
+      "title": "Prediction-corrected VPC",
+      "commands": [
+        "vpc"
+      ],
+      "credits": {
+        "karlsson2008": [
+          "advocacy"
+        ]
+      }
+    },
+    "reference-corrected-vpc": {
+      "title": "Reference-corrected VPC",
+      "commands": [
+        "vpc"
+      ],
+      "credits": {
+        "ibrahim2024": [
+          "origin"
+        ],
+        "ibrahim2025": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "kernel-quantile": {
+      "title": "Binless VPC by kernel-weighted quantiles",
+      "commands": [
+        "vpc"
+      ],
+      "credits": {
+        "hyndman1996": [
+          "variant_implemented"
+        ],
+        "rcoreteam_bandwidth": [
+          "software_precedent"
+        ]
+      }
+    },
+    "binless-quantile-regression": {
+      "title": "Binless VPC by additive quantile regression",
+      "commands": [
+        "vpc"
+      ],
+      "credits": {
+        "quantreg": [
+          "software_precedent"
+        ],
+        "jamsen2018": [
+          "pharmacometric_introduction",
+          "variant_implemented"
+        ],
+        "tidyvpc": [
+          "software_precedent"
+        ]
+      }
+    },
+    "categorical-vpc": {
+      "title": "Categorical VPC",
+      "commands": [
+        "plot vpc",
+        "vpc"
+      ],
+      "credits": {
+        "tidyvpc": [
+          "software_precedent"
+        ]
+      }
+    },
+    "kernel-proportion": {
+      "title": "Binless categorical VPC by kernel proportions",
+      "commands": [
+        "vpc"
+      ],
+      "credits": {
+        "rcoreteam_bandwidth": [
+          "software_precedent"
+        ]
+      }
+    },
+    "penalized-multinomial-logit": {
+      "title": "Binless categorical VPC by a penalized multinomial logit",
+      "commands": [
+        "vpc"
+      ],
+      "credits": {
+        "eilers1996": [
+          "origin"
+        ],
+        "tidyvpc": [
+          "software_precedent"
+        ]
+      }
+    },
+    "derived-metric-comparison": {
+      "title": "Comparing derived metrics with simulations",
+      "commands": [
+        "vpc"
+      ],
+      "credits": {
+        "acharya2016": [
+          "software_precedent"
+        ]
+      }
+    },
+    "nca-check": {
+      "title": "NCA predictive check",
+      "commands": [
+        "nca-check",
+        "plot nca-check"
+      ],
+      "credits": {
+        "acharya2016": [
+          "software_precedent"
+        ],
+        "pknca": [
+          "software_precedent"
+        ],
+        "opnca": [
+          "software_precedent"
+        ]
+      }
+    },
+    "npde": {
+      "title": "Normalized prediction distribution errors",
+      "commands": [
+        "diagnostics",
+        "plot residual-histogram",
+        "plot residual-qq",
+        "plot residuals"
+      ],
+      "credits": {
+        "brendel2006": [
+          "origin"
+        ],
+        "comets2008": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "shrinkage": {
+      "title": "Eta and epsilon shrinkage",
+      "commands": [
+        "diagnostics",
+        "plot random-effects",
+        "plot shrinkage"
+      ],
+      "credits": {
+        "savic2009": [
+          "origin"
+        ]
+      }
+    },
+    "sample-quantiles": {
+      "title": "Sample quantiles (Hyndman-Fan types)",
+      "commands": [
+        "nca-check",
+        "plot envelope",
+        "plot exposure-forest",
+        "vpc"
+      ],
+      "credits": {
+        "hyndman1996": [
+          "origin",
+          "variant_implemented",
+          "advocacy"
+        ]
+      }
+    },
+    "cossac": {
+      "title": "COSSAC covariate search",
+      "commands": [
+        "postre search",
+        "search-covariates"
+      ],
+      "credits": {
+        "ayral2021": [
+          "origin"
+        ],
+        "monolix2024": [
+          "software_precedent"
+        ]
+      }
+    },
+    "samba": {
+      "title": "SAMBA covariate search",
+      "commands": [
+        "postre search",
+        "search-covariates"
+      ],
+      "credits": {
+        "prague2022": [
+          "origin"
+        ]
+      }
+    },
+    "covsamba": {
+      "title": "covSAMBA (SAMBA's covariate step)",
+      "commands": [
+        "search-covariates"
+      ],
+      "credits": {
+        "monolix2024": [
+          "software_precedent"
+        ],
+        "prague2022": [
+          "origin"
+        ]
+      }
+    },
+    "scm": {
+      "title": "Stepwise covariate modelling (SCM)",
+      "commands": [
+        "postre stepwise"
+      ],
+      "credits": {
+        "jonsson1998": [
+          "pharmacometric_introduction"
+        ],
+        "psnscm2020": [
+          "software_precedent"
+        ]
+      }
+    },
+    "scm-plus": {
+      "title": "SCM+",
+      "commands": [
+        "postre stepwise"
+      ],
+      "credits": {
+        "svensson2022": [
+          "variant_implemented"
+        ],
+        "psnscmplus2020": [
+          "software_precedent"
+        ]
+      }
+    },
+    "postre-lasso": {
+      "title": "Group LASSO covariate selection",
+      "commands": [
+        "postre lasso"
+      ],
+      "credits": {
+        "tibshirani1996": [
+          "origin"
+        ],
+        "yuan2006": [
+          "variant_implemented"
+        ],
+        "ribbing2007": [
+          "pharmacometric_introduction"
+        ]
+      }
+    },
+    "aalasso": {
+      "title": "Adaptive adjusted LASSO (AALASSO)",
+      "commands": [
+        "postre lasso"
+      ],
+      "credits": {
+        "haem2017": [
+          "variant_implemented"
+        ],
+        "psnlasso": [
+          "software_precedent"
+        ]
+      }
+    },
+    "alasso": {
+      "title": "Adaptive LASSO",
+      "commands": [
+        "postre lasso"
+      ],
+      "credits": {
+        "psnlasso": [
+          "software_precedent"
+        ]
+      }
+    },
+    "full-model": {
+      "title": "Full fixed-effects covariate model (FFEM)",
+      "commands": [
+        "postre full-model"
+      ],
+      "credits": {
+        "gastonguay2011": [
+          "advocacy"
+        ]
+      }
+    },
+    "restricted-cubic-spline": {
+      "title": "Restricted cubic spline covariate term",
+      "commands": [
+        "model add-covariate-term"
+      ],
+      "credits": {
+        "durrleman1989": [
+          "advocacy"
+        ],
+        "hmiscrcs": [
+          "software_precedent"
+        ]
+      }
+    },
+    "stlsq": {
+      "title": "Sparse-library effect proposals",
+      "commands": [
+        "postre library",
+        "propose-effect propose"
+      ],
+      "credits": {
+        "brunton2016": [
+          "origin"
+        ]
+      }
+    },
+    "causal-er": {
+      "title": "Parametric g-formula exposure-response",
+      "commands": [
+        "causal-er"
+      ],
+      "credits": {
+        "taubman2009": [
+          "variant_implemented"
+        ],
+        "keil2014": [
+          "advocacy"
+        ],
+        "braniff2026": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "mie-be": {
+      "title": "Model-integrated-evidence bioequivalence",
+      "commands": [
+        "design-mie-be",
+        "mie-be"
+      ],
+      "credits": {
+        "chen2024": [
+          "variant_implemented"
+        ],
+        "schuirmann1987": [
+          "origin"
+        ]
+      }
+    },
+    "aic-model-averaging": {
+      "title": "AIC-relative model averaging",
+      "commands": [
+        "average-models"
+      ],
+      "credits": {
+        "nyberg2024": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "bootstrap-model-selection": {
+      "title": "Bootstrap model selection",
+      "commands": [
+        "average-models"
+      ],
+      "credits": {
+        "aoki2017": [
+          "variant_implemented"
+        ],
+        "nyberg2024": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "vuong": {
+      "title": "Vuong log-score difference",
+      "commands": [
+        "discriminate apply",
+        "discriminate study"
+      ],
+      "credits": {
+        "vuong1989": [
+          "origin"
+        ]
+      }
+    },
+    "bic": {
+      "title": "BIC difference",
+      "commands": [
+        "discriminate apply",
+        "discriminate study"
+      ],
+      "credits": {
+        "schwarz1978": [
+          "origin"
+        ]
+      }
+    },
+    "discriminate-mapped": {
+      "title": "Mapped discrimination accelerator",
+      "commands": [
+        "discriminate mapped"
+      ],
+      "credits": {
+        "vong2012": [
+          "origin"
+        ]
+      }
+    },
+    "discriminate-parametric": {
+      "title": "Parametric discrimination accelerator",
+      "commands": [
+        "discriminate parametric"
+      ],
+      "credits": {
+        "ueckert2016": [
+          "origin"
+        ]
+      }
+    },
+    "bdf": {
+      "title": "BDF / NDF integrator (diffsol)",
+      "commands": [
+        "global"
+      ],
+      "credits": {
+        "shampine1997": [
+          "variant_implemented"
+        ],
+        "robinson2026": [
+          "software_precedent"
+        ]
+      }
+    },
+    "tsit45": {
+      "title": "Tsitouras 5(4) Runge-Kutta (diffsol)",
+      "commands": [
+        "global"
+      ],
+      "credits": {
+        "robinson2026": [
+          "software_precedent"
+        ]
+      }
+    },
+    "esdirk34": {
+      "title": "ESDIRK 3(4) integrator (diffsol)",
+      "commands": [
+        "global"
+      ],
+      "credits": {
+        "jorgensen2018": [
+          "origin"
+        ],
+        "robinson2026": [
+          "software_precedent"
+        ]
+      }
+    },
+    "rodas4": {
+      "title": "Rodas4 Rosenbrock integrator",
+      "commands": [
+        "global"
+      ],
+      "credits": {
+        "sciml_ordinarydiffeq": [
+          "software_precedent"
+        ]
+      }
+    },
+    "vern7-jet": {
+      "title": "Verner 7(6) on the derivative jets",
+      "commands": [
+        "global"
+      ],
+      "credits": {
+        "sciml_ordinarydiffeq_verner": [
+          "software_precedent"
+        ]
+      }
+    },
+    "matrix-exponential": {
+      "title": "Matrix exponential (scaling and squaring, Pade)",
+      "commands": [
+        "global",
+        "inspect-model",
+        "model add-component"
+      ],
+      "credits": {
+        "higham2005": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "transit-absorption": {
+      "title": "Transit-compartment absorption",
+      "commands": [
+        "model add-component"
+      ],
+      "credits": {
+        "savic2007": [
+          "pharmacometric_introduction"
+        ]
+      }
+    },
+    "censored-likelihood": {
+      "title": "Censored-record likelihood",
+      "commands": [
+        "model add-endpoint",
+        "model set-residual-error"
+      ],
+      "credits": {
+        "beal2001": [
+          "pharmacometric_introduction"
+        ]
+      }
+    },
+    "compose-stage": {
+      "title": "Sequential PK/PD fitting stages",
+      "commands": [
+        "compose-stage"
+      ],
+      "credits": {
+        "zhang2003a": [
+          "pharmacometric_introduction"
+        ],
+        "zhang2003b": [
+          "pharmacometric_introduction"
+        ],
+        "lacroix2012": [
+          "origin"
+        ]
+      }
+    },
+    "aggregate-moments": {
+      "title": "Aggregate-data moment likelihood",
+      "commands": [
+        "aggregate evaluate",
+        "aggregate fit",
+        "aggregate moments"
+      ],
+      "credits": {
+        "ravva2014": [
+          "pharmacometric_introduction"
+        ]
+      }
+    },
+    "deterministic-mechanistic-likelihood": {
+      "title": "Deterministic mechanistic likelihood (QSP)",
+      "commands": [
+        "qsp fit",
+        "qsp profile"
+      ],
+      "credits": {
+        "raue2013": [
+          "advocacy"
+        ]
+      }
+    },
+    "glorot-uniform": {
+      "title": "Glorot uniform initialization",
+      "commands": [
+        "model add-network"
+      ],
+      "credits": {
+        "glorot2010": [
+          "origin"
+        ]
+      }
+    },
+    "glorot-normal": {
+      "title": "Glorot normal initialization",
+      "commands": [
+        "model add-network"
+      ],
+      "credits": {
+        "glorot2010": [
+          "origin"
+        ]
+      }
+    },
+    "factored-joint-pass": {
+      "title": "Factored joint derivative pass (Faa di Bruno)",
+      "commands": [
+        "aggregate check",
+        "aggregate evaluate",
+        "aggregate fit",
+        "aggregate moments",
+        "aggregate simulate",
+        "average-models",
+        "benchmark-fit",
+        "causal-er",
+        "design-mie-be",
+        "discriminate apply",
+        "discriminate check",
+        "discriminate geometry",
+        "discriminate mapped",
+        "discriminate parametric",
+        "discriminate study",
+        "fit",
+        "fit-pipeline",
+        "held-out-density",
+        "mie-be",
+        "postre bank",
+        "postre frem",
+        "postre full-model",
+        "postre lasso",
+        "postre library",
+        "postre projpred",
+        "postre refit",
+        "postre search",
+        "postre select",
+        "postre stepwise",
+        "propose-effect refit",
+        "propose-effect replay",
+        "propose-effect sample",
+        "qsp abc",
+        "qsp cohort",
+        "qsp fit",
+        "qsp pareto",
+        "qsp posterior",
+        "qsp profile",
+        "qsp sensitivity",
+        "qsp simulate",
+        "qsp surrogate-cohort",
+        "reduce limit",
+        "reduce trace",
+        "screen-covariates",
+        "screen-models",
+        "search-covariates"
+      ],
+      "credits": {
+        "hardy2006": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "mbam": {
+      "title": "Model reduction by manifold boundaries for a deterministic model's predictions",
+      "commands": [
+        "reduce limit",
+        "reduce trace"
+      ],
+      "credits": {
+        "transtrum2014": [
+          "origin"
+        ],
+        "transtrum2016": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "composite-score": {
+      "title": "Composite item scores from item-level laws",
+      "commands": [
+        "design",
+        "metrics",
+        "score",
+        "vpc"
+      ],
+      "credits": {
+        "ueckert2014": [
+          "pharmacometric_introduction",
+          "advocacy"
+        ],
+        "ueckert2018": [
+          "pharmacometric_introduction"
+        ]
+      }
+    }
+  },
+  "works": {
+    "bauer2019": {
+      "authors": [
+        "Bauer"
+      ],
+      "year": 2019,
+      "title": "NONMEM Tutorial Part II: Estimation Methods and Advanced Examples",
+      "url": "https://doi.org/10.1002/psp4.12422"
+    },
+    "golub1969": {
+      "authors": [
+        "Golub",
+        "Welsch"
+      ],
+      "year": 1969,
+      "title": "Calculation of Gauss quadrature rules",
+      "url": "https://doi.org/10.1090/S0025-5718-69-99647-1"
+    },
+    "ferx2026": {
+      "authors": [
+        "FeRx-NLME contributors"
+      ],
+      "year": 2026,
+      "title": "ferx-core documentation: docs/estimation/agq.qmd",
+      "url": "https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd"
+    },
+    "shun1995": {
+      "authors": [
+        "Shun",
+        "McCullagh"
+      ],
+      "year": 1995,
+      "title": "Laplace Approximation of High Dimensional Integrals",
+      "url": "https://doi.org/10.1111/j.2517-6161.1995.tb02060.x"
+    },
+    "steimer1984": {
+      "authors": [
+        "Steimer",
+        "Mallet",
+        "Golmard",
+        "Boisvieux"
+      ],
+      "year": 1984,
+      "title": "Alternative Approaches to Estimation of Population Pharmacokinetic Parameters: Comparison with the Nonlinear Mixed-Effect Model",
+      "url": "https://doi.org/10.3109/03602538409015066"
+    },
+    "dempster1977": {
+      "authors": [
+        "Dempster",
+        "Laird",
+        "Rubin"
+      ],
+      "year": 1977,
+      "title": "Maximum Likelihood from Incomplete Data Via the EM Algorithm",
+      "url": "https://doi.org/10.1111/j.2517-6161.1977.tb01600.x"
+    },
+    "delyon1999": {
+      "authors": [
+        "Delyon",
+        "Lavielle",
+        "Moulines"
+      ],
+      "year": 1999,
+      "title": "Convergence of a stochastic approximation version of the EM algorithm",
+      "url": "https://doi.org/10.1214/aos/1018031103"
+    },
+    "kuhn2004": {
+      "authors": [
+        "Kuhn",
+        "Lavielle"
+      ],
+      "year": 2004,
+      "title": "Coupling a stochastic approximation version of EM with an MCMC procedure",
+      "url": "https://doi.org/10.1051/ps:2004007"
+    },
+    "nlmixr2est_saem": {
+      "authors": [
+        "nlmixr2est (R package)"
+      ],
+      "year": null,
+      "title": "nlmixr2est 7.0.2: src/saem.cpp",
+      "url": "https://github.com/nlmixr2/nlmixr2est"
+    },
+    "louis1982": {
+      "authors": [
+        "Louis"
+      ],
+      "year": 1982,
+      "title": "Finding the observed information matrix when using the EM algorithm",
+      "url": "https://doi.org/10.1111/j.2517-6161.1982.tb01203.x"
+    },
+    "caffo2005": {
+      "authors": [
+        "Caffo",
+        "Jank",
+        "Jones"
+      ],
+      "year": 2005,
+      "title": "Ascent-based Monte Carlo expectation-maximization",
+      "url": "https://doi.org/10.1111/j.1467-9868.2005.00499.x"
+    },
+    "kucukelbir2016": {
+      "authors": [
+        "Kucukelbir",
+        "Tran",
+        "Ranganath",
+        "Gelman",
+        "Blei"
+      ],
+      "year": 2016,
+      "title": "Automatic Differentiation Variational Inference",
+      "url": "https://arxiv.org/abs/1603.00788v1"
+    },
+    "ong2017": {
+      "authors": [
+        "Ong",
+        "Nott",
+        "Smith"
+      ],
+      "year": 2017,
+      "title": "Gaussian variational approximation with a factor covariance structure",
+      "url": "https://arxiv.org/abs/1701.03208v1"
+    },
+    "lin2020": {
+      "authors": [
+        "Lin",
+        "Khan",
+        "Schmidt"
+      ],
+      "year": 2020,
+      "title": "Fast and Simple Natural-Gradient Variational Inference with Mixture of Exponential-family Approximations",
+      "url": "https://arxiv.org/abs/1906.02914v3"
+    },
+    "kingma2014": {
+      "authors": [
+        "Kingma",
+        "Ba"
+      ],
+      "year": 2014,
+      "title": "Adam: A Method for Stochastic Optimization",
+      "url": "https://arxiv.org/abs/1412.6980v9"
+    },
+    "baaz2026": {
+      "authors": [
+        "Baaz",
+        "Sjöberg",
+        "Jirstrand"
+      ],
+      "year": 2026,
+      "title": "The Empirical Bayes Variational Autoencoder—A Neural ODE Approach for Population Modeling in Pharmacology",
+      "url": "https://doi.org/10.1002/psp4.70280"
+    },
+    "lindsay1983": {
+      "authors": [
+        "Lindsay"
+      ],
+      "year": 1983,
+      "title": "The geometry of mixture likelihoods: a general theory",
+      "url": "https://doi.org/10.1214/aos/1176346059"
+    },
+    "yamada2021": {
+      "authors": [
+        "Yamada",
+        "Neely",
+        "Bartroff",
+        "Bayard",
+        "Burke",
+        "van Guilder",
+        "Jelliffe",
+        "Kryshchenko",
+        "Leary",
+        "Tatarinova",
+        "Schumitzky"
+      ],
+      "year": 2021,
+      "title": "An algorithm for nonparametric estimation of a multivariate mixing distribution with applications to population pharmacokinetics",
+      "url": "https://doi.org/10.3390/pharmaceutics13010042"
+    },
+    "neely2012": {
+      "authors": [
+        "Neely",
+        "van Guilder",
+        "Yamada",
+        "Schumitzky",
+        "Jelliffe"
+      ],
+      "year": 2012,
+      "title": "Accurate detection of outliers and subpopulations with Pmetrics, a nonparametric and parametric pharmacometric modeling and simulation package for R",
+      "url": "https://doi.org/10.1097/ftd.0b013e31825c4ba6"
+    },
+    "pharmsol2026": {
+      "authors": [
+        "LAPKB (pharmsol)"
+      ],
+      "year": 2026,
+      "title": "pharmsol (Rust library; source file src/data/error_model.rs)",
+      "url": "https://github.com/LAPKB/pharmsol/tree/pharmsol-v0.31.0"
+    },
+    "bayard2004": {
+      "authors": [
+        "Bayard",
+        "Jelliffe"
+      ],
+      "year": 2004,
+      "title": "A Bayesian approach to tracking patients having changing pharmacokinetic parameters",
+      "url": "https://doi.org/10.1023/b:jopa.0000029490.76908.0c"
+    },
+    "macdonald2008": {
+      "authors": [
+        "Macdonald",
+        "Staatz",
+        "Jelliffe",
+        "Thomson"
+      ],
+      "year": 2008,
+      "title": "Evaluation and comparison of simple multiple model, richer data multiple model, and sequential interacting multiple model (IMM) Bayesian analyses of gentamicin and vancomycin data collected from patients undergoing cardiothoracic surgery",
+      "url": "https://doi.org/10.1097/ftd.0b013e318161a38c"
+    },
+    "karlsson2012": {
+      "authors": [
+        "Karlsson"
+      ],
+      "year": 2012,
+      "title": "A full model approach based on the covariance matrix of parameters and covariates",
+      "url": "https://www.page-meeting.org/?abstract=2455"
+    },
+    "yngman2022": {
+      "authors": [
+        "Yngman",
+        "Bjugård Nyberg",
+        "Nyberg",
+        "Jonsson",
+        "Karlsson"
+      ],
+      "year": 2022,
+      "title": "An introduction to the full random effects model",
+      "url": "https://doi.org/10.1002/psp4.12741"
+    },
+    "krzyzanski2026": {
+      "authors": [
+        "Krzyzanski"
+      ],
+      "year": 2026,
+      "title": "Cohort population analysis of sparse data: Dexamethasone pharmacokinetics in mother and fetus based on blood sampling at birth",
+      "url": "https://doi.org/10.1007/s10928-026-10048-5"
+    },
+    "amari1998": {
+      "authors": [
+        "Amari"
+      ],
+      "year": 1998,
+      "title": "Natural Gradient Works Efficiently in Learning",
+      "url": "https://doi.org/10.1162/089976698300017746"
+    },
+    "fisher1925": {
+      "authors": [
+        "Fisher"
+      ],
+      "year": 1925,
+      "title": "Theory of Statistical Estimation",
+      "url": "https://doi.org/10.1017/S0305004100009580"
+    },
+    "goldfarb1970": {
+      "authors": [
+        "Goldfarb"
+      ],
+      "year": 1970,
+      "title": "A family of variable-metric methods derived by variational means",
+      "url": "https://doi.org/10.1090/S0025-5718-1970-0258249-6"
+    },
+    "shanno1970": {
+      "authors": [
+        "Shanno"
+      ],
+      "year": 1970,
+      "title": "Conditioning of quasi-Newton methods for function minimization",
+      "url": "https://doi.org/10.1090/S0025-5718-1970-0274029-X"
+    },
+    "liu1989": {
+      "authors": [
+        "Liu",
+        "Nocedal"
+      ],
+      "year": 1989,
+      "title": "On the limited memory BFGS method for large scale optimization",
+      "url": "https://doi.org/10.1007/BF01589116"
+    },
+    "nocedal1980": {
+      "authors": [
+        "Nocedal"
+      ],
+      "year": 1980,
+      "title": "Updating quasi-Newton matrices with limited storage",
+      "url": "https://doi.org/10.1090/S0025-5718-1980-0572855-7"
+    },
+    "ringwirth2012": {
+      "authors": [
+        "Ring",
+        "Wirth"
+      ],
+      "year": 2012,
+      "title": "Optimization Methods on Riemannian Manifolds and Their Application to Shape Space",
+      "url": "https://doi.org/10.1137/11082885X"
+    },
+    "huang2015": {
+      "authors": [
+        "Huang",
+        "Gallivan",
+        "Absil"
+      ],
+      "year": 2015,
+      "title": "A Broyden Class of Quasi-Newton Methods for Riemannian Optimization",
+      "url": "https://doi.org/10.1137/140955483"
+    },
+    "absil2004": {
+      "authors": [
+        "Absil",
+        "Baker",
+        "Gallivan"
+      ],
+      "year": 2004,
+      "title": "Trust-region methods on Riemannian manifolds with applications in numerical linear algebra",
+      "url": "https://sites.uclouvain.be/absil/Publi/RTR_MTNS04.htm"
+    },
+    "absil2007": {
+      "authors": [
+        "Absil",
+        "Baker",
+        "Gallivan"
+      ],
+      "year": 2007,
+      "title": "Trust-Region Methods on Riemannian Manifolds",
+      "url": "https://doi.org/10.1007/s10208-005-0179-9"
+    },
+    "absil2008": {
+      "authors": [
+        "Absil",
+        "Mahony",
+        "Sepulchre"
+      ],
+      "year": 2008,
+      "title": "Optimization Algorithms on Matrix Manifolds",
+      "url": "https://doi.org/10.1515/9781400830244"
+    },
+    "steihaug1983": {
+      "authors": [
+        "Steihaug"
+      ],
+      "year": 1983,
+      "title": "The Conjugate Gradient Method and Trust Regions in Large Scale Optimization",
+      "url": "https://doi.org/10.1137/0720042"
+    },
+    "pillai2017": {
+      "authors": [
+        "Pillai",
+        "Sherer",
+        "Sale",
+        "Bies"
+      ],
+      "year": 2017,
+      "title": "Application of global search methods for parameter estimation in models with poorly defined objective function surfaces",
+      "url": "https://www.page-meeting.org/?abstract=7356"
+    },
+    "lee2026": {
+      "authors": [
+        "Lee",
+        "Lin"
+      ],
+      "year": 2026,
+      "title": "Application of Population‐Based Meta‐Heuristic Algorithms for Robust Initialization in Mechanistic Pharmacometric Modeling",
+      "url": "https://doi.org/10.1002/psp4.70301"
+    },
+    "hansen2001": {
+      "authors": [
+        "Hansen",
+        "Ostermeier"
+      ],
+      "year": 2001,
+      "title": "Completely Derandomized Self-Adaptation in Evolution Strategies",
+      "url": "https://doi.org/10.1162/106365601750190398"
+    },
+    "hansen2016": {
+      "authors": [
+        "Hansen"
+      ],
+      "year": 2016,
+      "title": "The CMA Evolution Strategy: A Tutorial",
+      "url": "https://arxiv.org/abs/1604.00772"
+    },
+    "auger2005": {
+      "authors": [
+        "Auger",
+        "Hansen"
+      ],
+      "year": 2005,
+      "title": "A Restart CMA Evolution Strategy With Increasing Population Size",
+      "url": "https://doi.org/10.1109/CEC.2005.1554902"
+    },
+    "hansen2011": {
+      "authors": [
+        "Hansen"
+      ],
+      "year": 2011,
+      "title": "Injecting External Solutions Into CMA-ES",
+      "url": "https://arxiv.org/abs/1110.4181"
+    },
+    "raue2013": {
+      "authors": [
+        "Raue",
+        "Schilling",
+        "Bachmann",
+        "Matteson",
+        "Schelke",
+        "Kaschek",
+        "Hug",
+        "Kreutz",
+        "Harms",
+        "Theis",
+        "Klingmüller",
+        "Timmer"
+      ],
+      "year": 2013,
+      "title": "Lessons Learned from Quantitative Dynamical Modeling in Systems Biology",
+      "url": "https://doi.org/10.1371/journal.pone.0074335"
+    },
+    "joe2008": {
+      "authors": [
+        "Joe",
+        "Kuo"
+      ],
+      "year": 2008,
+      "title": "Constructing Sobol Sequences with Better Two-Dimensional Projections",
+      "url": "https://doi.org/10.1137/070709359"
+    },
+    "pyscat": {
+      "authors": [
+        "Weindl"
+      ],
+      "year": null,
+      "title": "pyscat 0.1.0: a Python library for scatter-search metaheuristics (pyscat/ess.py, pyscat/refset.py)",
+      "url": "https://github.com/ICB-DCM/pyscat"
+    },
+    "penas2017": {
+      "authors": [
+        "Penas",
+        "González",
+        "Egea",
+        "Doallo",
+        "Banga"
+      ],
+      "year": 2017,
+      "title": "Parameter estimation in large-scale systems biology models: a parallel and self-adaptive cooperative strategy",
+      "url": "https://doi.org/10.1186/s12859-016-1452-4"
+    },
+    "yuan2006": {
+      "authors": [
+        "Yuan",
+        "Lin"
+      ],
+      "year": 2006,
+      "title": "Model Selection and Estimation in Regression with Grouped Variables",
+      "url": "https://doi.org/10.1111/j.1467-9868.2005.00532.x"
+    },
+    "lee2014": {
+      "authors": [
+        "Lee",
+        "Sun",
+        "Saunders"
+      ],
+      "year": 2014,
+      "title": "Proximal Newton-Type Methods for Minimizing Composite Functions",
+      "url": "https://doi.org/10.1137/130921428"
+    },
+    "armijo1966": {
+      "authors": [
+        "Armijo"
+      ],
+      "year": 1966,
+      "title": "Minimization of functions having Lipschitz continuous first partial derivatives",
+      "url": "https://doi.org/10.2140/pjm.1966.16.1"
+    },
+    "coleman1996": {
+      "authors": [
+        "Coleman",
+        "Li"
+      ],
+      "year": 1996,
+      "title": "An Interior Trust Region Approach for Nonlinear Minimization Subject to Bounds",
+      "url": "https://doi.org/10.1137/0806023"
+    },
+    "frohlich2022": {
+      "authors": [
+        "Fröhlich",
+        "Sorger"
+      ],
+      "year": 2022,
+      "title": "Fides: Reliable trust-region optimization for parameter estimation of ordinary differential equation models",
+      "url": "https://doi.org/10.1371/journal.pcbi.1010322"
+    },
+    "fides2026": {
+      "authors": [
+        "The fides developers"
+      ],
+      "year": 2026,
+      "title": "fides: python-based Trust Region Optimization toolbox, version 0.8.2",
+      "url": "https://github.com/fides-dev/fides/tree/0.8.2"
+    },
+    "bjugardnyberg2020": {
+      "authors": [
+        "Bjugård Nyberg",
+        "Hooker",
+        "Bauer",
+        "Aoki"
+      ],
+      "year": 2020,
+      "title": "Saddle-Reset for Robust Parameter Estimation and Identifiability Analysis of Nonlinear Mixed Effects Models",
+      "url": "https://doi.org/10.1208/s12248-020-00471-y"
+    },
+    "hoffman2014": {
+      "authors": [
+        "Hoffman",
+        "Gelman"
+      ],
+      "year": 2014,
+      "title": "The No-U-Turn Sampler: Adaptively Setting Path Lengths in Hamiltonian Monte Carlo",
+      "url": "https://www.jmlr.org/papers/v15/hoffman14a.html"
+    },
+    "betancourt2017": {
+      "authors": [
+        "Betancourt"
+      ],
+      "year": 2017,
+      "title": "A Conceptual Introduction to Hamiltonian Monte Carlo",
+      "url": "https://arxiv.org/abs/1701.02434"
+    },
+    "betancourt2016": {
+      "authors": [
+        "Betancourt"
+      ],
+      "year": 2016,
+      "title": "Diagnosing Suboptimal Cotangent Disintegrations in Hamiltonian Monte Carlo",
+      "url": "https://arxiv.org/abs/1604.00695"
+    },
+    "stan2026": {
+      "authors": [
+        "Stan Development Team"
+      ],
+      "year": 2026,
+      "title": "Stan Reference Manual, version 2.40: MCMC Sampling",
+      "url": "https://mc-stan.org/docs/reference-manual/mcmc.html"
+    },
+    "tierney1994": {
+      "authors": [
+        "Tierney"
+      ],
+      "year": 1994,
+      "title": "Markov Chains for Exploring Posterior Distributions",
+      "url": "https://doi.org/10.1214/aos/1176325750"
+    },
+    "roberts2009": {
+      "authors": [
+        "Roberts",
+        "Rosenthal"
+      ],
+      "year": 2009,
+      "title": "Examples of Adaptive MCMC",
+      "url": "https://doi.org/10.1198/jcgs.2009.06134"
+    },
+    "vehtari2021": {
+      "authors": [
+        "Vehtari",
+        "Gelman",
+        "Simpson",
+        "Carpenter",
+        "Bürkner"
+      ],
+      "year": 2021,
+      "title": "Rank-Normalization, Folding, and Localization: An Improved Rˆ for Assessing Convergence of MCMC (with Discussion)",
+      "url": "https://doi.org/10.1214/20-BA1221"
+    },
+    "gelman1992": {
+      "authors": [
+        "Gelman",
+        "Rubin"
+      ],
+      "year": 1992,
+      "title": "Inference from Iterative Simulation Using Multiple Sequences",
+      "url": "https://doi.org/10.1214/ss/1177011136"
+    },
+    "geyer1992": {
+      "authors": [
+        "Geyer"
+      ],
+      "year": 1992,
+      "title": "Practical Markov Chain Monte Carlo",
+      "url": "https://doi.org/10.1214/ss/1177011137"
+    },
+    "stanposterior2026": {
+      "authors": [
+        "Stan Development Team"
+      ],
+      "year": 2026,
+      "title": "posterior: Tools for Working with Posterior Distributions (R package reference: rhat, ess_bulk, ess_tail, mcse_sd, pareto_khat)",
+      "url": "https://mc-stan.org/posterior/reference/rhat.html"
+    },
+    "gisleskog2002": {
+      "authors": [
+        "Gisleskog",
+        "Karlsson",
+        "Beal"
+      ],
+      "year": 2002,
+      "title": "Use of Prior Information to Stabilize a Population Data Analysis",
+      "url": "https://doi.org/10.1023/a:1022972420004"
+    },
+    "nmhelpnwpri": {
+      "authors": [
+        "ICON plc"
+      ],
+      "year": null,
+      "title": "NONMEM help: NWPRI",
+      "url": "https://nmhelp.tingjieguo.com/nwpri"
+    },
+    "bauer2022": {
+      "authors": [
+        "Bauer"
+      ],
+      "year": 2022,
+      "title": "NONMEM Users Guide: Introduction to NONMEM 7.5.1",
+      "url": "https://nmhelp.tingjieguo.com/guides/intro7.pdf"
+    },
+    "johnston2024": {
+      "authors": [
+        "Johnston",
+        "Waterhouse",
+        "Wiens",
+        "Mondick",
+        "French",
+        "Gillespie"
+      ],
+      "year": 2024,
+      "title": "Bayesian estimation in NONMEM",
+      "url": "https://doi.org/10.1002/psp4.13088"
+    },
+    "gelman2006": {
+      "authors": [
+        "Gelman"
+      ],
+      "year": 2006,
+      "title": "Prior distributions for variance parameters in hierarchical models (comment on article by Browne and Draper)",
+      "url": "https://doi.org/10.1214/06-BA117A"
+    },
+    "piironen2017": {
+      "authors": [
+        "Piironen",
+        "Vehtari"
+      ],
+      "year": 2017,
+      "title": "Sparsity information and regularization in the horseshoe and other shrinkage priors",
+      "url": "https://doi.org/10.1214/17-EJS1337SI"
+    },
+    "pourzanjani2026": {
+      "authors": [
+        "Pourzanjani",
+        "Davis"
+      ],
+      "year": 2026,
+      "title": "The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models",
+      "url": "https://doi.org/10.1002/psp4.70198"
+    },
+    "kyung2010": {
+      "authors": [
+        "Kyung",
+        "Gill",
+        "Ghosh",
+        "Casella"
+      ],
+      "year": 2010,
+      "title": "Penalized regression, standard errors, and Bayesian lassos",
+      "url": "https://doi.org/10.1214/10-BA607"
+    },
+    "vehtari2024": {
+      "authors": [
+        "Vehtari",
+        "Simpson",
+        "Gelman",
+        "Yao",
+        "Gabry"
+      ],
+      "year": 2024,
+      "title": "Pareto Smoothed Importance Sampling",
+      "url": "https://jmlr.org/papers/v25/19-556.html"
+    },
+    "piironen2020": {
+      "authors": [
+        "Piironen",
+        "Paasiniemi",
+        "Vehtari"
+      ],
+      "year": 2020,
+      "title": "Projective inference in high-dimensional problems: Prediction and feature selection",
+      "url": "https://doi.org/10.1214/20-EJS1711"
+    },
+    "gelman1996": {
+      "authors": [
+        "Gelman",
+        "Meng",
+        "Stern"
+      ],
+      "year": 1996,
+      "title": "Posterior predictive assessment of model fitness via realized discrepancies",
+      "url": "https://www3.stat.sinica.edu.tw/statistica/j6n4/j6n41/j6n41.htm"
+    },
+    "niebecker2013": {
+      "authors": [
+        "Niebecker",
+        "Karlsson"
+      ],
+      "year": 2013,
+      "title": "Are datasets for NLME models large enough for a bootstrap to provide reliable parameter uncertainty distributions?",
+      "url": "https://www.page-meeting.org/?abstract=2899"
+    },
+    "dosne2016b": {
+      "authors": [
+        "Dosne",
+        "Niebecker",
+        "Karlsson"
+      ],
+      "year": 2016,
+      "title": "dOFV distributions: a new diagnostic for the adequacy of parameter uncertainty in nonlinear mixed-effects models applied to the bootstrap",
+      "url": "https://doi.org/10.1007/s10928-016-9496-7"
+    },
+    "dosne2016a": {
+      "authors": [
+        "Dosne",
+        "Bergstrand",
+        "Harling",
+        "Karlsson"
+      ],
+      "year": 2016,
+      "title": "Improving the estimation of parameter uncertainty distributions in nonlinear mixed effects models using sampling importance resampling",
+      "url": "https://doi.org/10.1007/s10928-016-9487-8"
+    },
+    "dosne2013": {
+      "authors": [
+        "Dosne",
+        "Bergstrand",
+        "Karlsson"
+      ],
+      "year": 2013,
+      "title": "Application of Sampling Importance Resampling to estimate parameter uncertainty distributions",
+      "url": "https://www.page-meeting.org/?abstract=2907"
+    },
+    "dosne2017": {
+      "authors": [
+        "Dosne",
+        "Bergstrand",
+        "Karlsson"
+      ],
+      "year": 2017,
+      "title": "An automated sampling importance resampling procedure for estimating parameter uncertainty",
+      "url": "https://doi.org/10.1007/s10928-017-9542-0"
+    },
+    "psn2024": {
+      "authors": [
+        "PsN (Perl-speaks-NONMEM)"
+      ],
+      "year": 2024,
+      "title": "SIR user guide, PsN 5.7.2 (revised 2024-06-19)",
+      "url": "https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/sir_userguide.pdf"
+    },
+    "stromberg2016": {
+      "authors": [
+        "Strömberg",
+        "Nyberg",
+        "Hooker"
+      ],
+      "year": 2016,
+      "title": "The effect of Fisher information matrix approximation methods in population optimal design calculations",
+      "url": "https://doi.org/10.1007/s10928-016-9499-4"
+    },
+    "hooker2014": {
+      "authors": [
+        "Hooker",
+        "Foracchia",
+        "Ueckert",
+        "Nyberg"
+      ],
+      "year": 2014,
+      "title": "PopED: Population (and Individual) Optimal Experimental Design",
+      "url": "https://doi.org/10.32614/cran.package.poped"
+    },
+    "leroux2022": {
+      "authors": [
+        "Leroux"
+      ],
+      "year": 2022,
+      "title": "PFIM: Population Fisher Information Matrix",
+      "url": "https://doi.org/10.32614/cran.package.pfim"
+    },
+    "rockafellar2000": {
+      "authors": [
+        "Rockafellar",
+        "Uryasev"
+      ],
+      "year": 2000,
+      "title": "Optimization of conditional value-at-risk",
+      "url": "https://doi.org/10.21314/jor.2000.038"
+    },
+    "owen2023": {
+      "authors": [
+        "Owen"
+      ],
+      "year": 2023,
+      "title": "Practical quasi-Monte Carlo integration",
+      "url": "https://artowen.su.domains/mc/practicalqmc.pdf"
+    },
+    "allen2016": {
+      "authors": [
+        "Allen",
+        "Rieger",
+        "Musante"
+      ],
+      "year": 2016,
+      "title": "Efficient Generation and Selection of Virtual Populations in Quantitative Systems Pharmacology Models",
+      "url": "https://doi.org/10.1002/psp4.12063"
+    },
+    "hainmueller2012": {
+      "authors": [
+        "Hainmueller"
+      ],
+      "year": 2012,
+      "title": "Entropy Balancing for Causal Effects: A Multivariate Reweighting Method to Produce Balanced Samples in Observational Studies",
+      "url": "https://doi.org/10.1093/pan/mpr025"
+    },
+    "kucherenko2017": {
+      "authors": [
+        "Kucherenko",
+        "Iooss"
+      ],
+      "year": 2017,
+      "title": "Derivative-Based Global Sensitivity Measures",
+      "url": "https://doi.org/10.1007/978-3-319-12385-1_36"
+    },
+    "holford2005": {
+      "authors": [
+        "Holford"
+      ],
+      "year": 2005,
+      "title": "The Visual Predictive Check – Superiority to Standard Diagnostic (Rorschach) Plots",
+      "url": "https://www.page-meeting.org/?abstract=738"
+    },
+    "karlsson2008": {
+      "authors": [
+        "Karlsson",
+        "Holford"
+      ],
+      "year": 2008,
+      "title": "A Tutorial on Visual Predictive Checks",
+      "url": "https://www.page-meeting.org/?abstract=1434"
+    },
+    "ibrahim2024": {
+      "authors": [
+        "Ibrahim",
+        "Jonsson",
+        "Bergstrand"
+      ],
+      "year": 2024,
+      "title": "The reference corrected VPC – A more intuitive model diagnostic",
+      "url": "https://www.page-meeting.org/?abstract=11053"
+    },
+    "ibrahim2025": {
+      "authors": [
+        "Ibrahim",
+        "Jonsson",
+        "Bergstrand"
+      ],
+      "year": 2025,
+      "title": "The Reference-Corrected Visual Predictive Check: A More Intuitive Diagnostic for Non-Linear Mixed Effects Models",
+      "url": "https://doi.org/10.1208/s12248-025-01065-2"
+    },
+    "hyndman1996": {
+      "authors": [
+        "Hyndman",
+        "Fan"
+      ],
+      "year": 1996,
+      "title": "Sample Quantiles in Statistical Packages",
+      "url": "https://doi.org/10.1080/00031305.1996.10473566"
+    },
+    "rcoreteam_bandwidth": {
+      "authors": [
+        "R Core Team"
+      ],
+      "year": null,
+      "title": "Bandwidth Selectors for Kernel Density Estimation (stats::bandwidth help page, R-devel)",
+      "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/bandwidth.html"
+    },
+    "quantreg": {
+      "authors": [
+        "Koenker"
+      ],
+      "year": 1999,
+      "title": "quantreg: Quantile Regression",
+      "url": "https://doi.org/10.32614/cran.package.quantreg"
+    },
+    "jamsen2018": {
+      "authors": [
+        "Jamsen",
+        "Patel",
+        "Nieforth",
+        "Kirkpatrick"
+      ],
+      "year": 2018,
+      "title": "A Regression Approach to Visual Predictive Checks for Population Pharmacometric Models",
+      "url": "https://doi.org/10.1002/psp4.12319"
+    },
+    "tidyvpc": {
+      "authors": [
+        "Barriere",
+        "Rich",
+        "Craig",
+        "Mouksassi"
+      ],
+      "year": 2020,
+      "title": "tidyvpc: VPC Percentiles and Prediction Intervals",
+      "url": "https://doi.org/10.32614/cran.package.tidyvpc"
+    },
+    "eilers1996": {
+      "authors": [
+        "Eilers",
+        "Marx"
+      ],
+      "year": 1996,
+      "title": "Flexible smoothing with B-splines and penalties",
+      "url": "https://doi.org/10.1214/ss/1038425655"
+    },
+    "acharya2016": {
+      "authors": [
+        "Acharya",
+        "Hooker",
+        "Türkyılmaz",
+        "Jönsson",
+        "Karlsson"
+      ],
+      "year": 2016,
+      "title": "A diagnostic tool for population models using non-compartmental analysis: The ncappc package for R",
+      "url": "https://doi.org/10.1016/j.cmpb.2016.01.013"
+    },
+    "pknca": {
+      "authors": [
+        "Denney",
+        "Buckeridge",
+        "Rodriguez"
+      ],
+      "year": 2015,
+      "title": "PKNCA: Perform Pharmacokinetic Non-Compartmental Analysis",
+      "url": "https://doi.org/10.32614/cran.package.pknca"
+    },
+    "opnca": {
+      "authors": [
+        "Prybylski"
+      ],
+      "year": 2026,
+      "title": "opnca: Batch Tensor Noncompartmental Pharmacokinetic Analysis in Rust",
+      "url": "https://doi.org/10.5281/zenodo.25209795"
+    },
+    "brendel2006": {
+      "authors": [
+        "Brendel",
+        "Comets",
+        "Laffont",
+        "Laveille",
+        "Mentré"
+      ],
+      "year": 2006,
+      "title": "Metrics for External Model Evaluation with an Application to the Population Pharmacokinetics of Gliclazide",
+      "url": "https://doi.org/10.1007/s11095-006-9067-5"
+    },
+    "comets2008": {
+      "authors": [
+        "Comets",
+        "Brendel",
+        "Mentré"
+      ],
+      "year": 2008,
+      "title": "Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The npde add-on package for R",
+      "url": "https://doi.org/10.1016/j.cmpb.2007.12.002"
+    },
+    "savic2009": {
+      "authors": [
+        "Savic",
+        "Karlsson"
+      ],
+      "year": 2009,
+      "title": "Importance of Shrinkage in Empirical Bayes Estimates for Diagnostics: Problems and Solutions",
+      "url": "https://doi.org/10.1208/s12248-009-9133-0"
+    },
+    "ayral2021": {
+      "authors": [
+        "Ayral",
+        "Si Abdallah",
+        "Magnard",
+        "Chauvin"
+      ],
+      "year": 2021,
+      "title": "A novel method based on unbiased correlations tests for covariate selection in nonlinear mixed effects models: The COSSAC approach",
+      "url": "https://doi.org/10.1002/psp4.12612"
+    },
+    "monolix2024": {
+      "authors": [
+        "MonolixSuite"
+      ],
+      "year": 2024,
+      "title": "Automatic covariate model building (Monolix 2024R1 documentation)",
+      "url": "https://monolixsuite.slp-software.com/monolix/2024R1/automatic-covariate-model-building"
+    },
+    "prague2022": {
+      "authors": [
+        "Prague",
+        "Lavielle"
+      ],
+      "year": 2022,
+      "title": "SAMBA: A novel method for fast automatic model building in nonlinear mixed‐effects models",
+      "url": "https://doi.org/10.1002/psp4.12742"
+    },
+    "jonsson1998": {
+      "authors": [
+        "Jonsson",
+        "Karlsson"
+      ],
+      "year": 1998,
+      "title": "Automated Covariate Model Building Within NONMEM",
+      "url": "https://doi.org/10.1023/a:1011970125687"
+    },
+    "psnscm2020": {
+      "authors": [
+        "PsN (Perl-speaks-NONMEM)"
+      ],
+      "year": 2019,
+      "title": "SCM user guide, PsN 5.7.2 (revised 2019-10-15)",
+      "url": "https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/scm_userguide.pdf"
+    },
+    "svensson2022": {
+      "authors": [
+        "Svensson",
+        "Jonsson"
+      ],
+      "year": 2022,
+      "title": "Efficient and relevant stepwise covariate model building for pharmacometrics",
+      "url": "https://doi.org/10.1002/psp4.12838"
+    },
+    "psnscmplus2020": {
+      "authors": [
+        "PsN (Perl-speaks-NONMEM)"
+      ],
+      "year": 2020,
+      "title": "scmplus user guide, PsN 5.7.2 (revised 2020-09-15)",
+      "url": "https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/scmplus_userguide.pdf"
+    },
+    "tibshirani1996": {
+      "authors": [
+        "Tibshirani"
+      ],
+      "year": 1996,
+      "title": "Regression Shrinkage and Selection Via the Lasso",
+      "url": "https://doi.org/10.1111/j.2517-6161.1996.tb02080.x"
+    },
+    "ribbing2007": {
+      "authors": [
+        "Ribbing",
+        "Nyberg",
+        "Caster",
+        "Jonsson"
+      ],
+      "year": 2007,
+      "title": "The lasso—a novel method for predictive covariate model building in nonlinear mixed effects models",
+      "url": "https://doi.org/10.1007/s10928-007-9057-1"
+    },
+    "haem2017": {
+      "authors": [
+        "Haem",
+        "Harling",
+        "Ayatollahi",
+        "Zare",
+        "Karlsson"
+      ],
+      "year": 2017,
+      "title": "Adjusted adaptive Lasso for covariate model-building in nonlinear mixed-effect pharmacokinetic models",
+      "url": "https://doi.org/10.1007/s10928-017-9504-6"
+    },
+    "psnlasso": {
+      "authors": [
+        "PsN (Perl-speaks-NONMEM)"
+      ],
+      "year": null,
+      "title": "lasso user guide, PsN 5.7.2",
+      "url": "https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/lasso_userguide.pdf"
+    },
+    "gastonguay2011": {
+      "authors": [
+        "Gastonguay"
+      ],
+      "year": 2011,
+      "title": "Full Covariate Models as an Alternative to Methods Relying on Statistical Significance for Inferences about Covariate Effects: A Review of Methodology and 42 Case Studies",
+      "url": "https://www.page-meeting.org/?abstract=2229"
+    },
+    "durrleman1989": {
+      "authors": [
+        "Durrleman",
+        "Simon"
+      ],
+      "year": 1989,
+      "title": "Flexible regression models with cubic splines",
+      "url": "https://doi.org/10.1002/sim.4780080504"
+    },
+    "hmiscrcs": {
+      "authors": [
+        "Hmisc (R package)"
+      ],
+      "year": null,
+      "title": "rcspline.eval: Restricted Cubic Spline Design Matrix (R package Hmisc 5.1-3)",
+      "url": "https://search.r-project.org/CRAN/refmans/Hmisc/html/rcspline.eval.html"
+    },
+    "brunton2016": {
+      "authors": [
+        "Brunton",
+        "Proctor",
+        "Kutz"
+      ],
+      "year": 2016,
+      "title": "Discovering governing equations from data by sparse identification of nonlinear dynamical systems",
+      "url": "https://doi.org/10.1073/pnas.1517384113"
+    },
+    "taubman2009": {
+      "authors": [
+        "Taubman",
+        "Robins",
+        "Mittleman",
+        "Hernán"
+      ],
+      "year": 2009,
+      "title": "Intervening on risk factors for coronary heart disease: an application of the parametric g-formula",
+      "url": "https://doi.org/10.1093/ije/dyp192"
+    },
+    "keil2014": {
+      "authors": [
+        "Keil",
+        "Edwards",
+        "Richardson",
+        "Naimi",
+        "Cole"
+      ],
+      "year": 2014,
+      "title": "The Parametric g-Formula for Time-to-event Data",
+      "url": "https://doi.org/10.1097/ede.0000000000000160"
+    },
+    "braniff2026": {
+      "authors": [
+        "Braniff"
+      ],
+      "year": 2026,
+      "title": "Causal Exposure‐Response Analysis: Estimands, Time‐Varying Confounding, and the Parametric g‐Formula",
+      "url": "https://doi.org/10.1002/psp4.70346"
+    },
+    "chen2024": {
+      "authors": [
+        "Chen",
+        "Nyberg",
+        "Donnelly",
+        "Zhao",
+        "Fang",
+        "Karlsson",
+        "Hooker"
+      ],
+      "year": 2024,
+      "title": "Development and comparison of model‐integrated evidence approaches for bioequivalence studies with pharmacokinetic end points",
+      "url": "https://doi.org/10.1002/psp4.13216"
+    },
+    "schuirmann1987": {
+      "authors": [
+        "Schuirmann"
+      ],
+      "year": 1987,
+      "title": "A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability",
+      "url": "https://doi.org/10.1007/bf01068419"
+    },
+    "nyberg2024": {
+      "authors": [
+        "Bjugård Nyberg",
+        "Chen",
+        "Donnelly",
+        "Fang",
+        "Zhao",
+        "Karlsson",
+        "Hooker"
+      ],
+      "year": 2024,
+      "title": "Evaluation of model‐integrated evidence approaches for pharmacokinetic bioequivalence studies using model averaging methods",
+      "url": "https://doi.org/10.1002/psp4.13217"
+    },
+    "aoki2017": {
+      "authors": [
+        "Aoki",
+        "Röshammar",
+        "Hamrén",
+        "Hooker"
+      ],
+      "year": 2017,
+      "title": "Model selection and averaging of nonlinear mixed-effect models for robust phase III dose selection",
+      "url": "https://doi.org/10.1007/s10928-017-9550-0"
+    },
+    "vuong1989": {
+      "authors": [
+        "Vuong"
+      ],
+      "year": 1989,
+      "title": "Likelihood Ratio Tests for Model Selection and Non-Nested Hypotheses",
+      "url": "https://doi.org/10.2307/1912557"
+    },
+    "schwarz1978": {
+      "authors": [
+        "Schwarz"
+      ],
+      "year": 1978,
+      "title": "Estimating the Dimension of a Model",
+      "url": "https://doi.org/10.1214/aos/1176344136"
+    },
+    "vong2012": {
+      "authors": [
+        "Vong",
+        "Bergstrand",
+        "Nyberg",
+        "Karlsson"
+      ],
+      "year": 2012,
+      "title": "Rapid Sample Size Calculations for a Defined Likelihood Ratio Test-Based Power in Mixed-Effects Models",
+      "url": "https://doi.org/10.1208/s12248-012-9327-8"
+    },
+    "ueckert2016": {
+      "authors": [
+        "Ueckert",
+        "Karlsson",
+        "Hooker"
+      ],
+      "year": 2016,
+      "title": "Accelerating Monte Carlo power studies through parametric power estimation",
+      "url": "https://doi.org/10.1007/s10928-016-9468-y"
+    },
+    "shampine1997": {
+      "authors": [
+        "Shampine",
+        "Reichelt"
+      ],
+      "year": 1997,
+      "title": "The MATLAB ODE Suite",
+      "url": "https://doi.org/10.1137/S1064827594276424"
+    },
+    "robinson2026": {
+      "authors": [
+        "Robinson",
+        "Allmont"
+      ],
+      "year": 2026,
+      "title": "diffsol: Rust crate for solving differential equations",
+      "url": "https://doi.org/10.21105/joss.09384"
+    },
+    "jorgensen2018": {
+      "authors": [
+        "Jørgensen",
+        "Kristensen",
+        "Thomsen"
+      ],
+      "year": 2018,
+      "title": "A family of ESDIRK integration methods",
+      "url": "https://arxiv.org/abs/1803.01613"
+    },
+    "sciml_ordinarydiffeq": {
+      "authors": [
+        "SciML (OrdinaryDiffEq.jl)"
+      ],
+      "year": null,
+      "title": "OrdinaryDiffEq.jl: OrdinaryDiffEqRosenbrockTableaus/src/rosenbrock_tableaus.jl",
+      "url": "https://github.com/SciML/OrdinaryDiffEq.jl/blob/1428d6fe23a5276bd11e44b8412d4894ac42d4e1/lib/OrdinaryDiffEqRosenbrockTableaus/src/rosenbrock_tableaus.jl"
+    },
+    "sciml_ordinarydiffeq_verner": {
+      "authors": [
+        "SciML (OrdinaryDiffEq.jl)"
+      ],
+      "year": null,
+      "title": "OrdinaryDiffEq.jl: OrdinaryDiffEqVerner/src/verner_tableaus.jl",
+      "url": "https://github.com/SciML/OrdinaryDiffEq.jl/blob/b0c4b0f0dd1b1765c5c3b83393fdcd9efa57abff/lib/OrdinaryDiffEqVerner/src/verner_tableaus.jl"
+    },
+    "higham2005": {
+      "authors": [
+        "Higham"
+      ],
+      "year": 2005,
+      "title": "The Scaling and Squaring Method for the Matrix Exponential Revisited",
+      "url": "https://doi.org/10.1137/04061101X"
+    },
+    "savic2007": {
+      "authors": [
+        "Savic",
+        "Jonker",
+        "Kerbusch",
+        "Karlsson"
+      ],
+      "year": 2007,
+      "title": "Implementation of a transit compartment model for describing drug absorption in pharmacokinetic studies",
+      "url": "https://doi.org/10.1007/s10928-007-9066-0"
+    },
+    "beal2001": {
+      "authors": [
+        "Beal"
+      ],
+      "year": 2001,
+      "title": "Ways to Fit a PK Model with Some Data Below the Quantification Limit",
+      "url": "https://doi.org/10.1023/A:1012299115260"
+    },
+    "zhang2003a": {
+      "authors": [
+        "Zhang",
+        "Beal",
+        "Sheiner"
+      ],
+      "year": 2003,
+      "title": "Simultaneous vs. Sequential Analysis for Population PK/PD Data I: Best-Case Performance",
+      "url": "https://doi.org/10.1023/B:JOPA.0000012998.04442.1f"
+    },
+    "zhang2003b": {
+      "authors": [
+        "Zhang",
+        "Beal",
+        "Sheiner"
+      ],
+      "year": 2003,
+      "title": "Simultaneous vs. Sequential Analysis for Population PK/PD Data II: Robustness of Methods",
+      "url": "https://doi.org/10.1023/B:JOPA.0000012999.36063.4e"
+    },
+    "lacroix2012": {
+      "authors": [
+        "Lacroix",
+        "Friberg",
+        "Karlsson"
+      ],
+      "year": 2012,
+      "title": "Evaluation of IPPSE, an alternative method for sequential population PKPD analysis",
+      "url": "https://doi.org/10.1007/s10928-012-9240-x"
+    },
+    "ravva2014": {
+      "authors": [
+        "Ravva",
+        "Karlsson",
+        "French"
+      ],
+      "year": 2014,
+      "title": "A linearization approach for the model-based analysis of combined aggregate and individual patient data",
+      "url": "https://doi.org/10.1002/sim.6045"
+    },
+    "glorot2010": {
+      "authors": [
+        "Glorot",
+        "Bengio"
+      ],
+      "year": 2010,
+      "title": "Understanding the difficulty of training deep feedforward neural networks",
+      "url": "https://proceedings.mlr.press/v9/glorot10a.html"
+    },
+    "hardy2006": {
+      "authors": [
+        "Hardy"
+      ],
+      "year": 2006,
+      "title": "Combinatorics of Partial Derivatives",
+      "url": "https://doi.org/10.37236/1027"
+    },
+    "transtrum2014": {
+      "authors": [
+        "Transtrum",
+        "Qiu"
+      ],
+      "year": 2014,
+      "title": "Model Reduction by Manifold Boundaries",
+      "url": "https://doi.org/10.1103/PhysRevLett.113.098701"
+    },
+    "transtrum2016": {
+      "authors": [
+        "Transtrum",
+        "Qiu"
+      ],
+      "year": 2016,
+      "title": "Bridging Mechanistic and Phenomenological Models of Complex Biological Systems",
+      "url": "https://doi.org/10.1371/journal.pcbi.1004915"
+    },
+    "ueckert2014": {
+      "authors": [
+        "Ueckert",
+        "Plan",
+        "Ito",
+        "Karlsson",
+        "Corrigan",
+        "Hooker"
+      ],
+      "year": 2014,
+      "title": "Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling",
+      "url": "https://doi.org/10.1007/s11095-014-1315-5"
+    },
+    "ueckert2018": {
+      "authors": [
+        "Ueckert"
+      ],
+      "year": 2018,
+      "title": "Modeling Composite Assessment Data Using Item Response Theory",
+      "url": "https://doi.org/10.1002/psp4.12280"
+    }
+  }
+}

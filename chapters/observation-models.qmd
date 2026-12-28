@@ -86,6 +86,8 @@ In `assay/diagnostics.json` find the first P01 observation at 0.5 hours in `resi
 
 Under `log_normal`, the logarithm of a positive observation is normally distributed about $\log\mu$ with variance $s^2$. Consequently $\mu$ is the median on the original scale and the arithmetic mean is $\mu\exp(s^2/2)$. The negative log density on the original scale includes $\log y$ from the change of variable. Although this term is constant with respect to the fitted parameters, it matters when comparing densities expressed on different scales.
 
+[Beal (2001)](https://doi.org/10.1023/A:1012299115260) illustrates the distinction between omitting an observation below a reporting limit and using the information that the measurement fell below that limit. The two approaches give different likelihoods even if the numerical concentration is unavailable in both cases.
+
 For a left-censored observation under the additive model, the relevant quantity is the probability that $Y$ falls below the lower limit $L$. With $\Phi$ denoting the standard normal cumulative distribution function, the probability is
 
 $$

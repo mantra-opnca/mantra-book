@@ -68,7 +68,7 @@ $$
 
 For P01 this is $105.5953+6.4941/2-\log(2\pi)/2$, or 107.9234. Two participants with the same density at the mode could have different marginal contributions, since a relatively broad density encloses more area at a given height. The log determinant accounts for the width in this approximation.
 
-MANTRA evaluates `LaplaceContinuous` using the observed conditional Hessian at the mode. A positive shift can be useful in calculating a step during the search. Substituting the shifted Hessian in the expression above would also change the integral. If the unshifted Hessian cannot be factored at the end of the search, the affected evaluation fails.
+MANTRA evaluates `LaplaceContinuous` using the observed conditional Hessian at the mode. A positive shift can be useful in calculating a step during the search. Substituting the shifted Hessian in the expression above would also change the integral. If the unshifted Hessian cannot be factored at the end of the search, the affected evaluation fails. [Bauer (2019, section on second-order conditional estimation)](https://doi.org/10.1002/psp4.12422) describes the role of this second derivative in the Gaussian integral.
 
 ### Checking the approximation away from the mode
 

@@ -89,6 +89,8 @@ The association here concerns uncertainty in two population estimates. To descri
 
 ## Prior construction from previous analyses {#sec-bayesian-inference-2}
 
+[Gisleskog et al. (2002)](https://doi.org/10.1023/a:1022972420004) compare fixing parameters at estimates from a previous study, pooling the data and incorporating prior information in a population analysis. A practical difference is how much the new data can move the estimate of a poorly determined parameter.
+
 When a previous study informs several parameters, using separate standard errors as prior SDs discards association between the estimates. Consider two estimates with equal variance $v$ on the log scale and correlation 0.9. The variance of the difference is $0.2v$. Omitting the covariance gives $2v$. For log clearance and log volume this difference is the log elimination rate constant.
 
 The `mantra prior from-fit` command reads the qualified uncertainty result for a specified fit. The mapping identifies the parameters to transfer. If only a subset is required, the relevant submatrix of the covariance gives the marginal covariance. Inverting a submatrix of the precision would condition on the omitted parameters. A prior constructed from a fit cannot be reapplied to the same data as independent information.
@@ -183,9 +185,9 @@ Multiplying by the one-dimensional inverse-Wishart prior adds 30 to the degrees 
 
 For the noncentered sampler, $\log CL_i=\mu+\omega w_i$. Holding $w_i$ fixed while changing $\omega$ changes the predicted clearance. In a participant with a very precisely determined clearance, the high density region approximately follows $w_i=(\log CL_i-\mu)/\omega$. As $\omega$ decreases even a small change in $\mu$ can require a substantial change in $w_i$. A weakly observed participant imposes much less of this constraint.
 
-NUTS proposes joint moves using gradients of the posterior. During warm-up MANTRA adapts the integration step and a diagonal metric. The trajectory is built by extending a tree of integration steps until a stopping condition such as a U-turn is reached. A divergence is a warning about integration along a trajectory. A depth saturation indicates that the tree reached the specified limit. A chain can avoid both and still explore too little of the posterior.
+NUTS proposes joint moves using gradients of the posterior. MANTRA uses the multinomial trajectory sampling and generalized turning criterion described by [Betancourt (2017)](https://arxiv.org/abs/1701.02434). During warm-up MANTRA adapts the integration step and a diagonal metric. The trajectory is built by extending a tree of integration steps until a stopping condition such as a U-turn is reached. A divergence is a warning about integration along a trajectory. A depth saturation indicates that the tree reached the specified limit. A chain can avoid both and still explore too little of the posterior.
 
-To repeat the analysis in centered coordinates keep the prior, data and chain lengths unchanged.
+A Metropolis step can also update one block conditional on the values of the remaining blocks ([Tierney, 1994](https://doi.org/10.1214/aos/1176325750)). [Roberts and Rosenthal (2009)](https://doi.org/10.1198/jcgs.2009.06134) describe adaptation of proposal scales in a Metropolis-within-Gibbs sampler. To repeat the analysis in centered coordinates keep the prior, data and chain lengths unchanged.
 
 ~~~sh
 mantra fit ../oral/model.json ../oral/events.json \
@@ -197,6 +199,8 @@ mantra fit ../oral/model.json ../oral/events.json \
 In the first chain, `chains[0].sampling.omega_exact_draws` was 100. There were no random walk proposals for this covariance. An exact conditional draw can still be correlated with the preceding draw through the other variables updated in the sweep.
 
 ## Warm-up, chain diagnostics and calibration {#sec-bayesian-inference-5}
+
+The comparison of variation within and between chains follows the reasoning of [Gelman and Rubin (1992)](https://doi.org/10.1214/ss/1177011136). MANTRA uses the rank-normalized split diagnostic of [Vehtari et al. (2021)](https://doi.org/10.1214/20-BA1221). It takes the larger of two values, one calculated on ranks and one on ranks of absolute deviations from the pooled median. The second comparison can detect chains that agree on the center but differ in spread. For effective sample size, MANTRA estimates the contribution of serial correlation using the initial monotone sequence of [Geyer (1992)](https://doi.org/10.1214/ss/1177011137).
 
 Each of two chains had 100 warm-up transitions and 100 retained draws. The warm-up period included 26 divergences and five failed transitions. Neither occurred after warm-up. Nevertheless, for log clearance the rank-normalized split $\hat R$ was 1.18 and the bulk effective sample size was only 9.6 out of 200 draws. The result failed the qualification criteria.
 
@@ -270,6 +274,8 @@ If 200 independent draws represented a distribution with SD 0.04, the standard e
 For prediction of an upper exposure percentile, examine the particular tail that contributes to the prediction. A few very low clearances can raise an upper area percentile considerably. Compare chain-specific summaries and the frequency of visits to this region, keeping all retained chains in the report. Removing a chain with low clearance because the other chain appears more stable would also remove precisely the observations needed to assess the disagreement.
 
 ## Posterior prediction {#sec-bayesian-inference-6}
+
+For each draw of the population parameters selected by the thinning rule, simulate a replicate under the observation model. This is the posterior predictive construction of [Gelman et al. (1996)](https://www3.stat.sinica.edu.tw/statistica/j6n4/j6n41/j6n41.htm). Reusing a single posterior mean for all replicates removes the contribution from variation between draws.
 
 ~~~sh
 mantra simulate ../oral/model.json ../oral/events.json \

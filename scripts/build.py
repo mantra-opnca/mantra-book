@@ -6,6 +6,7 @@ from figure import plot
 from evergreen import check
 import atlas
 import recipes
+import method_sources
 import epigraphs
 epigraphs.verify()
 
@@ -45,6 +46,9 @@ subprocess.run([sys.executable,'examples/investigations/figures.py'],check=True)
 source=Path(os.environ.get('MANTRA_SOURCE',root.parent/'mantra'))
 from catalog import local_binary
 binary=local_binary(source)
+sources=method_sources.load()
+if source.is_dir() and method_sources.project(source)!=sources:
+    raise SystemExit('Review the MANTRA credits and refresh the method index.')
 if 'MANTRA_SOURCE' in os.environ and not source.is_dir():
     raise SystemExit('MANTRA_SOURCE must point to a MANTRA checkout')
 subprocess.run([sys.executable,'examples/planning/check.py','--offline',
@@ -146,6 +150,10 @@ for i,item in enumerate(items):
         body='::: {.appendix-links}\n'+nav+'\n:::\n\n'+body
         if key in ('commands','artifacts'):
             body=body.replace(':::\n\n',':::\n\n<!-- INSERT ATLAS -->\n\n',1)
+        if key==method_sources.INDEX:
+            bibliography=method_sources.markdown(sources)
+            body+=bibliography
+            printed+=bibliography
         if key=='commands':
             printed+='\n\n'+atlas.print_index()
     print_toc.append(f"{code}. {chapter} ({stage.lower()})")
@@ -200,7 +208,9 @@ def render(path,*args):
                 bad_math=True
         if child.wait() or bad_math:
             raise SystemExit('Quarto render or math conversion failed')
-check([*web.glob('*.qmd'),pdf/'mantra-book.qmd'])
+# Preserve published titles verbatim, including wording discouraged in the book's own prose.
+check([*web.glob('*.qmd'),pdf/'mantra-book.qmd'],
+      titles=[work['title'].rstrip('.') for work in sources['works'].values()])
 render(pdf,'mantra-book.qmd')
 shutil.copy(pdf/'mantra-book.pdf',web/'mantra-book.pdf')
 render(web)

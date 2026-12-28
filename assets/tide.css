@@ -18,7 +18,7 @@ a:focus-visible {outline:3px solid currentColor;outline-offset:4px}
 .frontispiece p:first-child {font-size:.74rem;letter-spacing:.18em;text-transform:uppercase}
 .frontispiece p:last-child {font:400 clamp(2rem,4.3vw,3.75rem)/1.12 Baskerville,Georgia,serif;letter-spacing:-.025em}
 .frontispiece em {color:#96d4c8;white-space:nowrap}
-@media(max-width:600px){main table{font-size:.84rem} main h2{font-size:1.4rem} main td{overflow-wrap:anywhere} main blockquote{margin-inline:0}}
+@media(max-width:600px){main table{font-size:.84rem} main h2{font-size:1.4rem} main th, main td{overflow-wrap:anywhere} main blockquote{margin-inline:0}}
 #preface > h1 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* Listings follow the selected Quarto theme, including manual switches. */
@@ -174,3 +174,6 @@ main .figure-recipe summary::marker {color:currentColor}
 main .figure-recipe summary:is(:focus-visible,:hover) {text-decoration:underline;text-underline-offset:.24em}
 main .figure-recipe details[open] {padding-bottom:.4rem;border-block-end:1px solid var(--bs-border-color)}
 main .figure-recipe details[open] summary {margin-bottom:.3rem}
+
+/* Software citations include long, unbroken source file names. */
+main #sec-method-references a {overflow-wrap:anywhere}

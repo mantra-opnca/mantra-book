@@ -82,6 +82,8 @@ $$
 
 At the starting values this gives 2.325 hours. With $k$ approaching $k_a$ the ratio tends to $1/k_a$, the same value obtained by differentiation of the equal-rate solution. These limits make useful test cases for a numerical implementation.
 
+With first-order absorption the input rate from a single dose is greatest immediately after administration. When the input itself rises to a peak, a transit model can describe the delay. [Savic et al. (2007)](https://doi.org/10.1007/s10928-007-9066-0) give an analytical treatment of transit compartment absorption. In MANTRA, $N$ denotes the shape of the gamma density for the input time. For $N>1$ and rate $k_{\mathrm{tr}}$ the input peaks at $(N-1)/k_{\mathrm{tr}}$. Check the definition of $N$ before transferring a compartment count from a different model.
+
 ### Distinguishing the two rates
 
 For the generating values of the oral study the fast and slow rates are 1.4 and 0.2 per hour. Imagine exchanging the rates, assigning 0.2 to absorption and 1.4 to elimination. Both the numerator and denominator of $(e^{-kt}-e^{-k_a t})/(k_a-k)$ change sign. The remaining multiplier is $Dk_a/V$. Choosing the new volume as $25(0.2/1.4)=3.5714$ L therefore restores the complete concentration curve. The clearance is still 5 L/h.
@@ -142,7 +144,7 @@ With saturable elimination the amount remaining from the first dose affects elim
 
 ## Analytical solutions, matrix exponentials and numerical integration {#sec-structural-models-6}
 
-For the one-compartment model the analytical solution in Chapter 1 can be evaluated at each sample time. For a linear system with a constant coefficient matrix $K$ and amount vector $A$, the solution over an interval of length $h$ without input is $A(t+h)=\exp(Kh)A(t)$. The coefficients can be updated at a known boundary, provided the amounts at that boundary are accounted for.
+For the one-compartment model the analytical solution in Chapter 1 can be evaluated at each sample time. For a linear system with a constant coefficient matrix $K$ and amount vector $A$, the solution over an interval of length $h$ without input is $A(t+h)=\exp(Kh)A(t)$. The coefficients can be updated at a known boundary, provided the amounts at that boundary are accounted for. The matrix exponential acts on the entire vector of amounts. Exponentiating the entries of $K$ separately would lose the transfer between compartments. [Higham (2005)](https://doi.org/10.1137/04061101X) gives the error analysis for the scaling and squaring calculation with Padé approximants.
 
 With saturable elimination a single constant $K$ cannot describe the system. A set of ordinary differential equations (ODEs) can instead be specified in a `generic_ode` component and integrated numerically. A useful check on an ODE implementation is to substitute linear elimination and compare predictions with the analytical solution, particularly near dose times and when the absorption and elimination rate constants are nearly equal. In the latter case the two exponentials in the analytical expression are nearly identical, so even the calculation used as a reference requires some care.
 

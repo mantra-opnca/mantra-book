@@ -4,6 +4,9 @@ import json
 from pathlib import Path
 import re
 import recipes
+import method_sources
+
+SOURCES=method_sources.load()
 from catalog import SNAPSHOT, validate, has_r, r_name
 
 DATA=json.loads(SNAPSHOT.read_text())
@@ -114,6 +117,10 @@ def render_command(name,c,items,searches,uses,examples):
          '<div class="atlas-content">',href('#'+key,'Permalink')+' · '+
          href(target['key']+'.html',target['title'])+' · '+href('#cmd-global','Global options'),
          '<p>'+code(' '.join(synopsis))+'</p>','<p><strong>Command help</strong></p><p>'+format_help(c['about'])+'</p>']
+    papers=list(method_sources.method_links(SOURCES,name))
+    if papers:
+        refs=''.join('<li>'+href(path,label)+'</li>' for path,label in papers)
+        out.append(f'<details class="atlas-examples"><summary>Method references ({len(papers)})</summary><ul>{refs}</ul></details>')
     if name in examples:
         links=''.join('<li>'+link+'</li>' for link in examples[name])
         out.append(f'<details class="atlas-examples"><summary>Worked examples ({len(examples[name])})</summary><ul>{links}</ul></details>')
@@ -194,7 +201,15 @@ def insert(base,items):
         <span role="status" id="atlas-count"></span></div>"""
         p.write_text(text.replace(marker,controls+''.join(parts)+'</div><script defer src="atlas.js"></script>'))
     path=base/'search.json'
-    path.write_text(json.dumps(json.loads(path.read_text())+searches,ensure_ascii=False))
+    existing=json.loads(path.read_text())
+    # The section-level Quarto hit otherwise points every author to the top of the list.
+    for row in existing:
+        if row['href']=='notation.html#sec-method-references':
+            row['text']='Method references and contributor roles'
+    for key,entry in SOURCES['methods'].items():
+        searches.append(search('notation','method-'+key,'Method references',entry['title'],
+                               method_sources.search_text(SOURCES,entry)))
+    path.write_text(json.dumps(existing+searches,ensure_ascii=False))
 
 
 def print_index():

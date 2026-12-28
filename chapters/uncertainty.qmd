@@ -363,6 +363,8 @@ Read `natural_matrix_summary` for the delta-method covariance and `draw_natural_
 
 ## Checking draws against the likelihood {#sec-dofv}
 
+[Niebecker and Karlsson (2013)](https://www.page-meeting.org/?abstract=2899) proposed comparing the distribution of objective function changes with a chi-square distribution to assess parameter uncertainty. [Dosne, Niebecker and Karlsson (2016)](https://doi.org/10.1007/s10928-016-9496-7) developed this diagnostic for nonlinear mixed-effects models. The calculation evaluates each proposed vector on the original data. Refitting at every vector would erase the very differences of interest.
+
 Under the local quadratic approximation with $G=H$, the change in the objective under an affine draw should be predictable from $z$ alone. For each draw the option [`--d-ofv`](https://book.mantra.tools/commands.html#cmd-uncertainty--d-ofv) or the `d_ofv` entry in the request asks MANTRA to reevaluate the fitted objective. The reported quantity is
 
 $$
@@ -508,7 +510,7 @@ By default, evaluation failures in more than 1% of all requested candidates disq
 
 Censoring enters at a different step. A concentration reported below a limit contributes a probability to the `LaplaceContinuous` objective used to score candidates. The limitation described above for expected information concerns the covariance used to generate proposals. Weighting can change the frequency of a sampled point, but cannot supply points from a region the proposal missed.
 
-Screening changes the initial proposal. Adaptation changes a subsequent proposal using the preceding iteration. The `weighted_second_moment` option estimates dispersion about the fitted point using the normalized weights. The `resample_box_cox` option estimates dispersion after transforming the resample. With `adaptation` set to `none`, as in these examples, a second iteration supplies another sample without learning a new covariance from the first. Effective sample size describes concentration of the weights. It does not establish convergence of the fitting algorithm.
+Screening changes the initial proposal. Adaptation changes a subsequent proposal using the preceding iteration. The `weighted_second_moment` option estimates dispersion about the fitted point using the normalized weights. The `resample_box_cox` option estimates dispersion after transforming the resample, following the iterative approach of [Dosne et al. (2017)](https://doi.org/10.1007/s10928-017-9542-0). With `adaptation` set to `none`, as in these examples, a second iteration supplies another sample without learning a new covariance from the first. Effective sample size describes concentration of the weights. It does not establish convergence of the fitting algorithm.
 
 ### Intervals and repeated studies
 

@@ -69,6 +69,8 @@ The local expansion of a profiled log likelihood in a candidate coefficient $b$ 
 
 The fitted clearance exponent of 0.454 is appreciably below the local estimate of 0.659. A score calculation describes curvature and slope where the effect is absent. As the coefficient moves away from zero, individual clearances and the other fitted parameters change. A refit allows this compensation over the whole move. Using the score approximation to report the final amount of a weight adjustment in this example would exaggerate the estimated difference between small and large participants.
 
+The score test evaluates a derivative under the restriction being tested ([Rao, 1948](https://doi.org/10.1017/s0305004100023987)). Here the restriction is that the coefficient of the candidate relationship is zero. Removing the part of the score explained by the fitted parameters can change the ordering of candidates.
+
 For a nuisance parameter $a$, the quadratic calculation makes the adjustment explicit. If the nuisance score is zero at the null fit, the cost of estimating $a$ is a reduction in information from $I_{bb}$ to $I_{bb}-I_{ba}I_{aa}^{-1}I_{ab}$. This is the projection in Chapter 11 expressed in terms of likelihood derivatives. Evaluating the information for $b$ while keeping all other parameters fixed can make a weak candidate appear more precisely determined.
 
 ## Covariate search and refitting {#sec-covariates-3}
@@ -91,7 +93,7 @@ mantra search-covariates ../oral/model.json candidates/weight.json \
 
 The output names `clearance~WT:linear` under `selected` and records zero failed fits. Look at `steps` before interpreting a missing statistic. The model can change before the search reaches a candidate in the list. The corresponding entry gives a reason for leaving the statistic undefined. Assigning a value of zero would imply a comparison that never took place.
 
-The base model places a random effect on clearance alone. A correlation with an individual deviation in volume cannot guide selection in that model. The final stepwise phase addresses the groups without a random effect. Restricting the review to the correlation step would therefore leave one of the two scientific hypotheses unexamined.
+The base model places a random effect on clearance alone. A correlation with an individual deviation in volume cannot guide selection in that model. The final stepwise phase addresses the groups without a random effect. Restricting the review to the correlation step would therefore leave one of the two scientific hypotheses unexamined. The stepwise comparison of covariate models is described by [Jonsson and Karlsson (1998)](https://doi.org/10.1023/a:1011970125687). [Svensson and Jonsson (2022)](https://doi.org/10.1002/psp4.12838) examine how the number of refits can be reduced in a large search.
 
 ### Repeating the screen at a different reference weight
 
@@ -115,7 +117,7 @@ At 70 kg the fitted typical clearance was 5.282 L/h. At 50 kg the same relations
 
 ## Full random-effects models (FREM) {#sec-covariates-4}
 
-A full random-effects model (FREM) describes the joint distribution of the covariates and the random effects. For a single continuous covariate let $z=\log(W/70)$ and let $\eta$ describe the deviation in log clearance before conditioning on weight. Assume a joint normal distribution with means $\mu_z$ and zero, variances $\sigma_z^2$ and $\omega^2$, and covariance $c$. Then
+The full random-effects model (FREM) described by [Karlsson (2012)](https://www.page-meeting.org/?abstract=2455) represents the joint distribution of the covariates and the random effects. For a single continuous covariate let $z=\log(W/70)$ and let $\eta$ describe the deviation in log clearance before conditioning on weight. Assume a joint normal distribution with means $\mu_z$ and zero, variances $\sigma_z^2$ and $\omega^2$, and covariance $c$. Then
 
 $$
 E(\eta\mid z)=\frac{c}{\sigma_z^2}(z-\mu_z),

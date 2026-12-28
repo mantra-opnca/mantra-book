@@ -17,7 +17,7 @@ A plot against the typical predictions is particularly easy to interpret in this
 
 The additive residual SD was estimated as 0.05693 mg/L. Dividing the individual residual by this value gives an individual weighted residual (`iwres`) of −0.664. The prediction used in this calculation depends on the concentration being assessed. In Chapter 1 we saw that the prediction increased to 1.132 mg/L when the concentration was omitted. Even under the correct model we should expect some reduction in the spread of individual residuals as a consequence of fitting.
 
-In the oral study the SD of the 180 individual weighted residuals was 0.916. Expressing the reduction relative to one as a percentage gives an estimate of epsilon shrinkage of 8.4%. For conditional weighted residuals (`cwres`) MANTRA uses a linearization at the individual mode and accounts for covariance among measurements. A conditional weighted residual cannot generally be recovered by dividing the residual from one sample by the assay SD.
+In the oral study the SD of the 180 individual weighted residuals was 0.916. Expressing the reduction relative to one as a percentage gives an estimate of epsilon shrinkage of 8.4%. [Hooker et al. (2007)](https://doi.org/10.1007/s11095-007-9361-x) developed conditional weighted residuals for a conditional estimation method. For `cwres`, MANTRA uses a linearization at the individual mode and accounts for covariance among measurements. A conditional weighted residual cannot generally be recovered by dividing the residual from one sample by the assay SD.
 
 A related comparison for clearance uses the SD of the estimated random effects across participants. The estimate of shrinkage on the SD scale is
 
@@ -25,7 +25,7 @@ $$
 100\left(1-\frac{\operatorname{SD}(\hat\eta_i)}{\hat\omega}\right)\%.
 $$
 
-For clearance the empirical SD was 0.2059 and the fitted population SD was 0.2040. The resulting estimate of shrinkage was −0.92% using the unrounded values. A small negative estimate is quite possible in a sample of 30 participants. In a sparsely sampled study substantial positive shrinkage can make a relationship between the individual estimates and a covariate difficult to detect.
+For clearance the empirical SD was 0.2059 and the fitted population SD was 0.2040. The resulting estimate of shrinkage was −0.92% using the unrounded values. A small negative estimate is quite possible in a sample of 30 participants. In a sparsely sampled study substantial positive shrinkage can make a relationship between the individual estimates and a covariate difficult to detect. [Savic and Karlsson (2009)](https://doi.org/10.1208/s12248-009-9133-0) show how shrinkage can affect the appearance of individual predictions and residual plots. A narrow distribution of individual residuals can arise even with the correct residual variance.
 
 ### Residuals after estimating the individual effect
 
@@ -41,9 +41,17 @@ If the information about $b$ is very strong relative to the prior, the variance 
 
 Removing one result from the estimate of $b$ reverses the problem. The prediction now contains uncertainty about $b$ in addition to the assay error in the withheld observation. A residual suitable for comparing a future concentration to a forecast needs a denominator that accounts for both. In the nonlinear oral model the size of the correction also depends on the times of the available measurements.
 
+### Normalized prediction distribution errors
+
+A residual of 0.1 mg/L has a different interpretation near the peak and near the end of the profile if the residual variance depends on concentration. An alternative is to locate each observation in a simulated predictive distribution. Repeated observations within a participant pose an additional problem. An unusually low clearance can put several concentrations from the same participant high in the distribution.
+
+The normalized prediction distribution error (NPDE) of [Brendel et al. (2006)](https://doi.org/10.1007/s11095-006-9067-5) uses the joint distribution of the measurements. Following [Comets et al. (2008)](https://doi.org/10.1016/j.cmpb.2007.12.002), MANTRA uses simulated profiles to estimate a mean vector and covariance matrix for each participant. The same transformation centers and decorrelates the observed and simulated vectors. Each transformed observation is then ranked against the corresponding simulated values.
+
+For $K$ simulated values with $r$ strictly below the observation and $e$ tied, MANTRA uses $(r+e/2+0.5)/(K+1)$ before applying the standard normal quantile function. With 99 simulations and an observation above all 99, the probability is 0.995 and the error is about 2.58. The half unit keeps the result finite at either extreme. Increasing the number of simulations also improves the estimate of the covariance. With six continuous observations, six simulated vectors can span at most five directions after centering.
+
 ## Visual predictive checks {#sec-diagnostics-3}
 
-For a visual predictive check we simulate repetitions of the study under the fitted model. The comparison is particularly straightforward here because the samples were scheduled at the same times for everyone.
+In the visual predictive check described by [Holford (2005)](https://www.page-meeting.org/?abstract=738), repetitions of the study are simulated under the fitted model. The comparison is particularly straightforward here because the samples were scheduled at the same times for everyone.
 
 ~~~sh
 cd examples/oral
@@ -93,7 +101,7 @@ mantra vpc model.json events.json --fit fit.json \
   --output corrected-visits.json
 ~~~
 
-The second request applies the prediction correction of Bergstrand, Hooker, Wallin and Karlsson (2011). For a lower bound $b$, record prediction $P_j$ and median population prediction $P_B$ in the bin, the corrected observation is
+The second request applies the prediction correction of [Bergstrand, Hooker, Wallin and Karlsson (2011)](https://doi.org/10.1208/s12248-011-9255-z). For a lower bound $b$, record prediction $P_j$ and median population prediction $P_B$ in the bin, the corrected observation is
 
 $$
 Y_j^*=b+(Y_j-b)\frac{P_B-b}{P_j-b}.
@@ -111,9 +119,11 @@ The same 60 observations and 200 simulated studies enter both calculations. The 
 
 The correction has consequences for the residual error. At 8 hours the multiplier is 1.61, compared with 0.72 at 4 hours. An additive SD of 0.0569 mg/L becomes approximately 0.092 and 0.041 mg/L, respectively. Scaling the predictions to a common reference leaves these unequal SDs. The simulations undergo the same transformation. A prediction at or below the lower bound cannot supply the denominator for this calculation and is excluded by name from both sides. With one common dose and common visits there is a good reason to keep the original figure as well. The bin combines two occasions on which a discrepancy could have opposite signs.
 
+The choice of a bin determines both the observations summarized together and the prediction used to correct them. When a clinically meaningful reference regimen is available, the reference correction of [Ibrahim et al. (2025)](https://doi.org/10.1208/s12248-025-01065-2) uses the corresponding reference prediction for each record. A different issue arises when a percentile changes appreciably within a time bin. [Jamsen et al. (2018)](https://doi.org/10.1002/psp4.12319) describe estimating percentile curves by quantile regression. The [method references](https://book.mantra.tools/notation.html#method-binless-quantile-regression) distinguish this approach from kernel weighting.
+
 ### A percentile among censored observations
 
-Consider a bin of ten records, two below a common reporting limit and eight with measured concentrations. For the type 7 quantile the position counting from one is $1+(n-1)p$. The 10th percentile has position 1.9. Both neighboring values are censored. The 20th percentile has position 2.8 and still requires a censored value. Neither numerical percentile is determined. The median, at position 5.5, uses two measured concentrations.
+Consider a bin of ten records, two below a common reporting limit and eight with measured concentrations. For the type 7 quantile of [Hyndman and Fan (1996)](https://doi.org/10.1080/00031305.1996.10473566) the position counting from one is $1+(n-1)p$. The 10th percentile has position 1.9. Both neighboring values are censored. The 20th percentile has position 2.8 and still requires a censored value. Neither numerical percentile is determined. The median, at position 5.5, uses two measured concentrations.
 
 MANTRA retains the censored records in the ordering. A percentile requiring interpolation into the censored portion is undefined. When only some simulated studies yield a numerical value, `defined_replicates` identifies the denominator for the interval. If 140 of 200 provide a lower percentile, the interval describes those 140 studies. Examine the fraction below the limit in the same bin. The 60 missing percentile estimates may themselves be informative about the predicted extent of censoring.
 
@@ -187,7 +197,7 @@ Here every participant exceeds 2.5 mg/L by the 1-hour visit. A comparison of fir
 
 For each metric, 30 of 30 observed profiles and 6,000 of 6,000 simulated profiles supplied a value. All 200 studies contributed to each interval. A measured profile entirely below the threshold gives a duration of zero. A profile for which the duration cannot be determined contributes to the status counts and supplies no numerical duration. Check the metric counts in `metrics` and the `defined_replicates` for each percentile. A study can still supply a percentile when some participants lack a value. In the noncompartmental request the minimum is five estimable profiles per study. A study below that minimum remains among the attempts.
 
-All these comparisons use fixed population estimates. The variability among the simulated studies comes from sampling new individual effects and residual errors. For a posterior predictive check, each repetition also uses a draw from the posterior distribution of the population parameters. [Posterior prediction in Chapter 16](https://book.mantra.tools/bayesian-inference.html#sec-bayesian-inference-6) illustrates `mantra simulate` with `--posterior-sample`. The choice of a peak, a duration or a visit percentile is independent of that choice of parameter values.
+All these comparisons use fixed population estimates. The variability among the simulated studies comes from sampling new individual effects and residual errors. For a posterior predictive check ([Gelman et al., 1996](https://www3.stat.sinica.edu.tw/statistica/j6n4/j6n41/j6n41.htm)), each repetition also uses a draw from the posterior distribution of the population parameters. [Posterior prediction in Chapter 16](https://book.mantra.tools/bayesian-inference.html#sec-bayesian-inference-6) illustrates `mantra simulate` with `--posterior-sample`. The choice of a peak, a duration or a visit percentile is independent of that choice of parameter values.
 
 ## Interpretation of systematic discrepancies {#sec-diagnostics-5}
 

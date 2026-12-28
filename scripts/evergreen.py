@@ -34,10 +34,12 @@ def findings(text):
         for hit in re.finditer(pattern.replace(" ",r"\s+"),body,re.I):
             yield body.count("\n",0,hit.start())+1,hit.group(),reason
 
-def check(files):
+def check(files, titles=()):
     bad=[]
     for path in files:
         text=path.read_text()
+        for title in titles:
+            text=text.replace('['+title+'](', '[Publication title](')
         for n,phrase,reason in findings(text):
             bad.append(f"{path}:{n} {phrase!r}. {reason}.")
     if bad:

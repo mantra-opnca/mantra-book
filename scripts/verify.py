@@ -87,6 +87,24 @@ for href in entries:
     u=urlsplit(href)
     if u.path in ('commands.html','artifacts.html') and u.fragment:
         assert unquote(u.fragment) in pages[u.path].ids,href
+# Verify attribution in both formats, including the actual method anchors returned by search.
+import method_sources
+sources=method_sources.load()
+index=pages['notation.html']
+pdf_targets={unquote(row.split()[-1]) for row in subprocess.check_output(
+    ['pdfinfo','-url',base/'mantra-book.pdf'],text=True).splitlines() if 'Annotation' in row}
+for key,meta in sources['methods'].items():
+    fragment='method-'+key
+    link='notation.html#'+fragment
+    assert fragment in index.ids and link in atlas.targets,key
+    assert entries[link]['text']==method_sources.search_text(sources,meta),key
+    for work in meta['credits']:
+        url=sources['works'][work]['url']
+        assert url in index.targets and unquote(url) in pdf_targets,work
+for item in items:
+    chapter=Path('chapters',item['key']+'.qmd').read_text()
+    for url in re.findall(r'\]\((https://doi\.org/[^)]+)\)',chapter):
+        assert url in pages[item['key']+'.html'].targets and unquote(url) in pdf_targets,url
 # The text available to the copy button must match the published source exactly.
 from atlas import COMMAND
 import recipes

@@ -4,7 +4,7 @@ Suppose, however, that we also need to estimate the volume and absorption rate c
 
 ## Structural identifiability {#sec-identifiability-1}
 
-It is useful to consider how much could be learned from a continuous concentration profile measured without error. For a single oral dose $D$ with complete absorption and $k=CL/V$, the prediction for the typical participant is
+[Bellman and Åström (1970)](https://doi.org/10.1016/0025-5564%2870%2990132-X) frame structural identifiability in terms of what can be recovered about a system from the inputs and outputs. Here the input is the dose and the output is a continuous concentration profile measured without error. For a single oral dose $D$ with complete absorption and $k=CL/V$, the prediction for the typical participant is
 
 $$
 C(t)=\frac{D k_a}{V(k_a-k)}\{\exp(-kt)-\exp(-k_a t)\}.

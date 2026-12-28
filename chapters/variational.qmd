@@ -6,7 +6,7 @@ Part of the difficulty is that the estimation criterion depends on how well we h
 
 Write the individual effects as $\eta_i=B w_i$, where $BB^\mathsf{T}=\Omega$ and $w_i$ has a standard normal distribution in the population. Suppose we approximate the conditional distribution of $w_i$ given the data by a normal distribution $q_i$ with mean $m_i$ and covariance $A_i A_i^\mathsf{T}$.
 
-For a single clearance effect the approximation requires a mean and a positive SD per participant. For several effects a diagonal covariance, called a mean-field approximation, excludes conditional correlations in the standardized effects. A structured covariance allows them. A low-rank contribution to a diagonal covariance provides an intermediate choice.
+For a single clearance effect the approximation requires a mean and a positive SD per participant. For several effects a diagonal covariance, called a mean-field approximation, excludes conditional correlations in the standardized effects. A structured covariance allows them. A low-rank contribution to a diagonal covariance provides an intermediate choice. [Kucukelbir et al. (2016)](https://arxiv.org/abs/1603.00788v1) describe diagonal and full-rank Gaussian approximations. [Ong et al. (2017)](https://arxiv.org/abs/1701.03208v1) develop the factor representation, in which the columns of a low-rank matrix account for dependence among coordinates.
 
 Even a full covariance cannot describe two well separated modes. Increasing the number of draws used to evaluate a Gaussian approximation does nothing to change this restriction.
 
@@ -46,7 +46,7 @@ The amount by which the approximation misses the conditional means can itself de
 
 ## Amortized inference {#sec-variational-3}
 
-For 30 participants and one random effect we have 60 individual variational parameters. With individual approximations each new participant requires a new optimization. An alternative is to estimate a function that returns a mean and SD from the recorded profile. The cost of learning the function is shared across participants, hence the term *amortized inference*.
+For 30 participants and one random effect we have 60 individual variational parameters. With individual approximations each new participant requires a new optimization. An alternative is to estimate a function that returns a mean and SD from the recorded profile. The cost of learning the function is shared across participants, hence the term *amortized inference*. The empirical Bayes variational autoencoder of [Baaz et al. (2026)](https://doi.org/10.1002/psp4.70280) supplies the formulation used here. The encoder maps a participant’s observations to parameters of an approximate conditional distribution.
 
 The [encoder request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/encoder.json) uses differences from typical predictions and includes doses in the input. The encoder describes inference about individual effects. It is absent from the model used to simulate a concentration. A network supplying a [rate of drug transfer](https://book.mantra.tools/high-dimensional.html#sec-high-dimensional-5) remains part of the model even when the observations are removed. One analysis can use both networks. The encoder reads the observed profile to describe uncertainty in individual effects. The rate network reads the changing amounts during integration. The [device exercise](https://book.mantra.tools/execution.html#sec-execution-gpu) uses variational inference with a rate network and a separate Gaussian approximation per participant.
 

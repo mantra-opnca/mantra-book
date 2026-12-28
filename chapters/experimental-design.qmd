@@ -6,6 +6,8 @@ For this example we retained all 30 participants and allowed three visits in the
 
 For the three log structural parameters, let $G$ denote the sum of the expected information contributions derived in Chapter 11. The expectation is over independent normal observations conditional on zero random effect. The additive residual SD is 0.08 mg/L. This local approximation uses neither the measured concentrations nor integration over individual clearance.
 
+If the design is also meant to estimate between-participant variation, the covariance of the measurements matters. [Strömberg et al. (2016)](https://doi.org/10.1007/s10928-016-9499-4) compare full and block-diagonal forms of the expected information for a first-order population approximation. In MANTRA the first-order population calculation linearizes at zero individual deviation and integrates the resulting Gaussian law. The full calculation retains changes in the observation covariance with the fixed effects. The block-diagonal approximation drops these derivatives from the fixed-effect block and sets the cross block between fixed effects and variance parameters to zero.
+
 The D criterion is $\Phi_D=\log\det G$. Since the determinant is the product of the eigenvalues, a design that leaves one direction completely uninformed cannot be rescued by a large eigenvalue in another direction. In this analysis a singular design is reported as unevaluable.
 
 For a comparison involving $p$ parameters the relative D-efficiency of a baseline design with respect to a selected design is
@@ -34,7 +36,7 @@ For a subset of parameters the Ds criterion takes the log determinant after elim
 
 For $n_g$ independent participants following schedule $g$ with mean information $M_g$ per participant, the design information is $\sum_g n_g M_g$. Different groups can therefore contribute to different combinations of parameters. A group providing only early samples may have a singular information matrix and still be useful in a combined design.
 
-If the allocation is optimized as a proportion, the resulting group sizes may be fractional. Rounding two groups of 7.5 independently to eight gives 16 participants where 15 were available. The selected integer allocation needs a separate evaluation, including any minimum group size and visit constraints.
+If the allocation is optimized as a proportion, the resulting group sizes may be fractional. Rounding two groups of 7.5 independently to eight gives 16 participants where 15 were available. The selected integer allocation needs a separate evaluation, including any minimum group size and visit constraints. [Pukelsheim and Rieder (1992)](https://doi.org/10.1093/biomet/79.4.763) discuss efficient rounding when the total sample size is fixed.
 
 ### Splitting the visits between groups
 
@@ -124,7 +126,7 @@ Here we have reduced the *planned* numbers of observations. If the six missing l
 
 ## Robust and Bayesian designs {#sec-experimental-design-4}
 
-The optimal time for an early sample depends on how rapidly the drug is absorbed. One can specify several plausible parameter sets and evaluate each candidate schedule under all of them. The same schedule must be used across the parameter sets if the visits are to be fixed before the study.
+The optimal time for an early sample depends on how rapidly the drug is absorbed. One can specify several plausible parameter sets and evaluate each candidate schedule under all of them. The same schedule must be used across the parameter sets if the visits are to be fixed before the study. In the decision-theoretic formulation reviewed by [Chaloner and Verdinelli (1995)](https://doi.org/10.1214/ss/1177009939), the design is chosen to maximize expected utility. Here we need to specify which function of the information represents the utility before averaging over parameter values.
 
 For a Bayesian calculation with weights $p_k$, the average of the log determinants is $\sum_k p_k\log\det G_k$. Taking the log determinant of $\sum_k p_k G_k$ gives a different utility. In one dimension with equal weights and information values of 1 and 9, these correspond to the logarithms of 3 and 5, respectively. A worst-case criterion would focus on the information of 1.
 
@@ -164,7 +166,7 @@ The third row maximizes $\log\det(\sum_s w_sG_s)$. A direction poorly informed u
 
 The fourth row protects the worst *relative* performance. Under slow absorption the selected log determinant is 24.6624. The relative efficiency is $\exp\{(24.6624-25.3780)/3\}=0.7878$. Under fast absorption the corresponding log determinant is 26.7825, considerably larger, yet the efficiency is almost identical because a dedicated schedule for fast absorption also does better. Check `worlds.reference_optima` before interpreting a minimum. An unsuccessful reference search can make the compromise appear unusually efficient.
 
-The last row protects the lower tail of the *absolute* log determinant. MANTRA calls this rule conditional value at risk (CVaR). With tail weight 0.25, the slow scenario contributes all 0.20 of the assigned weight. The next lowest outcome, fast absorption, contributes only 0.05 of the available 0.20. The criterion is
+The last row protects the lower tail of the *absolute* log determinant. MANTRA calls this rule conditional value at risk (CVaR). [Rockafellar and Uryasev (2000)](https://doi.org/10.21314/jor.2000.038) formulate the criterion for large losses. Since a large log determinant is favorable, the adverse outcomes here occupy the lower tail. With tail weight 0.25, the slow scenario contributes all 0.20 of the assigned weight. The next lowest outcome, fast absorption, contributes only 0.05 of the available 0.20. The criterion is
 
 $$
 \frac{0.20(25.2148)+0.05(25.6630)}{0.25}=25.3044.

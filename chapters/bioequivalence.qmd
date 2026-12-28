@@ -25,7 +25,7 @@ For example, suppose the reference values are 1 and 4 mg/L and the corresponding
 
 The `typical` target fixes all random effects at zero. For a population target the paired trajectories share between-participant effects. Occasion effects can be set to zero, shared across the pair or drawn independently. In the last case a ratio for an individual includes variation between occasions even if the formulation effect is constant.
 
-In `mantra mie-be` the distribution of $G_r$ across parameter draws supplies the interval. The example uses interpolated type 7 quantiles at 5% and 95% and requires the entire interval for every primary metric to lie within 0.80 to 1.25. These limits and this calculation specify the decision procedure evaluated here.
+In `mantra mie-be` the distribution of $G_r$ across parameter draws supplies the interval. The example uses interpolated type 7 quantiles at 5% and 95% and requires the entire interval for every primary metric to lie within 0.80 to 1.25. These limits and this calculation specify the decision procedure evaluated here. The requirement to clear both limits has a parallel in the two one-sided tests of [Schuirmann (1987)](https://doi.org/10.1007/bf01068419). The source of the interval matters here. The example uses a distribution obtained by simulation under the fitted model.
 
 ### A formulation effect on absorption rate
 
@@ -128,6 +128,12 @@ At either boundary a positive decision counts toward type I error. The smaller f
 Across all designs and variability settings in the full SIR comparison, 2,128 of 12,000 studies were unqualified. In 1,646 the only reason was a failed candidate evaluation. Of those, 1,609 had a failure fraction at or below 1%. The default SIR tolerance of 1% and the zero tolerance used in this experiment therefore describe materially different procedures. The missing decisions cannot be inferred by adding 1,609 to a count of positive results. A revised rule requires the actual intervals and decisions under that rule.
 
 A second consideration is which random draws are shared. Within a study, using the same population parameter vector for test and reference preserves the dependence needed for a ratio. Across independent repetitions of a study, repeatedly using the same random sequence for the uncertainty calculation can preserve one particular Monte Carlo discrepancy across the repetitions. The MANTRA design evaluator derives the uncertainty and analysis seeds by replicate. Record both the number of simulated studies and the number of candidates and resamples within each study when comparing the precision of two designs.
+
+### Uncertainty about the absorption model
+
+The preceding calculations use one model for absorption. If two plausible models give different conclusions about peak exposure, the analysis can include both. [Bjugård Nyberg et al. (2024)](https://doi.org/10.1002/psp4.13217) evaluate model averaging for model-integrated bioequivalence. In MANTRA, AIC weights for the fitted models are proportional to $\exp[-(\mathrm{AIC}_m-\mathrm{AIC}_{\min})/2]$. With two models separated by two units of AIC, the weights are about 0.731 and 0.269. With 1,000 draws from each model, each draw from the first receives weight 0.000731. Pooling all 2,000 draws with equal weights would discard the AIC comparison.
+
+An alternative is to repeat the choice of model after resampling participants. [Aoki et al. (2017)](https://doi.org/10.1007/s10928-017-9550-0) describe this approach for dose selection. In the bootstrap selection procedure in `mantra average-models`, each resampled data set requires a fit of every candidate. An unsuccessful fit prevents the selection for that replicate. Counting the remaining models as winners by default would favor a model simply because a competitor was difficult to fit.
 
 ### Uncertainty at two levels
 

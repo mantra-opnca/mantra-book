@@ -23,6 +23,8 @@ Keep review and execution records separate. After changing study files, repeat t
 
 Each local render checks the saved command and document catalogs against an available MANTRA executable. A sibling MANTRA checkout adds checks of the command implementation, schemas, generated R interface, method registry and documentation used in the appendices. Set `MANTRA_SOURCE` and `MANTRA_BIN` for another source tree or executable. The catalog check uses the newest local release or debug executable unless you specify one, falling back to PATH if neither build exists. Use a fresh matching build. A difference calls for reviewing the changed command, document or source family and the dependent prose.
 
+The [method citation audit](docs/editorial/method-citations.md) records chapter coverage and supporting passages. Appendix F and the command atlas share `reference/methods.json`. The export includes only verified credits with verified bibliographic metadata. Review the passage, contributor role and differences in MANTRA before citing a method in a chapter. For an independently checked citation, record the source and scope in the chapter or example notes. A citation in the book confers no approval on the MANTRA registry. Assign new verified methods to a topic in `scripts/method_sources.py`. Check the HTML anchors, search results and PDF links after rendering.
+
 Run `hooks/pre-push` before publishing from the maintainer checkout. To enable this as a local Git hook when no pre-push hook is installed, copy the executable to the hooks directory reported by `git rev-parse --git-path hooks`. If an existing hook is present, integrate the check without replacing the original hook.
 
 From the book root use the following commands with an updated executable on PATH.
@@ -30,6 +32,7 @@ From the book root use the following commands with an updated executable on PATH
 ~~~sh
 python3 scripts/catalog.py --source ../mantra
 python3 scripts/catalog.py --source ../mantra --refresh
+python3 scripts/method_sources.py --source ../mantra --refresh
 git diff -- reference/
 python3 scripts/test_atlas.py
 python3 scripts/check_examples.py --record

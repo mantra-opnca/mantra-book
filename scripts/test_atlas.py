@@ -26,6 +26,22 @@ class AtlasTest(unittest.TestCase):
         self.assertIn(shell,printed)
         self.assertRaises(ValueError,link_terms,'`mantra missing-command`')
 
+    def test_attribution(self):
+        import method_sources as refs
+        data=refs.load()
+        def links(command):
+            return {link for link,title in refs.method_links(data,command)}
+        self.assertIn('notation.html#method-nuts',links('fit'))
+        self.assertIn('notation.html#method-damped-newton',links('fit'))
+        self.assertIn('notation.html#method-bdf',links('global'))
+        self.assertNotIn('notation.html#method-nuts',links('simulate'))
+        work=data['methods']['nuts']
+        self.assertIn('Hoffman',refs.search_text(data,work))
+        self.assertIn('Gelman',refs.search_text(data,work))
+        bad=deepcopy(data)
+        del bad['works']['hoffman2014']
+        self.assertRaises(KeyError,refs.validate,bad)
+
     def test_listing(self):
         code=('<code class="sourceCode bash"><span class="ex">mantra</span> project new-step '
               '<span class="at">--command</span> fit <span class="at">--</span> \\\n'
