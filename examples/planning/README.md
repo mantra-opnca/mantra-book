@@ -15,3 +15,13 @@ The figure uses the cells with a target fraction of 0.30 in `validation/censored
 The allometric example uses `decision_oral` inputs and `band_dp` from `validation/decision/fixtures` and the Pareto request from `validation/decision_multiobjective/fixtures`. The check compares every feasible pair directly to recover the front, then reconciles the total squared error of the four bands with the reported root mean square.
 
 The single-dose example uses `positive_initial.model.json` from `validation/geometric_uncertainty/fixtures`, `fixtures/one_compartment_oral.events.json` and `validation/simulation/reports/parameter_uncertainty_source.json`. The requests `continuous.json` and `discrete.json` correspond to `reoptimize_continuous` and `reoptimize_discrete` in `validation/decision_uncertainty/fixtures`. The book adds `squared.json` to evaluate the same grid with mean squared log error. The check integrates the oral solution independently for every parameter draw and compares each loss, amount and mean regret with the reports. See `docs/decision-analysis.md` for the decision rules.
+
+## Accurate dose selection
+
+[Zou et al. (2025)](https://doi.org/10.1007/s40262-025-01542-z) give the group loss in Equation 1, the re-estimation and dose ratio in Sections 2.5–2.6 and power by group in Section 2.8. The MANTRA analogue uses a synthetic model. In a MANTRA checkout, `validation/pediatric_ads/fixtures/full/reference.request.json` specifies the grid and fixed groups. The full study uses `just pediatric-ads-full`. The smaller `just pediatric-ads` run uses a different population and trial count.
+
+Run `python3 examples/planning/check.py --offline --source /path/to/mantra` in the book repository to recount successes in `validation/pediatric_ads/reports/full/workflow_full.json`. The check counts failed fits in every denominator. It compares accuracy in the lightest group with simultaneous accuracy across the six groups.
+
+## Pareto comparisons
+
+[Tandar et al. (2026)](https://doi.org/10.1007/s40262-026-01714-5) describe the preliminary grid and the reference choice in the methods discussion of gate optimization and the combination antibiotic example. The illustration uses two group errors and exact enumeration. The continuous search in `docs/decision-analysis.md` uses epsilon constraints. The check applies the reference comparison to the recorded grid, with the full precision of the objectives.

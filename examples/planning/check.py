@@ -1,5 +1,6 @@
 """Reconcile the worked designs and decisions with MANTRA and closed-form AUC."""
 import argparse
+from collections import Counter
 import json
 import math
 import os
@@ -29,6 +30,36 @@ def study(source):
                                counts=row['denominators'], coverage=cl['coverage_given_covariance'],
                                all_requested=cl['coverage_all_requested'])
     return result
+
+
+def check_ads(source):
+    root = source.resolve() / 'validation/pediatric_ads'
+    req = read(root/'fixtures/full/reference.request.json')
+    decision = req['decisions'][0]
+    assert decision['domain']['values']==list(range(5,201,5))
+    assert decision['bands']['cutpoints']==[6,8,12,20,40]
+    assert req['strategy']==dict(kind='enumerate',separable=True)
+    loss = req['criteria'][0]['statistic']
+    assert (loss['kind'],loss['error'],loss['reduction'])==('target_loss','log_ratio','rmse')
+    assert loss['metric']['trajectory']['window']==dict(start=0,end=24)
+    full = read(root/'reports/full/workflow_full.json')
+    trials = full['trials']
+    ref = full['reference_doses']
+    assert ref==[30,35,45,65,105,180]
+    assert full['population']==30000 and full['trial_children']==16
+    assert len(trials)==len({t['trial'] for t in trials})==500
+    converged = [t for t in trials if t['converged']]
+    assert len(converged)==484 and all(len(t['doses'])==6 for t in converged)
+    assert Counter(t['doses'][0] for t in converged)=={25:249,30:227,35:8}
+    grid = decision['domain']['values']
+    assert [a for a in grid if .9<=a/ref[-1]<=1.1]==list(range(165,196,5))
+    for lo,hi,first,joint in [(.6,1.4,484,484),(.9,1.1,227,51)]:
+        accuracy = [[lo<=a/b<=hi for a,b in zip(t['doses'],ref)] if t['converged']
+                    else [False]*6 for t in trials]
+        assert sum(row[0] for row in accuracy)==first
+        assert sum(map(all,accuracy))==joint
+        if lo==.6:
+            assert joint/len(trials)==full['study_power']
 
 
 def run(folder, name, *args):
@@ -118,6 +149,12 @@ def verify(d):
     assert [a for a,x,y in pairs]==list(range(2,121,2))
     assert d['front']==[i for i,(_,x,y) in enumerate(pairs)
                         if not any(u<=x and v<=y and (u<x or v<y) for _,u,v in pairs)]==list(range(6,21))
+    errors = {a:(x,y) for a,x,y in pairs}
+    acceptable = {a for a,(x,y) in errors.items() if y<=.60}
+    assert min(acceptable,key=lambda a:errors[a][0])==24
+    eligible = {a for a,(x,y) in errors.items() if x<=errors[50][0] and y<=errors[50][1]}
+    assert 42 in eligible and 24 not in eligible
+
     targets = []
     for draw in read('draws.json')['draws']:
         assert draw['status']=='ok'
@@ -170,5 +207,6 @@ if __name__=='__main__':
     assert studies['rich']['limit']==.221
     assert all(studies['rich'][k]['counts']['converged']==200 for k in ('ignoring','selected'))
     if args.source:
+        check_ads(args.source)
         compare(study(args.source),read('studies.json'))
     print('Checked sampling designs, bands, Pareto front and decisions under uncertainty.')

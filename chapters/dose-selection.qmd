@@ -56,9 +56,40 @@ For the comparison above we can supply two event schedules. When the number of d
 
 A decision with `bands` assigns an amount to each interval of a numeric covariate such as weight. If the loss is additive over participants, dynamic programming can compare contiguous partitions subject to a minimum band size and, when required, monotone amounts. A limit on the proportion exceeding a threshold in the study as a whole couples the bands and requires a different search.
 
+### Accurate dose selection in fixed weight groups {#sec-decision-ads}
+
+Suppose the estimates from a pediatric study lead us to select 30 mg for the lightest weight group. If we repeated the study, how often would we choose 25 mg or 35 mg instead? The distinction matters when the smallest available increment is 5 mg. A change of 5 mg amounts to almost 17% of a 30 mg dose and less than 3% of a 180 mg dose.
+
+[Zou, Nedelman, Karlsson and Svensson (2025, Eq. 1 and Sections 2.6–2.8)](https://doi.org/10.1007/s40262-025-01542-z) evaluated pediatric study designs by **accurate dose selection** (ADS). For each of six prespecified weight groups they compared amounts from 5 to 200 mg in 5 mg increments. Write $A_i(D)$ for the predicted area in virtual participant $i$ at dose $D$ and $T$ for the target. In a group of $n$ participants the selected amount minimizes
+
+$$
+\operatorname{RMSE}(D)=
+\sqrt{\frac{1}{n}\sum_{i=1}^{n}
+\left[\log\left(\frac{A_i(D)}{T}\right)\right]^2}.
+$$
+
+Minimizing the mean squared error (MSE) of log exposure gives the same dose. Taking the square root **after** averaging preserves the order of the candidates. Taking a square root for each participant before averaging would give the mean absolute log error.
+
+The authors selected a reference dose in each group under the generating model. For each simulated trial they re-estimated the model and repeated the selection in the same virtual population. They reported the proportion of trials in which the selected dose was between 60% and 140% of the reference dose **for each group**. This measures recovery of the dose decision. A participant can still miss the exposure target at a correctly recovered dose.
+
+The [MANTRA validation example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/planning#accurate-dose-selection) uses a synthetic oral model and single-dose area through 24 hours. The pretomanid study used single-dose area extrapolated to infinity. In `mantra design`, specify fixed `bands.cutpoints`, a discrete `event_amount` and `target_loss` with `error` set to `log_ratio` and `reduction` to `rmse`. Set `strategy.kind` to `enumerate` and `strategy.separable` to `true` to score each group independently. Six groups and 40 choices require 240 group evaluations in place of $40^6$ combinations.
+
+In the MANTRA example, 30,000 virtual children supply the exposure predictions for dose selection. Each of 500 simulated trials supplies observations from just 16 children for re-estimation. The reference dose for the lightest group is 30 mg.
+
+| Outcome in the lightest group | Trials | Dose as a percentage of the reference |
+|:--|--:|--:|
+| 25 mg | 249 | 83.3% |
+| 30 mg | 227 | 100.0% |
+| 35 mg | 8 | 116.7% |
+| Fit did not converge | 16 | — |
+
+The most frequent selection was 25 mg. Only 227 of 500 trials recovered 30 mg exactly, yet all 484 trials with a converged fit met the 60–140% criterion (96.8% of trials). Narrowing the limits to 90–110% leaves only 30 mg acceptable in this group. For a group with a reference dose of 180 mg, the same narrow limits admit seven amounts on the 5 mg grid, from 165 to 195 mg.
+
+The validation study also counts trials that meet the criterion in **all six groups together**. With the wider limits, 484 of 500 trials succeeded. With the narrower limits, only 51 did (10.2%). The 16 unsuccessful fits remain in each denominator.
+
 ### Fitting the cutpoints {#sec-decision-bands}
 
-Consider a simulated study with 12 participants weighing 6 to 70 kg. Typical clearance is $4(W/70)^{0.75}$ L/h, where $W$ is weight in kg. Doses are given at 0 and 12 hours and the target area over the first 12 hours is 12 mg h/L. With a common amount, the lightest participants tend to have the largest areas. Suppose four amounts can be specified, one for each of four weight bands, with at least two participants per band.
+In the ADS calculation the weight groups are fixed before any doses are compared. We can also make the boundaries part of the decision. Consider a separate simulated study with 12 participants weighing 6 to 70 kg. Typical clearance is $4(W/70)^{0.75}$ L/h, where $W$ is weight in kg. Doses are given at 0 and 12 hours and the target area over the first 12 hours is 12 mg h/L. With a common amount, the lightest participants tend to have the largest areas. Suppose four amounts can be specified, one for each of four weight bands, with at least two participants per band.
 
 From the [book repository](https://github.com/mantra-opnca/mantra-book/tree/main/examples/planning) run
 
@@ -100,6 +131,8 @@ A useful report in this case identifies the limiting scenario and the distance f
 
 ### One amount for two groups {#sec-decision-front}
 
+[Tandar et al. (2026)](https://doi.org/10.1007/s40262-026-01714-5) illustrate the role of a Pareto front in selecting a population dosing regimen. In the antibiotic combination example, they screened a grid of regimens for dominance. An expert could select a reference regimen from the remaining alternatives. The subsequent search, termed *gate optimization*, sought to improve attainment while preserving the reference level for every objective.
+
 Suppose only one amount can be supplied to the same 12 participants. The dose records carry a `GROUP` tag with six participants in each of `LIGHT` and `HEAVY`. Keep the 12-hour target and calculate the root mean square log error separately in each group. Weight enters the clearance equation as a number. The tag determines which participants contribute to each objective.
 
 In `pareto.json` both criteria have the role `objective`, with separate `dose_tag` scopes. The `all_doses` selector still applies a single amount to everyone. Run the following commands from `examples/planning`.
@@ -118,7 +151,13 @@ At 50 mg the errors are 1.295 and 0.259. At 42 mg they fall to 1.131 and 0.195. 
 
 The `selection.front` array gives candidate indices. The first is 6, corresponding to 14 mg on a grid beginning at 2 mg with increments of 2 mg. Fifteen of the 60 candidates remain, ending at 42 mg. For example, if an error of at most 0.60 in the heavier group is required, 22 mg fails (0.678) and 24 mg passes (0.595). Among the candidates meeting that requirement, 24 mg minimizes the error in the lighter group. The illustrative bound supplies a preference absent from the original request.
 
-Use `--view decisions --x dose` to see how each error changes with amount. With more than two objectives `--view parallel` displays the members of the archive on separate scaled axes in a parallel coordinates plot. A projection onto two objectives can hide the third criterion that keeps an amount on the front. Enumeration gives the full front for the specified grid. For continuous decisions, `pareto_optimize` returns an approximation based on the feasible candidates examined.
+Use `--view decisions --x dose` to see how each error changes with amount. With more than two objectives `--view parallel` displays the members of the archive on separate scaled axes in a parallel coordinates plot. A projection onto two objectives can hide the third criterion that keeps an amount on the front. Enumeration gives the full front for the specified grid.
+
+### Comparing with a reference regimen {#sec-decision-reference}
+
+The bound of 0.60 above illustrates one step of the $\epsilon$-constraint method. For continuous amounts, `pareto_optimize` minimizes a primary objective under a succession of bounds on the other objectives. The nondominated candidates from these searches form an approximate front. The search for this front and the choice of a regimen relative to a reference are separate operations in MANTRA.
+
+We can apply the reference rule by hand to the enumerated grid. Take 50 mg as the reference. To qualify under `no_worse_than_reference`, a candidate must have errors no greater than 1.295 and 0.259, respectively, using the unrounded values for comparison. The 42 mg candidate qualifies. The 24 mg candidate fails on the heavier group despite meeting the earlier bound of 0.60. MANTRA selects the best value of the primary objective among qualifying archive members and records the choice in `pareto_search.choice`. If none qualify, the archive remains available without a choice.
 
 ## Sensitivity and uncertainty {#sec-dose-selection-4}
 
