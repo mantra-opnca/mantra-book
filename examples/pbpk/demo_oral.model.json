@@ -1,0 +1,17 @@
+{
+  "schema_version": "mantra.pbpk-model/v1alpha1",
+  "id": "demo_oral_whole_body",
+  "description": "The oral demonstrator on the whole-body adult system with allometric scaling: the muscle permeability-limited, the parent and its metabolite in venous plasma and the parent in urine observed.",
+  "system": "adult_whole_body",
+  "compound": "demo_oral",
+  "units": {"amount": "mg", "time": "h", "volume": "L"},
+  "tissues": {"muscle": "permeability_limited"},
+  "dosing": {"intravenous": true, "extravascular": true},
+  "observations": [
+    {"id": "cp", "analyte": {"kind": "parent"}, "matrix": {"kind": "venous_plasma"}, "error": {"kind": "proportional", "sigma_prop": 0.1}},
+    {"id": "cp_m1", "analyte": {"kind": "metabolite", "id": "demo_m1"}, "matrix": {"kind": "venous_plasma"}, "error": {"kind": "proportional", "sigma_prop": 0.15}},
+    {"id": "urine", "analyte": {"kind": "parent"}, "matrix": {"kind": "urine"}, "error": {"kind": "additive", "sigma_add": 0.5}},
+    {"id": "feces", "analyte": {"kind": "parent"}, "matrix": {"kind": "feces"}, "error": {"kind": "additive", "sigma_add": 0.5}}
+  ],
+  "allometry": {"reference_body_weight": {"value": 70.0, "unit": "kg"}, "volume_exponent": 1.0, "flow_exponent": 0.75, "clearance_exponent": 0.75}
+}

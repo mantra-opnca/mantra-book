@@ -1,0 +1,40 @@
+{
+  "schema_version": "mantra.pbpk-protocol/v1alpha1",
+  "id": "demo_iv_trial",
+  "description": "A bolus and a one-hour infusion of 100 mg, sampled over 24 h.",
+  "context_of_use": {
+    "question": "Does a one-hour infusion change the exposure of the intravenous demonstrator relative to a bolus?",
+    "intended_outputs": ["auc_0_24 ratio infusion over bolus", "cmax ratio infusion over bolus"]
+  },
+  "arms": [
+    {
+      "id": "bolus",
+      "regimens": [{"administration": "iv", "amount": 100.0, "start": 0.0, "doses": 1}],
+      "sampling": [
+        {"observation": "cp", "times": [0.25, 0.5, 1.0, 2.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0]},
+        {"observation": "c_arterial", "times": [0.25, 0.5, 1.0, 2.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0]},
+        {"observation": "c_liver", "times": [1.0, 4.0, 8.0, 24.0]},
+        {"observation": "c_rest", "times": [1.0, 4.0, 8.0, 24.0]},
+        {"observation": "urine", "times": [24.0]}
+      ]
+    },
+    {
+      "id": "infusion",
+      "regimens": [{"administration": "iv", "amount": 100.0, "duration": 1.0, "start": 0.0, "doses": 1}],
+      "sampling": [
+        {"observation": "cp", "times": [0.25, 0.5, 1.0, 2.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0]},
+        {"observation": "urine", "times": [24.0]}
+      ]
+    }
+  ],
+  "exposure_metrics": [
+    {"id": "auc_0_24", "observation": "cp", "kind": "auc", "window": {"start": 0.0, "end": 24.0}},
+    {"id": "cmax", "observation": "cp", "kind": "cmax", "window": {"start": 0.0, "end": 24.0}},
+    {"id": "tmax", "observation": "cp", "kind": "tmax", "window": {"start": 0.0, "end": 24.0}},
+    {"id": "urine_24", "observation": "urine", "kind": "value_at_end", "window": {"start": 0.0, "end": 24.0}}
+  ],
+  "exposure_ratios": [
+    {"id": "auc_ratio", "metric": "auc_0_24", "arm": "infusion", "reference": "bolus"},
+    {"id": "cmax_ratio", "metric": "cmax", "arm": "infusion", "reference": "bolus"}
+  ]
+}

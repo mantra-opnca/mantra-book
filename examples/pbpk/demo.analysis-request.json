@@ -1,0 +1,9 @@
+{
+  "schema_version": "mantra.pbpk-analysis-request/v1alpha1",
+  "id": "demo_iv_calibration",
+  "description": "Calibrate the intravenous demonstrator's intrinsic clearance and liver partition to measured venous plasma concentrations under the deterministic mechanistic likelihood; every other parameter held.",
+  "objective": {"kind": "deterministic_mechanistic_likelihood"},
+  "estimated": ["demo_iv_CLINT", "demo_iv_KP_rest"],
+  "optimizer": "bfgs",
+  "max_iterations": 30
+}

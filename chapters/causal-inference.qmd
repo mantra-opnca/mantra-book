@@ -148,3 +148,62 @@ Combining two dosing intervals and retaining the biomarker at the beginning of e
 In the dosing example the estimated difference on the coarser grid was therefore about **0.27 percentage points**. The biomarker read halfway through a long interval could account for an interruption in the second half. The coarser analysis loses that ordering. The transition and hazard models specified over two units also depart from the laws used to generate the data. The numerical comparison measures the combined consequences.
 
 In the `mantra causal-er` request put the intended analysis first in `grids` and give the second set of boundaries the same final time. The report supplies changes from the first grid in `grid_sensitivity`. Multiply `acerc_shift` by 100 for percentage points and check the subtraction against `contrast_shift` for the same ordered pair of exposures. Examining only the contrast could obscure equally large shifts in both risks.
+
+## Exposure rules and dose rules {#sec-causal-regimes}
+
+In the preceding calculation a low biomarker value led to a missed dose in the observed study. Suppose instead that we wish to compare two policies for responding to a low value. The timing of the measurement matters. In interval $k$, first draw $B_k$ from the mediator transition given the history through interval $k-1$. Use $B_k$ to choose the exposure, then calculate the event probability. Using the preceding biomarker value to make the decision would delay every intervention by one visit.
+
+In [the second request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/applications/causal/dynamic.json), both rules assign an exposure of 2 when $B_k\geq 0.9$. Below 0.9, `reduce` assigns 1 and `hold` assigns zero. Compare `estimand.interventions` with `request.json`. The kind is `dynamic_exposure_rule` and the contrast refers to the names of the two regimes. Use the PK fit from the earlier example in `examples/applications/causal`.
+
+~~~sh
+mantra causal-er model.json events.json dynamic.json \
+  --fit fit.json --output dynamic-risks.json
+~~~
+
+Read `grids[0].regimes` to check how often each rule applied. The assigned exposure enters both the hazard in the same interval and the transition in the following interval. A repeated intervention can consequently change how often a later intervention is required.
+
+| Rule below 0.9 | Final risk | Intervals dominated by extrapolation |
+|:--|--:|--:|
+| Assign 1 | 0.4872 | 2 of 10 |
+| Assign 0 | 0.4576 | 10 of 10 |
+
+The estimated risk difference for `hold` relative to `reduce` was −0.02953 with Monte Carlo standard error 0.00132. Check `positivity` before interpreting the difference. Repeating the calculation with more draws could make the simulation error negligible while leaving the evidence for assigning zero just as poor.
+
+For a decision to withhold an administration use `dynamic_dose_rule`. With residual drug in the body, an omitted dose leaves a positive interval exposure. The dose rule changes the administration at the start of the interval. MANTRA integrates the trajectory with the preceding doses still contributing. A `reduce` action specifies the fraction of the dose **retained**. An exposure rule with `hold_zero` answers a different question even if both rules fire at precisely the same visits.
+
+### Competing events and loss to follow-up
+
+Suppose that, among 100 participants still at risk, a competing event occurs with probability 0.10. Conditional on escaping that event the primary event occurs with probability 0.20. With `competing_first` the expected counts are 10 competing events, 18 primary events and 72 participants still at risk. The complement of the primary risk is 0.82, whereas the event-free probability is 0.72. Changing `order` changes which rows contribute to the second hazard.
+
+For a `cause_specific` request, `total_effect` retains the competing event when calculating cumulative incidence. With `controlled_direct_effect` the competing hazard is set to zero. At the stated primary hazard this gives 20 primary events per 100 in the example. The distinction between the two interventions is discussed by [Young et al. (2020)](https://doi.org/10.1002/sim.8471).
+
+Dropout can prevent observation of either event. With `informative_modelled`, let $p_j$ denote the fitted probability of dropout in interval $j$ and $\bar p_j$ the marginal dropout proportion. The weight for a participant contributing interval $k$ is
+
+$$
+w_k=\prod_{j<k}\frac{1-\bar p_j}{1-p_j}.
+$$
+
+The first weight is 1. Check `censoring_weight` in the person-interval table against the **preceding** intervals. The nuisance fits treat those weights as fixed. Resampling participants and reestimating the weights allows for uncertainty in the dropout model. To assess dependence on an unobserved event in the next interval, declare `dropout_sensitivity.log_odds_shifts`. A shift of $\log 2$ doubles the odds of dropout for that event history. Compare the refitted contrast with the one at zero shift.
+
+## Interventions on a continuous exposure distribution {#sec-causal-shift}
+
+Adding 0.1 to each assigned exposure preserves differences among participants that assigning everyone 1.5 removes. The `shift` regime implements a longitudinal modified treatment policy of the kind described by [Díaz et al. (2023)](https://doi.org/10.1080/01621459.2021.1955691). A `binned` regime instead draws from the conditional exposure distribution restricted to a specified interval. At a level of 1.5 with half-width 0.6, that interval is 0.9 to 2.1. Both regimes are applied repeatedly.
+
+MANTRA offers `longitudinal_aipw` and `longitudinal_tmle` for these interventions. Neither accepts a fixed point intervention on a continuous exposure. To see why, let $g(a\mid h)$ denote the conditional density of exposure at history $h$. For a shift by $\delta$ the factor in the weight at the observed exposure $a$ is $g(a-\delta\mid h)/g(a\mid h)$. For a bin, it is the indicator of membership divided by the conditional probability of the bin. A point has probability zero under a continuous distribution.
+
+Specify an exposure model and a `quasi_binomial_logit` outcome regression. For a shift the regression must read exposure. Predict at $a+\delta$ under the policy and calculate the residual at $a$. For a bin the regression fits the rows in the bin and must omit exposure. Starting at the horizon, each regression supplies the outcome for the preceding interval.
+
+* [Augmented inverse probability weighting](https://doi.org/10.1111/j.1541-0420.2005.00377.x) adds the weighted residual corrections to the regression estimate.
+* [Targeted maximum likelihood estimation](https://doi.org/10.2202/1557-4679.1043) updates the logits with a weighted intercept at each step. The resulting risk is a probability even when a few weights are large.
+
+With `cross_fitting` the folds contain whole participants. Examine `doubly_robust.truncations` alongside the result. A small probability in each interval can produce an extreme product even with appreciable overlap at a single visit. There is no Monte Carlo simulation of mediator histories in this calculation.
+
+In 100 simulated trials of 500 participants each, the nominal 95% influence-curve interval for the risk under the upward shift of 0.1 covered the trial-specific truth in 96 trials for targeted estimation. The bootstrap interval covered it in 89. For the lower bin the corresponding counts were 100 and 87. The bootstrap used 100 replicates and retained the imputed exposures. The differences concern these procedures and regimes. Coverage for a single risk need not describe coverage for a contrast.
+
+### A joint model in continuous time {#sec-causal-joint}
+
+For a joint PK, biomarker and event model, each participant needs a scored event time or a right-censored record at the end of follow-up. Omitting a participant's final censored record removes evidence of survival. A fit can finish successfully despite the omission.
+
+The `joint_model` request identifies the `time_to_event` endpoint and an intervention package in which a named covariate supplies the exposure read by the biomarker and hazard. The estimates from the joint fit are transferred by identifier. For each draw the same standardized random effects are used at every level. MANTRA integrates the hazard along the solution and averages the risks $1-\exp(-H_i)$ over draws. Averaging $H_i$ before exponentiation generally gives a different answer.
+
+The grid determines when to read the risk. There is no separate discrete transition or interval hazard fit. The `continuous_time` statement records the fitted objective and assumptions, including non-informative visit times. In particular, a participant returning because of an unrecorded deterioration can violate that assumption. Dynamic regimes, competing events and informative dropout are separate analyses from this joint route. The doubly robust estimators also exclude the competing-event and informative-dropout requests.

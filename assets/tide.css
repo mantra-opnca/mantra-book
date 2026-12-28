@@ -189,3 +189,9 @@ main #sec-method-references a {overflow-wrap:anywhere}
   main #sec-cv-bounded :is(th,td) {padding-inline:0.2rem; overflow-wrap:normal}
   main #sec-cv-bounded td {white-space:nowrap; font-variant-numeric:tabular-nums}
 }
+
+/* Keep the two comparison arms aligned while the quantity and units wrap. */
+main #sec-pbpk-trial :is(th,td):nth-child(n+2) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

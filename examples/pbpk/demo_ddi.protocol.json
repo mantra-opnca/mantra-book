@@ -1,0 +1,42 @@
+{
+  "schema_version": "mantra.pbpk-protocol/v1alpha1",
+  "id": "demo_ddi_trial",
+  "description": "The victim alone and with the perpetrator dosed daily from two days before, each arm sampled over 48 h after the victim's dose.",
+  "context_of_use": {
+    "question": "By what ratio does `demo_inhibitor` change the exposure of the oral demonstrator?",
+    "intended_outputs": ["auc ratio with over alone", "cmax ratio with over alone"]
+  },
+  "arms": [
+    {
+      "id": "alone",
+      "regimens": [{"administration": "extravascular", "amount": 50.0, "start": 0.0, "doses": 1}],
+      "sampling": [
+        {"observation": "cp", "times": [0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0, 36.0, 48.0]},
+        {"observation": "cp_m1", "times": [1.0, 2.0, 4.0, 8.0, 12.0, 24.0, 48.0]}
+      ]
+    },
+    {
+      "id": "with_inhibitor",
+      "regimens": [{"administration": "extravascular", "amount": 50.0, "start": 0.0, "doses": 1}],
+      "sampling": [
+        {"observation": "cp", "times": [0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0, 36.0, 48.0]},
+        {"observation": "cp_m1", "times": [1.0, 2.0, 4.0, 8.0, 12.0, 24.0, 48.0]}
+      ],
+      "perpetrator": {
+        "compound": "demo_inhibitor",
+        "regimens": [{"administration": "extravascular", "amount": 200.0, "start": -48.0, "doses": 5, "interval": 24.0}],
+        "series_step": 0.25
+      }
+    }
+  ],
+  "exposure_metrics": [
+    {"id": "auc_0_48", "observation": "cp", "kind": "auc", "window": {"start": 0.0, "end": 48.0}},
+    {"id": "cmax", "observation": "cp", "kind": "cmax", "window": {"start": 0.0, "end": 48.0}},
+    {"id": "auc_m1_0_48", "observation": "cp_m1", "kind": "auc", "window": {"start": 0.0, "end": 48.0}}
+  ],
+  "exposure_ratios": [
+    {"id": "auc_ratio", "metric": "auc_0_48", "arm": "with_inhibitor", "reference": "alone"},
+    {"id": "cmax_ratio", "metric": "cmax", "arm": "with_inhibitor", "reference": "alone"},
+    {"id": "auc_m1_ratio", "metric": "auc_m1_0_48", "arm": "with_inhibitor", "reference": "alone"}
+  ]
+}

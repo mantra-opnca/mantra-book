@@ -29278,6 +29278,1799 @@
         }
       ]
     },
+    "pbpk compile": {
+      "about": "Compile the system, model and compounds into an ordinary `mantra.model-package/v1alpha5` with one `generic_ode` component: every flow, transfer, clearance and sink a declared reaction, the derivatives written from them and proved equal to `N v`, every quantity in a verified unit, the sinks explicit states. The translation certificate and construct map are in the package's `extensions.pbpk` (outside its semantic hash) and, with `--certificate`, in a file of their own. Every mismatch is refused by name",
+      "result": "report",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "documents": [
+            "pbpk-system"
+          ],
+          "id": "system",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 1,
+          "required": true,
+          "value_name": "SYSTEM",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-system/v1alpha1`: organs, volumes, flows, compositions"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "model-package",
+            "pbpk-model"
+          ],
+          "id": "model",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 2,
+          "required": true,
+          "value_name": "MODEL",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-model/v1alpha1`: template, tissue submodels, routes, observations"
+        },
+        {
+          "action": "append",
+          "documents": [
+            "pbpk-compound"
+          ],
+          "id": "compounds",
+          "long": "compound",
+          "max_values": 1,
+          "min_values": 1,
+          "required": true,
+          "value_name": "COMPOUNDS",
+          "value_type": "path",
+          "help": "A `mantra.pbpk-compound/v1alpha1`; repeat for the perpetrator of a declared interaction"
+        },
+        {
+          "action": "set",
+          "id": "certificate",
+          "long": "certificate",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": false,
+          "value_name": "CERTIFICATE",
+          "value_type": "path",
+          "help": "Where to write the certificate and construct map as well"
+        },
+        {
+          "action": "set",
+          "id": "output",
+          "long": "output",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": false,
+          "value_name": "OUTPUT",
+          "value_type": "path"
+        }
+      ]
+    },
+    "pbpk audit": {
+      "about": "Audit the system's flow and volume balances, the compiled plan's units and reaction proof and, with a protocol, the mass ledger of every compound read from the states on a grid along each arm without a perpetrator (`mantra.pbpk-audit/v1alpha1`)",
+      "result": "report",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "default_values": [
+            "damped-newton"
+          ],
+          "id": "eta_optimizer",
+          "long": "eta-optimizer",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "damped-newton",
+            "fisher-scoring",
+            "trust-region"
+          ],
+          "required": false,
+          "value_name": "ETA_OPTIMIZER",
+          "value_type": "string",
+          "help": "How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "auto"
+          ],
+          "id": "laplace_gradient_backend",
+          "long": "laplace-gradient-backend",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "auto",
+            "full-implicit-closure",
+            "implicit-adjoint"
+          ],
+          "required": false,
+          "value_name": "LAPLACE_GRADIENT_BACKEND",
+          "value_type": "string",
+          "help": "`auto` picks `implicit-adjoint` for a `generic_ode` model or a model with networks under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under the factored joint pass (`--joint-pass`) for every model it covers, and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "off"
+          ],
+          "id": "eta_predictor",
+          "long": "eta-predictor",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "off",
+            "accepted-step",
+            "accepted-step-and-line-search"
+          ],
+          "required": false,
+          "value_name": "ETA_PREDICTOR",
+          "value_type": "string",
+          "help": "IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "exact"
+          ],
+          "id": "rtr_curvature",
+          "long": "rtr-curvature",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "exact",
+            "adaptive"
+          ],
+          "required": false,
+          "value_name": "RTR_CURVATURE",
+          "value_type": "string",
+          "help": "the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it. Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "ignore"
+          ],
+          "id": "unidentifiable_eta_policy",
+          "long": "unidentifiable-eta-policy",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "ignore",
+            "shrink-to-prior-mean",
+            "strict-error"
+          ],
+          "required": false,
+          "value_name": "UNIDENTIFIABLE_ETA_POLICY",
+          "value_type": "string",
+          "help": "What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "0.01"
+          ],
+          "id": "identifiability_threshold",
+          "long": "identifiability-threshold",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "IDENTIFIABILITY_THRESHOLD",
+          "value_type": "number",
+          "help": "The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`"
+        },
+        {
+          "action": "set",
+          "id": "threads",
+          "long": "threads",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "THREADS",
+          "value_type": "integer",
+          "help": "Worker threads. Runtime policy: no result changes by a bit with the count"
+        },
+        {
+          "action": "set",
+          "id": "lanes",
+          "long": "lanes",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "LANES",
+          "value_type": "integer",
+          "help": "Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8. Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "strict"
+          ],
+          "id": "numerical_mode",
+          "long": "numerical-mode",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "strict",
+            "relaxed"
+          ],
+          "required": false,
+          "value_name": "NUMERICAL_MODE",
+          "value_type": "string",
+          "help": "`relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold. Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance, is still the same at every thread count, and says so in its result's `execution` entry"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "auto"
+          ],
+          "id": "joint_pass",
+          "long": "joint-pass",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "auto",
+            "direct",
+            "factored"
+          ],
+          "required": false,
+          "value_name": "JOINT_PASS",
+          "value_type": "string",
+          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "forward"
+          ],
+          "id": "ode_gradient",
+          "long": "ode-gradient",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "forward",
+            "checkpointed_adjoint",
+            "contracted_adjoint"
+          ],
+          "required": false,
+          "value_name": "ODE_GRADIENT",
+          "value_type": "string",
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "capture_failures",
+          "long": "capture-failures",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "CAPTURE_FAILURES",
+          "value_type": "logical",
+          "help": "Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "true"
+          ],
+          "id": "retry_captured_subjects",
+          "long": "retry-captured-subjects",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "required": false,
+          "value_name": "RETRY_CAPTURED_SUBJECTS",
+          "value_type": "logical",
+          "help": "With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run. Under `--optimizer joint-simultaneous` a subject that fails at the starting values is left out of the whole fit either way: that optimizer carries every subject's random effects from the start"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "no_retry_captured_subjects",
+          "long": "no-retry-captured-subjects",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "NO_RETRY_CAPTURED_SUBJECTS",
+          "value_type": "logical",
+          "help": "The same as `--retry-captured-subjects false`"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "sensitivity-filter"
+          ],
+          "id": "sde_information_route",
+          "long": "sde-information-route",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "sensitivity-filter",
+            "joint-covariance"
+          ],
+          "required": false,
+          "value_name": "SDE_INFORMATION_ROUTE",
+          "value_type": "string",
+          "help": "how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "pbpk-system"
+          ],
+          "id": "system",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 1,
+          "required": true,
+          "value_name": "SYSTEM",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-system/v1alpha1`: organs, volumes, flows, compositions"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "model-package",
+            "pbpk-model"
+          ],
+          "id": "model",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 2,
+          "required": true,
+          "value_name": "MODEL",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-model/v1alpha1`: template, tissue submodels, routes, observations"
+        },
+        {
+          "action": "append",
+          "documents": [
+            "pbpk-compound"
+          ],
+          "id": "compounds",
+          "long": "compound",
+          "max_values": 1,
+          "min_values": 1,
+          "required": true,
+          "value_name": "COMPOUNDS",
+          "value_type": "path",
+          "help": "A `mantra.pbpk-compound/v1alpha1`; repeat for the perpetrator of a declared interaction"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "pbpk-protocol"
+          ],
+          "id": "protocol",
+          "long": "protocol",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "PROTOCOL",
+          "value_type": "path",
+          "help": "A `mantra.pbpk-protocol/v1alpha1` whose arms the mass ledgers follow"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "1"
+          ],
+          "id": "step",
+          "long": "step",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "STEP",
+          "value_type": "number",
+          "help": "The ledger grid's step, in the model's time unit"
+        },
+        {
+          "action": "set",
+          "id": "output",
+          "long": "output",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": false,
+          "value_name": "OUTPUT",
+          "value_type": "path"
+        }
+      ]
+    },
+    "pbpk trial": {
+      "about": "Run a virtual trial (`mantra.pbpk-trial-report/v1alpha1`): the protocol's arms over the typical subject or, with `--ledger`, every accepted candidate of a population ledger; the sampled predictions, each exposure metric per subject and arm by the engine's derived metrics, and each exposure ratio paired per subject with its geometric mean and quantiles. A perpetrator arm simulates the perpetrator's own compiled package first and hands its unbound liver concentration to the victim as the interaction covariate's step series. Every requested subject stays in the denominators; a failure is named, never dropped",
+      "result": "report",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "default_values": [
+            "damped-newton"
+          ],
+          "id": "eta_optimizer",
+          "long": "eta-optimizer",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "damped-newton",
+            "fisher-scoring",
+            "trust-region"
+          ],
+          "required": false,
+          "value_name": "ETA_OPTIMIZER",
+          "value_type": "string",
+          "help": "How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "auto"
+          ],
+          "id": "laplace_gradient_backend",
+          "long": "laplace-gradient-backend",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "auto",
+            "full-implicit-closure",
+            "implicit-adjoint"
+          ],
+          "required": false,
+          "value_name": "LAPLACE_GRADIENT_BACKEND",
+          "value_type": "string",
+          "help": "`auto` picks `implicit-adjoint` for a `generic_ode` model or a model with networks under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under the factored joint pass (`--joint-pass`) for every model it covers, and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "off"
+          ],
+          "id": "eta_predictor",
+          "long": "eta-predictor",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "off",
+            "accepted-step",
+            "accepted-step-and-line-search"
+          ],
+          "required": false,
+          "value_name": "ETA_PREDICTOR",
+          "value_type": "string",
+          "help": "IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "exact"
+          ],
+          "id": "rtr_curvature",
+          "long": "rtr-curvature",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "exact",
+            "adaptive"
+          ],
+          "required": false,
+          "value_name": "RTR_CURVATURE",
+          "value_type": "string",
+          "help": "the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it. Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "ignore"
+          ],
+          "id": "unidentifiable_eta_policy",
+          "long": "unidentifiable-eta-policy",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "ignore",
+            "shrink-to-prior-mean",
+            "strict-error"
+          ],
+          "required": false,
+          "value_name": "UNIDENTIFIABLE_ETA_POLICY",
+          "value_type": "string",
+          "help": "What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "0.01"
+          ],
+          "id": "identifiability_threshold",
+          "long": "identifiability-threshold",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "IDENTIFIABILITY_THRESHOLD",
+          "value_type": "number",
+          "help": "The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`"
+        },
+        {
+          "action": "set",
+          "id": "threads",
+          "long": "threads",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "THREADS",
+          "value_type": "integer",
+          "help": "Worker threads. Runtime policy: no result changes by a bit with the count"
+        },
+        {
+          "action": "set",
+          "id": "lanes",
+          "long": "lanes",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "LANES",
+          "value_type": "integer",
+          "help": "Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8. Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "strict"
+          ],
+          "id": "numerical_mode",
+          "long": "numerical-mode",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "strict",
+            "relaxed"
+          ],
+          "required": false,
+          "value_name": "NUMERICAL_MODE",
+          "value_type": "string",
+          "help": "`relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold. Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance, is still the same at every thread count, and says so in its result's `execution` entry"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "auto"
+          ],
+          "id": "joint_pass",
+          "long": "joint-pass",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "auto",
+            "direct",
+            "factored"
+          ],
+          "required": false,
+          "value_name": "JOINT_PASS",
+          "value_type": "string",
+          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "forward"
+          ],
+          "id": "ode_gradient",
+          "long": "ode-gradient",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "forward",
+            "checkpointed_adjoint",
+            "contracted_adjoint"
+          ],
+          "required": false,
+          "value_name": "ODE_GRADIENT",
+          "value_type": "string",
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "capture_failures",
+          "long": "capture-failures",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "CAPTURE_FAILURES",
+          "value_type": "logical",
+          "help": "Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "true"
+          ],
+          "id": "retry_captured_subjects",
+          "long": "retry-captured-subjects",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "required": false,
+          "value_name": "RETRY_CAPTURED_SUBJECTS",
+          "value_type": "logical",
+          "help": "With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run. Under `--optimizer joint-simultaneous` a subject that fails at the starting values is left out of the whole fit either way: that optimizer carries every subject's random effects from the start"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "no_retry_captured_subjects",
+          "long": "no-retry-captured-subjects",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "NO_RETRY_CAPTURED_SUBJECTS",
+          "value_type": "logical",
+          "help": "The same as `--retry-captured-subjects false`"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "sensitivity-filter"
+          ],
+          "id": "sde_information_route",
+          "long": "sde-information-route",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "sensitivity-filter",
+            "joint-covariance"
+          ],
+          "required": false,
+          "value_name": "SDE_INFORMATION_ROUTE",
+          "value_type": "string",
+          "help": "how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "pbpk-system"
+          ],
+          "id": "system",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 1,
+          "required": true,
+          "value_name": "SYSTEM",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-system/v1alpha1`: organs, volumes, flows, compositions"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "model-package",
+            "pbpk-model"
+          ],
+          "id": "model",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 2,
+          "required": true,
+          "value_name": "MODEL",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-model/v1alpha1`: template, tissue submodels, routes, observations"
+        },
+        {
+          "action": "append",
+          "documents": [
+            "pbpk-compound"
+          ],
+          "id": "compounds",
+          "long": "compound",
+          "max_values": 1,
+          "min_values": 1,
+          "required": true,
+          "value_name": "COMPOUNDS",
+          "value_type": "path",
+          "help": "A `mantra.pbpk-compound/v1alpha1`; repeat for the perpetrator of a declared interaction"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "pbpk-protocol"
+          ],
+          "id": "protocol",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 3,
+          "required": true,
+          "value_name": "PROTOCOL",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-protocol/v1alpha1`"
+        },
+        {
+          "action": "set",
+          "id": "ledger",
+          "long": "ledger",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "result",
+          "required": false,
+          "value_name": "LEDGER",
+          "value_type": "path",
+          "help": "A population ledger (`pbpk population --ledger`) whose accepted candidates are the subjects"
+        },
+        {
+          "action": "set",
+          "id": "output",
+          "long": "output",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": false,
+          "value_name": "OUTPUT",
+          "value_type": "path"
+        }
+      ]
+    },
+    "pbpk population": {
+      "about": "Draw a virtual population (`mantra.pbpk-population/v1alpha1`) over the compiled parameters, each candidate on its own keyed stream, screen it by the declared constraints and plausibility rules on the protocol's arms (none with a perpetrator), and write every candidate to the ledger with its status; the report (`mantra.pbpk-population-report/v1alpha1`) counts the requested, accepted, rejected and failed candidates. The draw and screen are `mantra qsp cohort`'s, unchanged",
+      "result": "report",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "default_values": [
+            "damped-newton"
+          ],
+          "id": "eta_optimizer",
+          "long": "eta-optimizer",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "damped-newton",
+            "fisher-scoring",
+            "trust-region"
+          ],
+          "required": false,
+          "value_name": "ETA_OPTIMIZER",
+          "value_type": "string",
+          "help": "How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "auto"
+          ],
+          "id": "laplace_gradient_backend",
+          "long": "laplace-gradient-backend",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "auto",
+            "full-implicit-closure",
+            "implicit-adjoint"
+          ],
+          "required": false,
+          "value_name": "LAPLACE_GRADIENT_BACKEND",
+          "value_type": "string",
+          "help": "`auto` picks `implicit-adjoint` for a `generic_ode` model or a model with networks under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under the factored joint pass (`--joint-pass`) for every model it covers, and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "off"
+          ],
+          "id": "eta_predictor",
+          "long": "eta-predictor",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "off",
+            "accepted-step",
+            "accepted-step-and-line-search"
+          ],
+          "required": false,
+          "value_name": "ETA_PREDICTOR",
+          "value_type": "string",
+          "help": "IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "exact"
+          ],
+          "id": "rtr_curvature",
+          "long": "rtr-curvature",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "exact",
+            "adaptive"
+          ],
+          "required": false,
+          "value_name": "RTR_CURVATURE",
+          "value_type": "string",
+          "help": "the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it. Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "ignore"
+          ],
+          "id": "unidentifiable_eta_policy",
+          "long": "unidentifiable-eta-policy",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "ignore",
+            "shrink-to-prior-mean",
+            "strict-error"
+          ],
+          "required": false,
+          "value_name": "UNIDENTIFIABLE_ETA_POLICY",
+          "value_type": "string",
+          "help": "What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "0.01"
+          ],
+          "id": "identifiability_threshold",
+          "long": "identifiability-threshold",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "IDENTIFIABILITY_THRESHOLD",
+          "value_type": "number",
+          "help": "The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`"
+        },
+        {
+          "action": "set",
+          "id": "threads",
+          "long": "threads",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "THREADS",
+          "value_type": "integer",
+          "help": "Worker threads. Runtime policy: no result changes by a bit with the count"
+        },
+        {
+          "action": "set",
+          "id": "lanes",
+          "long": "lanes",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "LANES",
+          "value_type": "integer",
+          "help": "Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8. Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "strict"
+          ],
+          "id": "numerical_mode",
+          "long": "numerical-mode",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "strict",
+            "relaxed"
+          ],
+          "required": false,
+          "value_name": "NUMERICAL_MODE",
+          "value_type": "string",
+          "help": "`relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold. Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance, is still the same at every thread count, and says so in its result's `execution` entry"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "auto"
+          ],
+          "id": "joint_pass",
+          "long": "joint-pass",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "auto",
+            "direct",
+            "factored"
+          ],
+          "required": false,
+          "value_name": "JOINT_PASS",
+          "value_type": "string",
+          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "forward"
+          ],
+          "id": "ode_gradient",
+          "long": "ode-gradient",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "forward",
+            "checkpointed_adjoint",
+            "contracted_adjoint"
+          ],
+          "required": false,
+          "value_name": "ODE_GRADIENT",
+          "value_type": "string",
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "capture_failures",
+          "long": "capture-failures",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "CAPTURE_FAILURES",
+          "value_type": "logical",
+          "help": "Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "true"
+          ],
+          "id": "retry_captured_subjects",
+          "long": "retry-captured-subjects",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "required": false,
+          "value_name": "RETRY_CAPTURED_SUBJECTS",
+          "value_type": "logical",
+          "help": "With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run. Under `--optimizer joint-simultaneous` a subject that fails at the starting values is left out of the whole fit either way: that optimizer carries every subject's random effects from the start"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "no_retry_captured_subjects",
+          "long": "no-retry-captured-subjects",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "NO_RETRY_CAPTURED_SUBJECTS",
+          "value_type": "logical",
+          "help": "The same as `--retry-captured-subjects false`"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "sensitivity-filter"
+          ],
+          "id": "sde_information_route",
+          "long": "sde-information-route",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "sensitivity-filter",
+            "joint-covariance"
+          ],
+          "required": false,
+          "value_name": "SDE_INFORMATION_ROUTE",
+          "value_type": "string",
+          "help": "how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "pbpk-system"
+          ],
+          "id": "system",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 1,
+          "required": true,
+          "value_name": "SYSTEM",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-system/v1alpha1`: organs, volumes, flows, compositions"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "model-package",
+            "pbpk-model"
+          ],
+          "id": "model",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 2,
+          "required": true,
+          "value_name": "MODEL",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-model/v1alpha1`: template, tissue submodels, routes, observations"
+        },
+        {
+          "action": "append",
+          "documents": [
+            "pbpk-compound"
+          ],
+          "id": "compounds",
+          "long": "compound",
+          "max_values": 1,
+          "min_values": 1,
+          "required": true,
+          "value_name": "COMPOUNDS",
+          "value_type": "path",
+          "help": "A `mantra.pbpk-compound/v1alpha1`; repeat for the perpetrator of a declared interaction"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "pbpk-protocol"
+          ],
+          "id": "protocol",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 3,
+          "required": true,
+          "value_name": "PROTOCOL",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-protocol/v1alpha1`"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "population-description",
+            "pbpk-population"
+          ],
+          "id": "population",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 4,
+          "required": true,
+          "value_name": "POPULATION",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-population/v1alpha1`"
+        },
+        {
+          "action": "set",
+          "id": "ledger",
+          "long": "ledger",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": true,
+          "value_name": "LEDGER",
+          "value_type": "path",
+          "help": "Where to write the ledger (`mantra.qsp-cohort-ledger/v1alpha1` NDJSON)"
+        },
+        {
+          "action": "set",
+          "id": "output",
+          "long": "output",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": false,
+          "value_name": "OUTPUT",
+          "value_type": "path"
+        }
+      ]
+    },
+    "pbpk calibrate": {
+      "about": "Calibrate the compiled package to measurements of the protocol's arms under the request's named objective (`DeterministicMechanisticLikelihood` or `WeightedResidualCost`), the named parameters estimated and every other held: `mantra qsp fit` on the compiled package and the protocol as a QSP protocol, unchanged, so the result is a `mantra.qsp-fit-result/v1alpha1` every marginal-fit reader refuses by name",
+      "result": "report",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "default_values": [
+            "damped-newton"
+          ],
+          "id": "eta_optimizer",
+          "long": "eta-optimizer",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "damped-newton",
+            "fisher-scoring",
+            "trust-region"
+          ],
+          "required": false,
+          "value_name": "ETA_OPTIMIZER",
+          "value_type": "string",
+          "help": "How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "auto"
+          ],
+          "id": "laplace_gradient_backend",
+          "long": "laplace-gradient-backend",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "auto",
+            "full-implicit-closure",
+            "implicit-adjoint"
+          ],
+          "required": false,
+          "value_name": "LAPLACE_GRADIENT_BACKEND",
+          "value_type": "string",
+          "help": "`auto` picks `implicit-adjoint` for a `generic_ode` model or a model with networks under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under the factored joint pass (`--joint-pass`) for every model it covers, and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "off"
+          ],
+          "id": "eta_predictor",
+          "long": "eta-predictor",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "off",
+            "accepted-step",
+            "accepted-step-and-line-search"
+          ],
+          "required": false,
+          "value_name": "ETA_PREDICTOR",
+          "value_type": "string",
+          "help": "IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "exact"
+          ],
+          "id": "rtr_curvature",
+          "long": "rtr-curvature",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "exact",
+            "adaptive"
+          ],
+          "required": false,
+          "value_name": "RTR_CURVATURE",
+          "value_type": "string",
+          "help": "the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it. Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "ignore"
+          ],
+          "id": "unidentifiable_eta_policy",
+          "long": "unidentifiable-eta-policy",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "ignore",
+            "shrink-to-prior-mean",
+            "strict-error"
+          ],
+          "required": false,
+          "value_name": "UNIDENTIFIABLE_ETA_POLICY",
+          "value_type": "string",
+          "help": "What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "0.01"
+          ],
+          "id": "identifiability_threshold",
+          "long": "identifiability-threshold",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "IDENTIFIABILITY_THRESHOLD",
+          "value_type": "number",
+          "help": "The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`"
+        },
+        {
+          "action": "set",
+          "id": "threads",
+          "long": "threads",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "THREADS",
+          "value_type": "integer",
+          "help": "Worker threads. Runtime policy: no result changes by a bit with the count"
+        },
+        {
+          "action": "set",
+          "id": "lanes",
+          "long": "lanes",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "LANES",
+          "value_type": "integer",
+          "help": "Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8. Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "strict"
+          ],
+          "id": "numerical_mode",
+          "long": "numerical-mode",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "strict",
+            "relaxed"
+          ],
+          "required": false,
+          "value_name": "NUMERICAL_MODE",
+          "value_type": "string",
+          "help": "`relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold. Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance, is still the same at every thread count, and says so in its result's `execution` entry"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "auto"
+          ],
+          "id": "joint_pass",
+          "long": "joint-pass",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "auto",
+            "direct",
+            "factored"
+          ],
+          "required": false,
+          "value_name": "JOINT_PASS",
+          "value_type": "string",
+          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "forward"
+          ],
+          "id": "ode_gradient",
+          "long": "ode-gradient",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "forward",
+            "checkpointed_adjoint",
+            "contracted_adjoint"
+          ],
+          "required": false,
+          "value_name": "ODE_GRADIENT",
+          "value_type": "string",
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "capture_failures",
+          "long": "capture-failures",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "CAPTURE_FAILURES",
+          "value_type": "logical",
+          "help": "Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "true"
+          ],
+          "id": "retry_captured_subjects",
+          "long": "retry-captured-subjects",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "required": false,
+          "value_name": "RETRY_CAPTURED_SUBJECTS",
+          "value_type": "logical",
+          "help": "With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run. Under `--optimizer joint-simultaneous` a subject that fails at the starting values is left out of the whole fit either way: that optimizer carries every subject's random effects from the start"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "no_retry_captured_subjects",
+          "long": "no-retry-captured-subjects",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "NO_RETRY_CAPTURED_SUBJECTS",
+          "value_type": "logical",
+          "help": "The same as `--retry-captured-subjects false`"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "sensitivity-filter"
+          ],
+          "id": "sde_information_route",
+          "long": "sde-information-route",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "sensitivity-filter",
+            "joint-covariance"
+          ],
+          "required": false,
+          "value_name": "SDE_INFORMATION_ROUTE",
+          "value_type": "string",
+          "help": "how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "pbpk-system"
+          ],
+          "id": "system",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 1,
+          "required": true,
+          "value_name": "SYSTEM",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-system/v1alpha1`: organs, volumes, flows, compositions"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "model-package",
+            "pbpk-model"
+          ],
+          "id": "model",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 2,
+          "required": true,
+          "value_name": "MODEL",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-model/v1alpha1`: template, tissue submodels, routes, observations"
+        },
+        {
+          "action": "append",
+          "documents": [
+            "pbpk-compound"
+          ],
+          "id": "compounds",
+          "long": "compound",
+          "max_values": 1,
+          "min_values": 1,
+          "required": true,
+          "value_name": "COMPOUNDS",
+          "value_type": "path",
+          "help": "A `mantra.pbpk-compound/v1alpha1`; repeat for the perpetrator of a declared interaction"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "pbpk-protocol"
+          ],
+          "id": "protocol",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 3,
+          "required": true,
+          "value_name": "PROTOCOL",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-protocol/v1alpha1` (no arm with a perpetrator)"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "qsp-measurements"
+          ],
+          "id": "measurements",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 4,
+          "required": true,
+          "value_name": "MEASUREMENTS",
+          "value_type": "path",
+          "help": "The `mantra.qsp-measurements/v1alpha1`: rows by arm (as experiment), observation (as endpoint) and time"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "pbpk-analysis-request"
+          ],
+          "id": "request",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 5,
+          "required": true,
+          "value_name": "REQUEST",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-analysis-request/v1alpha1`"
+        },
+        {
+          "action": "set",
+          "id": "output",
+          "long": "output",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": false,
+          "value_name": "OUTPUT",
+          "value_type": "path"
+        }
+      ]
+    },
+    "pbpk credibility": {
+      "about": "Evaluate a credibility plan (`mantra.pbpk-credibility-plan/v1alpha1`): each verification activity (flow balance, unit audit, reaction proof, mass conservation, thread reproducibility) and each validation activity (an exposure or the concentrations within a declared fold of observed values) on the typical subject under the protocol, reported by category with its criterion (`mantra.pbpk-credibility-report/v1alpha1`). The report states that it is not a regulatory endorsement, a qualification or a claim of validated status",
+      "result": "report",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "default_values": [
+            "damped-newton"
+          ],
+          "id": "eta_optimizer",
+          "long": "eta-optimizer",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "damped-newton",
+            "fisher-scoring",
+            "trust-region"
+          ],
+          "required": false,
+          "value_name": "ETA_OPTIMIZER",
+          "value_type": "string",
+          "help": "How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "auto"
+          ],
+          "id": "laplace_gradient_backend",
+          "long": "laplace-gradient-backend",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "auto",
+            "full-implicit-closure",
+            "implicit-adjoint"
+          ],
+          "required": false,
+          "value_name": "LAPLACE_GRADIENT_BACKEND",
+          "value_type": "string",
+          "help": "`auto` picks `implicit-adjoint` for a `generic_ode` model or a model with networks under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under the factored joint pass (`--joint-pass`) for every model it covers, and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "off"
+          ],
+          "id": "eta_predictor",
+          "long": "eta-predictor",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "off",
+            "accepted-step",
+            "accepted-step-and-line-search"
+          ],
+          "required": false,
+          "value_name": "ETA_PREDICTOR",
+          "value_type": "string",
+          "help": "IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "exact"
+          ],
+          "id": "rtr_curvature",
+          "long": "rtr-curvature",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "exact",
+            "adaptive"
+          ],
+          "required": false,
+          "value_name": "RTR_CURVATURE",
+          "value_type": "string",
+          "help": "the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it. Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "ignore"
+          ],
+          "id": "unidentifiable_eta_policy",
+          "long": "unidentifiable-eta-policy",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "ignore",
+            "shrink-to-prior-mean",
+            "strict-error"
+          ],
+          "required": false,
+          "value_name": "UNIDENTIFIABLE_ETA_POLICY",
+          "value_type": "string",
+          "help": "What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "0.01"
+          ],
+          "id": "identifiability_threshold",
+          "long": "identifiability-threshold",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "IDENTIFIABILITY_THRESHOLD",
+          "value_type": "number",
+          "help": "The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`"
+        },
+        {
+          "action": "set",
+          "id": "threads",
+          "long": "threads",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "THREADS",
+          "value_type": "integer",
+          "help": "Worker threads. Runtime policy: no result changes by a bit with the count"
+        },
+        {
+          "action": "set",
+          "id": "lanes",
+          "long": "lanes",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "LANES",
+          "value_type": "integer",
+          "help": "Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8. Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "strict"
+          ],
+          "id": "numerical_mode",
+          "long": "numerical-mode",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "strict",
+            "relaxed"
+          ],
+          "required": false,
+          "value_name": "NUMERICAL_MODE",
+          "value_type": "string",
+          "help": "`relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold. Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance, is still the same at every thread count, and says so in its result's `execution` entry"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "auto"
+          ],
+          "id": "joint_pass",
+          "long": "joint-pass",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "auto",
+            "direct",
+            "factored"
+          ],
+          "required": false,
+          "value_name": "JOINT_PASS",
+          "value_type": "string",
+          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "forward"
+          ],
+          "id": "ode_gradient",
+          "long": "ode-gradient",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "forward",
+            "checkpointed_adjoint",
+            "contracted_adjoint"
+          ],
+          "required": false,
+          "value_name": "ODE_GRADIENT",
+          "value_type": "string",
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "capture_failures",
+          "long": "capture-failures",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "CAPTURE_FAILURES",
+          "value_type": "logical",
+          "help": "Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "true"
+          ],
+          "id": "retry_captured_subjects",
+          "long": "retry-captured-subjects",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "required": false,
+          "value_name": "RETRY_CAPTURED_SUBJECTS",
+          "value_type": "logical",
+          "help": "With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run. Under `--optimizer joint-simultaneous` a subject that fails at the starting values is left out of the whole fit either way: that optimizer carries every subject's random effects from the start"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "no_retry_captured_subjects",
+          "long": "no-retry-captured-subjects",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "NO_RETRY_CAPTURED_SUBJECTS",
+          "value_type": "logical",
+          "help": "The same as `--retry-captured-subjects false`"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "sensitivity-filter"
+          ],
+          "id": "sde_information_route",
+          "long": "sde-information-route",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "sensitivity-filter",
+            "joint-covariance"
+          ],
+          "required": false,
+          "value_name": "SDE_INFORMATION_ROUTE",
+          "value_type": "string",
+          "help": "how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "pbpk-system"
+          ],
+          "id": "system",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 1,
+          "required": true,
+          "value_name": "SYSTEM",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-system/v1alpha1`: organs, volumes, flows, compositions"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "model-package",
+            "pbpk-model"
+          ],
+          "id": "model",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 2,
+          "required": true,
+          "value_name": "MODEL",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-model/v1alpha1`: template, tissue submodels, routes, observations"
+        },
+        {
+          "action": "append",
+          "documents": [
+            "pbpk-compound"
+          ],
+          "id": "compounds",
+          "long": "compound",
+          "max_values": 1,
+          "min_values": 1,
+          "required": true,
+          "value_name": "COMPOUNDS",
+          "value_type": "path",
+          "help": "A `mantra.pbpk-compound/v1alpha1`; repeat for the perpetrator of a declared interaction"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "pbpk-protocol"
+          ],
+          "id": "protocol",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 3,
+          "required": true,
+          "value_name": "PROTOCOL",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-protocol/v1alpha1`"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "pbpk-credibility-plan"
+          ],
+          "id": "plan",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 4,
+          "required": true,
+          "value_name": "PLAN",
+          "value_type": "path",
+          "help": "The `mantra.pbpk-credibility-plan/v1alpha1`"
+        },
+        {
+          "action": "set",
+          "id": "output",
+          "long": "output",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": false,
+          "value_name": "OUTPUT",
+          "value_type": "path"
+        }
+      ]
+    },
     "reduce trace": {
       "about": "Trace the weakest direction of the design QoIs' prediction manifold (`mantra.reduction-request/v1alpha1`): the scaled Jacobian's singular values at the package's values, then both signs of the weakest resolved direction along the geodesic of the pullback metric `J'J` to a candidate boundary, each branch's outcome named (`mantra.reduction-trace/v1alpha1`). A boundary candidate is traced again under tighter tolerances and kept only where the two agree",
       "result": "report",
@@ -40418,6 +42211,107 @@
       "authoring": {
         "kind": "read_only",
         "reason": "a line of a stream a command writes"
+      }
+    },
+    "pbpk-system": {
+      "schema_id": "mantra.pbpk-system/v1alpha1",
+      "title": "MANTRA PBPK system (physiology)",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "pbpk-compound": {
+      "schema_id": "mantra.pbpk-compound/v1alpha1",
+      "title": "MANTRA PBPK compound",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "pbpk-model": {
+      "schema_id": "mantra.pbpk-model/v1alpha1",
+      "title": "MANTRA PBPK model",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "pbpk-protocol": {
+      "schema_id": "mantra.pbpk-protocol/v1alpha1",
+      "title": "MANTRA PBPK protocol (virtual trial)",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "pbpk-population": {
+      "schema_id": "mantra.pbpk-population/v1alpha1",
+      "title": "MANTRA PBPK virtual population",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "pbpk-analysis-request": {
+      "schema_id": "mantra.pbpk-analysis-request/v1alpha1",
+      "title": "MANTRA PBPK analysis request (calibration)",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "pbpk-credibility-plan": {
+      "schema_id": "mantra.pbpk-credibility-plan/v1alpha1",
+      "title": "MANTRA PBPK credibility plan",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "pbpk-credibility-report": {
+      "schema_id": "mantra.pbpk-credibility-report/v1alpha1",
+      "title": "MANTRA PBPK credibility report",
+      "role": "output",
+      "authoring": {
+        "kind": "read_only",
+        "reason": "a command writes it"
+      }
+    },
+    "pbpk-population-report": {
+      "schema_id": "mantra.pbpk-population-report/v1alpha1",
+      "title": "MANTRA PBPK population report",
+      "role": "output",
+      "authoring": {
+        "kind": "read_only",
+        "reason": "a command writes it"
+      }
+    },
+    "pbpk-trial-report": {
+      "schema_id": "mantra.pbpk-trial-report/v1alpha1",
+      "title": "MANTRA PBPK virtual trial report",
+      "role": "output",
+      "authoring": {
+        "kind": "read_only",
+        "reason": "a command writes it"
+      }
+    },
+    "pbpk-audit": {
+      "schema_id": "mantra.pbpk-audit/v1alpha1",
+      "title": "MANTRA PBPK audit report",
+      "role": "output",
+      "authoring": {
+        "kind": "read_only",
+        "reason": "a command writes it"
+      }
+    },
+    "pbpk-certificate": {
+      "schema_id": "mantra.pbpk-certificate/v1alpha1",
+      "title": "MANTRA PBPK translation certificate and construct map",
+      "role": "output",
+      "authoring": {
+        "kind": "read_only",
+        "reason": "a command writes it"
       }
     },
     "qsp-surrogate-cohort-request": {

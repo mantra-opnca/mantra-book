@@ -112,6 +112,14 @@ A density on the log scale and a density per mg/L have different units. For a po
 
 For a result below a positive limit $L$ we integrate the density up to $L$. This gives $\Phi\{(\log L-\log C)/s\}$ and there is no separate $1/L$ multiplier. A numerical zero substituted for a censored result would require the logarithm of zero, even though the probability of the reported interval is well defined.
 
+### A concentration too small to represent
+
+For $C(t)=C_0\exp(-kt)$ with $C_0=1$ in the stated units and $kt=800$, the logarithm is −800. Forming the concentration in ordinary double precision first gives zero. Substitution of an assay limit in the likelihood would change an observed record into an entirely different assertion.
+
+For supported closed-form calculations MANTRA can repeat the calculation with a separate binary exponent for the prediction and corresponding derivative scales. A nonnegative compartmental matrix exponential admits this treatment. Cancellation between terms of opposite signs can destroy the significant digits even with a separate exponent. The scaled calculation refuses that case. A true zero before drug arrives remains zero.
+
+For an integrated trajectory, examine the absolute tolerance relative to the smallest prediction used in a logarithm. Repeat the calculation at a tighter `--generic-ode-atol` and compare the objective and derivatives as well as concentrations. A positive value near the absolute tolerance can have substantial relative error. A numerical failure gives no information about whether a measurement was below the assay limit.
+
 ## Discrete responses and custom likelihoods {#sec-observation-models-4}
 
 For a binary response with conditional probability $p$ of success, a success contributes $-\log p$ and a failure contributes $-\log(1-p)$. An outcome coded zero is informative, particularly for a prediction near one. A missing assessment contributes neither term.

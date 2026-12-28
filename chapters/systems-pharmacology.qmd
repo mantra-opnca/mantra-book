@@ -2,6 +2,8 @@ Suppose that at equilibrium one third of a receptor is occupied at a free ligand
 
 The distinction becomes important if the purpose of the model is to predict the response to a brief pulse of ligand. Two models that reproduce the equilibrium observations exactly can give very different predictions for the pulse.
 
+The same distinction arises in [physiologically based pharmacokinetics (PBPK)](https://book.mantra.tools/systems-pharmacology.html#sec-pbpk). Two intravenous regimens give nearly identical areas under the plasma concentration curve, although the peak concentrations differ by more than a factor of 18.
+
 ## Reactions, equilibria and experimental protocols {#sec-systems-pharmacology-1}
 
 For a fixed concentration $L$ and a constant total number of receptors, let $b$ be the fraction occupied. Under reversible binding,
@@ -45,6 +47,12 @@ Set $k_{\mathrm{on}}=a$ and write $k_{\mathrm{off}}=2a$ in the stated units. At 
 The same result can be obtained from derivatives. The equilibrium prediction depends on $\log k_{\mathrm{off}}-\log k_{\mathrm{on}}$. The columns of the sensitivity matrix for the two log rates are consequently equal in magnitude and opposite in sign. The direction $(1,1)$ changes both log rates by the same amount and has zero sensitivity at every equilibrium concentration. Adding more ligand concentrations can improve estimation of the ratio without contributing information in this direction.
 
 For a first kinetic experiment, maintain a concentration of 2 nmol/L after starting with unoccupied receptors. Along the profile the occupied fraction is $b(t)=(1-e^{-4at})/2$. Differentiating with respect to $\log a$ gives $2at\exp(-4at)$. This expression reaches a maximum at $t=1/(4a)$. For $a=0.1$ the most sensitive time along this direction is 2.5 minutes. For $a=1$ it is 0.25 minutes. The design of the kinetic experiment itself depends on the undetermined rate scale.
+
+### Uncertainty and conflicting experiments
+
+Suppose the binding measurements have a declared probability law. A posterior for the kinetic rates is available through `mantra qsp posterior` under `DeterministicMechanisticPosterior`. Supply a prior factor for every sampled coordinate, including each free residual parameter. Omit factors for held parameters. The NUTS sampler integrates over uncertainty in the calibration parameters. There are no participant effects in this posterior. An experiment that fails to evaluate ends the transition, and a failed transition after warm-up removes qualification.
+
+For a cost based on discrepancies, it can be more informative to retain separate costs for the equilibrium and pulse experiments. In `mantra qsp pareto` each scored record must belong to exactly one objective. The corresponding experiment and endpoint selections therefore partition the ordinary weighted cost. Give a finite box for the estimated coordinates and specify the cost to minimize while bounding the others. For two solutions with costs $(1,9)$ and $(6,4)$ the summed cost is identical. A requirement that the pulse cost be at most 5 distinguishes them immediately. An archive of such compromises concerns disagreement between experiments. It gives no probability that a rate lies between the two solutions.
 
 ## Virtual patients and population weighting {#sec-systems-pharmacology-3}
 
@@ -146,10 +154,133 @@ Reserve an experiment at 2 nmol/L after one minute. With an association rate of 
 
 This [analytical comparison](https://github.com/mantra-opnca/mantra-book/blob/main/examples/applications/check.py) illustrates why an experiment held out for reduction should test the time scale of interest. In MANTRA, `reduce trace` follows a direction of weak sensitivity toward a boundary of the prediction manifold. The `reduce limit` calculation constructs a smaller model and assesses the specified predictions on held-out experiments. [Transtrum and Qiu (2014)](https://doi.org/10.1103/PhysRevLett.113.098701) describe the manifold boundary approximation method.
 
+### Reduction of a population model
+
+A reduction that preserves a typical trajectory can change the correlation between two samples from the same participant. For example, a shared deviation with variance $v$ and sensitivities $s_1,s_2$ contributes $s_1s_2v$ to the linearized covariance, even when the typical concentration does not change at either time. Removing the deviation sets this contribution to zero.
+
+The research library for population reduction follows the first-order Gaussian predictive law on declared designs. It compares complete participant records, including covariance. The comparison of the nonlinear marginal laws by quadrature at the end of the path is a separate check. A direction that appears uninformative after linearization can affect the nonlinear distribution. Use `mantra reduce trace` and `mantra reduce limit` for deterministic reduction. Neither command computes a geodesic of the nonlinear population law.
+
 ## Spatial refinement and limits of differential-equation support {#sec-systems-pharmacology-6}
 
 The calculation assumes that ligand concentration is uniform and held constant. For diffusion across a layer, a declared one-dimensional reaction-diffusion field can be discretized into a system of ordinary differential equations. The spacing of the mesh and the conditions at both ends of the layer then enter the prediction.
 
-The `spatial-refinement` check compares results across meshes. An acceptable change in the mean concentration across the layer need not imply an acceptable change at a receptor near the boundary. The output used for the check should be the one used to interpret the experiment. Refining the mesh cannot compensate for an inappropriate boundary condition.
+The `mantra spatial-refinement` check compares results across meshes. An acceptable change in the mean concentration across the layer need not imply an acceptable change at a receptor near the boundary. The output used for the check should be the one used to interpret the experiment. Refining the mesh cannot compensate for an inappropriate boundary condition.
 
 At one minute the absolute reduction error is 0.335 for the slow process and only 0.009 for the fast process. Tighten the integration tolerances or refine the spatial discretization and repeat the comparison. If the full solution changes substantially, the estimated reduction error changes with it. An independent measurement during the first minute tests which solution describes the experiment.
+
+## Physiologically based pharmacokinetics {#sec-pbpk}
+
+For a 100 mg intravenous dose the ratio of the areas under two venous plasma concentration curves through 24 hours is 0.999. The ratio of the peak concentrations is 0.054. Both comparisons concern the same compound in the same individual. The numerator in each case refers to a one-hour infusion and the denominator to a bolus. The difficulty in interpreting the second ratio becomes apparent on checking where the dose enters the circulation and when the first blood sample is taken.
+
+The [PBPK examples](https://github.com/mantra-opnca/mantra-book/tree/main/examples/pbpk) use illustrative physiology, compounds and measurements. Begin with the reduced circulation. The system file gives the volumes and flows. The compound file describes distribution, binding and elimination. The model specifies the dosing routes and the observations to be made. Changing the infusion duration requires an edit to the protocol alone.
+
+~~~sh
+cd examples/pbpk
+mkdir results
+mantra pbpk compile adult_reduced.system.json demo_iv.model.json \
+  --compound demo_iv.compound.json --certificate results/map.json \
+  --output results/iv.json
+mantra pbpk audit adult_reduced.system.json demo_iv.model.json \
+  --compound demo_iv.compound.json --protocol demo_iv.protocol.json \
+  --output results/audit.json
+~~~
+
+The result of compilation is an ordinary model package with one `generic_ode` component. In `results/map.json` follow the observation `cp` through `construct_map.endpoints` to the venous plasma output. The translation certificate describes how the source constructs were represented. These annotations also appear under `extensions.pbpk`, outside the semantic hash. For this linear example the engine can propagate the amounts between events by a matrix exponential.
+
+### Blood flow, extraction and mass balance
+
+The flows to the liver, gut, kidneys and remaining tissues are 30, 60, 72 and 228 L/h. They sum to the cardiac output of 390 L/h. Nevertheless, the flow to use for hepatic extraction is 90 L/h. The gut drains into the liver. Adding the portal flow a second time in the sum over arterial branches would give 450 L/h.
+
+In a perfusion-limited tissue with a tissue-to-plasma partition coefficient $K_p$, the blood concentration leaving the tissue is $B C_T/K_p$, where $B$ is the blood-to-plasma concentration ratio and $C_T$ is the tissue concentration. The net rate of delivery by blood is consequently $Q(C_{\mathrm{art}}-B C_T/K_p)$ for arterial **blood** concentration $C_{\mathrm{art}}$. A plasma measurement requires the corresponding conversion. The unbound fraction in blood is $f_{u,b}=f_{u,p}/B$.
+
+For a common inlet concentration at steady state, the [well-stirred liver model of Pang and Rowland (1977)](https://doi.org/10.1007/BF01059688) gives the following hepatic blood clearance.
+
+$$
+CL_H=\frac{Q_H f_{u,b}CL_{\mathrm{int}}}{Q_H+f_{u,b}CL_{\mathrm{int}}}
+=\frac{90(0.3)(50)}{90+0.3(50)}=12.86\ \mathrm{L/h}.
+$$
+
+The 50 L/h in the compound file is the intrinsic clearance of unbound drug. Replacing that entry by 12.86 L/h would apply the extraction calculation twice. When the two inlet concentrations differ, the amount entering per hour is the sum of the two flows multiplied by the respective concentrations.
+
+Check `flows` and `mass_ledgers` in the audit. At one hour after the bolus, 79.168 mg remains in the body and 20.832 mg has entered the sinks. Renal loss and metabolism have explicit states, so no numerical integration of a sparsely sampled clearance curve is needed to recover the missing amount. The reaction check compares the derivatives with the signed rates of formation and loss. A balanced set of equations can still use an incorrect partition coefficient.
+
+### The peak and the first scheduled sample {#sec-pbpk-trial}
+
+~~~sh
+mantra pbpk trial adult_reduced.system.json demo_iv.model.json \
+  demo_iv.protocol.json --compound demo_iv.compound.json \
+  --output results/trial.json
+~~~
+
+| Quantity through 24 hours | Bolus | Infusion |
+|:--|--:|--:|
+| Venous plasma AUC (mg h/L) | 6.6334 | 6.6277 |
+| Peak venous plasma concentration (mg/L) | 27.027 | 1.461 |
+| Time of peak (h) | 0 | 1 |
+| Amount in urine (mg) | 13.911 | 13.899 |
+
+Immediately after the bolus, the 100 mg occupies a venous pool of 3.7 L. The blood-to-plasma ratio is 1. Thus $100/3.7=27.027$ mg/L, which can be checked in `metrics`. The first scheduled value in `samples` is only 1.251 mg/L at 15 minutes. Using the largest scheduled concentration in place of the maximum over the window would even reverse the ordering of the two peaks.
+
+![Venous plasma concentrations following a 100 mg bolus or one-hour infusion. The two panels have different time and concentration scales. Points at 15 minutes mark the first scheduled samples.](assets/pbpk.svg){#fig-pbpk fig-alt="Bolus concentration falls from 27 to about 2 mg/L in the first three minutes. At 15 minutes the infusion is below the bolus and rises to a peak at one hour."}
+
+The initial concentration pertains to a well-mixed venous pool in this model. A measured peak also depends on the sampling site, mixing and collection time. Agreement in AUC offers little reassurance about any of these assumptions.
+
+### Calibration and the evidence for a particular use {#sec-pbpk-credibility}
+
+~~~sh
+mantra pbpk calibrate adult_reduced.system.json demo_iv.model.json \
+  demo_iv.protocol.json demo_iv.measurements.json \
+  demo.analysis-request.json \
+  --compound demo_iv.compound.json --output results/fit.json
+mantra pbpk credibility adult_reduced.system.json demo_iv.model.json \
+  demo_iv.protocol.json demo.credibility-plan.json \
+  --compound demo_iv.compound.json --output results/checks.json
+~~~
+
+The calibration request estimates `demo_iv_CLINT` and `demo_iv_KP_rest`, the partition coefficient for the remaining tissue. All other parameters are held. The fit converged under `DeterministicMechanisticLikelihood`, with estimates of 64.623 L/h and 1.281, respectively. Read `header.objective_name` and `fit.converged` before extracting `estimates`. The alternative `WeightedResidualCost` requires a declared scale and weights. Neither result estimates a population distribution of clearances.
+
+Notice that the second command never reads `fit.json`. The plan assesses the supplied model at the original compound values. For example, the predicted bolus AUC of 6.6334 mg h/L divided by the illustrative reference of 5 gives 1.327, within the specified twofold limits. All three concentration comparisons also met the limits. The five verification activities concern flow, units, reaction balance, mass conservation and reproducibility across thread counts. The two validation activities compare predictions with the supplied values. Neither tests the immediate postbolus peak. Reporting the counts in `summary` without the question and criteria in the plan would obscure that omission. These checks on synthetic data establish no clinical qualification.
+
+### From an assay to an oral exposure {#sec-pbpk-oral}
+
+The whole-body model uses an assay result of 60 µL/min/mg microsomal protein, an unbound fraction in the incubation of 0.8, 40 mg microsomal protein per gram of liver and a liver mass of 1,800 g. The scaled unbound intrinsic clearance is
+
+$$
+(60/0.8)(40)(1800)(60)(10^{-6})=324\ \mathrm{L/h}.
+$$
+
+The last two factors convert minutes to hours and microlitres to litres. The incubation fraction corrects the assay. Plasma binding enters separately in vivo. For a hepatocyte assay the corresponding scaling factor counts millions of cells. Check the assay basis, factors and provenance in the construct map before attributing a discrepancy to hepatic blood flow.
+
+The intravenous example supplies partition coefficients. The oral compound uses `poulin_theil` with tissue composition and lipophilicity [as described by Poulin and Theil (2002)](https://doi.org/10.1002/jps.10005). The `rodgers_rowland` option distinguishes [moderate to strong bases](https://doi.org/10.1002/jps.20322) from [acids, very weak bases, neutrals and zwitterions](https://doi.org/10.1002/jps.20502). The construct map identifies which properties entered the calculation. In muscle, vascular and tissue amounts exchange across a permeability barrier. Each compound requires a permeability–surface area product there. Even in the limit of rapid exchange, the partition coefficient for the combined space includes the vascular contribution $B f_v+K_p(1-f_v)$, where $f_v$ is the vascular volume fraction.
+
+The [compartmental absorption and transit model](https://doi.org/10.1016/S0378-5173%2899%2900147-7) provides an independent calculation. Following gastric emptying, absorption at 1.5 per hour competes with transit at 2 per hour in each of seven segments. The fraction escaping absorption is $[2/(2+1.5)]^7$, leaving 98.01% absorbed. The alternative single depot specifies the absorbed fraction directly. In both cases the absorbed dose enters the portal circulation through the gut.
+
+Hepatic metabolism forms a metabolite from 60% of the parent molecules metabolized in this example. The corresponding mass formed per mg of parent metabolized is $0.60(366/350)$ mg. Simply adding parent and metabolite masses would spoil a balance that closes in moles. Unabsorbed drug, renal excretion and parent lost to other metabolic pathways also have to be accounted for. The renal model allows filtration and saturable secretion.
+
+~~~sh
+mantra pbpk population adult_whole_body.system.json demo_oral.model.json \
+  demo_oral.protocol.json demo.population.json \
+  --compound demo_oral.compound.json \
+  --ledger results/ledger.ndjson --output results/cohort.json --threads 2
+mantra pbpk trial adult_whole_body.system.json demo_oral.model.json \
+  demo_oral.protocol.json --compound demo_oral.compound.json \
+  --ledger results/ledger.ndjson --output results/oral.json --threads 2
+~~~
+
+The model scales volumes in proportion to body weight and flows and clearances with exponent 0.75 relative to 70 kg. The population request varies weight, the plasma unbound fraction and reference intrinsic clearance. A `log_normal_cv` of 0.5 on `demo_oral_CLINT_REF` specifies a [CV of 50%](https://book.mantra.tools/notation.html#sec-cv-report) before screening. The log SD is $\sqrt{\log(1+0.5^2)}$, or 0.4724. Bounds, the clearance per unit weight constraint and the screen on the 24-hour concentration can change the distribution among accepted candidates.
+
+The ledger has a header and 40 candidate records. One candidate failed the bounds and one failed the plausibility criterion. There were no numerical failures. In `ratio_summaries` all 38 accepted participants contributed a pair of AUCs after 50 mg orally and intravenously. The geometric mean of the oral to intravenous ratios through 48 hours was 0.5552, with 5th and 95th percentiles of 0.3987 and 0.7904. This distribution describes a paired, finite-window exposure ratio. Equating 0.5552 to the fraction absorbed would ignore first passage through the liver as well as the time window.
+
+### A perpetrator and a metabolite {#sec-pbpk-ddi}
+
+~~~sh
+mantra pbpk trial adult_reduced.system.json demo_ddi.model.json \
+  demo_ddi.protocol.json --compound demo_oral.compound.json \
+  --compound demo_inhibitor.compound.json --output results/ddi.json
+~~~
+
+The interaction protocol uses the reduced circulation and compares the same 50 mg oral dose alone and during a course of five 200 mg doses of the perpetrator at 24-hour intervals beginning 48 hours before the victim dose. The perpetrator model supplies unbound liver concentration $I$ every 0.25 hours. The victim model reads a step function of these values. With relative enzyme abundance $E$, the reversible inhibition term scales intrinsic clearance by $E/(1+I/K_i)$. Mechanism-based inactivation and induction change $E$ through enzyme turnover. The victim does not alter the perpetrator trajectory.
+
+In `ratios`, parent AUC through 48 hours increased 6.430-fold and the peak increased 1.979-fold. The metabolite AUC ratio was 0.426. A reduction in formation can therefore accompany increased parent exposure. The three mechanisms act together here. The separate effects cannot be inferred from the three ratios.
+
+To check the approximation, halve `series_step` in a copy of the protocol and compare the ratios with the same sampling and integration windows. At a step of 0.125 hours the parent and metabolite AUC ratios were 6.445 and 0.425. An independent reference calculation with continuous coupling gave 6.457 for the parent. The smaller step reduced the discrepancy in that ratio by about half. Changing the reporting times alone leaves the driving series unchanged. Use the trial for the interaction. Population screening and calibration refuse arms with a perpetrator. The [reproduction script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/pbpk/run.sh) runs all three demonstrations in a fresh copy of the example directory.

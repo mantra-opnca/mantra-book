@@ -1,0 +1,24 @@
+{
+  "schema_version": "mantra.pbpk-population/v1alpha1",
+  "id": "demo_adults",
+  "description": "A virtual adult population varying body weight, the unbound fraction and the intrinsic clearance of the oral demonstrator, screened on the oral arm's 24 h plasma concentration.",
+  "provenance": "Illustrative variability; not a population study.",
+  "size": 40,
+  "seed": 20261227,
+  "variation": [
+    {"parameter": "BW", "measure": {"kind": "log_normal_cv", "cv": 0.2}, "lower": 40.0, "upper": 120.0},
+    {"parameter": "demo_oral_FU", "measure": {"kind": "log_normal_cv", "cv": 0.3}, "lower": 0.05, "upper": 0.6},
+    {"parameter": "demo_oral_CLINT_REF", "measure": {"kind": "log_normal_cv", "cv": 0.5}, "lower": 10.0, "upper": 2000.0}
+  ],
+  "constraints": [
+    {
+      "id": "clearance_per_weight",
+      "expression": {"op": "divide", "numerator": {"op": "fixed", "id": "demo_oral_CLINT_REF"}, "denominator": {"op": "fixed", "id": "BW"}},
+      "lower": 0.2,
+      "upper": 25.0
+    }
+  ],
+  "plausibility": [
+    {"id": "cp_24h_detectable", "arm": "oral", "observation": "cp", "read": {"kind": "at", "time": 24.0}, "lower": 0.0005, "upper": 50.0}
+  ]
+}

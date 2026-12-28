@@ -47,6 +47,12 @@ At the population estimates from the first 24 participants the residual SD is 0.
 
 A simulation of the second experiment needs draws conditional on the available observations. Substituting the fitted individual effect and repeatedly generating new errors omits uncertainty about that effect. Drawing from the original population ignores the four results. The [prediction exercise](https://github.com/mantra-opnca/mantra-book/tree/main/examples/longitudinal) computes both conditional moments by numerical integration so that a simulation of this experiment can be checked independently.
 
+### Drawing participants and observation times
+
+A `mantra generate-events` request can specify arms, administrations, a sampling grid and joint covariate variation. To retain empirical covariate combinations, supply the source events with `--resample-from`. Give `at_dose_time` for a sample coincident with a dose. Keep the report from `--report-output` with the event file to distinguish the generated participants from a bound study.
+
+A scheduled sample is missing by design. A simulation supplies the prediction there. With `mantra plot envelope --values predictions` the plotted variation excludes residual noise. A `placeholder_value` allows a sampling-design calculation that requires observation records. The value is artificial and cannot support estimation or an observed predictive check. Generating records differs from [screening a PBPK population](https://book.mantra.tools/systems-pharmacology.html#sec-pbpk-oral) on predictions after simulation.
+
 ## Random streams and reproducibility {#sec-simulation-3}
 
 With a single sequence of random numbers, omitting a draw for residual error could change which number was used for the next participant. MANTRA assigns separate streams by participant, replicate and purpose. It is thus possible to remove residual error while preserving the individual effects, as in the example above.

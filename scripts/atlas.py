@@ -31,7 +31,7 @@ BY_CHAPTER={
  12:'uncertainty sir',13:'vpc nca-check diagnostics',14:'screen-covariates search-covariates frem',
  15:'average-models held-out-density screen-models discriminate',16:'prior',18:'imm',20:'postre propose-effect',
  21:'compose compose-stage compose-rebind-events decode score classify',22:'aggregate',
- 23:'spatial-refinement qsp reduce',24:'design-sampling',25:'design',26:'causal-er',27:'mie-be design-mie-be',
+ 23:'spatial-refinement qsp reduce pbpk',24:'design-sampling',25:'design',26:'causal-er',27:'mie-be design-mie-be',
  28:'project verify-bundle',29:'global job site status',30:'plot mmf',31:'schema document',37:'exchange',39:'ui'}
 PARENTS={c:n for n,cmds in BY_CHAPTER.items() for c in cmds.split()}
 

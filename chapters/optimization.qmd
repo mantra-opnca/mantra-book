@@ -377,6 +377,12 @@ In `natural.json` and `scoring.json` inspect `iterations`. Each entry has an `ev
 
 For the final comparison take `objective` and `converged` from the result and check `population_evaluation.objective_name`. For these two line searches the trace describes the point at which a step was proposed. The last accepted step can change the objective after that entry. The joint trace contains a merit and omits the evaluation counts. A missing count cannot be treated as zero. [Chapter 10](https://book.mantra.tools/convergence.html#sec-convergence-1) shows how to read the corresponding history.
 
+### Eligibility of a search method
+
+Check `mantra optimizers` against the required objective and model structure before timing a search. The MANTRA capability study exercises 22 methods against 29 model features. Of 638 combinations, 493 ran and 145 produced a named refusal before a step. For example, a Poisson endpoint does not supply the Gaussian observation law required by the first-order Gaussian stage. Running the method on a related continuous endpoint establishes neither eligibility nor accuracy on the count model.
+
+In experimental enhanced scatter search the `cooperation` request allows workers to exchange promising solutions at specified iteration counts. A fast worker finishing a local search does not determine the exchange order. Local endpoints are scored again from cold starts. The final local polish supplies the convergence test. A best objective in the archive alone says little about stationarity.
+
 ## Stopping rules and evaluation budgets {#sec-optimization-5}
 
 The comparison at the beginning of the chapter can be reproduced from the book repository with the commands below.

@@ -1,0 +1,124 @@
+{
+  "schema_version": "mantra.pbpk-compound/v1alpha1",
+  "id": "demo_oral",
+  "description": "An oral demonstrator: Poulin-Theil partitions, compartmental absorption and transit, a microsomal in-vitro clearance scaled to the liver forming one metabolite, filtration with saturable secretion, and an enzyme a perpetrator can act on.",
+  "provenance": "Illustrative values; not a real drug.",
+  "molar_mass": {
+    "value": 350.0,
+    "unit": "g/mol"
+  },
+  "fraction_unbound_plasma": 0.2,
+  "blood_to_plasma_ratio": 0.9,
+  "lipophilicity": {
+    "log_p": 2.0,
+    "log_d_74": 1.5
+  },
+  "ionization": {
+    "class": "weak_base",
+    "pka": 6.0
+  },
+  "partition": {
+    "kind": "poulin_theil"
+  },
+  "hepatic_clearance": {
+    "kind": "in_vitro",
+    "assay": {
+      "kind": "microsomes",
+      "clearance": {
+        "value": 60.0,
+        "unit": "uL/min/mg"
+      }
+    },
+    "fraction_unbound_incubation": 0.8,
+    "provenance": "Illustrative human liver microsomal depletion assay."
+  },
+  "renal_clearance": {
+    "glomerular_filtration": true,
+    "secretion": {
+      "vmax": {
+        "value": 2.0,
+        "unit": "mg/h"
+      },
+      "km": {
+        "value": 0.5,
+        "unit": "mg/L"
+      }
+    }
+  },
+  "permeability": {
+    "muscle": {
+      "value": 20.0,
+      "unit": "L/h"
+    }
+  },
+  "enzyme": {
+    "id": "cyp_demo",
+    "kdeg": {
+      "value": 0.03,
+      "unit": "1/h"
+    }
+  },
+  "absorption": {
+    "rate": {
+      "value": 1.5,
+      "unit": "1/h"
+    },
+    "transit": {
+      "segments": 7,
+      "transit_rate": {
+        "value": 2.0,
+        "unit": "1/h"
+      },
+      "gastric_emptying": {
+        "value": 4.0,
+        "unit": "1/h"
+      }
+    }
+  },
+  "metabolites": [
+    {
+      "id": "demo_m1",
+      "molar_mass": {
+        "value": 366.0,
+        "unit": "g/mol"
+      },
+      "fraction_formed": 0.6,
+      "fraction_unbound_plasma": 0.5,
+      "blood_to_plasma_ratio": 1.0,
+      "partition": {
+        "kind": "supplied",
+        "basis": "tissue_to_plasma",
+        "coefficients": {
+          "lung": 0.8,
+          "liver": 1.5,
+          "gut": 1.0,
+          "spleen": 1.0,
+          "kidney": 1.5,
+          "adipose": 0.3,
+          "muscle": 0.7,
+          "skin": 0.8,
+          "bone": 0.4,
+          "brain": 0.3,
+          "heart": 0.9,
+          "rest": 0.8
+        }
+      },
+      "hepatic_clearance": {
+        "kind": "intrinsic_unbound",
+        "clearance": {
+          "value": 10.0,
+          "unit": "L/h"
+        }
+      },
+      "renal_clearance": {
+        "glomerular_filtration": true
+      },
+      "permeability": {
+        "muscle": {
+          "value": 30.0,
+          "unit": "L/h"
+        }
+      }
+    }
+  ]
+}

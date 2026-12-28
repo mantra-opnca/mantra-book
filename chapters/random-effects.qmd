@@ -200,6 +200,8 @@ For the elimination rate constant $CL_i/V_i$, the variance on the log scale is $
 
 Two blocks can share covariance parameters through a `same` declaration. Sharing the variance of two effects does not require the realized values to be equal, any more than giving two participants the same clearance distribution requires them to have the same clearance.
 
+At participant, occasion, period and group level, a block may specify `covariance_cholesky` alone. Supplying both the factor and the same covariance gives the same semantic hash. A conflicting pair is refused. This is useful near a small conditional variance, since forming the full matrix and factoring it again can lose precision in the last pivot.
+
 ### Variation in a derived rate
 
 For lognormal clearance and volume, the deviation in $\log(CL/V)$ is $\eta_{CL}-\eta_V$. If the SDs are 0.30 and 0.20 and the correlation is 0.75, the variance of the difference is

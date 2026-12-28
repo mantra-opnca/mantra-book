@@ -6,6 +6,8 @@ The [online directory](https://book.mantra.tools/artifacts.html#atlas-search) li
 
 A result saved with `--output` and an analysis directory saved with `--bundle` have different layouts. In the ordinary posterior stage file the retained records are in `payload.result.draws`. A posterior run bundle stores the draw stream in `posterior-draws.ndjson`. Verify the bundle before reading it, distinguish the header from the draw records and preserve the order of the population coordinates. The [chain example](https://book.mantra.tools/bayesian-inference.html#sec-bayesian-inference-5) reads the ordinary stage file.
 
+The [physiologically based examples](https://book.mantra.tools/systems-pharmacology.html#sec-pbpk) distinguish the system, compound and model documents from the ordinary package written by `mantra pbpk compile`. The trial reads a protocol. The calibration also reads measurements and an analysis request. The credibility plan specifies how to assess a stated use. Supplying that plan does not transfer calibration estimates into the model.
+
 ## Model and event contracts {#sec-artifacts-1}
 
 From the repository root, inspect the declarations for the population parameters and check the supplied model.

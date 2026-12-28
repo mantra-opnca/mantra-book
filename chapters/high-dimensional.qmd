@@ -135,11 +135,21 @@ When $\delta$ is small in the training data, many pairs with the same sum give n
 
 When evaluating a projection, record the population over which the discrepancy is averaged. Examine predictions for people with unusually discordant measurements separately. Repeatedly consulting the same held-out group while deciding how to construct the library makes that group part of model development.
 
+For projection predictive selection, `mantra postre projpred` uses a draw bank. The projection concerns the distribution of the individual parameters, which requires retaining more than the marginal likelihood surface. A Gaussian reference uses draws around the mode, whereas the grouped regularized horseshoe reference uses NUTS. Inspect coverage of the reference draws and the participant folds before interpreting a small predictive difference. Failure to estimate the reference in a fold gives no comparison on that fold. [Appendix F](https://book.mantra.tools/notation.html#method-projpred) gives the methodological sources.
+
+### Choosing a bank for structured data
+
+For a population mixture, a surface bank needs the participant likelihood after summing over classes. Adding class-specific negative log likelihoods would assume that the participant belonged to every class. For occasion and period effects, the participant term includes the relevant lower-level effects. These structures support a surface bank with separate axes. Shared axes, a draw bank and the exact backend are refused for these fits.
+
+A common site effect couples the records of several participants. Shifting two clearances at one site changes the joint contribution by an amount that need not equal the sum of two independently tabulated changes. This is the reason a participant bank is inappropriate for group effects. Segmented and FREM base plans are also refused. A FREM analysis built **from** a bank is a different operation from building a bank **on** a FREM fit.
+
 ## Effect-function discovery and replay {#sec-high-dimensional-4}
 
 With a single continuous measurement we might consider powers, logarithms and interactions with another measurement. Sparse symbolic regression in `mantra propose-effect propose` searches a specified library of functions. The sequential thresholding calculation follows the sparse regression strategy of [Brunton et al. (2016)](https://doi.org/10.1073/pnas.1517384113). Here the response for the regression is a fitted effect evaluated at specified inputs. In the dynamical systems application the response is a time derivative. The library determines which hypotheses are possible. For a state measured just before a dose, the sampling context also determines the meaning of the proposed expression.
 
 A proposed function can be examined by replaying the calculations on the source records. At a minimum the reference value, domain and units need checking. A logarithm of a ratio of weights is unchanged when both weights are converted to grams. Changing only the recorded values would shift the predicted clearance for every participant.
+
+The research option `teacher_discrepancy_at_design` also checks a proposed expression at design points inside the supported region. The coefficients are fitted on the observed rows. The extra tolerance concerns discrepancy from the teacher at those design points, scaled by the mean teacher variance there. Agreement with the teacher away from observations is only as informative as the teacher in that region. Check the selected expression by refitting and evaluating a withheld design.
 
 ## Neural networks in structural models {#sec-high-dimensional-5}
 

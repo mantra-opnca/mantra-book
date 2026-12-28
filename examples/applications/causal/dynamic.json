@@ -1,0 +1,272 @@
+{
+  "schema_version": "mantra.causal-er-request/v1alpha1",
+  "estimand": {
+    "target_population": "empirical_baseline",
+    "grids": [
+      {
+        "id": "unit",
+        "boundaries": [
+          0.0,
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.0,
+          8.0,
+          9.0,
+          10.0
+        ]
+      }
+    ],
+    "outcome": {
+      "series": "R",
+      "event_value": 1.0
+    },
+    "interventions": {
+      "kind": "dynamic_exposure_rule",
+      "regimes": [
+        {
+          "kind": "exposure_rule",
+          "id": "reduce",
+          "baseline_level": 2.0,
+          "mediator": "B",
+          "comparison": "less_than",
+          "threshold": 0.9,
+          "then": {
+            "action": "set_level",
+            "level": 1.0
+          }
+        },
+        {
+          "kind": "exposure_rule",
+          "id": "hold",
+          "baseline_level": 2.0,
+          "mediator": "B",
+          "comparison": "less_than",
+          "threshold": 0.9,
+          "then": {
+            "action": "hold_zero"
+          }
+        }
+      ]
+    },
+    "contrasts": [
+      {
+        "from": "reduce",
+        "to": "hold"
+      }
+    ]
+  },
+  "exposure": {
+    "endpoint": "CP",
+    "functional": "time_weighted_average",
+    "imputation": {
+      "method": "conditional_mode"
+    }
+  },
+  "factorization": {
+    "baseline": [
+      "B0"
+    ],
+    "mediators": [
+      {
+        "id": "B",
+        "series": "B",
+        "read": "exact_at_start",
+        "transition": {
+          "parameters": [
+            {
+              "id": "KB",
+              "chart": "log_positive",
+              "start": 0.25
+            },
+            {
+              "id": "IE50",
+              "chart": "log_positive",
+              "start": 1.5
+            },
+            {
+              "id": "SIGMA_B",
+              "chart": "log_positive",
+              "start": 0.25
+            }
+          ],
+          "family": {
+            "kind": "normal",
+            "error": {
+              "kind": "proportional_normal",
+              "sigma_prop": "SIGMA_B"
+            }
+          },
+          "predictor": {
+            "op": "add",
+            "args": [
+              {
+                "op": "multiply",
+                "args": [
+                  {
+                    "op": "subtract",
+                    "left": {
+                      "op": "constant",
+                      "value": 1.0
+                    },
+                    "right": {
+                      "op": "exp",
+                      "arg": {
+                        "op": "negate",
+                        "arg": {
+                          "op": "fixed",
+                          "id": "KB"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "op": "divide",
+                    "numerator": {
+                      "op": "covariate",
+                      "id": "B0"
+                    },
+                    "denominator": {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "constant",
+                          "value": 1.0
+                        },
+                        {
+                          "op": "divide",
+                          "numerator": {
+                            "op": "covariate",
+                            "id": "exposure_lag1"
+                          },
+                          "denominator": {
+                            "op": "fixed",
+                            "id": "IE50"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "multiply",
+                "args": [
+                  {
+                    "op": "exp",
+                    "arg": {
+                      "op": "negate",
+                      "arg": {
+                        "op": "fixed",
+                        "id": "KB"
+                      }
+                    }
+                  },
+                  {
+                    "op": "covariate",
+                    "id": "B_lag1"
+                  }
+                ]
+              }
+            ]
+          },
+          "simulation_floor": 0.001
+        }
+      }
+    ],
+    "hazard": {
+      "parameters": [
+        {
+          "id": "A0",
+          "chart": "real",
+          "start": -2.0
+        },
+        {
+          "id": "AE",
+          "chart": "real",
+          "start": 0.0
+        },
+        {
+          "id": "AB",
+          "chart": "real",
+          "start": 0.0
+        }
+      ],
+      "family": {
+        "kind": "bernoulli_logit"
+      },
+      "predictor": {
+        "op": "add",
+        "args": [
+          {
+            "op": "fixed",
+            "id": "A0"
+          },
+          {
+            "op": "multiply",
+            "args": [
+              {
+                "op": "fixed",
+                "id": "AE"
+              },
+              {
+                "op": "covariate",
+                "id": "exposure"
+              }
+            ]
+          },
+          {
+            "op": "multiply",
+            "args": [
+              {
+                "op": "fixed",
+                "id": "AB"
+              },
+              {
+                "op": "covariate",
+                "id": "B"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "markov_order": 1
+  },
+  "identification": {
+    "exchangeability": {
+      "claim": "No unmeasured common cause of interval exposure and the event given the baseline biomarker and the biomarker history (the simulated DAG has none).",
+      "adjustment_set": [
+        "B",
+        "B0"
+      ]
+    },
+    "positivity": "The target exposures require support at every relevant biomarker level. Check the interval diagnostics before interpretation.",
+    "consistency": "The observed event equals the potential event under the observed interval-exposure history.",
+    "no_multiple_versions_of_treatment": "Only the interval-average concentration drives the biomarker and the event (true by construction of the data-generating process).",
+    "measurement_error": "Exposure is imputed at the individual conditional mode of the fitted population PK model. Residual imputation error is ignored.",
+    "censoring": {
+      "treatment": "administrative_non_informative",
+      "note": "No censoring other than at the event in the simulated data."
+    },
+    "competing_events": {
+      "treatment": "none_defined"
+    },
+    "model_correctness": "The transition and hazard are the data-generating process's own functional forms."
+  },
+  "numerics": {
+    "seed": 1,
+    "draws_per_subject": 4
+  },
+  "uncertainty": {
+    "method": "none"
+  },
+  "positivity": {
+    "bandwidth": 0.25,
+    "min_rows": 5,
+    "mediator_strata": 3
+  }
+}

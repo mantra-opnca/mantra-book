@@ -378,5 +378,12 @@
       "mantra design target.model.json target.events.json squared.json \\",
       "  --parameter-uncertainty-report draws.json --output grid.json"
     ]
+  },
+  "pbpk": {
+    "source": "examples/pbpk/profile.py",
+    "guide": "The native trial supplies the venous plasma samples and the peak at the bolus. The script requests additional samples at three-second intervals through three minutes and at three-minute intervals from 15 minutes to six hours. It verifies the plotted values against `profiles.json`. The paired time scales are drawn by the book script.",
+    "commands": [
+      "python3 examples/pbpk/profile.py --sample"
+    ]
   }
 }

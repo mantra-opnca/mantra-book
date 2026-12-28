@@ -2,6 +2,8 @@ Use the command atlas to look up an analysis by command, option, R function or i
 
 For an analysis that uses population priors, begin with [the prior examples](https://book.mantra.tools/bayesian-inference.html#sec-bayesian-inference-1) and [the covariance calculation](https://book.mantra.tools/technical-reading.html#sec-prior-subsets). For plotting, [the input table](https://book.mantra.tools/technical-reading.html#sec-reproduce) identifies the report read by each builder. The *Worked examples* links include the instructions attached to the figures.
 
+For a [physiologically based analysis](https://book.mantra.tools/systems-pharmacology.html#sec-pbpk), start with `mantra pbpk compile` and `mantra pbpk audit`. The [virtual trial](https://book.mantra.tools/systems-pharmacology.html#sec-pbpk-trial) and [population example](https://book.mantra.tools/systems-pharmacology.html#sec-pbpk-oral) show the difference between a simulation protocol and a population ledger.
+
 For an example of the correspondence between a command and an R function, see [fitting from R](https://book.mantra.tools/interfaces.html#sec-interfaces-3). For programmatic use of the command catalog, see [working directly with JSON](https://book.mantra.tools/ai-assisted.html#sec-ai-assisted-1).
 
 The separate `mantra-pharmpy` executable translates model objects. [Appendix H](https://book.mantra.tools/interchange.html#sec-interchange-1) covers translation and [Appendix I](https://book.mantra.tools/interfaces.html#sec-pharmpy-fit) shows how to fit a model edited in Python.

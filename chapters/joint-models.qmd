@@ -142,3 +142,11 @@ For a persistent class, later observations may revise our assessment of which cl
 Suppose a low clearance increases the predicted concentrations and the risk of withdrawal. Adding withdrawal times to the analysis can change the fitted contribution from the concentration endpoint even without changing a single measured concentration. In an evaluation at a joint conditional mode the concentration predictions are calculated using an effect informed by both endpoints.
 
 Consequently, the difference between the concentration terms in two joint fits does not estimate the difference between two separate marginal likelihoods for concentration. To isolate the predictive contribution of an endpoint, specify the conditioning set and score the same held-out results in both analyses. For example, compare the prediction of a withdrawal time given baseline information with the prediction given baseline information and concentrations measured before a specified visit. Restrict both predictions to the same participants still at risk at that visit.
+
+## From item responses to a composite score {#sec-composite-items}
+
+Consider two items scored 0, 1 or 2. If the second is reversed, the total is $Y_1+2-Y_2$. Responses of 2 and 1 give 3. An unanswered second item gives no total under the default rule. Entering zero for the missing response would instead give the highest possible total.
+
+For `mantra score`, supply a separate score definition that maps every possible item category and declares the support. Items at the same time form an assessment. Two records of the same item at that time are ambiguous. The `prorate` option requires a positive-weight affine score and a declared minimum number answered. Report prorated assessments separately.
+
+The likelihood still belongs to the item endpoints. For the expected total in this example one can add the expected item contributions. For the probability of exceeding 3 one needs the distribution of the total. Apply the same score definition and incomplete-assessment rule to the observed and replicated histories in a derived-metric predictive check. A good fit to the mean total can conceal a badly predicted probability of the maximum score.

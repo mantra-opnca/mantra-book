@@ -1,0 +1,39 @@
+{
+  "schema_version": "mantra.pbpk-protocol/v1alpha1",
+  "id": "demo_oral_trial",
+  "description": "A 50 mg oral dose and a 50 mg intravenous bolus of the oral demonstrator, sampled over 48 h; the oral-over-intravenous AUC ratio is the absolute bioavailability.",
+  "context_of_use": {
+    "question": "What are the oral exposure and absolute bioavailability of the oral demonstrator in a virtual adult population?",
+    "intended_outputs": ["auc_0_48 oral", "cmax oral", "auc ratio oral over intravenous"]
+  },
+  "arms": [
+    {
+      "id": "oral",
+      "regimens": [{"administration": "extravascular", "amount": 50.0, "start": 0.0, "doses": 1}],
+      "sampling": [
+        {"observation": "cp", "times": [0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0, 36.0, 48.0]},
+        {"observation": "cp_m1", "times": [1.0, 2.0, 4.0, 8.0, 12.0, 24.0, 48.0]},
+        {"observation": "urine", "times": [24.0, 48.0]},
+        {"observation": "feces", "times": [48.0]}
+      ]
+    },
+    {
+      "id": "intravenous",
+      "regimens": [{"administration": "iv", "amount": 50.0, "start": 0.0, "doses": 1}],
+      "sampling": [
+        {"observation": "cp", "times": [0.25, 0.5, 1.0, 2.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0, 36.0, 48.0]},
+        {"observation": "urine", "times": [48.0]}
+      ]
+    }
+  ],
+  "exposure_metrics": [
+    {"id": "auc_0_48", "observation": "cp", "kind": "auc", "window": {"start": 0.0, "end": 48.0}},
+    {"id": "cmax", "observation": "cp", "kind": "cmax", "window": {"start": 0.0, "end": 48.0}},
+    {"id": "tmax", "observation": "cp", "kind": "tmax", "window": {"start": 0.0, "end": 48.0}},
+    {"id": "auc_m1_0_48", "observation": "cp_m1", "kind": "auc", "window": {"start": 0.0, "end": 48.0}},
+    {"id": "feces_48", "observation": "feces", "kind": "value_at_end", "window": {"start": 0.0, "end": 48.0}}
+  ],
+  "exposure_ratios": [
+    {"id": "bioavailability", "metric": "auc_0_48", "arm": "oral", "reference": "intravenous"}
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": "mantra.pbpk-system/v1alpha1",
+  "id": "adult_reduced",
+  "description": "A reduced adult physiology: the blood pools, the lung, the liver, the gut, the kidney and one lumped `rest` tissue that closes the circulation.",
+  "provenance": "Illustrative adult values in the range of published tabulations; not a reference individual and not a validated physiology.",
+  "body_weight": {"value": 70.0, "unit": "kg"},
+  "cardiac_output": {"value": 390.0, "unit": "L/h"},
+  "hematocrit": 0.45,
+  "glomerular_filtration_rate": {"value": 120.0, "unit": "mL/min"},
+  "liver_mass": {"value": 1800.0, "unit": "g"},
+  "microsomal_protein_per_gram_liver": {"value": 40.0, "unit": "mg/g"},
+  "hepatocellularity": {"value": 120.0, "unit": "10*6/g"},
+  "plasma": {"water": 0.945, "neutral_lipids": 0.0035, "neutral_phospholipids": 0.00225},
+  "blood_cells": {
+    "water": 0.603,
+    "intracellular_water": 0.603,
+    "neutral_lipids": 0.0017,
+    "neutral_phospholipids": 0.0029,
+    "acidic_phospholipids": {"value": 0.5, "unit": "mg/g"}
+  },
+  "organs": [
+    {"id": "arterial", "kind": "arterial_blood", "volume": {"value": 1.7, "unit": "L"}},
+    {"id": "venous", "kind": "venous_blood", "volume": {"value": 3.7, "unit": "L"}},
+    {
+      "id": "lung", "kind": "lung", "volume": {"value": 0.5, "unit": "L"},
+      "composition": {"water": 0.811, "extracellular_water": 0.336, "intracellular_water": 0.446, "neutral_lipids": 0.003, "neutral_phospholipids": 0.009, "acidic_phospholipids": {"value": 0.5, "unit": "mg/g"}, "albumin_ratio": 0.212, "lipoprotein_ratio": 0.168}
+    },
+    {
+      "id": "liver", "kind": "liver", "volume": {"value": 1.8, "unit": "L"}, "blood_flow": {"value": 30.0, "unit": "L/h"},
+      "description": "blood_flow is the hepatic arterial flow; the portal flow is the gut's",
+      "composition": {"water": 0.751, "extracellular_water": 0.161, "intracellular_water": 0.573, "neutral_lipids": 0.0348, "neutral_phospholipids": 0.0252, "acidic_phospholipids": {"value": 4.56, "unit": "mg/g"}, "albumin_ratio": 0.086, "lipoprotein_ratio": 0.161}
+    },
+    {
+      "id": "gut", "kind": "gut", "volume": {"value": 1.2, "unit": "L"}, "blood_flow": {"value": 60.0, "unit": "L/h"},
+      "composition": {"water": 0.757, "extracellular_water": 0.282, "intracellular_water": 0.475, "neutral_lipids": 0.0487, "neutral_phospholipids": 0.0163, "acidic_phospholipids": {"value": 2.84, "unit": "mg/g"}, "albumin_ratio": 0.158, "lipoprotein_ratio": 0.141}
+    },
+    {
+      "id": "kidney", "kind": "kidney", "volume": {"value": 0.31, "unit": "L"}, "blood_flow": {"value": 72.0, "unit": "L/h"},
+      "composition": {"water": 0.783, "extracellular_water": 0.273, "intracellular_water": 0.483, "neutral_lipids": 0.0207, "neutral_phospholipids": 0.0162, "acidic_phospholipids": {"value": 5.03, "unit": "mg/g"}, "albumin_ratio": 0.13, "lipoprotein_ratio": 0.137}
+    },
+    {
+      "id": "rest", "kind": "tissue", "volume": {"value": 60.0, "unit": "L"}, "blood_flow": {"value": 228.0, "unit": "L/h"},
+      "description": "every other tissue, lumped; its flow closes the circulation",
+      "vascular_fraction": 0.04,
+      "composition": {"water": 0.65, "extracellular_water": 0.2, "intracellular_water": 0.4, "neutral_lipids": 0.1, "neutral_phospholipids": 0.01, "acidic_phospholipids": {"value": 1.5, "unit": "mg/g"}, "albumin_ratio": 0.1, "lipoprotein_ratio": 0.1}
+    }
+  ]
+}

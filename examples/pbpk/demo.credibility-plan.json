@@ -1,0 +1,31 @@
+{
+  "schema_version": "mantra.pbpk-credibility-plan/v1alpha1",
+  "id": "demo_iv_credibility",
+  "context_of_use": {
+    "question": "Does a one-hour infusion change the exposure of the intravenous demonstrator relative to a bolus?",
+    "intended_outputs": ["auc_0_24 ratio infusion over bolus"],
+    "decision": "Whether the infusion arm can replace the bolus arm in the next study (illustrative)."
+  },
+  "model_risk": {"influence": "medium", "consequence": "low"},
+  "verification": [
+    {"id": "flows_close", "kind": "flow_balance"},
+    {"id": "units_verified", "kind": "unit_audit"},
+    {"id": "reactions_proved", "kind": "reaction_proof"},
+    {"id": "mass_conserved", "kind": "mass_conservation", "tolerance": 1e-6, "step": 1.0},
+    {"id": "threads_invariant", "kind": "reproducibility", "threads": [1, 3]}
+  ],
+  "validation": [
+    {"id": "auc_within_twofold", "kind": "exposure_within_fold", "arm": "bolus", "metric": "auc_0_24", "observed": 5.0, "fold": 2.0},
+    {
+      "id": "plasma_within_twofold",
+      "kind": "concentrations_within_fold",
+      "arm": "bolus",
+      "observation": "cp",
+      "observed": [{"time": 0.5, "value": 1.4}, {"time": 2.0, "value": 0.8}, {"time": 8.0, "value": 0.2}],
+      "fold": 2.0,
+      "fraction_required": 0.67
+    }
+  ],
+  "applicability": "Illustrative: a fictitious compound on an illustrative adult physiology; the evidence applies to nothing beyond this example.",
+  "limitations": ["The observed values are made up for the example.", "No special population, no exchange with another platform."]
+}

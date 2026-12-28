@@ -1,0 +1,16 @@
+{
+  "schema_version": "mantra.pbpk-compound/v1alpha1",
+  "id": "demo_iv",
+  "description": "A flow-limited intravenous demonstrator: supplied tissue-to-plasma partitions, a well-stirred hepatic intrinsic clearance and glomerular filtration.",
+  "provenance": "Illustrative values; not a real drug.",
+  "molar_mass": {"value": 300.0, "unit": "g/mol"},
+  "fraction_unbound_plasma": 0.3,
+  "blood_to_plasma_ratio": 1.0,
+  "partition": {
+    "kind": "supplied",
+    "basis": "tissue_to_plasma",
+    "coefficients": {"lung": 1.2, "liver": 2.5, "gut": 1.8, "kidney": 2.0, "rest": 1.0}
+  },
+  "hepatic_clearance": {"kind": "intrinsic_unbound", "clearance": {"value": 50.0, "unit": "L/h"}},
+  "renal_clearance": {"glomerular_filtration": true}
+}

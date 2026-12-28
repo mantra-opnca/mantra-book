@@ -1,0 +1,16 @@
+{
+  "schema_version": "mantra.pbpk-model/v1alpha1",
+  "id": "demo_iv_reduced",
+  "description": "The intravenous demonstrator on the reduced adult system: every organ perfusion-limited, venous plasma, liver tissue, the non-eliminating `rest` tissue and the urine observed.",
+  "system": "adult_reduced",
+  "compound": "demo_iv",
+  "units": {"amount": "mg", "time": "h", "volume": "L"},
+  "dosing": {"intravenous": true},
+  "observations": [
+    {"id": "cp", "analyte": {"kind": "parent"}, "matrix": {"kind": "venous_plasma"}, "error": {"kind": "proportional", "sigma_prop": 0.1}},
+    {"id": "c_arterial", "analyte": {"kind": "parent"}, "matrix": {"kind": "arterial_plasma"}, "error": {"kind": "proportional", "sigma_prop": 0.1}},
+    {"id": "c_liver", "analyte": {"kind": "parent"}, "matrix": {"kind": "tissue", "organ": "liver"}, "error": {"kind": "proportional", "sigma_prop": 0.15}},
+    {"id": "c_rest", "analyte": {"kind": "parent"}, "matrix": {"kind": "tissue", "organ": "rest"}, "error": {"kind": "proportional", "sigma_prop": 0.15}},
+    {"id": "urine", "analyte": {"kind": "parent"}, "matrix": {"kind": "urine"}, "error": {"kind": "additive", "sigma_add": 0.5}}
+  ]
+}

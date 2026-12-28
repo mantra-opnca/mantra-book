@@ -201,3 +201,9 @@ A small upper bound can also accompany a negative lower bound. In the linear Gau
 An EM step can be evaluated on the same simulated latent values at the old and proposed parameters. The variation of the difference, including the covariance between the two evaluations, determines whether the improvement can be resolved. Estimating two surrogate means on independent draws discards this advantage.
 
 As an illustration, suppose the estimated change is 0.03 with Monte Carlo standard error 0.04. A one-sided normal lower bound using 1.645 standard errors is negative. If the estimate stays near 0.03 and the effective sample size increases ninefold, the standard error falls to about 0.0133 and the bound becomes positive. A fresh estimate can of course move in either direction. Retaining the original draws while extending the sample permits that change to be examined directly.
+
+### Refreshing the proposal in a pipeline
+
+Consider starting importance-sampling EM from an iterative two-stage estimate. A proposal centered at the initial conditional modes can give nearly all the weight to one draw as the population estimate moves. With `proposal_policy` set to `mode_curvature` a normal proposal uses the conditional mode and inverse conditional Hessian at the updated parameter values. Even on a fixed set of observations, the center and spread of this proposal can change from one iteration to the next.
+
+In a `mantra fit-pipeline` request the first two stages can allow a finite seed for continuation. Check the importance-sampling EM ascent decision and final evaluation separately. A final `LaplaceContinuous` stage starts from the transferred estimates and applies a fresh convergence test. The reported marginal fit depends on that last test. Permission to pass on a finite point confers no convergence status on an earlier stage.

@@ -205,6 +205,12 @@ The two chains also illustrate how a speedup can exceed the number of chains. A 
 Choosing a sampler also requires the precision attained for the same quantity, the effective sample size and the cost of warm-up. Choosing an optimizer requires the time and failure rate for a complete fit.
 
 
+### Comparing the cost of attempted steps
+
+A slow start followed by three inexpensive iterations can look quite different from a cheap start followed by three difficult steps. For `mantra benchmark-fit` put the thread counts in the request, for example `"threads": [1, 2, 4]`, with a common fit stage, dataset and attempted-iteration budget. A separate `--threads` argument is refused. An attempt includes conditional searches, derivatives, metric assembly and rejected trials through the step decision. Compare the attempt timings and the setup costs separately. Dividing elapsed process time by a maximum iteration count assumes that every iteration was taken and attributes setup to the optimizer.
+
+For repeated analyses under automation, distinguish verification of a saved bundle from reproduction in a fresh directory. An integrity check can succeed even if a changed analysis gives a different scientific result. Preserve the reviewed baseline separately from the outputs of the run being checked, select the same analysis identifiers, and retain the comparison report even when reproduction fails.
+
 ## GPU acceleration of ODE calculations {#sec-execution-gpu}
 
 At each step of a simulation the next amount depends on the amount at the preceding step. There is much more scope for parallel work across people. For a given participant, several draws of the parameters also give trajectories that can be calculated independently. MANTRA groups these calculations into batches. A GPU can be busy with thousands of trajectories even when there are only a few dozen participants.

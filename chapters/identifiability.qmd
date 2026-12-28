@@ -61,6 +61,14 @@ In `early-fit.json` the names in `uncertainty.coordinate_matrix_summary.paramete
 
 The comparison uses one realization of the measurement errors. Deciding when to collect samples in a new study requires an expectation over possible observations or a repeated simulation, as in Chapter 24.
 
+### Sensitivity over a range of values
+
+For `mantra explore-sensitivity` declare the chart, the participant context and the definition of sensitivity. For a parameter $\theta$ on the log chart and prediction $y$, the absolute derivative is $\theta\,dy/d\theta$. Dividing by $y$ gives the elasticity where $y>0$. The scaled option instead multiplies the derivative by a declared spread. A sensitivity at a conditional mode addresses a different individual from one at zero deviation.
+
+A local derivative can be zero at a point where a parameter matters greatly over the design range. For $y=(x-0.5)^2$ the derivative vanishes at 0.5. Steps of 0.25 from 0 and 0.75 give elementary effects of −0.75 and 0.75, respectively. The signed mean of these two effects vanishes, whereas the mean absolute effect is 0.75.
+
+With the `morris` design in `mantra explore` the box in chart coordinates is rescaled to the unit box. A trajectory changes one factor per step. A radial design compares each move with the same base. For five factors and 20 trajectories the request has $20(5+1)=120$ points. Read `mu_star` beside `mu` and `sigma` in `morris_elementary_effects`. Groups moved jointly have a magnitude only. Check the failed effects as well as failed points, since two differences can share an evaluation. The bootstrap resamples trajectories.
+
 ## Expected and observed information under declared charts and random-effect treatments {#sec-identifiability-3}
 
 Write $s_j$ for the column of three sensitivities at time $t_j$. With independent additive normal errors of known SD $\sigma$, the expected information for the three log parameters conditional on a zero random effect is

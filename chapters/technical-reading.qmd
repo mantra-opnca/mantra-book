@@ -129,6 +129,24 @@ Place the block in the `factors` array in place of the two-coordinate factor. A 
 
 For a covariance among more than two population estimates, use one ordered list of eligible parameter identifiers. Permute both matrix axes and the mean vector when reordering the identifiers. A separate scalar factor for a member of the block would count information twice. For a covariance among individual deviations, identify the random-effect block and effects instead. An inverse-Wishart factor requires the complete covariance unit, a convention for the input matrix and degrees of freedom. These cannot be recovered from the point estimate of a variance alone.
 
+## Constraints, delays and process noise {#sec-equation-classes}
+
+A delay in input, an equilibrium constraint and random fluctuations in a rate can all change the apparent lag between a concentration and a response. The data needed to distinguish these explanations depend on where each enters the model.
+
+### Algebraic constraints
+
+Suppose a total amount $x$ is the sum of free amount $z$ and a rapidly equilibrating bound amount $Bz/(K+z)$. The algebraic equation is $g=z+Bz/(K+z)-x=0$. For positive $B,K$ and nonnegative $z$, the derivative $1+BK/(K+z)^2$ is positive. There is a locally determined free amount, with sensitivity $dz/dx=1/g_z$. In an index-one differential-algebraic model the corresponding matrix of partial derivatives with respect to algebraic variables must be nonsingular. The `algebraic` declarations in `generic_ode` are solved within evaluations of the differential equations. A very fast additional rate constant is unnecessary for this equilibrium assumption.
+
+### Delayed feedback
+
+A dose delayed by $\tau$ changes the time of an input. A `delayed` state in a derivative instead reads $x(t-\tau)$ throughout the trajectory. Declare a positive constant lag, either a literal or a population parameter, and specify the history appropriate to the model. For example, at 1 hour with a lag of 3 hours the feedback depends on the state 2 hours before the origin. The method of steps uses the history and completed portions of the solve. The constant-lag calculation supports fitting under `FixedEffectsLikelihood` without random effects and `LaplaceContinuous` with them.
+
+### Random fluctuations within participants
+
+With `process_noise` a declared diffusion matrix multiplies independent Wiener increments. An error in a concentration measurement affects that record. An increment in the amount can affect every subsequent concentration. Even conditional on the participant parameters, the observations need not be independent.
+
+For affine drift, state- and time-independent diffusion and eligible linear observations with additive normal errors, the continuous-discrete Kalman filter evaluates the joint Gaussian observation law. The prediction error at a visit is conditional on earlier measurements. A product of densities centered on the uncorrected deterministic means gives a different likelihood. Censored or aggregate records are outside this scoring route. Euler–Maruyama simulation with keyed Brownian increments has broader scope than the innovation likelihood. Successful simulation does not establish eligibility for fitting. For a spatial process, [Chapter 23](https://book.mantra.tools/systems-pharmacology.html#sec-systems-pharmacology-6) describes a check over a sequence of meshes.
+
 ## Reproducing and adapting figures {#sec-reproduce}
 
 Each online figure has a *Reproduce this figure* entry. The link in a printed caption opens the same instructions. Start in a fresh copy of the [book repository](https://github.com/mantra-opnca/mantra-book). A command beginning with `cd examples/` assumes that the working directory is the root of that copy. Use Python 3.10 or later and put the MANTRA executable on the search path for a new analysis. The analytical diagrams and plots of recorded results can be redrawn with Python alone.
@@ -153,6 +171,8 @@ To plot an individual profile, supply the matching event document and diagnostic
 | Change in a prediction with a parameter | Local sensitivity report | `mantra plot sensitivity` |
 | Visit or derived percentiles | Predictive check summary | `mantra plot vpc` |
 | Ranks of individual peaks | Noncompartmental check summary | `mantra plot nca-check` |
+
+For the [PBPK concentration profiles](https://book.mantra.tools/systems-pharmacology.html#sec-pbpk-trial), `mantra pbpk trial` supplies the values in `samples` and the bolus peak in `metrics`. The book script draws separate minute and hour panels from those values.
 
 A plot builder writes a specification. To preserve the data and change the presentation, render the same specification at two sizes. To change the analysis, regenerate the report before building the specification. [Chapter 30](https://book.mantra.tools/figures.html#sec-figures-1) works through both steps.
 

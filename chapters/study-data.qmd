@@ -61,6 +61,14 @@ Order can matter even when the observations on either side have the same mean. C
 
 In the teaching file the sample at minute zero has sequence 0 and the dose has sequence 1. These numbers express the known order. Assigning sequence numbers from the order of rows after sorting on the observation code would give a reproducible answer for the wrong reason. Where the source gives no way to establish the order of events with different consequences, retain the ambiguity for resolution before fitting.
 
+### Binding a reset and a dose from one row
+
+In `event_codes` a source value may be assigned to `reset` or `reset_then_dose`. For the latter, a source order of 3 gives a reset at order 3 and the dose at order 4, both with the same source row. Without an order cell, declare the reset priority. The row cannot specify whether the administered amount remains in the model through the event code alone if the order of simultaneous actions is ambiguous.
+
+Specify `resets.to`. A reset to `declared_initial` restores the model's initial amounts. A reset to `zero` cannot be substituted when the model declares an initial state. For example, restoring an endogenous pool of 25 mg and emptying it give different predictions even before the next dose. Check for an infusion in progress, pending additional doses and a lag between administration and input. A parameter-dependent model lag makes a reset after a dose inadmissible. Binding a reset is also distinct from initializing at steady state. A steady-state flag cannot be translated by inserting a reset.
+
+For an ADPPK import, `mantra bind-data --adppk-request` resolves the declared columns and applies the ordinary binding rules. The report separates support for the requested reading of the table from successful binding. The value `adam_conformance: not_evaluated` gives no assessment of conformance to the standard.
+
 ## Observed, censored, missing and excluded records {#sec-study-data-4}
 
 The reported concentration at 12 hours remains available in the event file along with the reason for exclusion. In the analysis there is no concentration to fit at this time, just as there is none at the time of the missing predose sample. The distinction becomes relevant if the exclusion is reconsidered. For the predose sample there is no result to reinstate.

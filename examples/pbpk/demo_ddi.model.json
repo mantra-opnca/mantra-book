@@ -1,0 +1,14 @@
+{
+  "schema_version": "mantra.pbpk-model/v1alpha1",
+  "id": "demo_ddi_reduced",
+  "description": "The oral demonstrator as the victim of `demo_inhibitor` on the reduced adult system: the perpetrator's unbound liver concentration is read from the covariate `inhibitor_liver_unbound`, which a trial writes from the perpetrator's own simulation.",
+  "system": "adult_reduced",
+  "compound": "demo_oral",
+  "units": {"amount": "mg", "time": "h", "volume": "L"},
+  "dosing": {"intravenous": true, "extravascular": true},
+  "observations": [
+    {"id": "cp", "analyte": {"kind": "parent"}, "matrix": {"kind": "venous_plasma"}, "error": {"kind": "proportional", "sigma_prop": 0.1}},
+    {"id": "cp_m1", "analyte": {"kind": "metabolite", "id": "demo_m1"}, "matrix": {"kind": "venous_plasma"}, "error": {"kind": "proportional", "sigma_prop": 0.15}}
+  ],
+  "interaction": {"perpetrator": "demo_inhibitor", "enzyme": "cyp_demo", "concentration_covariate": "inhibitor_liver_unbound"}
+}

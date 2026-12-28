@@ -170,3 +170,41 @@ Each `GaussianVariationalBound` run reached the budget without stationarity. No 
 Increasing the number of training draws sixteenfold moved the typical clearance estimate from 5.1116 to 5.1101 L/h. At least for this start and schedule, extra precision at each step did little to change the returned population model. A comparison of longer optimization schedules would address a different question.
 
 In `payload.result`, `training_objective` and `objective` distinguish the criterion seen by the optimizer from the bound evaluated on separate draws. For the last column the script copies only `model` into the package supplied to the importance evaluator. The individual Gaussian approximations guide variational estimation. Carrying them over as if they were observations in the new analysis would change the quantity being compared.
+
+## Reading a new participant with a frozen encoder {#sec-frozen-encoder}
+
+An encoder trained on complete concentration profiles can give quite reasonable estimates for a new set of complete profiles and poor forecasts after four samples. Truncating the history changes the input to the encoder. A check made with all six concentrations can miss the problem entirely.
+
+The `observation_input` choice determines how much of the observation model enters that input. At the frozen typical point, `typical_standardized` divides each difference from the typical prediction by the observation SD. With `population_whitened`, the vector of differences is whitened jointly under the first-order Gaussian marginal law. Two large late concentrations might then amount to considerably less evidence than two independent deviations of the same size. The first-order law accounts for shared deviations in the individual parameters. This transformation of the input does not replace the variational objective. Both choices refuse censored records and laws without a variance. Population whitening requires the built-in Gaussian families.
+
+Run the [forecast calculation](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/forecast.py) from the book root, choosing a new directory. The script trains on P01 through P24 using `population_whitened` and keeps the last six participants out of training. The 100-step training schedule ended on budget. Repeat the frozen calculation independently in the directory it creates.
+
+~~~sh
+python3 examples/advanced/forecast.py --output forecasts
+cd forecasts
+mantra fit fitted.json held.json --threads 1 --no-uncertainty \
+  --optimizer variational \
+  --population-objective gaussian-variational-bound \
+  --variational-request read.request.json --output repeat.json
+~~~
+
+The fitted package and the trained encoder are needed together. In `read.request.json`, `amortization.start` contains `amortized_encoder` from the training result. Set `read_only` to true and set the iteration, pretraining, warm-up and gap budgets to zero. Under `payload.result.frozen_read` inspect `binding` for the model, endpoints, effects and scaling. The read supplies no fit objective.
+
+The two checks in `verification` use complete records here. Refinement measures how much the bound improves when the individual posterior is allowed to move. Importance sampling checks a widened proposal against the joint density. For P25 the effective sample size was 23.38 out of 400, below the declared minimum of 100. P25, P29 and P30 failed qualification. A posterior width ratio near one offers little reassurance when the proposal misses a region of high density. The escalation report identifies cases for individual inference. The encoder results remain available for comparison.
+
+In `forecast` the calculation uses only records through 4 hours to infer the deviations. The six participants supplied 12 subsequent measurements. Only four lay in the nominal 90% observation intervals. Two lay in the bands for the latent concentrations. The latter bands omit measurement error, so coverage of measurements by those bands does not test the nominal observation interval. Even before allowing for the small denominator, there is little reason to use these forecasts for individual dosing. A useful test set must represent the amount of history available at the time of the decision.
+
+## A correction shared by the population {#sec-shared-field}
+
+A separate use of variational inference arises when the elimination law itself is in doubt. Suppose that the fractional elimination rate depends on concentration according to
+
+$$
+\frac{dA_i}{dt}=u_i(t)-k_{\mathrm{ref}}\exp\{\eta_i+r(s_i)\}A_i,
+\qquad r(s)=\varphi(s)^\mathsf{T}w.
+$$
+
+Here $u_i$ is input per unit time and $s_i$ is concentration divided by a reference concentration. Draw the coefficients $w$ once for the whole population. Redrawing them at every integration step would introduce process noise. Redrawing them for every participant would describe a different source of between-participant variation. Anchoring $r(s_0)=0$ prevents an arbitrary constant in the function from substituting for a change in $k_{\mathrm{ref}}$.
+
+The research library `mantra_fit::variational::global_field` uses a finite set of features for a Gaussian process. The divergence for the shared coefficients enters the bound once. Conditional on those coefficients the means of the individual deviations can depend on $w$. Removing that dependence gives the mean-field comparison. Inspect `omitted_variance` for variation excluded by the finite representation. In `correction_information` compare the prior-scaled information before and after accounting for nuisance parameters, keeping the conditional and linearized marginal calculations separate.
+
+The distinction matters in the MANTRA study of a saturable elimination mechanism. Across 200 simulated datasets the mean gain in predictive log density over the uncorrected model was −0.025 per record, with an interval from −0.203 to 0.122. Only 44% of sparse designs were flagged under a rule requiring at least half. The study also failed the numerical agreement criterion. The result provides no basis for replacing a specified elimination mechanism with this correction. This is a library experiment, separate from the `variational` optimizer exposed by `mantra fit`.

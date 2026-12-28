@@ -46,6 +46,10 @@ subprocess.run([sys.executable,'examples/investigations/figures.py'],check=True)
 source=Path(os.environ.get('MANTRA_SOURCE',root.parent/'mantra'))
 from catalog import local_binary
 binary=local_binary(source)
+import guides
+guides.verify(source if source.is_dir() else None)
+subprocess.run([sys.executable,'examples/pbpk/check.py','--offline',
+                *(['--source',str(source)] if source.is_dir() else [])],check=True)
 sources=method_sources.load()
 if source.is_dir() and method_sources.project(source)!=sources:
     raise SystemExit('Review the MANTRA credits and refresh the method index.')

@@ -1,0 +1,19 @@
+{
+  "schema_version": "mantra.pbpk-compound/v1alpha1",
+  "id": "demo_inhibitor",
+  "description": "A perpetrator demonstrator: a strong base with Rodgers-Rowland partitions, oral absorption from one depot, a hepatic intrinsic clearance, and reversible inhibition, mechanism-based inactivation and induction of the victim's enzyme.",
+  "provenance": "Illustrative values; not a real drug.",
+  "molar_mass": {"value": 400.0, "unit": "g/mol"},
+  "fraction_unbound_plasma": 0.1,
+  "blood_to_plasma_ratio": 1.2,
+  "lipophilicity": {"log_p": 3.0},
+  "ionization": {"class": "strong_base", "pka": 8.5},
+  "partition": {"kind": "rodgers_rowland"},
+  "hepatic_clearance": {"kind": "intrinsic_unbound", "clearance": {"value": 20.0, "unit": "L/h"}},
+  "absorption": {"rate": {"value": 1.0, "unit": "1/h"}, "fraction_absorbed": 0.9},
+  "perpetrator": {
+    "reversible_inhibition": {"ki": {"value": 0.05, "unit": "mg/L"}},
+    "mechanism_based_inactivation": {"kinact": {"value": 0.5, "unit": "1/h"}, "ki_app": {"value": 0.2, "unit": "mg/L"}},
+    "induction": {"emax": 2.0, "ec50": {"value": 0.5, "unit": "mg/L"}}
+  }
+}

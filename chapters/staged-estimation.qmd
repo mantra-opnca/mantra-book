@@ -37,6 +37,12 @@ For a simple example let the measured log clearances relative to the population 
 
 If the boundary between occasions is unknown, a likelihood for a proposed boundary must account for which measurements share an effect. Suppose two possible boundaries have likelihoods in the ratio 3 to 1 and equal prior probabilities. Conditional on these being the only alternatives, posterior mass is 0.75 and 0.25. Treating the higher likelihood boundary as known removes the second explanation from every subsequent prediction.
 
+### Averaging over an unknown break
+
+Suppose there are two admissible segmentations with prior probabilities 0.75 and 0.25 and likelihoods proportional to 1 and 6. The weighted contributions are 0.75 and 1.50, so the posterior probability of the second is $1.50/2.25=2/3$. Retaining only the larger term reduces the log likelihood by $\log(2.25/1.50)=0.405$. The difference can change with the population parameters.
+
+Run `mantra inspect-segmentation` with `--segmentation-request` and check the support of record cuts, the probabilities for the number of breaks and the individual cut probabilities. `SegmentedIovMixtureLaplace` sums over the admissible configurations. With `--analysis profile_map`, `SegmentedIovProfileMap` selects a configuration and reports ties and the gap to the sum. The latter is useful for initialization. It cannot supply the uncertainty report for the mixture. A continuous breakpoint between two measurements is a different unknown from a choice among record cuts. Chapter 18 treats the sequential calculation using only information available through each visit.
+
 ## Mixture likelihoods and class-specific modes {#sec-staged-estimation-2}
 
 Suppose that a participant belongs to one of two clearance classes, with probabilities $\pi$ and $1-\pi$. If $L_{i1}$ and $L_{i2}$ are the individual marginal likelihoods within each class, the contribution of participant $i$ to the likelihood is
