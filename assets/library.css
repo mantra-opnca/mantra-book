@@ -42,3 +42,7 @@
 .lib-body .lib-caveat {border-inline-start:3px solid var(--listing-command);padding:.6rem 1rem;background:var(--listing-paper)}
 .lib-body .lib-meta a {white-space:normal}
 #model-browser :is(input,select,button):hover {border-color:var(--listing-command)}
+.lib-build {margin-block:1rem;padding-inline:.85rem;background:var(--listing-paper)}
+.lib-build summary {font-weight:600}
+.lib-build pre {border-top:1px solid var(--listing-rule);padding-inline:.1rem}
+.lib-body details+details {border-top:0}

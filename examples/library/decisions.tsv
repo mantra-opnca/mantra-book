@@ -1,0 +1,49 @@
+one-compartment-iv-bolus	Give clearance and volume separate exponential random effects. Use CL_i and V_i in the component so that individual differences enter the concentration prediction. The proportional error applies to the resulting concentration.
+one-compartment-iv-infusion	Select infusion as the route in the one-compartment component. The individual parameters still describe disposition. The event record specifies the infusion schedule.
+one-compartment-oral	Add Ka for absorption from the depot. Set the covariance of ETA_CL and ETA_V to 0.01 after declaring both effects. The additive and proportional terms enter together in the concentration endpoint.
+oral-lag-repeated-dosing	Assign the lag to TLAG_i with set-dose-value. All doses for one subject then share the same individual lag. The dose times in the event file stay unchanged.
+two-compartment-iv	For a bolus into the central compartment, specify direct dosing and one peripheral compartment. Q_i governs exchange with the peripheral compartment and CL_i governs elimination.
+two-compartment-oral	Specify a bolus into a depot with rate constant KA_i. Group ETA_CL with ETA_V1 and give ETA_KA a separate block within IIV. This allows covariance between clearance and central volume while keeping absorption independent.
+three-compartment-iv-infusion	Pair Q2_i with V2_i and Q3_i with V3_i in the peripheral list. Both exchange pathways connect to the central compartment, where the infusion enters.
+michaelis-menten-elimination	Specify VMAX_i and KMA_i in the saturable elimination component. The random effects on maximum rate and volume occupy separate groups. KMA_i sets the concentration at half the maximum rate.
+transit-absorption	Define KTR_i as NN_i divided by MTT_i. A change in mean transit time then changes the transit rate without introducing another free parameter.
+zero-first-order-absorption	Read the amount from each dose record. Supply the zero-order fraction, duration and lag as individual quantities in the absorption specification. This keeps the split between input processes in the model.
+parent-metabolite	Use the same rate for loss from AP and formation in AM. Expose CP and CM separately so the parent and metabolite can have different observation errors.
+enterohepatic-recirculation	Accumulate drug in REC through biliary clearance. At TREC_i the return rate changes from zero to KB_i times REC. The equations subtract that rate from REC and add it to GUT.
+tmdd-full	Track free target R and complex RC separately. The assay for total target requires the sum of both amounts divided by volume. The free drug endpoint reads A divided by volume.
+voriconazole-autoinhibition	Define the CYP2C19 effects on CL0_i and RCLF_i separately. Drive the inhibition term with CINH, which approaches plasma concentration at rate KIC. This allows a delay between a change in concentration and a change in clearance.
+carbamazepine-autoinduction	Initialize ENZ at one so clearance starts at CL0_i. Concentration stimulates enzyme production and the evolving enzyme level multiplies clearance in the central compartment.
+sigmoid-emax-effect-compartment	Give CE concentration units. The difference between plasma and effect site concentrations drives the change in CE. The paralysis prediction uses CE so the effect can lag behind plasma concentration.
+indirect-response-type-1	Multiply production by the fraction remaining after inhibition. At the initial response R0_i, a decrease in production leaves the loss rate unchanged and the response begins to fall.
+indirect-response-type-2	Apply inhibition to KOUT times R. Production continues at KIN_i while loss slows, so response can rise even though the drug inhibits a process.
+indirect-response-type-3	Multiply KIN_i by the stimulation factor. EMAX specifies the maximum fractional increase in production and EC50_i sets the concentration for half that increase.
+indirect-response-type-4	Multiply the loss rate by the stimulation factor. At the same concentration the increase in loss depends on the amount of response present, through R.
+tolerance-moderator	Start M at one and divide stimulated production by M. As the response rises above R0_i, the moderator approaches the ratio of response to baseline and attenuates production.
+friberg-myelosuppression	Initialize the proliferating cells, three transit compartments and circulating cells at CIRC0_i. Follow the effect through the transit compartments before reading the circulating neutrophil count.
+simeoni-tumor-growth	Transfer cells from X1 to X2 at the drug-dependent damage rate. Include X2, X3 and X4 in the weight prediction because damaged cells still contribute to measured tumor weight.
+claret-tumor-size	Declare step-forward imputation for EXPO. Between exposure changes the multiplier R still decays from one, so the same exposure can produce a smaller loss rate per unit tumor size.
+viral-kinetics-target-cell-limited	Keep the state W on the scale in the reference equations. Define LOG10V as a separate output and apply additive error on the reported log10 scale.
+glucose-insulin-minimal-model	Declare linear interpolation for insulin measurements. The differential equation for X uses the interpolated concentration between samples. The glucose endpoint reads the concentration derived from G.
+alzheimer-disease-progression	Construct ADAS from individual baseline, progression and drug effect. Keeping those terms in the prediction lets a single observation model describe the measured score.
+qsp-ligand-receptor-signal	Convert the initial ligand concentration to an amount using V. Divide complex amount C by V for the concentration measurement and use S directly for the signal measurement.
+irt-adas-cog-reduced	Give each item a separate output from the common trajectory D0_i plus S_i times T. For the ordered items, the cut points enter the endpoint law. The discrimination multiplies the trajectory.
+irt-mixed-item-3pl	For REC, CMD and NAM, specify a mixture so a correct response can occur through guessing. LNG and WFD use ordered categories and separate cut points.
+hmm-fev1	Use FEV1R_i as the remission prediction. Distinguish the effect on remission lung function from the effect on the transition to exacerbation. The endpoint specifies both the state transitions and the measurement distributions.
+hmm-fev1-arm-split	Declare a separate endpoint for each arm. Tie the exacerbation shift, residual scale, initial logit and return logit across arms. This leaves the transition into exacerbation free to differ.
+hmm-fev1-pro-bivariate	Declare one chain named copd and refer to that chain from both endpoints. Use RHO_R and RHO_E for correlation between measurements in remission and exacerbation, respectively.
+binary-logistic-exposure-response	Form LOGIT_P from the individual intercept and the concentration effect. Pass this value to the Bernoulli endpoint with the logit link so the inverse link is applied once.
+ordinal-proportional-odds	Use the same concentration-dependent location for every category boundary. Specify C1 and the increments D2 and D3 in the ordered logistic distribution.
+seizure-counts	Integrate the concentration-dependent event rate in EXPECTED. Use that accumulated value as the negative binomial mean and declare PHI separately for dispersion.
+zero-inflated-counts	Keep the integrated intensity as the mean of the Poisson component. The mixture also assigns mass directly to zero. A zero count can arise through either component.
+transform-both-sides-box-cox	Leave the component prediction in mg/L. Specify the Box-Cox transformation and additive normal error together in the endpoint so the observation and prediction undergo the same transformation.
+weibull-tte-exposure	Form LOG_LAMBDA from the baseline term and individual exposure. The endpoint maps the result through the log link and takes K separately for the Weibull shape.
+joint-pk-tte-alectinib	Use A divided by V_i for both the concentration prediction and the concentration term in HAZ. The hazard equals H0 at a concentration of 0.6 mg/L. FU supplies the end of follow-up.
+iov-occasions	Start a new occasion at each dose. In the expressions for clearance and absorption rate, add an occasion effect to the subject effect before exponentiating. The subject effect persists across occasions.
+population-mixture	Define EM and PM with weights 0.75 and 0.25. Supply the clearance values in the same order. Both classes use the same disposition component and concentration endpoint.
+site-level-effects	Assign KAPPA_SITE to the SITE grouping level. For the comparison, remove that effect in a separate file and rewrite CL_i with only ETA_CL. Both fits use the same event records.
+frem-covariates	First construct the oral PK model in base.model.json. The construction request specifies log weight relative to 70 and age relative to 40, with ETA_CL and ETA_V as targets. The event file supplies the covariate values.
+allometry-maturation	Separate weight scaling from maturation. Clearance includes both the three-quarter power of relative weight and the maturation factor. Central volume scales in direct proportion to weight.
+time-varying-renal-function	Declare step-forward imputation for CRCL. A change in creatinine clearance updates the renal term in CL_i while the nonrenal term CLNR and the subject effect stay fixed.
+model-events-rescue-dosing	Specify a falling crossing of 10 mg/L and a delay of one hour. The once rule limits the model to one rescue event even if the predicted concentration crosses the threshold again.
+pkpd-composition	Build the PK and PD packages separately. Expose CP in mg/L on the PK side and declare CP_IN on the PD side. The composition file identifies the child packages and connects these ports.
+neural-covariate-effect	Start with the oral model. Use seed 17 to initialize the network, then multiply clearance by the positive output for weight and age. The exponential random effect remains in CL_i.

@@ -1,0 +1,2 @@
+model add-network model.json EFF --input WT:kg:70:15 --input AGE:a:45:15 --hidden 4:tanh --network-output EFFECT:1:positive --seed 17
+model set-expression model.json CL_i --expression 'CL * network(EFF, [covariate(WT), covariate(AGE)], EFFECT) * exp(ETA_CL)' --require compiles

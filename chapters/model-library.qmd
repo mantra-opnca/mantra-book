@@ -2,18 +2,54 @@
 
 After a 500 mg IV bolus, the one-compartment example gives an estimated clearance of 5.17 L/h. The value used to simulate the concentrations was 5 L/h. The fit started at 3 L/h. The three values appear in different places in a MANTRA analysis. The package defines the model for simulation, the fitting command reads a copy with altered starting values, and the fit report contains the estimates.
 
-## Reproducing an example {#sec-library-reproduce}
+## Building a model from scratch {#sec-library-build}
 
-Start at the root of a MANTRA source checkout. The library is in `examples/models`. Build the command line program once. The example checker uses Python 3.11 or later with `jsonschema`, NumPy and SciPy.
+Each entry in the [online index](https://book.mantra.tools/model-library.html#sec-library-index) contains two scripts. **Build from scratch** creates the model and checks the result. **Build, run and reproduce the figures** repeats the construction before running the analysis. Run either script with `sh` from the root of a MANTRA checkout with Python 3 and the release executable available.
 
 ~~~sh
 cargo build --release -p mantra-cli
+~~~
+
+The [IV bolus example](https://book.mantra.tools/model-library.html#build-one-compartment-iv-bolus) takes five commands to build. To work through them individually, put `target/release` on the search path and start in an empty directory.
+
+~~~sh
+export PATH="$PWD/target/release:$PATH"
+out=$(mktemp -d)
+cd "$out"
+~~~
+
+First give the package a name and define clearance. The command `mantra model add-structural` specifies a population value, an individual expression and a random effect together. Here $CL_i = 5 \exp(\eta_{CL,i})$ L/h. The variance of $\eta_{CL,i}$ is 0.09.
+
+~~~sh
+<!-- IV PARAMETERS -->
+~~~
+
+For a bolus of 500 mg, the predicted concentration at time zero is $500/V_i$ mg/L and the elimination rate constant is $CL_i/V_i$. Passing the individual quantities to the component allows both the intercept and the slope on a semilog plot to vary among subjects.
+
+~~~sh
+<!-- IV COMPONENT -->
+~~~
+
+The endpoint relates a measured concentration to the prediction. With proportional error of 0.1, a prediction of 10 mg/L gives a residual standard deviation of 1 mg/L. The final option requires the package to compile.
+
+~~~sh
+<!-- IV ENDPOINT -->
+mantra model check model.json
+~~~
+
+The scripts save the edit reports in `authoring.log` and compare the semantic hash in `rebuilt-check.json` with the reference in `expected/model-check.json`. A mismatch stops the analysis before fitting. A match concerns the model definition. Convergence and agreement with the recorded results require separate checks.
+
+## Reproducing an example {#sec-library-reproduce}
+
+The full analysis script prints the directory containing the rebuilt model and results. It reads the supplied event file. For examples that use different starting values, the script modifies a copy of the reconstructed model. The simulation seed for a predictive check and the seed for generating the observations have different purposes.
+
+To check the supplied library independently, run the following command from the MANTRA root with Python 3.11 or later, `jsonschema`, NumPy and SciPy.
+
+~~~sh
 python3 examples/tools/examples.py check --tier full one-compartment-iv-bolus
 ~~~
 
 Substitute the directory name of another model to repeat that analysis. The checker compiles the package and validates the event file. Where a build script is supplied, the rebuilt package must have the same semantic hash. Where a generator is declared, the reconstructed data must agree with the event file. The checker runs the commands in temporary storage and compares selected fields with the summaries in `expected/`. A numerical difference is acceptable up to the absolute tolerance plus the relative tolerance times the absolute reference value. A command intended to reject an analysis must return the specified exit code and diagnostic.
-
-The [online index](https://book.mantra.tools/model-library.html#sec-library-index) includes a shell script for each example. Run the script with `sh` from the same checkout to retain the results in a new directory. The script uses the supplied event file. The simulation seed for a predictive check and the seed used to generate the original observations have different purposes.
 
 ## Reading the results {#sec-library-results}
 

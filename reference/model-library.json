@@ -153,12 +153,6 @@
         "design.py",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-component",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -459,12 +453,6 @@
       "extra_files": [
         "design.py",
         "vpc-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-component",
-        "model add-endpoint"
       ],
       "effects": [
         {
@@ -786,9 +774,6 @@
       "extra_files": [
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model show"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -1100,14 +1085,6 @@
       "extra_files": [
         "design.py",
         "vpc-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model set-block-structure",
-        "model add-component",
-        "model set-dose-value",
-        "model add-endpoint"
       ],
       "effects": [
         {
@@ -1468,12 +1445,6 @@
         "design.py",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-component",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -1813,13 +1784,6 @@
       "extra_files": [
         "design.py",
         "vpc-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model set-block-structure",
-        "model add-component",
-        "model add-endpoint"
       ],
       "effects": [
         {
@@ -2179,13 +2143,6 @@
         "design.py",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model set-block-structure",
-        "model add-component",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -2541,15 +2498,6 @@
         "infusion.events.json",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-parameter",
-        "model set-block-structure",
-        "model add-individual",
-        "model add-component",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -2878,14 +2826,6 @@
         "design.py",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model set-block-structure",
-        "model add-individual",
-        "model add-component",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -3209,13 +3149,6 @@
       "extra_files": [
         "design.py",
         "vpc-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model set-block-structure",
-        "model add-component",
-        "model add-endpoint"
       ],
       "effects": [
         {
@@ -3573,14 +3506,6 @@
         "design.py",
         "vpc-parent-request.json",
         "vpc-metabolite-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model set-block-structure",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
       ],
       "effects": [
         {
@@ -4037,14 +3962,6 @@
         "held.json",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model set-block-structure",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -4438,15 +4355,6 @@
         "requests/held-binding-constants.json",
         "vpc-free-drug-request.json",
         "vpc-total-target-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-parameter",
-        "model add-individual",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
       ],
       "effects": [
         {
@@ -4893,15 +4801,6 @@
         "held.json",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-parameter",
-        "model add-effect",
-        "model add-individual",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -5297,14 +5196,6 @@
       "extra_files": [
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-parameter",
-        "model add-structural",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -5636,14 +5527,6 @@
       "extra_files": [
         "vpc-conc-request.json",
         "vpc-paralysis-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-parameter",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
       ],
       "effects": [
         {
@@ -6126,15 +6009,6 @@
         "vpc-conc-request.json",
         "vpc-response-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-parameter",
-        "model add-individual",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -6582,15 +6456,6 @@
         "vpc-conc-request.json",
         "vpc-response-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-parameter",
-        "model add-individual",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -7035,15 +6900,6 @@
       "extra_files": [
         "vpc-conc-request.json",
         "vpc-response-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-parameter",
-        "model add-individual",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
       ],
       "effects": [
         {
@@ -7493,15 +7349,6 @@
       "extra_files": [
         "vpc-conc-request.json",
         "vpc-response-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-parameter",
-        "model add-individual",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
       ],
       "effects": [
         {
@@ -7960,15 +7807,6 @@
       "extra_files": [
         "vpc-conc-request.json",
         "vpc-response-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-parameter",
-        "model add-individual",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
       ],
       "effects": [
         {
@@ -8436,15 +8274,6 @@
         "vpc-conc-request.json",
         "vpc-neutrophils-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-parameter",
-        "model add-structural",
-        "model add-individual",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -8865,15 +8694,6 @@
         "design.py",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-parameter",
-        "model set-block-structure",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -9209,15 +9029,6 @@
       "extra_files": [
         "design.py",
         "vpc-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-parameter",
-        "model add-component",
-        "model add-endpoint",
-        "model set-block-structure",
-        "model set-imputation"
       ],
       "effects": [
         {
@@ -9562,9 +9373,6 @@
         "design.py",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model show"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -9908,17 +9716,6 @@
         "design.py",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model set-covariance",
-        "model set-block-structure",
-        "model add-individual",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint",
-        "model set-imputation"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -10257,15 +10054,6 @@
         "held-keq.json",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model set-block-structure",
-        "model add-parameter",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -10599,14 +10387,6 @@
         "request-wrc.json",
         "profile-kon.json",
         "slice-kon.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-parameter",
-        "model add-individual",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
       ],
       "effects": [],
       "authoring": {
@@ -11075,17 +10855,6 @@
         "score-definition.json",
         "expected-total-request.json",
         "vpc-total-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-effect",
-        "model add-individual",
-        "model add-structural",
-        "model add-parameter",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint",
-        "model check"
       ],
       "effects": [
         {
@@ -11844,17 +11613,6 @@
         "vpc-lng-request.json",
         "vpc-rec-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-effect",
-        "model add-individual",
-        "model add-structural",
-        "model add-parameter",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint",
-        "model check"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -12369,17 +12127,6 @@
         "vpc-request.json",
         "occupancy-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-parameter",
-        "model add-effect",
-        "model add-individual",
-        "model add-component",
-        "model add-output",
-        "model set-block-structure",
-        "model add-endpoint",
-        "model check"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -12821,16 +12568,6 @@
         "design.py",
         "vpc-request-placebo.json",
         "vpc-request-treated.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-component",
-        "model add-output",
-        "model add-parameter",
-        "model add-endpoint",
-        "model relate",
-        "model check"
       ],
       "effects": [
         {
@@ -13292,17 +13029,6 @@
         "vpc-request-fev1.json",
         "vpc-request-pro.json",
         "occupancy-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-parameter",
-        "model add-effect",
-        "model add-individual",
-        "model add-component",
-        "model add-output",
-        "model set-block-structure",
-        "model add-hidden-chain",
-        "model add-endpoint"
       ],
       "effects": [
         {
@@ -13855,15 +13581,6 @@
         "design.py",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-individual",
-        "model add-component",
-        "model add-parameter",
-        "model add-effect",
-        "model add-output",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -14162,15 +13879,6 @@
       "extra_files": [
         "design.py",
         "vpc-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-individual",
-        "model add-component",
-        "model add-parameter",
-        "model add-effect",
-        "model add-output",
-        "model add-endpoint"
       ],
       "effects": [
         {
@@ -14542,15 +14250,6 @@
         "design.py",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-individual",
-        "model add-structural",
-        "model add-parameter",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -14873,15 +14572,6 @@
         "design.py",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-individual",
-        "model add-structural",
-        "model add-parameter",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -15186,14 +14876,6 @@
         "design.py",
         "held-lambda.json",
         "vpc-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-parameter",
-        "model add-individual",
-        "model add-component",
-        "model add-endpoint"
       ],
       "effects": [
         {
@@ -15569,14 +15251,6 @@
         "followup-design.events.json",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-individual",
-        "model add-component",
-        "model add-parameter",
-        "model add-output",
-        "model add-endpoint"
-      ],
       "effects": [],
       "authoring": {
         "script": "build.sh"
@@ -15880,15 +15554,6 @@
       "extra_files": [
         "vpc-request-conc.json",
         "vpc-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-parameter",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint",
-        "model check"
       ],
       "effects": [
         {
@@ -16270,15 +15935,6 @@
         "design.py",
         "vpc-request.json",
         "pcvpc-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-effect",
-        "model set-level",
-        "model set-expression",
-        "model add-component",
-        "model add-endpoint"
       ],
       "effects": [
         {
@@ -16729,13 +16385,6 @@
         "vpc-request.json",
         "pcvpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-component",
-        "model add-endpoint",
-        "model add-mixture"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -17161,17 +16810,6 @@
         "naive.model.json",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-effect",
-        "model set-level",
-        "model set-expression",
-        "model add-component",
-        "model add-endpoint",
-        "model remove-effect",
-        "model rename"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -17565,13 +17203,6 @@
         "construction-request.json",
         "report-request.json",
         "vpc-request.json"
-      ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-component",
-        "model add-endpoint",
-        "frem construct"
       ],
       "effects": [
         {
@@ -17984,16 +17615,6 @@
         "held-request.json",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-parameter",
-        "model add-individual",
-        "model set-expression",
-        "model add-component",
-        "model add-input",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -18383,17 +18004,6 @@
         "naive-baseline.events.json",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-parameter",
-        "model add-structural",
-        "model add-effect",
-        "model add-individual",
-        "model add-input",
-        "model set-imputation",
-        "model add-component",
-        "model add-endpoint"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -18781,14 +18391,6 @@
         "design.py",
         "vpc-request.json"
       ],
-      "build_commands": [
-        "model new",
-        "model add-structural",
-        "model add-component",
-        "model add-output",
-        "model add-endpoint",
-        "model add-model-event"
-      ],
       "effects": [
         {
           "block": "IIV",
@@ -19152,9 +18754,6 @@
         "pd.model.json",
         "vpc-conc-request.json",
         "vpc-response-request.json"
-      ],
-      "build_commands": [
-        "compose"
       ],
       "effects": [
         {
@@ -19623,9 +19222,6 @@
       "extra_files": [
         "weight-prior.json",
         "vpc-request.json"
-      ],
-      "build_commands": [
-        "model show"
       ],
       "effects": [
         {

@@ -1,5 +1,6 @@
 """Project the MANTRA examples into a portable book index and executable recipes."""
 import argparse
+import construction
 from collections import Counter
 from hashlib import sha256
 import json
@@ -37,22 +38,17 @@ def safe_name(name):
 def recipe(entry):
     """Run from a checkout in a subshell. Keep inputs and perturbed starts apart."""
     slug = safe_name(entry['slug'])
-    lines = ['#!/bin/sh', '(', 'set -eu', f'd="$PWD/examples/models/{slug}"',
-             'export PATH="$PWD/target/release:$PATH"', 'out=$(mktemp -d)',
-             'echo "Results in $out"']
-    if entry.get('authoring'):
-        lines += ['MANTRA="$(command -v mantra)" MODEL="$out/rebuilt.json" sh "$d/build.sh"',
-                  'mantra model check "$out/rebuilt.json" > "$out/rebuilt-check.json"']
-    lines += ['cd "$out"', 'mantra validate-data "$d/events.json" > validation.json']
+    lines = construction.start(entry)+['', '# Validate the event data',
+                                       'mantra validate-data "$d/events.json" > validation.json']
     comparisons = []
     values = {'dir': '$d', 'events': '$d/events.json', 'tmp': '.'}
     for w in entry['workflows']:
         name = safe_name(w['name'])
         lines += ['', '# '+name]
-        values['model'] = '$d/model.json'
+        values['model'] = 'model.json'
         if w.get('start'):
             values['model'] = name+'.model.json'
-            lines.append(f'cp "$d/model.json" {name}.model.json')
+            lines.append(f'cp model.json {name}.model.json')
             for param, x in w['start'].items():
                 lines.append(f'mantra model set-parameter {name}.model.json {shlex.quote(param)} --value={float(x)!r}')
         values['out'] = output(w)
@@ -60,6 +56,8 @@ def recipe(entry):
         def arg(s):
             if not re.fullmatch(r'[A-Za-z0-9_.=/{}:%*-]+', s) or '..' in s:
                 raise ValueError(s)
+            for local in construction.EXTRA.get(slug,()):
+                s = s.replace('{dir}/'+local,local)
             s = re.sub(r'\{([^{}]+)\}', lambda m: values[m[1]], s)
             return '"'+s+'"' if '$d' in s else shlex.quote(s)
 
@@ -82,7 +80,7 @@ def recipe(entry):
     return '\n'.join([*lines, ')', ''])
 
 
-def replay(source, slug):
+def replay(source, slug, entry):
     """Independently run the published shell listing and compare all recorded results."""
     sys.path.insert(0, str(source/'examples/tools'))
     import examples as harness
@@ -93,7 +91,7 @@ def replay(source, slug):
         binary = str(source/'target/release/mantra')
         harness.check_documents(binary, directory, meta, harness.schema_index())
         harness.check_data(binary, directory, meta, Path(scratch))
-        run = subprocess.run(['sh'], cwd=source, env=env, text=True, input=recipe(meta))
+        run = subprocess.run(['sh'], cwd=source, env=env, text=True, input=recipe(entry))
         if run.returncode:
             raise ValueError(f'{slug} recipe or drawing comparison failed. Check against the MANTRA harness.')
         work, = [p for p in Path(scratch).iterdir() if (p/'model-check.json').is_file()]
@@ -106,7 +104,7 @@ def replay(source, slug):
             errors = harness.compare(expected, actual, w['rtol'], w['atol'])
             if errors:
                 raise ValueError((slug, w['name'], errors[:3]))
-            if w['name']=='model-check' and meta.get('authoring'):
+            if w['name']=='model-check':
                 assert json.loads((work/'rebuilt-check.json').read_text())['semantic_hash']==expected['semantic_hash']
     print('Reproduced', slug, flush=True)
 
@@ -162,22 +160,6 @@ def finding(report):
                 failures=[n for n in report.get('notes',[]) if 'simulations failed' in n or 'values are absent' in n])
 
 
-def authoring_tools(directory,m):
-    """Index literal command names in the library's small sh authoring scripts."""
-    if not m.get('authoring'):
-        return ['compose'] if m['slug']=='pkpd-composition' else ['model show']
-    commands = []
-    for line in (directory/'build.sh').read_text().splitlines():
-        model = re.match(r'\s*q ([a-z-]+)\s',line)
-        direct = re.match(r'\s*"\$MANTRA" ([a-z-]+ [a-z-]+)\s',line)
-        if model:
-            commands.append('model '+model[1])
-        if direct:
-            commands.append(direct[1])
-    assert 'model new' in commands
-    return list(dict.fromkeys(commands))
-
-
 def project(source, refresh=False):
     models = source/'examples/models'
     catalog = tomllib.loads((models/'catalog.toml').read_text())
@@ -213,8 +195,7 @@ def project(source, refresh=False):
                 assert Counter(Counter(r['subject'] for r in observations).values())=={7:24}
                 assert {r['time'] for r in observations}=={.5,1,2,4,8,12,24}
                 e['data']['description'] = 'Supplied neural covariate fixture with seven observations per subject.'
-            e.update(build_commands=authoring_tools(directory,m),
-                     effects=[dict(block=b['id'],names=b['effects'],level=next(iter(b.get('level',{})),'subject'))
+            e.update(effects=[dict(block=b['id'],names=b['effects'],level=next(iter(b.get('level',{})),'subject'))
                               for b in model['random_effects']],
                      authoring=m.get('authoring'), subjects=len({r['subject'] for r in records}),
                      records=Counter(r['kind'] for r in records),
@@ -276,6 +257,7 @@ def load(source=None):
     images = set()
     slugs = [s for section in data['sections'] for s in section['examples']]
     assert len(slugs)==len(set(slugs)) and set(slugs)==set(data['entries'])
+    construction.attach(data['entries'])
     for slug,e in data['entries'].items():
         assert slug==e['slug'] and e['semantic_hash'] and e['references']
         assert all(s not in json.dumps(e) for s in ('/Users/', '/private/tmp/', 'file://'))
@@ -303,7 +285,10 @@ if __name__=='__main__':
     if args.refresh or args.replay:
         assert args.source
     if args.refresh:
-        SNAPSHOT.write_text(json.dumps(project(args.source,True), indent=2, ensure_ascii=False)+'\n')
+        updated = project(args.source,True)
+        serialized = json.dumps(updated, indent=2, ensure_ascii=False)+'\n'
+        construction.refresh(updated['entries'],args.source)
+        SNAPSHOT.write_text(serialized)
     data = load(args.source)
     if args.replay:
         selected = args.models or data['entries']
@@ -312,7 +297,7 @@ if __name__=='__main__':
         failed = []
         for name in selected:
             try:
-                replay(args.source.resolve(), name)
+                replay(args.source.resolve(), name, data['entries'][name])
             except (subprocess.CalledProcessError, ValueError) as exc:
                 print(name, exc, file=sys.stderr)
                 failed.append(name)

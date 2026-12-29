@@ -1,0 +1,20 @@
+model new pk.model.json --id pk-oral
+model add-structural pk.model.json CL 4 --unit L/h --individual CL_i --mapping exponential --effect ETA_CL --block IIV --variance 0.09
+model add-structural pk.model.json V 30 --unit L --individual V_i --mapping exponential --effect ETA_V --block IIV --variance 0.06
+model add-structural pk.model.json KA 1.1 --unit 1/h --individual KA_i --mapping none
+model set-covariance pk.model.json ETA_CL ETA_V 0.03
+model add-component pk.model.json one_compartment_linear PK --set clearance=CL_i --set volume=V_i --set absorption_rate=KA_i --set administration=extravascular_first_order
+model add-output pk.model.json CP --unit mg/L --expression 'central / V_i'
+model add-parameter pk.model.json SIGMA_CONC 0.1 --unit 1 --role residual --domain positive
+model add-endpoint pk.model.json CONC --component PK --prediction central_concentration --likelihood proportional_normal --residual sigma_prop=SIGMA_CONC --require compiles
+model new pd.model.json --id pd-irm
+model add-parameter pd.model.json KIN 12 --unit 1/h
+model add-parameter pd.model.json KOUT 0.4 --unit 1/h
+model add-parameter pd.model.json IMAX 0.8 --unit 1
+model add-structural pd.model.json IC50 0.9 --unit mg/L --individual IC50_i --mapping exponential --effect ETA_IC50 --block IIV --variance 0.08
+model add-individual pd.model.json R0_i --unit 1 --expression 'KIN / KOUT'
+model add-input pd.model.json CP_IN --covariate CP --unit mg/L
+model add-component pd.model.json generic_ode PD --state R --derivative 'R=KIN * (1 - IMAX * covariate(CP) / (IC50_i + covariate(CP))) - KOUT * R' --set 'dosing={"mode":"routes","iv":{"compartment":"R"}}' --set 'initial_state={"R":{"source":"individual","id":"R0_i"}}'
+model add-output pd.model.json RESPONSE --expression R --unit 1
+model add-parameter pd.model.json SIGMA_RESP 1 --unit 1 --role residual --domain positive
+model add-endpoint pd.model.json RESP --component PD --prediction compartment=R --likelihood additive_normal --residual sigma_add=SIGMA_RESP --require compiles

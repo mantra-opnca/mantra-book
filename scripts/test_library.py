@@ -6,6 +6,7 @@ import subprocess
 import unittest
 
 import library_page as page
+import construction
 from model_library import load, output, recipe, finding
 
 
@@ -31,13 +32,27 @@ class LibraryTests(unittest.TestCase):
                 body = page.entry_html(e,self.notes[e['slug']])
                 blocks = re.findall(r'<pre><code>(.*?)</code></pre>',body,re.S)
                 self.assertEqual([unescape(re.sub('<[^>]+>','',s)) for s in blocks],
-                                 [page.check(e),recipe(e).rstrip()])
+                                 [construction.script(e).rstrip(),recipe(e).rstrip(),page.check(e)])
+                build = construction.script(e)
+                self.assertIn('mantra model new ',build)
+                self.assertIn(e['semantic_hash'],build)
+                self.assertTrue(recipe(e).startswith(build.removesuffix(')\n')))
+                self.assertNotRegex(recipe(e),r'\$d/[\w.-]*model\.json|build\.sh|examples\.py')
+                self.assertIn(page.DECISION[e['slug']],page.terms(e,self.notes[e['slug']]))
+                subprocess.run(['sh','-n'],input=build,text=True,check=True)
                 subprocess.run(['sh','-n'],input=recipe(e),text=True,check=True)
                 for w in page.figures(e):
                     self.assertIn(w['name'],page.lineage(e,w))
                     self.assertIn(page.art(e,w),body)
                 for r in e['references']:
                     self.assertIn(page.citation(r),page.terms(e,self.notes[e['slug']]))
+
+    def test_local_inputs(self):
+        iv = recipe(self.models['one-compartment-iv-bolus'])
+        self.assertLess(iv.index('rebuilt-check.json'),iv.index('cp model.json fit.model.json'))
+        self.assertIn('mantra fit fit.model.json',iv)
+        self.assertIn('--child pk=pk.model.json',recipe(self.models['pkpd-composition']))
+        self.assertIn('mantra fit naive.model.json',recipe(self.models['site-level-effects']))
 
     def test_atlas_options(self):
         from atlas import COMMAND, CMD

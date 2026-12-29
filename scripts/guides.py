@@ -140,4 +140,5 @@ if __name__=='__main__':
     args=p.parse_args()
     verify(args.source,args.refresh)
     import model_library
-    model_library.load(args.source)
+    import construction
+    construction.verify(model_library.load(args.source)['entries'], args.source)

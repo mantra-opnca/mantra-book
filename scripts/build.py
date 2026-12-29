@@ -52,6 +52,9 @@ binary=local_binary(source)
 import guides
 guides.verify(source if source.is_dir() else None)
 library=model_library.load(source if source.is_dir() else None)
+if source.is_dir():
+    import construction
+    construction.verify(library['entries'],source)
 subprocess.run([sys.executable,'examples/pbpk/check.py','--offline',
                 *(['--source',str(source)] if source.is_dir() else [])],check=True)
 sources=method_sources.load()
@@ -167,6 +170,8 @@ for i,item in enumerate(items):
             body+=bibliography
             printed+=bibliography
         if key==model_library.KEY:
+            body=library_page.worked_iv(body,library)
+            printed=library_page.worked_iv(printed,library)
             printed=printed.replace(library_page.MARKER,library_page.printed(pdf,library))
         if key=='commands':
             printed+='\n\n'+atlas.print_index()

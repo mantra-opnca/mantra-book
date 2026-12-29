@@ -74,12 +74,17 @@ Each section in `examples/models/catalog.toml` supplies an ordered list of model
 
 ~~~sh
 python3 scripts/model_library.py --source ../mantra
+python3 scripts/construction.py --source ../mantra
 python3 scripts/model_library.py --source ../mantra --refresh
 git diff -- reference/
 python3 scripts/test_library.py
 ../mantra/.venv/bin/python scripts/model_library.py --source ../mantra --replay one-compartment-iv-bolus
 ~~~
 
-Run the refresh command only after inspecting a reported difference. Review obsolete drawings separately. The checker refuses unknown example types and requires a note for each model. The pre-push guide check and local render compare the saved index with the MANTRA checkout, including input, README, expected report, generator and workflow changes. Build the release executable before replay. Use the MANTRA Python environment with jsonschema, NumPy and SciPy. Omit the model name after `--replay` to run the full library. The replay executes the documented shell recipes in temporary storage and uses the MANTRA harness to check the declared report fields. Expected refusals require a matching exit code and diagnostic. Any difference in the SVG is a failed comparison, including a difference in metadata. Investigate each difference before refreshing the source evidence.
+The book pre-push check and a local render with MANTRA source run the construction check. Set `MANTRA_BIN` to the executable or build MANTRA before running the check. It runs the published listings in temporary directories with only the declared non-package inputs. It compiles both versions, compares semantic hashes and compares the complete JSON documents including child packages and the site comparison. It never calls the MANTRA example checker, fits a model or writes to the MANTRA checkout. Public CI verifies the saved listing digests, CLI vocabulary, shell syntax, downloads and links without running MANTRA.
+
+Run the refresh command only after inspecting a reported difference. Review trusted `build.sh` files before refresh because refresh executes them with a command recorder in temporary storage. Check each expanded command in `reference/construction.json`. For a model without a library script, supply the command arguments in `examples/library/<slug>.txt`, one invocation per line without the executable name. Shared steps, input files and package metadata belong in `scripts/construction.py`. Keep the construction decision for each entry in `examples/library/decisions.tsv`. The saved listing digests are written only after the reconstructions pass. Check `docs/model-authoring.md` when investigating capability labels outside the semantic hash.
+
+Review obsolete drawings separately. The checker refuses unknown example types and requires a note for each model. The pre-push guide check and local render compare the saved index with the MANTRA checkout, including input, README, expected report, generator and workflow changes. Build the release executable before replay. Use the MANTRA Python environment with jsonschema, NumPy and SciPy. Omit the model name after `--replay` to run the full library. The replay executes the documented shell recipes in temporary storage and uses the MANTRA harness to check the declared report fields. Expected refusals require a matching exit code and diagnostic. Any difference in the SVG is a failed comparison, including a difference in metadata. Investigate each difference before refreshing the source evidence.
 
 The book example suite excludes this separate replay. Appendix K identifies recorded results without granting a chapter-wide reproduction or human-review label. Recheck the specific limitations in `scripts/library_page.py` when refreshing the evidence.

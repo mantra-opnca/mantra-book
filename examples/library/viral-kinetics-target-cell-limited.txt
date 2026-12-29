@@ -1,0 +1,10 @@
+model new model.json --id viral_kinetics_target_cell_limited
+model add-structural model.json BETA 0.000027 --unit 1/d --individual BETA_i --mapping exponential --effect ETA_BETA --block IIV --variance 0.09
+model add-structural model.json DELTA 4 --unit 1/d --individual DELTA_i --mapping exponential --effect ETA_DELTA --block IIV --variance 0.09
+model add-structural model.json PT0 4800000 --unit 1/d --individual PT0_i --mapping none
+model add-structural model.json CLEAR 3 --unit 1/d --individual CLEAR_i --mapping none
+model add-parameter model.json V0 0.093 --unit 1
+model add-individual model.json W0_i --unit 1 --expression 'log(V0 / 0.000001)'
+model add-component model.json generic_ode TCL --state TAU --state IOTA --state W --derivative 'TAU=-(BETA_i * TAU * 0.000001 * exp(W))' --derivative 'IOTA=1000000 * (BETA_i * TAU * 0.000001 * exp(W)) + -(DELTA_i * IOTA)' --derivative 'W=(PT0_i / 1) * IOTA * exp(-W) + -CLEAR_i' --set 'dosing={"mode":"routes","iv":{"compartment":"IOTA"}}' --set 'initial_state={"TAU":{"source":"literal","value":1},"W":{"source":"individual","id":"W0_i"}}'
+model add-output model.json LOG10V --expression '(W + -13.815510557964274) / 2.302585092994046'
+model add-endpoint model.json LOG10_VIRAL_LOAD --component TCL --prediction output=LOG10V --likelihood additive_normal --new-residual sigma_add=SIGMA_LOG10V=0.25:1 --require compiles

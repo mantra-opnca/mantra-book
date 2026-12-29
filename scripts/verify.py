@@ -95,7 +95,7 @@ import method_sources
 sources=method_sources.load()
 pdf_targets={unquote(row.split()[-1]) for row in subprocess.check_output(
     ['pdfinfo','-url',base/'mantra-book.pdf'],text=True).splitlines() if 'Annotation' in row}
-import model_library, library_page
+import model_library, library_page, construction
 library=model_library.load()
 library_html=pages['model-library.html']
 for slug,entry in library['entries'].items():
@@ -104,6 +104,9 @@ for slug,entry in library['entries'].items():
     assert fragment in library_html.ids and slug in entries[url]['text'],slug
     assert 'run-'+slug in library_html.ids
     assert ROOT+url in pdf_targets and library_page.BOOK+'#run-'+slug in pdf_targets,slug
+    assert 'build-'+slug in library_html.ids and library_page.BOOK+'#build-'+slug in pdf_targets,slug
+    build='library/'+slug+'.build.sh'
+    assert build in library_html.targets and (base/build).read_text()==construction.script(entry),slug
     script='library/'+slug+'.sh'
     assert script in library_html.targets
     assert (base/script).read_text()==model_library.recipe(entry),slug
@@ -130,6 +133,8 @@ import recipes
 for item in items:
     key=item['key']
     original=recipes.chapter(key)
+    if key==model_library.KEY:
+        original=library_page.worked_iv(original,library)
     expected=re.findall(r'~~~(?:sh|bash)\n(.*?)\n~~~',original,re.S)
     listings=re.findall(r'<code class="sourceCode bash">(.*?)</code>',pages[key+'.html'].source,re.S)
     assert [unescape(re.sub('<[^>]+>','',block)) for block in listings]==expected,key

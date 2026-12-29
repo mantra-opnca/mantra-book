@@ -6,33 +6,50 @@ import re
 import shutil
 
 import atlas
+import construction
 from evergreen import findings
 from model_library import ART, ROOT, KEY, output, recipe
 
 NOTES = ROOT/'reference/library-notes.tsv'
 MARKER = '<!-- MODEL LIBRARY -->'
 BOOK = atlas.ROOT+KEY+'.html'
-BUILDS = {
-    'one-compartment-oral':'Use the supplied copy of fixtures/one_compartment_oral.model.json.',
-    'viral-kinetics-target-cell-limited':'The package uses the target-cell model in validation/global_start/fixtures/tcl_viral_censored.model.json with the model identifier changed. Use the supplied package to preserve that identifier.',
-    'neural-covariate-effect':'The function build_covariate in validation/scripts/neural_network_examples.py constructs the neural fixture. The initializer uses seed 17. Use the supplied package to preserve the weights.',
-    'pkpd-composition':'The compose step connects pk.CP to pd.CP_IN. Compare the semantic hashes in compose-check.json and model-check.json before fitting the flattened package.'
-}
+DECISIONS = construction.BOOK/'decisions.tsv'
 
 
-def notes(data):
-    rows = [s.split('\t') for s in NOTES.read_text().splitlines()]
-    assert len(rows)==len(data['entries']) and set(dict(rows))==set(data['entries'])
-    assert not list(findings(NOTES.read_text()))
+def read_notes(path):
+    rows = [s.split('\t') for s in path.read_text().splitlines()]
+    assert len(rows)==len(dict(rows)) and all(k and v for k,v in rows), path
+    assert not list(findings(path.read_text())), path
     return dict(rows)
 
 
-def authoring(e):
-    if e['authoring']:
-        return ('Run build.sh with MANTRA set to the executable and MODEL set to a new file. '
-                'Compare semantic_hash in rebuilt-check.json and model-check.json. '
-                'The analysis uses the supplied model.json.')
-    return BUILDS[e['slug']]
+DECISION = read_notes(DECISIONS)
+
+
+def notes(data):
+    guide = read_notes(NOTES)
+    assert set(guide)==set(DECISION)==set(data['entries']), 'Check analysis and construction notes'
+    return guide
+
+
+def walkthrough(e):
+    slug = e['slug']
+    origin = ('Commands from <code>build.sh</code> with loops expanded.' if e['authoring']
+              else 'The book supplies these commands for the library package.')
+    if slug in construction.LABELS:
+        origin += (' Python preserves the capability labels in the reference package. '
+                   'MANTRA excludes those labels from the semantic hash.')
+    files = construction.INPUTS.get(slug)
+    location = ('Run from the MANTRA root to read '+ ' and '.join(f'<code>{s}</code>' for s in files)
+                +' in the example directory.' if files else
+                'Run from the MANTRA root or any directory with <code>mantra</code> on the search path.')
+    return (f'<details class="lib-commands lib-build" id="build-{slug}"><summary>Build from scratch</summary>'
+            f'<p>{h(DECISION[slug])}</p><p>{location} The script prints the working directory and '
+            '<code>Verified</code> when the compiled model matches the reference semantic hash.</p>'
+            f'<p class="lib-meta">{origin} <a href="#build-{slug}">Link to these commands</a></p>'
+            f'<a href="library/{slug}.build.sh" download>Download build script</a>'
+            +listing(construction.script(e))+
+            f'<p><a href="#run-{slug}">Run the complete analysis</a></p></details>')
 
 
 def origin(e):
@@ -138,7 +155,8 @@ def fits(e):
 
 
 def terms(e,note):
-    words = [e['title'], e['slug'], note, origin(e), e['provenance'], 'synthetic',
+    words = [e['title'], e['slug'], note, DECISION[e['slug']], 'build from scratch', origin(e),
+             *(a.split('=')[0] for step in e['steps'] for a in step if a.startswith('--')), e['provenance'], 'synthetic',
              *e['tags'], *e['capabilities'], *e['components'].values(), *e['parameters'],
              *e['build_commands'], *[p for b in e['effects'] for p in b['names']]]
     for name,(law,unit) in e['endpoints'].items():
@@ -234,9 +252,9 @@ def entry_html(e,note):
             f'data-search="{h(terms(e,note))}"><summary><span>{h(e["title"])}</span>'
             f'<small>{label}</small></summary><div class="lib-body">',
             f'<p>{h(note)}</p><p><a href="#{tag(e)}">Link to this model</a> · '
-            f'<a href="library/{slug}.sh" download>Download shell script</a></p>',
+            f'<a href="library/{slug}.sh" download>Download full analysis</a></p>',
             f'<p><code>examples/models/{slug}/</code></p>',
-            '<h4>Model and data</h4>',
+            walkthrough(e), '<h4>Model and data</h4>',
             '<p>'+('Adapted from the cited work.' if e['provenance']=='adapted' else
                     'The cited work inspired the example.')+'</p><ul>']
     for r in e['references']:
@@ -252,12 +270,17 @@ def entry_html(e,note):
     body += ['<p><b>Components</b> · '+h(', '.join(e['components'].values()))+'</p>',
              '<p><b>Endpoints</b> · '+' · '.join(endpoints)+'</p>',
              '<p><b>Random effects</b> · '+' · '.join(blocks)+'</p>' if blocks else '', params(e),
-             '<h4>Build and run</h4>',f'<p>{h(authoring(e))}</p>',
-             '<p class="lib-meta">Authoring and inspection · '+' · '.join(tools)+'</p>',listing(check(e)),
-             f'<details class="lib-commands" id="run-{slug}"><summary>Full commands and figure generation</summary>'
-             '<p>Run the complete block in a shell at the MANTRA root. The directory printed at the start '
-             'contains the results. Each command name links to the command atlas.</p>',
-             listing(recipe(e)), '</details>', '<h4>Recorded results</h4>']
+             '<p class="lib-meta">Authoring and inspection · '+' · '.join(tools)+'</p>',
+             f'<details class="lib-commands" id="run-{slug}"><summary>Build, run and reproduce the figures</summary>'
+             '<p>Run this block from the MANTRA root. It builds and checks the model in a new directory, '
+             'then runs the analysis with the supplied events. Changes to starting values apply to '
+             'separate copies of the rebuilt package. Each command name links to the command atlas.</p>'
+             f'<a href="library/{slug}.sh" download>Download full analysis</a>',
+             listing(recipe(e)), '</details>',
+             '<details><summary>Check the supplied example independently</summary>'
+             '<p>Run the MANTRA example checker from the checkout root. This command tests the library '
+             'files and recorded results separately from the book scripts.</p>', listing(check(e)),
+             '</details>', '<h4>Recorded results</h4>']
     for w in fits(e):
         body.append(f'<p><code>{w["name"]}</code> · {h(status(w))}</p>')
     if caveat:
@@ -303,7 +326,7 @@ def insert(base,data):
     for section in data['sections']:
         body.append(f'<option value="{h(section["id"])}">{h(section["title"])}</option>')
     body.append('</select></label><label>Show<select id="lib-view"><option value="">All examples</option>')
-    for k,v in [('built','Build script'),('package','Supplied package or composition'),
+    for k,v in [('built','Library build script'),('package','Book build recipe'),
                 ('adapted','Adapted model'),('inspired','Literature inspiration'),
                 ('censored','Censored records'),('refusal','Expected refusals'),
                 ('warning','Fit or simulation limitations'),('figures','Native figures')]:
@@ -314,6 +337,7 @@ def insert(base,data):
         body.append(f'<div class="lib-family" data-family="{h(section["id"])}"><h3>{h(section["title"])}</h3>')
         for slug in section['examples']:
             e = data['entries'][slug]
+            (output_dir/(slug+'.build.sh')).write_text(construction.script(e))
             (output_dir/(slug+'.sh')).write_text(recipe(e))
             body.append(entry_html(e,guide[slug]))
             index.append(atlas.search(KEY,tag(e),'Example model library',e['title'],terms(e,guide[slug])))
@@ -327,12 +351,22 @@ def insert(base,data):
                     '<link rel="stylesheet" href="assets/library.css"></head>'))
 
 
+def worked_iv(text,data):
+    steps = data['entries']['one-compartment-iv-bolus']['steps']
+    assert [s[1] for s in steps]==['new','add-structural','add-structural','add-component','add-endpoint']
+    for section,commands in [('PARAMETERS',steps[:3]),('COMPONENT',steps[3:4]),('ENDPOINT',steps[4:])]:
+        marker = '<!-- IV '+section+' -->'
+        assert text.count(marker)==1
+        text = text.replace(marker,'\n'.join(map(construction.command,commands)))
+    return text
+
+
 def printed(pdf,data):
     """One printable sheet per model. Link to every drawing and the corresponding shell script."""
     guide = notes(data)
     shutil.copytree(ART,pdf/'library')
     lines = ['Each sheet shows one native figure. Follow the model title for the full analysis and all '
-             'figures. The command applies to a MANTRA checkout with the release executable built.']
+             'figures. The command on each sheet runs the independent MANTRA example checker.']
     for section in data['sections']:
         for slug in section['examples']:
             e = data['entries'][slug]
@@ -356,7 +390,7 @@ def printed(pdf,data):
                       ('Simulation seed '+str(e['data']['seed'])+'.' if 'seed' in e['data']
                        else 'Data generator · `'+e['data']['script']+'`.' if 'script' in e['data']
                        else 'Read the supplied synthetic data.'),
-                      'Build with `build.sh`.' if e['authoring'] else authoring(e),
+                      DECISION[slug],
                       status(primary)]
             if slug in ('population-mixture','transform-both-sides-box-cox'):
                 lines.append('The SVG byte comparison failed. The figure is the library original.')
@@ -365,6 +399,6 @@ def printed(pdf,data):
                 lines += ['~~~{=typst}\n#align(center, image("library/'+art(e,w)+'", width: 83%, height: 74mm, fit: "contain"))\n~~~',
                           w['image']['title']+'. '+caption(w['image'])]
             lines += ['~~~sh\n'+check(e)+'\n~~~',
-                      '[Build and run instructions]('+BOOK+'#run-'+slug+') · '+
+                      '[Build from scratch]('+BOOK+'#build-'+slug+') · [Full analysis]('+BOOK+'#run-'+slug+') · '+
                       ' · '.join(f'[{w["image"]["title"]}]({atlas.ROOT}library/{art(e,w)})' for w in figures_here)]
     return '\n\n'.join(lines)
