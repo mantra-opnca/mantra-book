@@ -160,6 +160,16 @@
             "ETA_CL",
             "ETA_V"
           ],
+          "covariance": [
+            [
+              0.09,
+              0.0
+            ],
+            [
+              0.0,
+              0.04
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -460,6 +470,16 @@
           "names": [
             "ETA_CL",
             "ETA_V"
+          ],
+          "covariance": [
+            [
+              0.09,
+              0.0
+            ],
+            [
+              0.0,
+              0.04
+            ]
           ],
           "level": "subject"
         }
@@ -782,6 +802,23 @@
             "ETA_V",
             "ETA_KA"
           ],
+          "covariance": [
+            [
+              0.09,
+              0.01,
+              0.0
+            ],
+            [
+              0.01,
+              0.09,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.16
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -1094,6 +1131,32 @@
             "ETA_V",
             "ETA_KA",
             "ETA_TLAG"
+          ],
+          "covariance": [
+            [
+              0.09,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.09,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.04
+            ]
           ],
           "level": "subject"
         }
@@ -1452,6 +1515,16 @@
             "ETA_CL",
             "ETA_V1"
           ],
+          "covariance": [
+            [
+              0.09,
+              0.0
+            ],
+            [
+              0.0,
+              0.04
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -1792,6 +1865,23 @@
             "ETA_CL",
             "ETA_V1",
             "ETA_KA"
+          ],
+          "covariance": [
+            [
+              0.09,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.09
+            ]
           ],
           "level": "subject"
         }
@@ -2151,6 +2241,23 @@
             "ETA_V1",
             "ETA_V2"
           ],
+          "covariance": [
+            [
+              0.04,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.09,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.09
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -2505,6 +2612,16 @@
             "ETA_VMAX",
             "ETA_V"
           ],
+          "covariance": [
+            [
+              0.09,
+              0.0
+            ],
+            [
+              0.0,
+              0.04
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -2834,6 +2951,23 @@
             "ETA_V",
             "ETA_MTT"
           ],
+          "covariance": [
+            [
+              0.09,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.09
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -3157,6 +3291,23 @@
             "ETA_CL",
             "ETA_V",
             "ETA_TK0"
+          ],
+          "covariance": [
+            [
+              0.04,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.04
+            ]
           ],
           "level": "subject"
         }
@@ -3514,6 +3665,23 @@
             "ETA_CL",
             "ETA_V",
             "ETA_CLM"
+          ],
+          "covariance": [
+            [
+              0.09,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.09
+            ]
           ],
           "level": "subject"
         }
@@ -3970,6 +4138,23 @@
             "ETA_VC",
             "ETA_CLB"
           ],
+          "covariance": [
+            [
+              0.09,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.09,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.09
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -4204,7 +4389,25 @@
               },
               "status": "ok"
             }
-          }
+          },
+          "held": [
+            {
+              "kind": "parameter",
+              "id": "KA"
+            },
+            {
+              "kind": "parameter",
+              "id": "CLD"
+            },
+            {
+              "kind": "parameter",
+              "id": "VP"
+            },
+            {
+              "kind": "parameter",
+              "id": "KB"
+            }
+          ]
         },
         {
           "name": "vpc-simulation",
@@ -4363,6 +4566,23 @@
             "ETA_V",
             "ETA_KEL",
             "ETA_KSYN"
+          ],
+          "covariance": [
+            [
+              0.04,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.09,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.09
+            ]
           ],
           "level": "subject"
         }
@@ -4548,7 +4768,33 @@
             "latent_structure": "single_level",
             "objective": 414.9844342848485,
             "optimizer": "riemannian_trust_region_product_manifold"
-          }
+          },
+          "held": [
+            {
+              "kind": "parameter",
+              "id": "K12"
+            },
+            {
+              "kind": "parameter",
+              "id": "K21"
+            },
+            {
+              "kind": "parameter",
+              "id": "KON"
+            },
+            {
+              "kind": "parameter",
+              "id": "KOFF"
+            },
+            {
+              "kind": "parameter",
+              "id": "KINT"
+            },
+            {
+              "kind": "parameter",
+              "id": "KDEG"
+            }
+          ]
         },
         {
           "name": "vpc-free-drug-simulation",
@@ -4808,6 +5054,16 @@
             "ETA_CL",
             "ETA_RCLF"
           ],
+          "covariance": [
+            [
+              0.0448,
+              0.0
+            ],
+            [
+              0.0,
+              0.259
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -5041,7 +5297,13 @@
               },
               "status": "ok"
             }
-          }
+          },
+          "held": [
+            {
+              "kind": "parameter",
+              "id": "IC50"
+            }
+          ]
         },
         {
           "name": "vpc-simulation",
@@ -5202,6 +5464,16 @@
           "names": [
             "ETA_V",
             "ETA_CL0"
+          ],
+          "covariance": [
+            [
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.09
+            ]
           ],
           "level": "subject"
         }
@@ -5536,6 +5808,32 @@
             "ETA_V1",
             "ETA_KE0",
             "ETA_CE50"
+          ],
+          "covariance": [
+            [
+              0.09,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.09,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.04
+            ]
           ],
           "level": "subject"
         }
@@ -6017,6 +6315,23 @@
             "ETA_KIN",
             "ETA_D50"
           ],
+          "covariance": [
+            [
+              0.09,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.09
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -6464,6 +6779,23 @@
             "ETA_KIN",
             "ETA_D50"
           ],
+          "covariance": [
+            [
+              0.09,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.09
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -6908,6 +7240,23 @@
             "ETA_CL",
             "ETA_KIN",
             "ETA_D50"
+          ],
+          "covariance": [
+            [
+              0.09,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.09
+            ]
           ],
           "level": "subject"
         }
@@ -7357,6 +7706,23 @@
             "ETA_CL",
             "ETA_KIN",
             "ETA_D50"
+          ],
+          "covariance": [
+            [
+              0.09,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.09
+            ]
           ],
           "level": "subject"
         }
@@ -7815,6 +8181,23 @@
             "ETA_CL",
             "ETA_KIN",
             "ETA_EC50"
+          ],
+          "covariance": [
+            [
+              0.09,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.09
+            ]
           ],
           "level": "subject"
         }
@@ -8281,6 +8664,16 @@
             "ETA_CIRC0",
             "ETA_SLOPE"
           ],
+          "covariance": [
+            [
+              0.16,
+              0.0
+            ],
+            [
+              0.0,
+              0.3
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -8702,6 +9095,23 @@
             "ETA_LAMBDA1",
             "ETA_K2"
           ],
+          "covariance": [
+            [
+              0.04,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.09
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -9037,6 +9447,23 @@
             "ETA_Y0",
             "ETA_KL",
             "ETA_KD0"
+          ],
+          "covariance": [
+            [
+              0.09,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.16,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.16
+            ]
           ],
           "level": "subject"
         }
@@ -9379,6 +9806,16 @@
           "names": [
             "ETA_BETA",
             "ETA_DELTA"
+          ],
+          "covariance": [
+            [
+              0.09,
+              0.0
+            ],
+            [
+              0.0,
+              0.09
+            ]
           ],
           "level": "subject"
         }
@@ -9724,6 +10161,23 @@
             "ETA_VOL",
             "ETA_SI"
           ],
+          "covariance": [
+            [
+              0.0441,
+              -0.01701,
+              0.0
+            ],
+            [
+              -0.01701,
+              0.0108,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.2256
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -10061,6 +10515,16 @@
             "ETA_S0",
             "ETA_ALPHA"
           ],
+          "covariance": [
+            [
+              0.1,
+              0.0
+            ],
+            [
+              0.0,
+              0.09
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -10222,7 +10686,13 @@
               },
               "status": "ok"
             }
-          }
+          },
+          "held": [
+            {
+              "kind": "parameter",
+              "id": "KEQ"
+            }
+          ]
         },
         {
           "name": "information",
@@ -10587,7 +11057,13 @@
             ],
             "outcome": "fitted",
             "total": -167.72472236569212
-          }
+          },
+          "held": [
+            {
+              "kind": "parameter",
+              "id": "V"
+            }
+          ]
         },
         {
           "name": "qsp-fit-wrc",
@@ -10655,7 +11131,13 @@
               "PROP_S"
             ],
             "wrc.uncertainty.scale": 0.012477596757059686
-          }
+          },
+          "held": [
+            {
+              "kind": "parameter",
+              "id": "V"
+            }
+          ]
         },
         {
           "name": "qsp-profile",
@@ -10862,6 +11344,16 @@
           "names": [
             "ETA_D0",
             "ETA_S"
+          ],
+          "covariance": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.15
+            ]
           ],
           "level": "subject"
         }
@@ -11207,7 +11699,16 @@
               },
               "status": "ok"
             }
-          }
+          },
+          "held": [
+            {
+              "kind": "random_effect_group",
+              "block": "IIV",
+              "effects": [
+                "ETA_D0"
+              ]
+            }
+          ]
         },
         {
           "name": "fit",
@@ -11299,7 +11800,16 @@
               },
               "status": "ok"
             }
-          }
+          },
+          "held": [
+            {
+              "kind": "random_effect_group",
+              "block": "IIV",
+              "effects": [
+                "ETA_D0"
+              ]
+            }
+          ]
         },
         {
           "name": "vpc-nam-simulation",
@@ -11620,6 +12130,16 @@
             "ETA_D0",
             "ETA_S"
           ],
+          "covariance": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.15
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -11898,7 +12418,28 @@
               },
               "status": "ok"
             }
-          }
+          },
+          "held": [
+            {
+              "kind": "random_effect_group",
+              "block": "IIV",
+              "effects": [
+                "ETA_D0"
+              ]
+            },
+            {
+              "kind": "parameter",
+              "id": "LC_REC"
+            },
+            {
+              "kind": "parameter",
+              "id": "LC_CMD"
+            },
+            {
+              "kind": "parameter",
+              "id": "LC_NAM"
+            }
+          ]
         },
         {
           "name": "vpc-lng-simulation",
@@ -12133,6 +12674,16 @@
           "names": [
             "ETA_FEV1R",
             "ETA_RE"
+          ],
+          "covariance": [
+            [
+              0.03,
+              0.0
+            ],
+            [
+              0.0,
+              0.06
+            ]
           ],
           "level": "subject"
         }
@@ -12575,6 +13126,11 @@
           "names": [
             "ETA_FEV1R"
           ],
+          "covariance": [
+            [
+              0.03
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -12955,6 +13511,12 @@
           }
         }
       ],
+      "ties": {
+        "SHIFT_E_TRT": "SHIFT_E_PBO",
+        "SIGMA_TRT": "SIGMA_PBO",
+        "PI_E_TRT": "PI_E_PBO",
+        "T_ER_TRT": "T_ER_PBO"
+      },
       "inputs": {
         "README.md": "894bf302299d8277027231c1fa8c2710ed536bbd303ec799865ade7073750aa3",
         "build.sh": "1a68c182ad3362d17c7ebbbb5a2c625df3b323c53a796d2779a1794b1a6a206d",
@@ -13037,6 +13599,23 @@
             "ETA_FEV1R",
             "ETA_PROR",
             "ETA_RE"
+          ],
+          "covariance": [
+            [
+              0.03,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.09,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.06
+            ]
           ],
           "level": "subject"
         }
@@ -13587,6 +14166,11 @@
           "names": [
             "ETA_B0"
           ],
+          "covariance": [
+            [
+              1.0
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -13885,6 +14469,11 @@
           "block": "IIV",
           "names": [
             "ETA_U"
+          ],
+          "covariance": [
+            [
+              1.0
+            ]
           ],
           "level": "subject"
         }
@@ -14256,6 +14845,11 @@
           "names": [
             "ETA_BASE"
           ],
+          "covariance": [
+            [
+              0.5
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -14578,6 +15172,11 @@
           "names": [
             "ETA_BASE"
           ],
+          "covariance": [
+            [
+              0.3
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -14884,6 +15483,16 @@
             "ETA_CL",
             "ETA_V"
           ],
+          "covariance": [
+            [
+              0.09,
+              0.0
+            ],
+            [
+              0.0,
+              0.04
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -15101,7 +15710,13 @@
               },
               "status": "ok"
             }
-          }
+          },
+          "held": [
+            {
+              "kind": "parameter",
+              "id": "LAMBDA"
+            }
+          ]
         },
         {
           "name": "vpc-simulation",
@@ -15561,6 +16176,11 @@
           "names": [
             "ETA_CL"
           ],
+          "covariance": [
+            [
+              0.12
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -15944,6 +16564,23 @@
             "ETA_V",
             "ETA_KA"
           ],
+          "covariance": [
+            [
+              0.09,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.16
+            ]
+          ],
           "level": "subject"
         },
         {
@@ -15951,6 +16588,16 @@
           "names": [
             "KAPPA_CL",
             "KAPPA_KA"
+          ],
+          "covariance": [
+            [
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.09
+            ]
           ],
           "level": "occasion"
         }
@@ -16393,6 +17040,23 @@
             "ETA_V",
             "ETA_KA"
           ],
+          "covariance": [
+            [
+              0.04,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.09
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -16735,6 +17399,10 @@
           }
         }
       ],
+      "weights": {
+        "EM": 0.75,
+        "PM": 0.25
+      },
       "inputs": {
         "README.md": "586c2c162c433ea9ff80aa9724e39c0fa1f4c5a3cc686d07ef152904d7c8cf16",
         "build.sh": "74e1603090633e70a752f0abced601fbe7a72558aecf0d92c891fd397a3a07c7",
@@ -16817,12 +17485,27 @@
             "ETA_CL",
             "ETA_V"
           ],
+          "covariance": [
+            [
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.04
+            ]
+          ],
           "level": "subject"
         },
         {
           "block": "IOG",
           "names": [
             "KAPPA_SITE"
+          ],
+          "covariance": [
+            [
+              0.09
+            ]
           ],
           "level": "group"
         }
@@ -17213,6 +17896,43 @@
             "ETA_KA",
             "Z_WT",
             "Z_AGE"
+          ],
+          "covariance": [
+            [
+              0.09,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.16,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.1446281657511401,
+              -0.3475819362341815
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              -0.3475819362341815,
+              151.99333333333328
+            ]
           ],
           "level": "subject"
         }
@@ -17622,6 +18342,16 @@
             "ETA_CL",
             "ETA_V1"
           ],
+          "covariance": [
+            [
+              0.185,
+              0.0
+            ],
+            [
+              0.0,
+              0.315
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -17825,7 +18555,13 @@
               },
               "status": "ok"
             }
-          }
+          },
+          "held": [
+            {
+              "kind": "parameter",
+              "id": "WT_REF"
+            }
+          ]
         },
         {
           "name": "simulate-fitted",
@@ -18010,6 +18746,16 @@
           "names": [
             "ETA_V",
             "ETA_CL"
+          ],
+          "covariance": [
+            [
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.06
+            ]
           ],
           "level": "subject"
         }
@@ -18398,6 +19144,16 @@
             "ETA_CL",
             "ETA_V"
           ],
+          "covariance": [
+            [
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.01
+            ]
+          ],
           "level": "subject"
         }
       ],
@@ -18762,6 +19518,23 @@
             "pk.ETA_CL",
             "pk.ETA_V",
             "pd.ETA_IC50"
+          ],
+          "covariance": [
+            [
+              0.09,
+              0.03,
+              0.0
+            ],
+            [
+              0.03,
+              0.06,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.08
+            ]
           ],
           "level": "subject"
         }
@@ -19230,6 +20003,23 @@
             "ETA_CL",
             "ETA_V",
             "ETA_KA"
+          ],
+          "covariance": [
+            [
+              0.09,
+              0.01,
+              0.0
+            ],
+            [
+              0.01,
+              0.09,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.16
+            ]
           ],
           "level": "subject"
         }

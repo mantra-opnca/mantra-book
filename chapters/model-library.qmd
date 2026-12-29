@@ -53,6 +53,10 @@ Substitute the directory name of another model to repeat that analysis. The chec
 
 ## Reading the results {#sec-library-results}
 
+Open a model to compare the package values, starting values and results of the primary fit. In the [enterohepatic recirculation example](https://book.mantra.tools/model-library.html#parameters-enterohepatic-recirculation), release from the recycling compartment begins at 7.9 h in the simulation. The fit starts at 7 h and gives an estimate of 7.83 h with a standard error of 0.126 h. The release rate constant remains at 5 per hour because the analysis holds it fixed. Agreement between a starting value and a result alone does not establish that a parameter was held.
+
+The table identifies held parameters from the analysis request. An equals sign identifies a parameter constrained to share a value with another parameter. The accompanying variance and covariance tables give the entries of each random effect block on the model scale.
+
 A byte comparison checks the complete SVG, including the labels and metadata. The population mixture and Box-Cox examples illustrate how this can fail even when the fit summaries agree.
 
 The data are synthetic. A citation identifies the source of an equation, parameter choice or modeling approach. Reproducing the calculation establishes agreement with a recorded example. Evidence for the accuracy of a method comes from a separate comparison, such as the analytical solution for an IV bolus.

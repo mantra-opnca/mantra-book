@@ -195,7 +195,8 @@ def project(source, refresh=False):
                 assert Counter(Counter(r['subject'] for r in observations).values())=={7:24}
                 assert {r['time'] for r in observations}=={.5,1,2,4,8,12,24}
                 e['data']['description'] = 'Supplied neural covariate fixture with seven observations per subject.'
-            e.update(effects=[dict(block=b['id'],names=b['effects'],level=next(iter(b.get('level',{})),'subject'))
+            e.update(effects=[dict(block=b['id'],names=b['effects'],covariance=b['covariance'],
+                                   level=next(iter(b.get('level',{})),'subject'))
                               for b in model['random_effects']],
                      authoring=m.get('authoring'), subjects=len({r['subject'] for r in records}),
                      records=Counter(r['kind'] for r in records),
@@ -205,6 +206,13 @@ def project(source, refresh=False):
                      parameter_order=[p['id'] for p in model['parameters']],
                      parameters={p['id']:[p['value'],p['unit']['symbol']] for p in model['parameters']},
                      workflows=[])
+            for relation in model.get('parameter_relations',[]):
+                assert relation['kind']=='same',slug
+                e.setdefault('ties',{}).update(zip(relation['dependent'],relation['source'],strict=True))
+            if model.get('population_mixture'):
+                mixture = model['population_mixture']
+                assert mixture['weights']['kind']=='fit'
+                e['weights'] = dict(zip((c['id'] for c in mixture['classes']),mixture['weights']['initial'],strict=True))
             paths = [p for p in sorted(directory.rglob('*')) if p.is_file() and p.name!='.DS_Store'
                      and '__pycache__' not in p.parts]
             e['inputs'] = {p.relative_to(directory).as_posix():digest(p) for p in paths}
@@ -231,6 +239,16 @@ def project(source, refresh=False):
                         e['semantic_hash'] = report['semantic_hash']
                     if w['args'][0]=='fit' or w['args'][:2]==['qsp','fit']:
                         w['result'] = report
+                        args = w['args']
+                        if '--held-request' in args or args[:2]==['qsp','fit']:
+                            ref = args[args.index('--held-request')+1] if '--held-request' in args else args[5]
+                            assert ref.startswith('{dir}/') and ref[6:] in e['inputs'],ref
+                            request = read(ref[6:])
+                            held = request.get('held') if args[0]=='qsp' else request
+                            if held:
+                                assert held['schema_version']=='mantra.held-parameter-request/v1alpha1'
+                                assert all(x['kind'] in ('parameter','random_effect_group') for x in held['held'])
+                                w['held'] = held['held']
             assert set(directory.glob('figures/*'))==figures
             assert set(directory.glob('expected/*.json'))=={directory/'expected'/(k+'.json') for k in expected}
             assert len(e['workflows'])==len({w['name'] for w in e['workflows']})

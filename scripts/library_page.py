@@ -47,6 +47,7 @@ def walkthrough(e):
             f'<p>{h(DECISION[slug])}</p><p>{location} The script prints the working directory and '
             '<code>Verified</code> when the compiled model matches the reference semantic hash.</p>'
             f'<p class="lib-meta">{origin} <a href="#build-{slug}">Link to these commands</a></p>'
+            f'<a href="#parameters-{slug}">Parameter table</a> · '
             f'<a href="library/{slug}.build.sh" download>Download build script</a>'
             +listing(construction.script(e))+
             f'<p><a href="#run-{slug}">Run the complete analysis</a></p></details>')
@@ -155,10 +156,12 @@ def fits(e):
 
 
 def terms(e,note):
-    words = [e['title'], e['slug'], note, DECISION[e['slug']], 'build from scratch', origin(e),
+    words = [e['title'], e['slug'], note, DECISION[e['slug']], 'parameter table', 'build from scratch', origin(e),
              *(a.split('=')[0] for step in e['steps'] for a in step if a.startswith('--')), e['provenance'], 'synthetic',
              *e['tags'], *e['capabilities'], *e['components'].values(), *e['parameters'],
              *e['build_commands'], *[p for b in e['effects'] for p in b['names']]]
+    if e['slug']=='enterohepatic-recirculation':
+        words.append('EHC')
     for name,(law,unit) in e['endpoints'].items():
         words.extend([name,law,unit or ''])
     for r in e['references']:
@@ -174,26 +177,99 @@ def terms(e,note):
     return ' '.join(dict.fromkeys(words))
 
 
-def params(e):
-    rows = []
-    primary = next(w for w in fits(e) if w['name'] in ('fit','qsp-fit'))
+def parameter_rows(e,primary):
+    """Join estimates by name, or by package order for the positional model export."""
     r = primary['result']
+    names = e['parameter_order']
     estimates = r.get('estimates',{}).get('parameters',{})
     if 'model.parameters[*].value' in r:
-        estimates = dict(zip(e['parameter_order'],r['model.parameters[*].value'],strict=True))
+        estimates = dict(zip(names,r['model.parameters[*].value'],strict=True))
     if 'estimates[*].parameter' in r:
-        estimates = dict(zip(r['estimates[*].parameter'],r['estimates[*].value'],strict=True))
-    for p,(v,u) in e['parameters'].items():
-        changed = primary.get('start',{}).get(p)
-        values = [f'<code>{h(p)}</code>', h(u), f'{v:.6g}', '—' if changed is None else f'{changed:.6g}',
-                  f'{estimates[p]:.6g}' if p in estimates else '—']
-        rows.append('<tr>'+''.join('<td>'+cell+'</td>' for cell in values)+'</tr>')
-    return ('<details><summary>Parameters and starting values</summary>'
-            '<p>The change column lists explicit starting values for the primary fit. '
-            'The last column gives the reported parameter values, which can include held values. '
-            'A dash indicates no separate entry.</p><div class="lib-scroll"><table><thead><tr>'
-            '<th>Parameter</th><th>Unit</th><th>Package</th><th>Change</th><th>Result</th>'
-            '</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div></details>')
+        ids = r['estimates[*].parameter']
+        assert len(ids)==len(set(ids)),e['slug']
+        estimates = dict(zip(ids,r['estimates[*].value'],strict=True))
+    starts = primary.get('start',{})
+    held = {x['id'] for x in primary.get('held',[]) if x['kind']=='parameter'}
+    ties = e.get('ties',{})
+    assert names and len(names)==len(set(names)) and set(names)==set(e['parameters'])==set(estimates),e['slug']
+    assert (set(starts)|held|set(ties)|set(ties.values()))<=set(names),e['slug']
+    # Unlabelled uncertainty arrays can include weights and covariance cells in a different order.
+    errors = r.get('uncertainty',{}).get('standard_errors',{})
+    rows = []
+    for name in names:
+        value,unit = e['parameters'][name]
+        start = starts.get(name,value)
+        result = estimates[name]
+        if name in held:
+            assert result==start,e['slug']
+        if name in ties:
+            assert result==estimates[ties[name]],e['slug']
+        rows.append((name,unit,value,start,result,errors.get(name),name in held,ties.get(name)))
+    return rows
+
+
+def variation(e,primary):
+    """Show the lower triangle once per block, including structural zeroes."""
+    if not e['effects']:
+        return ''
+    r = primary['result']
+    fitted = r.get('estimates',{}).get('random_effects',{})
+    body = ['<details class="lib-variation"><summary>Random effect variances and covariances</summary>',
+            '<p>Single names denote variances. Pairs denote covariances. Each pair appears once. '
+            'Values include zeros imposed by the model structure.</p>']
+    for i,block in enumerate(e['effects']):
+        key,names = block['block'],block['names']
+        before = block['covariance']
+        after = fitted.get(key,r.get(f'model.random_effects[{i}].covariance'))
+        for matrix in (before,after):
+            assert matrix and len(matrix)==len(names) and all(len(row)==len(names) for row in matrix),e['slug']
+        body.append('<div class="lib-scroll"><table><thead><tr><th scope="col">'+h(key)+
+                    '</th><th scope="col">Package</th><th scope="col">Result</th></tr></thead><tbody>')
+        for j,name in enumerate(names):
+            for k in range(j+1):
+                label = name if j==k else names[k]+', '+name
+                body.append(f'<tr><th scope="row"><code>{h(label)}</code></th>'
+                            f'<td>{before[j][k]:.6g}</td><td>{after[j][k]:.6g}</td></tr>')
+        body.append('</tbody></table></div>')
+        for x in primary.get('held',[]):
+            if x['kind']=='random_effect_group' and x['block']==key:
+                body.append('<p>Held group · '+h(', '.join(x['effects']))+'</p>')
+    return ''.join(body)+'</details>'
+
+
+def params(e):
+    primary, = [w for w in fits(e) if w['name'] in ('fit','qsp-fit')]
+    data = parameter_rows(e,primary)
+    has_se = any(row[5] is not None for row in data)
+    heading = ['Parameter','Unit','Package','Start','Result']+(['SE'] if has_se else [])
+    rows = []
+    for name,unit,value,start,result,se,held,tied in data:
+        label = f'<code>{h(name)}</code>'
+        if held:
+            label += ' <span class="lib-meta">held</span>'
+        if tied:
+            label += f' <span class="lib-meta">= {h(tied)}</span>'
+        cells = [h(unit),f'{value:.6g}',f'{start:.6g}',f'{result:.6g}']
+        if has_se:
+            cells.append('—' if se is None else f'{se:.5g}')
+        rows.append(f'<tr><th scope="row">{label}</th>'+''.join(f'<td>{x}</td>' for x in cells)+'</tr>')
+    note = ('SE gives the reported standard error on the natural scale. A dash indicates no named value.'
+            if has_se else 'The recorded summary gives no standard errors by parameter name.')
+    anchor = 'parameters-'+e['slug']
+    _,_,ok,qualified = fit(primary)
+    warning = ' class="lib-caveat"' if not ok or qualified is False else ' class="lib-meta"'
+    body = [f'<details open class="lib-parameters" id="{anchor}"><summary>Parameter table<small>{h(e["title"])}</small></summary>',
+            f'<p{warning}><code>{primary["name"]}</code> · {h(status(primary))}</p>',
+            '<div class="lib-scroll" tabindex="0" role="region" aria-label="Primary fit parameters">'
+            '<table><thead><tr>'+''.join(f'<th scope="col">{x}</th>' for x in heading)+
+            '</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>',
+            f'<p class="lib-meta">{note} <a href="#{anchor}">Link to table</a></p>']
+    if e.get('weights'):
+        result = primary['result']['model.population_mixture.weights']['initial']
+        pairs = zip(e['weights'].items(),result,strict=True)
+        body.append('<p>Class weights (package → result) · '+
+                    ' · '.join(f'{h(key)} {x:.6g} → {y:.6g}' for (key,x),y in pairs)+'</p>')
+    return ''.join(body)+'</details>'+variation(e,primary)
 
 
 def lineage(e,w):
@@ -253,7 +329,9 @@ def entry_html(e,note):
             f'<small>{label}</small></summary><div class="lib-body">',
             f'<p>{h(note)}</p><p><a href="#{tag(e)}">Link to this model</a> · '
             f'<a href="library/{slug}.sh" download>Download full analysis</a></p>',
-            f'<p><code>examples/models/{slug}/</code></p>',
+            f'<p><a href="#build-{slug}">Build from scratch</a> · '
+            f'<a href="#run-{slug}">Run the analysis</a> · <a href="#results-{slug}">Results</a></p>',
+            params(e), f'<p><code>examples/models/{slug}/</code></p>',
             walkthrough(e), '<h4>Model and data</h4>',
             '<p>'+('Adapted from the cited work.' if e['provenance']=='adapted' else
                     'The cited work inspired the example.')+'</p><ul>']
@@ -269,18 +347,20 @@ def entry_html(e,note):
     tools = [atlas.href('commands.html#'+atlas.anchor(name),name) for name in e['build_commands']]
     body += ['<p><b>Components</b> · '+h(', '.join(e['components'].values()))+'</p>',
              '<p><b>Endpoints</b> · '+' · '.join(endpoints)+'</p>',
-             '<p><b>Random effects</b> · '+' · '.join(blocks)+'</p>' if blocks else '', params(e),
+             '<p><b>Random effects</b> · '+' · '.join(blocks)+'</p>' if blocks else '',
              '<p class="lib-meta">Authoring and inspection · '+' · '.join(tools)+'</p>',
              f'<details class="lib-commands" id="run-{slug}"><summary>Build, run and reproduce the figures</summary>'
              '<p>Run this block from the MANTRA root. It builds and checks the model in a new directory, '
              'then runs the analysis with the supplied events. Changes to starting values apply to '
              'separate copies of the rebuilt package. Each command name links to the command atlas.</p>'
+             f'<a href="#parameters-{slug}">Parameter table</a> · '
              f'<a href="library/{slug}.sh" download>Download full analysis</a>',
              listing(recipe(e)), '</details>',
              '<details><summary>Check the supplied example independently</summary>'
              '<p>Run the MANTRA example checker from the checkout root. This command tests the library '
              'files and recorded results separately from the book scripts.</p>', listing(check(e)),
-             '</details>', '<h4>Recorded results</h4>']
+             '</details>', f'<h4 id="results-{slug}">Recorded results</h4>',
+             f'<p><a href="#parameters-{slug}">Parameter table</a></p>']
     for w in fits(e):
         body.append(f'<p><code>{w["name"]}</code> · {h(status(w))}</p>')
     if caveat:
@@ -399,6 +479,6 @@ def printed(pdf,data):
                 lines += ['~~~{=typst}\n#align(center, image("library/'+art(e,w)+'", width: 83%, height: 74mm, fit: "contain"))\n~~~',
                           w['image']['title']+'. '+caption(w['image'])]
             lines += ['~~~sh\n'+check(e)+'\n~~~',
-                      '[Build from scratch]('+BOOK+'#build-'+slug+') · [Full analysis]('+BOOK+'#run-'+slug+') · '+
+                      '[Parameter table]('+BOOK+'#parameters-'+slug+') · [Build from scratch]('+BOOK+'#build-'+slug+') · [Full analysis]('+BOOK+'#run-'+slug+') · '+
                       ' · '.join(f'[{w["image"]["title"]}]({atlas.ROOT}library/{art(e,w)})' for w in figures_here)]
     return '\n\n'.join(lines)

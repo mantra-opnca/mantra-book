@@ -15,7 +15,7 @@
 #lib-count {margin-top:.75rem}
 .lib-family h3 {margin:2rem 0 1rem}
 .lib-entry {border-top:1px solid var(--listing-rule)}
-.lib-entry,.lib-commands {scroll-margin-top:6rem}
+.lib-entry,.lib-commands,.lib-parameters,.lib-body h4 {scroll-margin-top:6rem}
 .lib-entry summary {padding:.85rem .1rem;line-height:1.45}
 .lib-entry>summary span {font-weight:550}
 .lib-entry small {display:block;margin:.18rem 0 0 1.12rem;letter-spacing:.015em}
@@ -46,3 +46,13 @@
 .lib-build summary {font-weight:600}
 .lib-build pre {border-top:1px solid var(--listing-rule);padding-inline:.1rem}
 .lib-body details+details {border-top:0}
+.lib-parameters>summary {font-weight:600}
+.lib-parameters .lib-meta {margin:.5rem 0;font-size:.84rem}
+.lib-body table th[scope=row] {font-weight:400}
+.lib-body table th[scope=row] code {white-space:nowrap}
+.lib-body table tbody tr:hover {background:var(--listing-paper)}
+.lib-body table tbody td:last-child {padding-right:.5rem}
+.lib-body .lib-scroll th:first-child {position:sticky;left:0;background:var(--bs-body-bg);z-index:1}
+.lib-body .lib-scroll th[scope=row] span {display:block;font-size:.76rem;margin:0}
+.lib-variation .lib-scroll {margin-bottom:.8rem}
+.lib-parameters>summary small {font-weight:400}

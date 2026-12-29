@@ -47,6 +47,39 @@ class LibraryTests(unittest.TestCase):
                 for r in e['references']:
                     self.assertIn(page.citation(r),page.terms(e,self.notes[e['slug']]))
 
+    def test_parameter_tables(self):
+        for slug,e in self.models.items():
+            with self.subTest(model=slug):
+                body = page.entry_html(e,self.notes[slug])
+                table = page.params(e)
+                self.assertEqual(body.count(table),1)
+                self.assertIn(f'<details open class="lib-parameters" id="parameters-{slug}">',table)
+                self.assertIn(f'href="#parameters-{slug}"',body.split(f'id="run-{slug}"')[1])
+                primary = table.split('</table>')[0]
+                self.assertEqual(re.findall(r'<th scope="row"><code>(.*?)</code>',primary),
+                                 e['parameter_order'])
+                self.assertEqual(table.count('<table>'),1+len(e['effects']))
+                self.assertEqual(table.count('<th scope="row">'),len(e['parameters'])+sum(
+                    len(b['names'])*(len(b['names'])+1)//2 for b in e['effects']))
+
+    def test_recycling_parameters(self):
+        e = self.models['enterohepatic-recirculation']
+        fit, = page.fits(e)
+        rows = {row[0]:row[1:] for row in page.parameter_rows(e,fit)}
+        self.assertEqual(rows['TREC'][:3],('h',7.9,7))
+        self.assertEqual(round(rows['TREC'][3],2),7.83)
+        self.assertEqual(round(rows['TREC'][4],3),0.126)
+        self.assertEqual({k for k,row in rows.items() if row[5]},{'KA','CLD','VP','KB'})
+        self.assertIn('EHC',page.terms(e,''))
+        broken = deepcopy(fit)
+        del broken['result']['estimates']['parameters']['TREC']
+        self.assertRaises(AssertionError,page.parameter_rows,e,broken)
+        neural = self.models['neural-covariate-effect']
+        self.assertNotIn('>held<',page.params(neural))
+        self.assertIn('>held<',page.params(self.models['qsp-ligand-receptor-signal']))
+        self.assertIn('= SHIFT_E_PBO',page.params(self.models['hmm-fev1-arm-split']))
+        self.assertIn('Class weights',page.params(self.models['population-mixture']))
+
     def test_local_inputs(self):
         iv = recipe(self.models['one-compartment-iv-bolus'])
         self.assertLess(iv.index('rebuilt-check.json'),iv.index('cp model.json fit.model.json'))

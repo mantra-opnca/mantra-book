@@ -44,6 +44,21 @@
     const link = event.target.closest("a");
     if (link && link.hash && link.hash === location.hash) reveal();
   });
+  if ("ResizeObserver" in window) {
+    const widths = new ResizeObserver(entries => {
+      for (const {target} of entries) {
+        target.previousElementSibling.hidden = target.scrollWidth <= target.clientWidth;
+      }
+    });
+    for (const table of root.querySelectorAll(".lib-scroll")) {
+      const hint = document.createElement("p");
+      hint.className = "lib-meta";
+      hint.hidden = true;
+      hint.textContent = "Scroll sideways to see all columns →";
+      table.before(hint);
+      widths.observe(table);
+    }
+  }
   for (const block of root.querySelectorAll("pre")) {
     const copy = document.createElement("button");
     copy.type = "button";
