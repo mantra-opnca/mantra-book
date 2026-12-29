@@ -20,6 +20,7 @@ else:
 subprocess.run([sys.executable,'scripts/method_sources.py',
                 *(['--source',str(source)] if source.is_dir() else [])],check=True)
 if not appendices_only:
+    subprocess.run([sys.executable,'examples/joint/results.py','--run'],check=True)
     for lesson in ('authoring','events'):
         subprocess.run([sys.executable,f'examples/{lesson}/check.py'],check=True)
     subprocess.run([sys.executable,'examples/pbpk/check.py',

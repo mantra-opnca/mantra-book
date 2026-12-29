@@ -385,5 +385,33 @@
     "commands": [
       "python3 examples/pbpk/profile.py --sample"
     ]
+  },
+  "joint-potency": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "Pair the three estimates by replicate in [potency.csv](https://github.com/mantra-opnca/mantra-book/blob/main/examples/joint/potency.csv). The MANTRA study runs `just model-composition-sequential-full` from the engine checkout. It prepares the stages with the composition and fitting routines behind `mantra compose-stage` and `mantra fit`. [Study instructions](https://github.com/mantra-opnca/mantra-book/tree/main/examples/joint) identify the report and parameter."
+  },
+  "joint-assessments": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "The MANTRA study runs `just tte-processes` from the engine checkout. The interval analysis uses `mantra fit` with 15 adaptive nodes centered at the conditional mode and scaled by the inverse square root of the conditional Hessian. The later-visit comparison uses the independent reference calculation. [Paired estimates](https://github.com/mantra-opnca/mantra-book/blob/main/examples/joint/visits.csv) include the reference interval fit for checking agreement."
+  },
+  "joint-clocks": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "Run one predictive check per clock. Substitute `recurrent_gap.model.json` for `recurrent_total.model.json` in both commands to draw the second panel in a fresh copy. The native plot uses the same summary. The book places the two sets of pointwise intervals on common axes. The [comparison script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/joint/results.py) repeats both calculations with `--run`.",
+    "commands": [
+      "cd examples/events",
+      "python3 prepare.py",
+      "mantra simulate recurrent_total.model.json recurrent.events.json --seed 71 --replicates 200 --output sim.json",
+      "mantra vpc recurrent_total.model.json recurrent.events.json --simulation sim.json --request request.json --output curve.json",
+      "mantra plot vpc curve.json --output plot.json",
+      "mantra plot render plot.json --format svg --output curve.svg"
+    ]
+  },
+  "joint-decoding": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "In the decode report match `observation` to the second entries of `filtered` and `smoothed` at each recorded time. The plot reserves the two missing weeks and labels the observed zero. The [plotted data](https://github.com/mantra-opnca/mantra-book/blob/main/examples/joint/states.csv) use the cluster state.",
+    "commands": [
+      "cd examples/applications/states",
+      "mantra decode model.json events.json --output decoded.json"
+    ]
   }
 }

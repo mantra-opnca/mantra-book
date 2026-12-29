@@ -48,7 +48,11 @@ In the MANTRA model composition study, 100 simulated studies of 40 participants 
 
 : Relative root mean squared error of the estimates in the effect-compartment study.
 
+![Each point pairs two estimates of the variance of the random effect on $EC_{50}$ from the same simulated study. All 100 studies contributed to each panel. The generating variance was 0.08.](assets/joint-potency.svg){#fig-joint-potency fig-alt="The PPP and D estimates lie along the line of equality with simultaneous estimation. PPP estimates scatter above and below the line, reaching 0.18 for a simultaneous estimate near 0.10."}
+
 Had we compared only typical potency, we might reasonably have wondered why anyone went to the trouble of retaining the individual concentration information. For the variance, the error under PPP was about 40% larger than under simultaneous estimation. The distinction between fixing the individual modes and allowing for uncertainty about them was quite small here. A study with only a trough concentration per participant would warrant a separate comparison.
+
+The diagonal in @fig-joint-potency represents agreement. Two estimates near 0.15 can agree almost exactly and both be nearly twice the generating variance. The largest absolute difference between PPP&D and the simultaneous estimate was less than 0.0006. For PPP, 40 of the 100 estimates differed from the simultaneous estimate by more than 0.02, a quarter of the generating variance. The differences occurred in both directions.
 
 The comparison concerns recovery of the same parameters from simulated data. Ranking the stages by the reported likelihood would compare different observations or conditioning assumptions. In an autoinduction model the enzyme response changes clearance itself. Even a perfectly measured trajectory from an uncoupled model would then be the wrong input. MANTRA refuses a sequential stage across this feedback connection.
 
@@ -157,11 +161,19 @@ Each event contributes a log hazard. A right-censored record at the end of follo
 
 An endpoint can name `suspend` and `resume` marker series in `risk_gaps`. MANTRA integrates the hazard inside each risk window. An event within a suspension, two simultaneous recurrences or a missing closing record causes the analysis to fail. A terminal event ending a recurrent process requires a different model.
 
+![Mean cumulative counts for the same four participants under two recurrence clocks. Each vertical bar spans the 5th to 95th percentiles across 200 simulated studies at the indicated hour. The observed steps are repeated in both panels.](assets/joint-clocks.svg){#fig-joint-clocks fig-alt="Both panels show five events among four participants through hour 18. The simulated median reaches 3.375 events per participant under total time and 2.5 under gap time."}
+
+The first event occurs before either clock has been reset. By 18 hours, the median simulated count was 3.375 per participant on the total clock and 2.5 on the gap clock. The observed count of 1.25 lies at the lower limit of the pointwise interval for total time. Both sets of intervals are wide. Four histories give little reason to select a clock from this comparison alone. All 200 replicates under each clock completed. The [predictive check in Chapter 13](https://book.mantra.tools/diagnostics.html#sec-event-vpc) uses the same inputs with 20 replicates.
+
 ### Assessment intervals and competing causes {#sec-interval-causes}
 
 Suppose the first participant was examined at hours 4 and 8. The event was absent at the first visit and present at the second. The record in `assessed.events.json` is a `censored_observation` with direction `interval`, lower limit 4 and upper limit 8. The endpoint names the `VISIT` series in `assessments`. With observation from time zero, the contribution is $S(4\mid\eta)-S(8\mid\eta)$. At $\eta=0$ the cumulative hazard is $0.08(t+0.05t^2)$, giving a probability of about 0.273. The time of the positive visit identifies the upper limit. It supplies no exact event time.
 
 In the MANTRA assessment study, assigning every such event to the later visit shifted the estimates of $\log H_0$ and $\log G$ by an average of −1.665 and +2.205, respectively, relative to fitting the intervals on the same datasets. The incorrect timing suggested a lower initial hazard and a much faster increase. All 60 fits under the interval model converged. A visit detecting an event after the declared end of follow-up is refused.
+
+![Estimates of the initial hazard and growth coefficient in 60 simulated studies of 300 participants each. Circles show the MANTRA interval fits. Squares show the independent comparison assigning events to the later visit. The cross marks the generating parameters.](assets/joint-assessments.svg){#fig-joint-assessments fig-alt="On logarithmic axes the interval estimates cluster near an initial hazard of 0.08 and a growth coefficient of 0.1 per hour. Every later-visit estimate lies above and to the left of the corresponding interval estimate."}
+
+The two changes in @fig-joint-assessments are related. At $t=0$ only $H_0$ contributes to the hazard at zero random effect. At later times the product $H_0G$ determines the increase per hour. Assigning events to the later visit leaves an apparent period without events before the first assessment. A low initial hazard and rapid increase can reproduce that pattern even when the hazard at the start of follow-up was appreciable.
 
 For an exactly observed terminal event with a known cause, the relevant density is $h_k(t)S(t)$, where survival depends on the sum of all cause-specific hazards. In `causes.model.json` the outputs `BASE` and `GROWTH` sum to `HAZ`. The `causes` declaration maps codes 1 and 2 to these outputs. The record value `CAUSE` supplies a code at an event and an explicit missing state `event_free` at right censoring. At hour 10 the two instantaneous hazards are equal. Conditional on an event at that time, the probability of cause 2 is therefore one half, although only one third of the cumulative hazard to hour 10 comes from that cause.
 
@@ -201,6 +213,10 @@ mantra decode model.json events.json --output decoded.json
 ~~~
 
 This command takes the population parameters from the supplied package. For a fitted analysis supply the matching fit with `--fit-result`. Read `endpoints[0].states` before interpreting any probability vector. The order here is calm followed by cluster. In `subjects[0].records[0]` for this endpoint the first count is 7. The second element of `predicted` is 0.332, the probability of a cluster before conditioning the state on that count. After the update, `filtered` gives 0.170. Using the remaining observations, `smoothed` gives 0.088.
+
+![Weekly counts and the conditional probability of the cluster state for one participant. The shaded weeks have no assessment. At each observed visit the open circle uses the counts through that visit and the filled point uses the complete series, conditional on the same individual effect.](assets/joint-decoding.svg){#fig-joint-decoding fig-alt="Counts and cluster probabilities align by week. At week 10 smoothing raises the probability from 0.713 to 0.890. At week 17 it lowers the probability from 0.665 to 0.469. The zero at week 12 is observed."}
+
+The count of eight at week 10 was followed by a count of 16. The estimated probability of a cluster at week 10 rose from 0.713 after filtering to 0.890 after smoothing. At week 17 a count of seven was followed by a count of one. Smoothing reduced the estimate from 0.665 to 0.469. With a threshold of one half, the classification at week 17 would depend on whether the later counts were available.
 
 These comparisons condition on the reported individual effect. Even the filtered state probability can depend on later information through an individual effect estimated from the full profile. A prospective exercise must also restrict the records available to estimate that effect. The records at weeks 7 and 8 are marked missing. The smoothed probabilities of a cluster over the measured visits sum to 6.124 across 24 scored records. This is an expected number of visits. Counting the visits labelled `cluster` along the Viterbi path gives a different statistic.
 

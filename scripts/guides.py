@@ -83,6 +83,8 @@ def check_studies(base):
         return json.loads((base/name).read_text())
     slurm='slurm_ssh.lua'
     assert (ROOT/'examples/authoring'/slurm).read_bytes()==(base/'remote_execution/fixtures'/slurm).read_bytes()
+    import subprocess, sys
+    subprocess.run([sys.executable,ROOT/'examples/joint/results.py','--source',base.parent],check=True)
     site=read('remote_execution/reports/remote_slurm.json')['runs']
     assert len(site)==4 and all(r['state']=='completed' and r['identical_to_the_direct_run_at_the_site'] for r in site)
     lua=next(r for r in site if r['profile']=='slurm (one Lua file)')

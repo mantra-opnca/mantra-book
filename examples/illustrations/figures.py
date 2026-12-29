@@ -4,6 +4,7 @@ import re
 from xml.etree import ElementTree
 
 import applications
+import joint
 import foundations
 import inference
 import planning
@@ -20,6 +21,7 @@ for group, plots in [
     (planning, ('limits','bands','frontier','rounding')),
     (optimization, ('structure','gap','handover')),
     (inference, ('age','scores','weights','approximation','penalty','exchange','errors')),
+    (joint, ('potency','clocks','assessments','decoding')),
     (applications, ('states','studies','pairing','intervention','decisions','project','remote')),
 ]:
     for plot in plots:
