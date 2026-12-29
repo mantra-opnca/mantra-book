@@ -4,7 +4,7 @@ After a 500 mg IV bolus, the one-compartment example gives an estimated clearanc
 
 ## Building a model from scratch {#sec-library-build}
 
-Each entry in the [online index](https://book.mantra.tools/model-library.html#sec-library-index) contains two scripts. **Build from scratch** creates the model and checks the result. **Build, run and reproduce the figures** repeats the construction before running the analysis. Run either script with `sh` from the root of a MANTRA checkout with Python 3 and the release executable available.
+Each entry in the [online index](https://book.mantra.tools/model-library.html#sec-library-index) includes two analysis scripts. **Build from scratch** creates the model and checks the result. **Build, run and reproduce the figures** repeats the construction before running the analysis. Run either script with `sh` from the root of a MANTRA checkout with Python 3 and the release executable available.
 
 ~~~sh
 cargo build --release -p mantra-cli
@@ -50,6 +50,16 @@ python3 examples/tools/examples.py check --tier full one-compartment-iv-bolus
 ~~~
 
 Substitute the directory name of another model to repeat that analysis. The checker compiles the package and validates the event file. Where a build script is supplied, the rebuilt package must have the same semantic hash. Where a generator is declared, the reconstructed data must agree with the event file. The checker runs the commands in temporary storage and compares selected fields with the summaries in `expected/`. A numerical difference is acceptable up to the absolute tolerance plus the relative tolerance times the absolute reference value. A command intended to reject an analysis must return the specified exit code and diagnostic.
+
+## Reading a model map {#sec-library-map}
+
+In the [oral model](https://book.mantra.tools/model-library.html#view-one-compartment-oral), find the depot row and follow it across to the central compartment. Selecting the transfer gives the rate of absorption, $K_{a,i} A_{\mathrm{depot}}$. The units are amount per time. Following the central row to the concentration readout gives $A_{\mathrm{central}}/V_i$, with units of amount per volume. Calculating the concentration leaves the amount in the compartment unchanged.
+
+For a system of differential equations, the same term can often be grouped with several others. In the [recycling model](https://book.mantra.tools/model-library.html#view-enterohepatic-recirculation), the entry from `REC` to `GUT` identifies a dependence of the gut derivative on the amount in the recycling compartment. Open **Equations and all relations** to see where the release term enters with opposite signs in the two derivatives. The term is zero before `TREC_i`.
+
+The [observation model](https://book.mantra.tools/model-library.html#errors-enterohepatic-recirculation) relates the readout to the measured concentration. With the package values for additive and proportional error, a prediction of 1 mg/L gives a residual standard deviation of $\sqrt{0.01^2 + (0.1 \times 1)^2}$ mg/L, or approximately 0.1005 mg/L. The additive term contributes half the variance at a prediction of 0.1 mg/L.
+
+**Model view** uses the structural map from `mantra model show`. **Reproduce the map** gives the commands for the JSON file and the full MANTRA graphic. **Endpoint and error models** gives the observation law for each endpoint. For example, the [joint concentration and event model](https://book.mantra.tools/model-library.html#errors-joint-pk-tte-alectinib) uses the same individual concentration in a proportional error model and in the hazard of progression.
 
 ## Reading the results {#sec-library-results}
 

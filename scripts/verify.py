@@ -103,6 +103,17 @@ for slug,entry in library['entries'].items():
     url='model-library.html#'+fragment
     assert fragment in library_html.ids and slug in entries[url]['text'],slug
     assert 'run-'+slug in library_html.ids
+    for prefix in ('view-','errors-'):
+        assert prefix+slug in library_html.ids and library_page.BOOK+'#'+prefix+slug in pdf_targets,slug
+    for ext in ('json','svg'):
+        artifact='library/'+slug+'.map.'+ext
+        assert artifact in library_html.targets
+        if ext=='json':
+            assert json.loads((base/artifact).read_text())==entry['view']['map']
+        else:
+            assert model_library.digest(base/artifact)==entry['view']['svg']
+    assert library_html.source.count(library_page.endpoint_laws.endpoint_panel(entry))==1,slug
+    assert library_html.source.count(library_page.model_views.panel(entry,library_page.listing))==1,slug
     table_anchor='parameters-'+slug
     assert table_anchor in library_html.ids and library_page.BOOK+'#'+table_anchor in pdf_targets,slug
     assert library_html.source.count(library_page.params(entry))==1,slug

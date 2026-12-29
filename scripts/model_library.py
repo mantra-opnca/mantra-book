@@ -1,6 +1,7 @@
 """Project the MANTRA examples into a portable book index and executable recipes."""
 import argparse
 import construction
+import model_views
 from collections import Counter
 from hashlib import sha256
 import json
@@ -276,6 +277,7 @@ def load(source=None):
     slugs = [s for section in data['sections'] for s in section['examples']]
     assert len(slugs)==len(set(slugs)) and set(slugs)==set(data['entries'])
     construction.attach(data['entries'])
+    model_views.attach(data['entries'],source)
     for slug,e in data['entries'].items():
         assert slug==e['slug'] and e['semantic_hash'] and e['references']
         assert all(s not in json.dumps(e) for s in ('/Users/', '/private/tmp/', 'file://'))
@@ -306,6 +308,7 @@ if __name__=='__main__':
         updated = project(args.source,True)
         serialized = json.dumps(updated, indent=2, ensure_ascii=False)+'\n'
         construction.refresh(updated['entries'],args.source)
+        model_views.collect(args.source,updated['entries'],True)
         SNAPSHOT.write_text(serialized)
     data = load(args.source)
     if args.replay:

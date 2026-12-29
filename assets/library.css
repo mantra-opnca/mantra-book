@@ -56,3 +56,43 @@
 .lib-body .lib-scroll th[scope=row] span {display:block;font-size:.76rem;margin:0}
 .lib-variation .lib-scroll {margin-bottom:.8rem}
 .lib-parameters>summary small {font-weight:400}
+.lib-map,.lib-laws,.map-line {scroll-margin-top:6rem}
+.lib-map>summary,.lib-laws>summary {font-weight:600}
+.lib-map>summary small,.lib-laws>summary small {font-weight:400}
+.lib-law {margin:0 0 1rem;padding:.95rem 1.1rem;background:var(--listing-paper);
+  border-left:3px solid var(--listing-command);border-radius:0 .4rem .4rem 0;line-height:1.6}
+.lib-law strong {color:var(--listing-command);letter-spacing:.025em}
+.lib-law p:last-child {margin:.65rem 0 0}
+.lib-law .law-prediction {margin:.45rem 0 .75rem;padding-bottom:.65rem;
+  border-bottom:1px solid var(--listing-rule);font-size:.94em}
+.lib-law .law-eq {font:1.18rem/1.55 Cambria,"STIX Two Text",Georgia,serif;
+  margin:.4rem 0 .65rem;font-variant-numeric:lining-nums;color:var(--bs-body-color)}
+.lib-law .law-eq code {font-size:.78em}
+.lib-map .map-grid {border-collapse:separate;border-spacing:2px;table-layout:auto;
+  font:normal .76rem/1.2 ui-monospace,monospace;margin:0}
+.lib-map .map-grid :is(td,th),.lib-map .map-grid tbody td:last-child {
+  padding:0;min-width:1.85rem;text-align:center;border:0;height:1.85rem}
+.lib-map .map-grid th:first-child {text-align:left;max-width:9rem;white-space:normal;
+  overflow-wrap:anywhere;padding:0 .3rem 0 0;line-height:1.2}
+.lib-map .map-grid th[scope=row] span {display:inline;color:var(--bs-secondary-color);font-size:.72rem}
+.lib-map .map-grid td {background:color-mix(in srgb,var(--listing-rule) 30%,transparent);border-radius:.2rem}
+.lib-map .map-grid .map-self {background:var(--listing-rule);color:var(--bs-body-color);font-weight:650}
+.lib-map .map-cell {display:grid;place-items:center;min-height:1.85rem;height:100%;
+  text-decoration:none;background:color-mix(in srgb,var(--listing-command) 15%,transparent);
+  border-radius:.2rem;font-weight:bold;color:var(--listing-command)}
+.lib-map .kind-transfer,.lib-map .kind-removal {background:color-mix(in srgb,var(--listing-command) 27%,transparent)}
+.lib-map .kind-observe {background:color-mix(in srgb,#edb73a 28%,transparent);color:var(--bs-body-color)}
+.lib-map .map-cell:is(:hover,[aria-current]) {background:var(--listing-command);color:var(--listing-paper)}
+.lib-map .map-grid tr:has(.map-cell[aria-current]) th:first-child {font-weight:bold;color:var(--listing-command)}
+.lib-map .map-grid thead .map-selected {background:var(--listing-command);color:var(--listing-paper);border-radius:.2rem}
+.map-read,.map-line {padding:.65rem .8rem;font-size:.88rem}
+.map-read {margin:.7rem 0;border-left:3px solid var(--listing-command);background:var(--listing-paper)}
+.map-line+.map-line {border-top:1px solid var(--listing-rule)}
+.lib-map :is(.map-read,.map-line) code {display:block;margin-top:.25rem;font-size:.94em;line-height:1.55}
+.map-line:target {background:var(--listing-paper)}
+@media(max-width:580px) {
+  .lib-map .map-grid th:first-child {min-width:6.6rem;max-width:7.2rem}
+  .lib-map .map-grid :is(td,th),.lib-map .map-grid tbody td:last-child {min-width:2.1rem}
+  .lib-map .map-cell {min-height:2.1rem}
+  .lib-law {padding:.8rem}
+}

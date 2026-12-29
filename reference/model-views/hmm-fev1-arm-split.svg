@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1450" height="1850" viewBox="0 0 1450 1850" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Model map: hmm-fev1-arm-split</title>
+  <desc id="figure-desc">Model map: hmm-fev1-arm-split. analysis model_map. x: target (column); y: source (row). layers: cell (reference, polygon, 484 rows); node (reference, polygon, 44 rows); relation (other, polygon, 56 rows); display id (other, text, 25 rows). notes: row -&gt; column: the row&#39;s node is the source, the column&#39;s node the target; a cell holds the display ids of its relations, the diagonal its node&#39;s role letter; 1 [M] dose_modifier:amount: amount from the dose record; 2 [M] dose_modifier:rate: rate from the dose record; 3 [M] dose_modifier:duration: duration from the dose record; 4 [M] dose_modifier:lag: lag from the dose record (0 where it gives none); 5 [M] dose_modifier:bioavailability: bioavailability from the dose record (1 where it gives none); 6 [I] input:iv: accepts: intravenous bolus, intravenous finite-duration; 7 [I] input:extravascular: accepts: extravascular finite-duration; 8 [S] state:T: d(T)/dt = 1.0; 9 [A] readout:FEV1R: FEV1R = FEV1R_i; 10 [E] endpoint:FEV1_PBO [L]; 11 [E] endpoint:FEV1_TRT [L]; M1 modify: 1 amount -&gt; 6 iv; M2 modify: 1 amount -&gt; 7 extravascular; M3 modify: 2 rate -&gt; 6 iv; M4 modify: 2 rate -&gt; 7 extravascular; M5 modify: 3 duration -&gt; 6 iv; M6 modify: 3 duration -&gt; 7 extravascular; M7 modify: 4 lag -&gt; 6 iv; M8 modify: 4 lag -&gt; 7 extravascular; M9 modify: 5 bioavailability -&gt; 6 iv; M10 modify: 5 bioavailability -&gt; 7 extravascular; I1 input: 6 iv -&gt; 8 T; I2 input: 7 extravascular -&gt; 8 T; O1 observe: 9 FEV1R -&gt; 10 FEV1_PBO: hidden_markov_likelihood(SIGMA_PBO, SHIFT_E_PBO, PI_E_PBO, T_RE_PBO, T_ER_PBO); O2 observe: 9 FEV1R -&gt; 11 FEV1_TRT: hidden_markov_likelihood(SIGMA_TRT, SHIFT_E_TRT, PI_E_TRT, T_RE_TRT, T_ER_TRT); not drawn: generic_ode_flows_not_inferred: a generic_ode declares derivatives, which identify no unique flux decomposition: the map shows which states each derivative reads, never a transfer or a removal; not drawn: structural_profile: individual parameters, random effects and covariates are not drawn; `--profile dependency` adds them as a second matrix and `mantra model show` lists each with its expression; not drawn: parameter_relations: relations between parameters</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:8e4b3e3bd6cc40a95ccdb82529fc8d09c7ccd5bb2d1c234a882748b3e8af3318","figure_id":null,"footer":"Model map: hmm-fev1-arm-split [model_map] · model hmm-fev1-arm-split 3d75e2ed71a1","notes":["row -> column: the row's node is the source, the column's node the target; a cell holds the display ids of its relations, the diagonal its node's role letter","1 [M] dose_modifier:amount: amount from the dose record","2 [M] dose_modifier:rate: rate from the dose record","3 [M] dose_modifier:duration: duration from the dose record","4 [M] dose_modifier:lag: lag from the dose record (0 where it gives none)","5 [M] dose_modifier:bioavailability: bioavailability from the dose record (1 where it gives none)","6 [I] input:iv: accepts: intravenous bolus, intravenous finite-duration","7 [I] input:extravascular: accepts: extravascular finite-duration","8 [S] state:T: d(T)/dt = 1.0","9 [A] readout:FEV1R: FEV1R = FEV1R_i","10 [E] endpoint:FEV1_PBO [L]","11 [E] endpoint:FEV1_TRT [L]","M1 modify: 1 amount -> 6 iv","M2 modify: 1 amount -> 7 extravascular","M3 modify: 2 rate -> 6 iv","M4 modify: 2 rate -> 7 extravascular","M5 modify: 3 duration -> 6 iv","M6 modify: 3 duration -> 7 extravascular","M7 modify: 4 lag -> 6 iv","M8 modify: 4 lag -> 7 extravascular","M9 modify: 5 bioavailability -> 6 iv","M10 modify: 5 bioavailability -> 7 extravascular","I1 input: 6 iv -> 8 T","I2 input: 7 extravascular -> 8 T","O1 observe: 9 FEV1R -> 10 FEV1_PBO: hidden_markov_likelihood(SIGMA_PBO, SHIFT_E_PBO, PI_E_PBO, T_RE_PBO, T_ER_PBO)","O2 observe: 9 FEV1R -> 11 FEV1_TRT: hidden_markov_likelihood(SIGMA_TRT, SHIFT_E_TRT, PI_E_TRT, T_RE_TRT, T_ER_TRT)","not drawn: generic_ode_flows_not_inferred: a generic_ode declares derivatives, which identify no unique flux decomposition: the map shows which states each derivative reads, never a transfer or a removal","not drawn: structural_profile: individual parameters, random effects and covariates are not drawn; `--profile dependency` adds them as a second matrix and `mantra model show` lists each with its expression","not drawn: parameter_relations: relations between parameters"],"provenance":{"builder":{"name":"mantra-plot::model_map","version":"0.1.0"},"model_id":"hmm-fev1-arm-split","model_semantic_hash":"3d75e2ed71a1410f01e9dce89d144d75b09ebadad31ebbd22d5a43aee2f999e6","sources":[{"digest":"sha256:5d41b46c93cf4b8d44bbfa1e9d1e14ed175c5fcf9fd4678805bfe34ac45a14c7","id":"hmm-fev1-arm-split","kind":"model_map"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":1850.0,"width":1450.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="123.12" y="41" width="1167.76" height="1343.1"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="1450" height="1850" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Model map: hmm-fev1-arm-split</text>
+  <g id="panel-all" class="panel">
+    <rect x="123.12" y="41" width="1167.76" height="1343.1" fill="#FFFFFF"/>
+    <path d="M185.68 41 L185.68 1384.1 M289.95 41 L289.95 1384.1 M394.21 41 L394.21 1384.1 M498.47 41 L498.47 1384.1 M602.74 41 L602.74 1384.1 M707 41 L707 1384.1 M811.27 41 L811.27 1384.1 M915.53 41 L915.53 1384.1 M1019.8 41 L1019.8 1384.1 M1124.06 41 L1124.06 1384.1 M1228.33 41 L1228.33 1384.1 M123.12 112.95 L1290.88 112.95 M123.12 232.87 L1290.88 232.87 M123.12 352.79 L1290.88 352.79 M123.12 472.71 L1290.88 472.71 M123.12 592.63 L1290.88 592.63 M123.12 712.55 L1290.88 712.55 M123.12 832.47 L1290.88 832.47 M123.12 952.39 L1290.88 952.39 M123.12 1072.31 L1290.88 1072.31 M123.12 1192.23 L1290.88 1192.23 M123.12 1312.15 L1290.88 1312.15" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-all" class="data" clip-path="url(#clip-0)">
+      <g id="layer-l0-all" class="layer role-reference" data-layer="l0" data-table="grid">
+        <title>cell</title>
+        <path d="M133.55 172.91 L237.81 172.91 L237.81 52.99 L133.55 52.99 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M237.81 172.91 L342.08 172.91 L342.08 52.99 L237.81 52.99 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M342.08 172.91 L446.34 172.91 L446.34 52.99 L342.08 52.99 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M446.34 172.91 L550.61 172.91 L550.61 52.99 L446.34 52.99 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.61 172.91 L654.87 172.91 L654.87 52.99 L550.61 52.99 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M654.87 172.91 L759.14 172.91 L759.14 52.99 L654.87 52.99 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M759.14 172.91 L863.4 172.91 L863.4 52.99 L759.14 52.99 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M863.4 172.91 L967.66 172.91 L967.66 52.99 L863.4 52.99 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M967.66 172.91 L1071.93 172.91 L1071.93 52.99 L967.66 52.99 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1071.93 172.91 L1176.19 172.91 L1176.19 52.99 L1071.93 52.99 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1176.19 172.91 L1280.46 172.91 L1280.46 52.99 L1176.19 52.99 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M133.55 292.83 L237.81 292.83 L237.81 172.91 L133.55 172.91 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M237.81 292.83 L342.08 292.83 L342.08 172.91 L237.81 172.91 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M342.08 292.83 L446.34 292.83 L446.34 172.91 L342.08 172.91 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M446.34 292.83 L550.61 292.83 L550.61 172.91 L446.34 172.91 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.61 292.83 L654.87 292.83 L654.87 172.91 L550.61 172.91 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M654.87 292.83 L759.14 292.83 L759.14 172.91 L654.87 172.91 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M759.14 292.83 L863.4 292.83 L863.4 172.91 L759.14 172.91 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M863.4 292.83 L967.66 292.83 L967.66 172.91 L863.4 172.91 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M967.66 292.83 L1071.93 292.83 L1071.93 172.91 L967.66 172.91 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1071.93 292.83 L1176.19 292.83 L1176.19 172.91 L1071.93 172.91 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1176.19 292.83 L1280.46 292.83 L1280.46 172.91 L1176.19 172.91 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M133.55 412.75 L237.81 412.75 L237.81 292.83 L133.55 292.83 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M237.81 412.75 L342.08 412.75 L342.08 292.83 L237.81 292.83 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M342.08 412.75 L446.34 412.75 L446.34 292.83 L342.08 292.83 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M446.34 412.75 L550.61 412.75 L550.61 292.83 L446.34 292.83 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.61 412.75 L654.87 412.75 L654.87 292.83 L550.61 292.83 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M654.87 412.75 L759.14 412.75 L759.14 292.83 L654.87 292.83 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M759.14 412.75 L863.4 412.75 L863.4 292.83 L759.14 292.83 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M863.4 412.75 L967.66 412.75 L967.66 292.83 L863.4 292.83 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M967.66 412.75 L1071.93 412.75 L1071.93 292.83 L967.66 292.83 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1071.93 412.75 L1176.19 412.75 L1176.19 292.83 L1071.93 292.83 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1176.19 412.75 L1280.46 412.75 L1280.46 292.83 L1176.19 292.83 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M133.55 532.67 L237.81 532.67 L237.81 412.75 L133.55 412.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M237.81 532.67 L342.08 532.67 L342.08 412.75 L237.81 412.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M342.08 532.67 L446.34 532.67 L446.34 412.75 L342.08 412.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M446.34 532.67 L550.61 532.67 L550.61 412.75 L446.34 412.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.61 532.67 L654.87 532.67 L654.87 412.75 L550.61 412.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M654.87 532.67 L759.14 532.67 L759.14 412.75 L654.87 412.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M759.14 532.67 L863.4 532.67 L863.4 412.75 L759.14 412.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M863.4 532.67 L967.66 532.67 L967.66 412.75 L863.4 412.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M967.66 532.67 L1071.93 532.67 L1071.93 412.75 L967.66 412.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1071.93 532.67 L1176.19 532.67 L1176.19 412.75 L1071.93 412.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1176.19 532.67 L1280.46 532.67 L1280.46 412.75 L1176.19 412.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M133.55 652.59 L237.81 652.59 L237.81 532.67 L133.55 532.67 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M237.81 652.59 L342.08 652.59 L342.08 532.67 L237.81 532.67 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M342.08 652.59 L446.34 652.59 L446.34 532.67 L342.08 532.67 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M446.34 652.59 L550.61 652.59 L550.61 532.67 L446.34 532.67 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.61 652.59 L654.87 652.59 L654.87 532.67 L550.61 532.67 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M654.87 652.59 L759.14 652.59 L759.14 532.67 L654.87 532.67 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M759.14 652.59 L863.4 652.59 L863.4 532.67 L759.14 532.67 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M863.4 652.59 L967.66 652.59 L967.66 532.67 L863.4 532.67 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M967.66 652.59 L1071.93 652.59 L1071.93 532.67 L967.66 532.67 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1071.93 652.59 L1176.19 652.59 L1176.19 532.67 L1071.93 532.67 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1176.19 652.59 L1280.46 652.59 L1280.46 532.67 L1176.19 532.67 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M133.55 772.51 L237.81 772.51 L237.81 652.59 L133.55 652.59 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M237.81 772.51 L342.08 772.51 L342.08 652.59 L237.81 652.59 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M342.08 772.51 L446.34 772.51 L446.34 652.59 L342.08 652.59 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M446.34 772.51 L550.61 772.51 L550.61 652.59 L446.34 652.59 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.61 772.51 L654.87 772.51 L654.87 652.59 L550.61 652.59 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M654.87 772.51 L759.14 772.51 L759.14 652.59 L654.87 652.59 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M759.14 772.51 L863.4 772.51 L863.4 652.59 L759.14 652.59 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M863.4 772.51 L967.66 772.51 L967.66 652.59 L863.4 652.59 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M967.66 772.51 L1071.93 772.51 L1071.93 652.59 L967.66 652.59 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1071.93 772.51 L1176.19 772.51 L1176.19 652.59 L1071.93 652.59 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1176.19 772.51 L1280.46 772.51 L1280.46 652.59 L1176.19 652.59 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M133.55 892.43 L237.81 892.43 L237.81 772.51 L133.55 772.51 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M237.81 892.43 L342.08 892.43 L342.08 772.51 L237.81 772.51 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M342.08 892.43 L446.34 892.43 L446.34 772.51 L342.08 772.51 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M446.34 892.43 L550.61 892.43 L550.61 772.51 L446.34 772.51 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.61 892.43 L654.87 892.43 L654.87 772.51 L550.61 772.51 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M654.87 892.43 L759.14 892.43 L759.14 772.51 L654.87 772.51 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M759.14 892.43 L863.4 892.43 L863.4 772.51 L759.14 772.51 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M863.4 892.43 L967.66 892.43 L967.66 772.51 L863.4 772.51 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M967.66 892.43 L1071.93 892.43 L1071.93 772.51 L967.66 772.51 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1071.93 892.43 L1176.19 892.43 L1176.19 772.51 L1071.93 772.51 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1176.19 892.43 L1280.46 892.43 L1280.46 772.51 L1176.19 772.51 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M133.55 1012.35 L237.81 1012.35 L237.81 892.43 L133.55 892.43 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M237.81 1012.35 L342.08 1012.35 L342.08 892.43 L237.81 892.43 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M342.08 1012.35 L446.34 1012.35 L446.34 892.43 L342.08 892.43 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M446.34 1012.35 L550.61 1012.35 L550.61 892.43 L446.34 892.43 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.61 1012.35 L654.87 1012.35 L654.87 892.43 L550.61 892.43 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M654.87 1012.35 L759.14 1012.35 L759.14 892.43 L654.87 892.43 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M759.14 1012.35 L863.4 1012.35 L863.4 892.43 L759.14 892.43 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M863.4 1012.35 L967.66 1012.35 L967.66 892.43 L863.4 892.43 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M967.66 1012.35 L1071.93 1012.35 L1071.93 892.43 L967.66 892.43 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1071.93 1012.35 L1176.19 1012.35 L1176.19 892.43 L1071.93 892.43 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1176.19 1012.35 L1280.46 1012.35 L1280.46 892.43 L1176.19 892.43 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M133.55 1132.27 L237.81 1132.27 L237.81 1012.35 L133.55 1012.35 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M237.81 1132.27 L342.08 1132.27 L342.08 1012.35 L237.81 1012.35 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M342.08 1132.27 L446.34 1132.27 L446.34 1012.35 L342.08 1012.35 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M446.34 1132.27 L550.61 1132.27 L550.61 1012.35 L446.34 1012.35 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.61 1132.27 L654.87 1132.27 L654.87 1012.35 L550.61 1012.35 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M654.87 1132.27 L759.14 1132.27 L759.14 1012.35 L654.87 1012.35 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M759.14 1132.27 L863.4 1132.27 L863.4 1012.35 L759.14 1012.35 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M863.4 1132.27 L967.66 1132.27 L967.66 1012.35 L863.4 1012.35 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M967.66 1132.27 L1071.93 1132.27 L1071.93 1012.35 L967.66 1012.35 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1071.93 1132.27 L1176.19 1132.27 L1176.19 1012.35 L1071.93 1012.35 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1176.19 1132.27 L1280.46 1132.27 L1280.46 1012.35 L1176.19 1012.35 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M133.55 1252.19 L237.81 1252.19 L237.81 1132.27 L133.55 1132.27 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M237.81 1252.19 L342.08 1252.19 L342.08 1132.27 L237.81 1132.27 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M342.08 1252.19 L446.34 1252.19 L446.34 1132.27 L342.08 1132.27 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M446.34 1252.19 L550.61 1252.19 L550.61 1132.27 L446.34 1132.27 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.61 1252.19 L654.87 1252.19 L654.87 1132.27 L550.61 1132.27 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M654.87 1252.19 L759.14 1252.19 L759.14 1132.27 L654.87 1132.27 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M759.14 1252.19 L863.4 1252.19 L863.4 1132.27 L759.14 1132.27 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M863.4 1252.19 L967.66 1252.19 L967.66 1132.27 L863.4 1132.27 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M967.66 1252.19 L1071.93 1252.19 L1071.93 1132.27 L967.66 1132.27 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1071.93 1252.19 L1176.19 1252.19 L1176.19 1132.27 L1071.93 1132.27 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1176.19 1252.19 L1280.46 1252.19 L1280.46 1132.27 L1176.19 1132.27 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M133.55 1372.11 L237.81 1372.11 L237.81 1252.19 L133.55 1252.19 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M237.81 1372.11 L342.08 1372.11 L342.08 1252.19 L237.81 1252.19 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M342.08 1372.11 L446.34 1372.11 L446.34 1252.19 L342.08 1252.19 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M446.34 1372.11 L550.61 1372.11 L550.61 1252.19 L446.34 1252.19 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.61 1372.11 L654.87 1372.11 L654.87 1252.19 L550.61 1252.19 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M654.87 1372.11 L759.14 1372.11 L759.14 1252.19 L654.87 1252.19 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M759.14 1372.11 L863.4 1372.11 L863.4 1252.19 L759.14 1252.19 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M863.4 1372.11 L967.66 1372.11 L967.66 1252.19 L863.4 1252.19 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M967.66 1372.11 L1071.93 1372.11 L1071.93 1252.19 L967.66 1252.19 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1071.93 1372.11 L1176.19 1372.11 L1176.19 1252.19 L1071.93 1252.19 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M1176.19 1372.11 L1280.46 1372.11 L1280.46 1252.19 L1176.19 1252.19 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-l1-all" class="layer role-reference" data-layer="l1" data-table="nodes">
+        <title>node</title>
+        <path d="M133.55 172.91 L237.81 172.91 L237.81 52.99 L133.55 52.99 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M237.81 292.83 L342.08 292.83 L342.08 172.91 L237.81 172.91 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M342.08 412.75 L446.34 412.75 L446.34 292.83 L342.08 292.83 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M446.34 532.67 L550.61 532.67 L550.61 412.75 L446.34 412.75 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M550.61 652.59 L654.87 652.59 L654.87 532.67 L550.61 532.67 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M654.87 772.51 L759.14 772.51 L759.14 652.59 L654.87 652.59 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M759.14 892.43 L863.4 892.43 L863.4 772.51 L759.14 772.51 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M863.4 1012.35 L967.66 1012.35 L967.66 892.43 L863.4 892.43 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M967.66 1132.27 L1071.93 1132.27 L1071.93 1012.35 L967.66 1012.35 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M1071.93 1252.19 L1176.19 1252.19 L1176.19 1132.27 L1071.93 1132.27 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M1176.19 1372.11 L1280.46 1372.11 L1280.46 1252.19 L1176.19 1252.19 Z" fill="#000000" fill-opacity="0.25"/>
+      </g>
+      <g id="layer-l2-all" class="layer role-other" data-layer="l2" data-table="relations">
+        <title>relation</title>
+        <path d="M654.87 172.91 L759.14 172.91 L759.14 52.99 L654.87 52.99 Z" fill="#5A5A5A" fill-opacity="0.55"/>
+        <path d="M759.14 172.91 L863.4 172.91 L863.4 52.99 L759.14 52.99 Z" fill="#5A5A5A" fill-opacity="0.55"/>
+        <path d="M654.87 292.83 L759.14 292.83 L759.14 172.91 L654.87 172.91 Z" fill="#5A5A5A" fill-opacity="0.55"/>
+        <path d="M759.14 292.83 L863.4 292.83 L863.4 172.91 L759.14 172.91 Z" fill="#5A5A5A" fill-opacity="0.55"/>
+        <path d="M654.87 412.75 L759.14 412.75 L759.14 292.83 L654.87 292.83 Z" fill="#5A5A5A" fill-opacity="0.55"/>
+        <path d="M759.14 412.75 L863.4 412.75 L863.4 292.83 L759.14 292.83 Z" fill="#5A5A5A" fill-opacity="0.55"/>
+        <path d="M654.87 532.67 L759.14 532.67 L759.14 412.75 L654.87 412.75 Z" fill="#5A5A5A" fill-opacity="0.55"/>
+        <path d="M759.14 532.67 L863.4 532.67 L863.4 412.75 L759.14 412.75 Z" fill="#5A5A5A" fill-opacity="0.55"/>
+        <path d="M654.87 652.59 L759.14 652.59 L759.14 532.67 L654.87 532.67 Z" fill="#5A5A5A" fill-opacity="0.55"/>
+        <path d="M759.14 652.59 L863.4 652.59 L863.4 532.67 L759.14 532.67 Z" fill="#5A5A5A" fill-opacity="0.55"/>
+        <path d="M863.4 772.51 L967.66 772.51 L967.66 652.59 L863.4 652.59 Z" fill="#0072B2" fill-opacity="0.55"/>
+        <path d="M863.4 892.43 L967.66 892.43 L967.66 772.51 L863.4 772.51 Z" fill="#0072B2" fill-opacity="0.55"/>
+        <path d="M1071.93 1132.27 L1176.19 1132.27 L1176.19 1012.35 L1071.93 1012.35 Z" fill="#CA73A3" fill-opacity="0.55"/>
+        <path d="M1176.19 1132.27 L1280.46 1132.27 L1280.46 1012.35 L1176.19 1012.35 Z" fill="#CA73A3" fill-opacity="0.55"/>
+      </g>
+      <g id="layer-l3-all" class="layer role-other" data-layer="l3" data-table="labels">
+        <title>display id</title>
+        <text x="185.68" y="116.2" font-size="10" fill="#1A1A1A" text-anchor="middle">[M]</text>
+        <text x="707" y="116.2" font-size="10" fill="#FFFFFF" text-anchor="middle">M1</text>
+        <text x="811.27" y="116.2" font-size="10" fill="#FFFFFF" text-anchor="middle">M2</text>
+        <text x="289.95" y="236.12" font-size="10" fill="#1A1A1A" text-anchor="middle">[M]</text>
+        <text x="707" y="236.12" font-size="10" fill="#FFFFFF" text-anchor="middle">M3</text>
+        <text x="811.27" y="236.12" font-size="10" fill="#FFFFFF" text-anchor="middle">M4</text>
+        <text x="394.21" y="356.04" font-size="10" fill="#1A1A1A" text-anchor="middle">[M]</text>
+        <text x="707" y="356.04" font-size="10" fill="#FFFFFF" text-anchor="middle">M5</text>
+        <text x="811.27" y="356.04" font-size="10" fill="#FFFFFF" text-anchor="middle">M6</text>
+        <text x="498.47" y="475.96" font-size="10" fill="#1A1A1A" text-anchor="middle">[M]</text>
+        <text x="707" y="475.96" font-size="10" fill="#FFFFFF" text-anchor="middle">M7</text>
+        <text x="811.27" y="475.96" font-size="10" fill="#FFFFFF" text-anchor="middle">M8</text>
+        <text x="602.74" y="595.88" font-size="10" fill="#1A1A1A" text-anchor="middle">[M]</text>
+        <text x="707" y="595.88" font-size="10" fill="#FFFFFF" text-anchor="middle">M9</text>
+        <text x="811.27" y="595.88" font-size="10" fill="#FFFFFF" text-anchor="middle">M10</text>
+        <text x="707" y="715.8" font-size="10" fill="#1A1A1A" text-anchor="middle">[I]</text>
+        <text x="915.53" y="715.8" font-size="10" fill="#FFFFFF" text-anchor="middle">I1</text>
+        <text x="811.27" y="835.72" font-size="10" fill="#1A1A1A" text-anchor="middle">[I]</text>
+        <text x="915.53" y="835.72" font-size="10" fill="#FFFFFF" text-anchor="middle">I2</text>
+        <text x="915.53" y="955.64" font-size="10" fill="#1A1A1A" text-anchor="middle">[S]</text>
+        <text x="1019.8" y="1075.56" font-size="10" fill="#1A1A1A" text-anchor="middle">[A]</text>
+        <text x="1124.06" y="1075.56" font-size="10" fill="#000000" text-anchor="middle">O1</text>
+        <text x="1228.33" y="1075.56" font-size="10" fill="#000000" text-anchor="middle">O2</text>
+        <text x="1124.06" y="1195.48" font-size="10" fill="#1A1A1A" text-anchor="middle">[E]</text>
+        <text x="1228.33" y="1315.4" font-size="10" fill="#1A1A1A" text-anchor="middle">[E]</text>
+      </g>
+    </g>
+    <path d="M123.12 41 L123.12 1384.1 L1290.88 1384.1" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="185.68" y="1398.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1 amount</text>
+    <text x="289.95" y="1398.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">2 rate</text>
+    <text x="394.21" y="1398.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">3 duration</text>
+    <text x="498.47" y="1398.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">4 lag</text>
+    <text x="602.74" y="1398.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">5 bioavailability</text>
+    <text x="707" y="1398.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">6 iv</text>
+    <text x="811.27" y="1398.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">7 extravascular</text>
+    <text x="915.53" y="1398.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">8 T</text>
+    <text x="1019.8" y="1398.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">9 FEV1R</text>
+    <text x="1124.06" y="1398.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">10 FEV1_PBO</text>
+    <text x="1228.33" y="1398.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">11 FEV1_TRT</text>
+    <text x="116.12" y="116.36" font-size="10.5" fill="#1A1A1A" text-anchor="end">1 amount</text>
+    <text x="116.12" y="236.28" font-size="10.5" fill="#1A1A1A" text-anchor="end">2 rate</text>
+    <text x="116.12" y="356.2" font-size="10.5" fill="#1A1A1A" text-anchor="end">3 duration</text>
+    <text x="116.12" y="476.12" font-size="10.5" fill="#1A1A1A" text-anchor="end">4 lag</text>
+    <text x="116.12" y="596.04" font-size="10.5" fill="#1A1A1A" text-anchor="end">5 bioavailability</text>
+    <text x="116.12" y="715.96" font-size="10.5" fill="#1A1A1A" text-anchor="end">6 iv</text>
+    <text x="116.12" y="835.88" font-size="10.5" fill="#1A1A1A" text-anchor="end">7 extravascular</text>
+    <text x="116.12" y="955.8" font-size="10.5" fill="#1A1A1A" text-anchor="end">8 T</text>
+    <text x="116.12" y="1075.72" font-size="10.5" fill="#1A1A1A" text-anchor="end">9 FEV1R</text>
+    <text x="116.12" y="1195.64" font-size="10.5" fill="#1A1A1A" text-anchor="end">10 FEV1_PBO</text>
+    <text x="116.12" y="1315.56" font-size="10.5" fill="#1A1A1A" text-anchor="end">11 FEV1_TRT</text>
+    <path d="M185.68 1384.1 L185.68 1388.1 M289.95 1384.1 L289.95 1388.1 M394.21 1384.1 L394.21 1388.1 M498.47 1384.1 L498.47 1388.1 M602.74 1384.1 L602.74 1388.1 M707 1384.1 L707 1388.1 M811.27 1384.1 L811.27 1388.1 M915.53 1384.1 L915.53 1388.1 M1019.8 1384.1 L1019.8 1388.1 M1124.06 1384.1 L1124.06 1388.1 M1228.33 1384.1 L1228.33 1388.1 M119.12 112.95 L123.12 112.95 M119.12 232.87 L123.12 232.87 M119.12 352.79 L123.12 352.79 M119.12 472.71 L123.12 472.71 M119.12 592.63 L123.12 592.63 M119.12 712.55 L123.12 712.55 M119.12 832.47 L123.12 832.47 M119.12 952.39 L123.12 952.39 M119.12 1072.31 L123.12 1072.31 M119.12 1192.23 L123.12 1192.23 M119.12 1312.15 L123.12 1312.15" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+  </g>
+  <text x="707" y="1416.89" font-size="12" fill="#1A1A1A" text-anchor="middle">target (column)</text>
+  <text x="25.14" y="712.55" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 712.55)">source (row)</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <text x="1306.88" y="62.21" font-size="11" fill="#1A1A1A">relation kind</text>
+    <rect x="1306.88" y="69.6" width="14" height="11" fill="#0072B2"/>
+    <text x="1326.88" y="78.28" font-size="11" fill="#1A1A1A">input</text>
+    <rect x="1306.88" y="87.2" width="14" height="11" fill="#D55E00"/>
+    <text x="1326.88" y="95.88" font-size="11" fill="#1A1A1A">state_dependency</text>
+    <rect x="1306.88" y="104.8" width="14" height="11" fill="#009E73"/>
+    <text x="1326.88" y="113.48" font-size="11" fill="#1A1A1A">derive</text>
+    <rect x="1306.88" y="122.4" width="14" height="11" fill="#CA73A3"/>
+    <text x="1326.88" y="131.08" font-size="11" fill="#1A1A1A">observe</text>
+    <rect x="1306.88" y="140" width="14" height="11" fill="#5A5A5A"/>
+    <text x="1326.88" y="148.68" font-size="11" fill="#1A1A1A">modify</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="1436.23" font-size="10" fill="#555555">row -&gt; column: the row&#39;s node is the source, the column&#39;s node the target; a cell holds the display ids of its relations, the diagonal its node&#39;s role letter</text>
+    <text x="14" y="1449.73" font-size="10" fill="#555555">1 [M] dose_modifier:amount: amount from the dose record</text>
+    <text x="14" y="1463.23" font-size="10" fill="#555555">2 [M] dose_modifier:rate: rate from the dose record</text>
+    <text x="14" y="1476.73" font-size="10" fill="#555555">3 [M] dose_modifier:duration: duration from the dose record</text>
+    <text x="14" y="1490.23" font-size="10" fill="#555555">4 [M] dose_modifier:lag: lag from the dose record (0 where it gives none)</text>
+    <text x="14" y="1503.73" font-size="10" fill="#555555">5 [M] dose_modifier:bioavailability: bioavailability from the dose record (1 where it gives none)</text>
+    <text x="14" y="1517.23" font-size="10" fill="#555555">6 [I] input:iv: accepts: intravenous bolus, intravenous finite-duration</text>
+    <text x="14" y="1530.73" font-size="10" fill="#555555">7 [I] input:extravascular: accepts: extravascular finite-duration</text>
+    <text x="14" y="1544.23" font-size="10" fill="#555555">8 [S] state:T: d(T)/dt = 1.0</text>
+    <text x="14" y="1557.73" font-size="10" fill="#555555">9 [A] readout:FEV1R: FEV1R = FEV1R_i</text>
+    <text x="14" y="1571.23" font-size="10" fill="#555555">10 [E] endpoint:FEV1_PBO [L]</text>
+    <text x="14" y="1584.73" font-size="10" fill="#555555">11 [E] endpoint:FEV1_TRT [L]</text>
+    <text x="14" y="1598.23" font-size="10" fill="#555555">M1 modify: 1 amount -&gt; 6 iv</text>
+    <text x="14" y="1611.73" font-size="10" fill="#555555">M2 modify: 1 amount -&gt; 7 extravascular</text>
+    <text x="14" y="1625.23" font-size="10" fill="#555555">M3 modify: 2 rate -&gt; 6 iv</text>
+    <text x="14" y="1638.73" font-size="10" fill="#555555">M4 modify: 2 rate -&gt; 7 extravascular</text>
+    <text x="14" y="1652.23" font-size="10" fill="#555555">M5 modify: 3 duration -&gt; 6 iv</text>
+    <text x="14" y="1665.73" font-size="10" fill="#555555">M6 modify: 3 duration -&gt; 7 extravascular</text>
+    <text x="14" y="1679.23" font-size="10" fill="#555555">M7 modify: 4 lag -&gt; 6 iv</text>
+    <text x="14" y="1692.73" font-size="10" fill="#555555">M8 modify: 4 lag -&gt; 7 extravascular</text>
+    <text x="14" y="1706.23" font-size="10" fill="#555555">M9 modify: 5 bioavailability -&gt; 6 iv</text>
+    <text x="14" y="1719.73" font-size="10" fill="#555555">M10 modify: 5 bioavailability -&gt; 7 extravascular</text>
+    <text x="14" y="1733.23" font-size="10" fill="#555555">I1 input: 6 iv -&gt; 8 T</text>
+    <text x="14" y="1746.73" font-size="10" fill="#555555">I2 input: 7 extravascular -&gt; 8 T</text>
+    <text x="14" y="1760.23" font-size="10" fill="#555555">O1 observe: 9 FEV1R -&gt; 10 FEV1_PBO: hidden_markov_likelihood(SIGMA_PBO, SHIFT_E_PBO, PI_E_PBO, T_RE_PBO, T_ER_PBO)</text>
+    <text x="14" y="1773.73" font-size="10" fill="#555555">O2 observe: 9 FEV1R -&gt; 11 FEV1_TRT: hidden_markov_likelihood(SIGMA_TRT, SHIFT_E_TRT, PI_E_TRT, T_RE_TRT, T_ER_TRT)</text>
+    <text x="14" y="1787.23" font-size="10" fill="#555555">not drawn: generic_ode_flows_not_inferred: a generic_ode declares derivatives, which identify no unique flux decomposition: the map shows which states each derivative reads, never a transfer or a removal</text>
+    <text x="14" y="1800.73" font-size="10" fill="#555555">not drawn: structural_profile: individual parameters, random effects and covariates are not drawn; `--profile dependency` adds them as a second matrix and `mantra model show` lists each with its expression</text>
+    <text x="14" y="1814.23" font-size="10" fill="#555555">not drawn: parameter_relations: relations between parameters</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="1832.2" font-size="9" fill="#555555">Model map: hmm-fev1-arm-split [model_map] · model hmm-fev1-arm-split 3d75e2ed71a1</text>
+  </g>
+</svg>

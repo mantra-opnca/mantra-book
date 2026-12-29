@@ -7,6 +7,8 @@ import shutil
 
 import atlas
 import construction
+import model_views
+import endpoint_laws
 from evergreen import findings
 from model_library import ART, ROOT, KEY, output, recipe
 
@@ -47,6 +49,7 @@ def walkthrough(e):
             f'<p>{h(DECISION[slug])}</p><p>{location} The script prints the working directory and '
             '<code>Verified</code> when the compiled model matches the reference semantic hash.</p>'
             f'<p class="lib-meta">{origin} <a href="#build-{slug}">Link to these commands</a></p>'
+            f'<a href="#view-{slug}">Model view</a> · <a href="#errors-{slug}">Endpoint models</a> · '
             f'<a href="#parameters-{slug}">Parameter table</a> · '
             f'<a href="library/{slug}.build.sh" download>Download build script</a>'
             +listing(construction.script(e))+
@@ -160,6 +163,9 @@ def terms(e,note):
              *(a.split('=')[0] for step in e['steps'] for a in step if a.startswith('--')), e['provenance'], 'synthetic',
              *e['tags'], *e['capabilities'], *e['components'].values(), *e['parameters'],
              *e['build_commands'], *[p for b in e['effects'] for p in b['names']]]
+    words += ['model view','model map','endpoint and error models',
+              *(node['label'] for node in e['view']['map']['nodes']),
+              *(model_views.KINDS[r['kind']] for r in e['view']['map']['relations'])]
     if e['slug']=='enterohepatic-recirculation':
         words.append('EHC')
     for name,(law,unit) in e['endpoints'].items():
@@ -331,7 +337,8 @@ def entry_html(e,note):
             f'<a href="library/{slug}.sh" download>Download full analysis</a></p>',
             f'<p><a href="#build-{slug}">Build from scratch</a> · '
             f'<a href="#run-{slug}">Run the analysis</a> · <a href="#results-{slug}">Results</a></p>',
-            params(e), f'<p><code>examples/models/{slug}/</code></p>',
+            model_views.panel(e,listing),endpoint_laws.endpoint_panel(e),params(e),
+            f'<p><code>examples/models/{slug}/</code></p>',
             walkthrough(e), '<h4>Model and data</h4>',
             '<p>'+('Adapted from the cited work.' if e['provenance']=='adapted' else
                     'The cited work inspired the example.')+'</p><ul>']
@@ -353,6 +360,7 @@ def entry_html(e,note):
              '<p>Run this block from the MANTRA root. It builds and checks the model in a new directory, '
              'then runs the analysis with the supplied events. Changes to starting values apply to '
              'separate copies of the rebuilt package. Each command name links to the command atlas.</p>'
+             f'<a href="#view-{slug}">Model view</a> · <a href="#errors-{slug}">Endpoint models</a> · '
              f'<a href="#parameters-{slug}">Parameter table</a> · '
              f'<a href="library/{slug}.sh" download>Download full analysis</a>',
              listing(recipe(e)), '</details>',
@@ -417,6 +425,7 @@ def insert(base,data):
         body.append(f'<div class="lib-family" data-family="{h(section["id"])}"><h3>{h(section["title"])}</h3>')
         for slug in section['examples']:
             e = data['entries'][slug]
+            model_views.publish(output_dir,e)
             (output_dir/(slug+'.build.sh')).write_text(construction.script(e))
             (output_dir/(slug+'.sh')).write_text(recipe(e))
             body.append(entry_html(e,guide[slug]))
@@ -479,6 +488,7 @@ def printed(pdf,data):
                 lines += ['~~~{=typst}\n#align(center, image("library/'+art(e,w)+'", width: 83%, height: 74mm, fit: "contain"))\n~~~',
                           w['image']['title']+'. '+caption(w['image'])]
             lines += ['~~~sh\n'+check(e)+'\n~~~',
+                      '[Model view]('+BOOK+'#view-'+slug+') · [Endpoint models]('+BOOK+'#errors-'+slug+') · '+
                       '[Parameter table]('+BOOK+'#parameters-'+slug+') · [Build from scratch]('+BOOK+'#build-'+slug+') · [Full analysis]('+BOOK+'#run-'+slug+') · '+
                       ' · '.join(f'[{w["image"]["title"]}]({atlas.ROOT}library/{art(e,w)})' for w in figures_here)]
     return '\n\n'.join(lines)

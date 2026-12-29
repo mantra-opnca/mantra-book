@@ -7,6 +7,8 @@ import unittest
 
 import library_page as page
 import construction
+import model_views
+import endpoint_laws
 from model_library import load, output, recipe, finding
 
 
@@ -32,7 +34,7 @@ class LibraryTests(unittest.TestCase):
                 body = page.entry_html(e,self.notes[e['slug']])
                 blocks = re.findall(r'<pre><code>(.*?)</code></pre>',body,re.S)
                 self.assertEqual([unescape(re.sub('<[^>]+>','',s)) for s in blocks],
-                                 [construction.script(e).rstrip(),recipe(e).rstrip(),page.check(e)])
+                                 [model_views.commands(e).rstrip(),construction.script(e).rstrip(),recipe(e).rstrip(),page.check(e)])
                 build = construction.script(e)
                 self.assertIn('mantra model new ',build)
                 self.assertIn(e['semantic_hash'],build)
@@ -46,6 +48,34 @@ class LibraryTests(unittest.TestCase):
                     self.assertIn(page.art(e,w),body)
                 for r in e['references']:
                     self.assertIn(page.citation(r),page.terms(e,self.notes[e['slug']]))
+
+    def test_structures_and_laws(self):
+        for slug,e in self.models.items():
+            with self.subTest(model=slug):
+                diagram = model_views.panel(e,page.listing)
+                subprocess.run(['sh','-n'],input=model_views.commands(e),text=True,check=True)
+                m = e['view']['map']
+                self.assertEqual(diagram.count('class="map-cell '),len(m['relations']))
+                self.assertEqual(diagram.count('class="map-self"'),len(m['nodes']))
+                for r in m['relations']:
+                    key = slug+'-'+r['display_id']
+                    self.assertIn('href="#rel-'+key+'"',diagram)
+                    self.assertIn('id="rel-'+key+'"',diagram)
+                laws = endpoint_laws.endpoint_panel(e)
+                self.assertEqual(re.findall(r'data-endpoint="([^"]+)"',laws),list(e['endpoints']))
+                self.assertGreaterEqual(laws.count('class="law-eq"'),len(e['endpoints']))
+        oral = self.models['one-compartment-oral']
+        self.assertIn('rate = Ka_i * depot',model_views.panel(oral,page.listing))
+        self.assertIn('(<i>b</i> <i>F</i>)²',endpoint_laws.endpoint_panel(oral))
+        ehc = model_views.panel(self.models['enterohepatic-recirculation'],page.listing)
+        self.assertIn('kind-state_dependency',ehc)
+        self.assertNotIn('kind-transfer',ehc)
+        self.assertIn('TREC_i',ehc)
+        for slug,expected in [('hmm-fev1-pro-bivariate','RHO_E'),('weibull-tte-exposure','Shape'),
+                              ('irt-mixed-item-3pl','LC_REC'),('zero-inflated-counts','LOGIT_ZERO'),
+                              ('pkpd-composition','pd.R'),('joint-pk-tte-alectinib','FU')]:
+            self.assertIn(expected,endpoint_laws.endpoint_panel(self.models[slug]))
+        self.assertRaises(ValueError,endpoint_laws.observation,oral,{'kind':'unknown'})
 
     def test_parameter_tables(self):
         for slug,e in self.models.items():

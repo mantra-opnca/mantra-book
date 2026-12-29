@@ -33,8 +33,8 @@
     const entry = target.closest(".lib-entry");
     if (!entry) return;
     if (entry.hidden) clear();
-    entry.open = true;
-    if (target.matches("details")) target.open = true;
+    for (let panel = target.closest("details"); panel; panel = panel.parentElement.closest("details"))
+      panel.open = true;
     requestAnimationFrame(() => target.scrollIntoView({block: "start"}));
   }
   get("tools").hidden = false;
@@ -42,6 +42,21 @@
   get("reset").addEventListener("click", () => { clear(); get("search").focus(); });
   root.addEventListener("click", event => {
     const link = event.target.closest("a");
+    if (link?.matches(".map-cell") && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+      const row = document.getElementById(link.hash.slice(1));
+      const view = link.closest(".lib-map");
+      if (!row || !view.contains(row)) return;
+      event.preventDefault();
+      view.querySelector(".map-cell[aria-current]")?.removeAttribute("aria-current");
+      link.setAttribute("aria-current","true");
+      view.querySelector(".map-selected")?.classList.remove("map-selected");
+      view.querySelector("thead tr").cells[link.parentElement.cellIndex].classList.add("map-selected");
+      const read = view.querySelector(".map-read");
+      read.replaceChildren(...Array.from(row.childNodes,node=>node.cloneNode(true)));
+      if (read.getBoundingClientRect().top > window.innerHeight - 90)
+        read.scrollIntoView({block:"nearest"});
+      return;
+    }
     if (link && link.hash && link.hash === location.hash) reveal();
   });
   if ("ResizeObserver" in window) {
