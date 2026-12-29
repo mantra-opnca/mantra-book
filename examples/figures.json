@@ -413,5 +413,13 @@
       "cd examples/applications/states",
       "mantra decode model.json events.json --output decoded.json"
     ]
+  },
+  "joint-items": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "Run [the six-item workflow](https://book.mantra.tools/model-library.html#run-irt-adas-cog-reduced) from the MANTRA root. The book evaluates the binary and graded logistic equations at the estimates in `fit-lbfgs.json`. The native categorical plots compare item frequencies by visit. The conditional curves use the [exported coefficients](https://github.com/mantra-opnca/mantra-book/blob/main/examples/joint/items.csv) and [Python drawing code](https://github.com/mantra-opnca/mantra-book/blob/main/examples/illustrations/joint.py)."
+  },
+  "joint-item-checks": {
+    "source": "examples/illustrations/figures.py",
+    "guide": "Run [the complete six-item script](https://book.mantra.tools/model-library.html#run-irt-adas-cog-reduced). MANTRA draws the naming, language and total score checks with `mantra plot vpc` and `mantra plot render`. Use `vpc-nam.json`, `vpc-lng.json` and the series view of `vpc-total.json`. The [book panels](https://github.com/mantra-opnca/mantra-book/blob/main/examples/joint/item-checks.csv) align one statistic per report by visit."
   }
 }

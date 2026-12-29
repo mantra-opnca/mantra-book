@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Kaplan-Meier VPC · PFS</title>
+  <desc id="figure-desc">Kaplan-Meier VPC · PFS. analysis survival_vpc. x: Time (d); y: Survival. layers: simulated survival (simulated statistic, ribbon, 10 rows); simulated survival (simulated statistic, line, 10 rows); observed Kaplan-Meier (observed statistic, step, 23 rows). notes: all: 30 subjects, 21 events, 9 censored; design assumptions: every subject followed for 548 days (18 months); no other dropout; event times beyond 548 censored at 548, observed and simulated alike; fixed-estimate check: every replicate simulates the fitted estimates; simulated survival: 90% interval of the Kaplan-Meier survival over 200 replicates, their median dashed (qualified)</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:f21a412c59997155a67af282e1882de2db3dca0cb219f42519ec2226d3898d0f","figure_id":null,"footer":"Kaplan-Meier VPC · PFS [survival_vpc] · model 65588bf6f290 · endpoint PFS · 200 replicates, seed 736","notes":["all: 30 subjects, 21 events, 9 censored","design assumptions: every subject followed for 548 days (18 months); no other dropout","event times beyond 548 censored at 548, observed and simulated alike","fixed-estimate check: every replicate simulates the fitted estimates","simulated survival: 90% interval of the Kaplan-Meier survival over 200 replicates, their median dashed (qualified)"],"provenance":{"builder":{"name":"mantra-plot::survival_vpc","version":"0.1.0"},"endpoint":"PFS","events_fingerprint":"2946de6579230bd179d75ed00948bf0b0d10aa260f383beb65d47f0f796e2114","model_semantic_hash":"65588bf6f2902afc2c7ff4ae372e081b5577feb121b1a462cb4a4e667846234b","objective":"200 replicates, seed 736","request_digest":"sha256:85994d04bc608da6681a32f8138f0d704842032d5399f7ae777b41304056a2f8","sources":[{"digest":"sha256:7087d986f89295e0d018ffd95588b524403ef8f6137beacdd9a6f7c52e15566d","kind":"vpc_summary"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":480.0,"width":720.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="63.38" y="41" width="465.85" height="297.1"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="720" height="480" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Kaplan-Meier VPC · PFS</text>
+  <g id="panel-all" class="panel">
+    <rect x="63.38" y="41" width="465.85" height="297.1" fill="#FFFFFF"/>
+    <path d="M84.55 41 L84.55 338.1 M161.84 41 L161.84 338.1 M239.12 41 L239.12 338.1 M316.4 41 L316.4 338.1 M393.68 41 L393.68 338.1 M470.96 41 L470.96 338.1 M63.38 338.1 L529.23 338.1 M63.38 308.39 L529.23 308.39 M63.38 278.68 L529.23 278.68 M63.38 248.97 L529.23 248.97 M63.38 219.26 L529.23 219.26 M63.38 189.55 L529.23 189.55 M63.38 159.84 L529.23 159.84 M63.38 130.13 L529.23 130.13 M63.38 100.42 L529.23 100.42 M63.38 70.71 L529.23 70.71 M63.38 41 L529.23 41" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-all" class="data" clip-path="url(#clip-0)">
+      <g id="layer-interval-all" class="layer role-simulated-statistic" data-layer="interval" data-table="simulated">
+        <title>simulated survival</title>
+        <path d="M84.55 41 L130.92 110.32 L177.29 159.84 L223.66 189.55 L270.03 209.36 L316.4 229.16 L362.77 248.97 L409.14 258.87 L455.5 268.78 L508.06 288.58 L508.06 208.86 L455.5 189.55 L409.14 179.65 L362.77 159.84 L316.4 140.03 L270.03 120.23 L223.66 100.42 L177.29 70.71 L130.92 50.9 L84.55 41 Z" fill="#0072B2" fill-opacity="0.22"/>
+      </g>
+      <g id="layer-median-all" class="layer role-simulated-statistic" data-layer="median" data-table="simulated">
+        <title>simulated survival</title>
+        <path d="M84.55 41 L130.92 80.61 L177.29 110.32 L223.66 140.03 L270.03 159.84 L316.4 179.65 L362.77 199.45 L409.14 219.26 L455.5 229.16 L508.06 244.02" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed-all" class="layer role-observed-statistic" data-layer="observed" data-table="observed">
+        <title>observed Kaplan-Meier</title>
+        <path d="M84.55 41 L110.7 41 L110.7 50.9 L124.48 50.9 L124.48 60.81 L131.39 60.81 L131.39 70.71 L132.22 70.71 L132.22 80.61 L135.38 80.61 L135.38 90.52 L135.69 90.52 L135.69 100.42 L161.72 100.42 L161.72 110.32 L233 110.32 L233 120.23 L248.08 120.23 L248.08 130.13 L249.38 130.13 L249.38 140.03 L251.14 140.03 L251.14 149.94 L254.6 149.94 L254.6 159.84 L278.94 159.84 L278.94 169.74 L328.18 169.74 L328.18 179.65 L332.41 179.65 L332.41 189.55 L334.76 189.55 L334.76 199.45 L359.75 199.45 L359.75 209.36 L396.89 209.36 L396.89 219.26 L402.06 219.26 L402.06 229.16 L446.6 229.16 L446.6 239.07 L470.22 239.07 L470.22 248.97 L508.06 248.97 L508.06 248.97" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+    </g>
+    <path d="M63.38 41 L63.38 338.1 L529.23 338.1" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="84.55" y="352.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="161.84" y="352.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">100</text>
+    <text x="239.12" y="352.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">200</text>
+    <text x="316.4" y="352.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">300</text>
+    <text x="393.68" y="352.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">400</text>
+    <text x="470.96" y="352.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">500</text>
+    <text x="56.38" y="341.51" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="56.38" y="311.8" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.1</text>
+    <text x="56.38" y="282.09" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.2</text>
+    <text x="56.38" y="252.38" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.3</text>
+    <text x="56.38" y="222.67" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.4</text>
+    <text x="56.38" y="192.96" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.5</text>
+    <text x="56.38" y="163.25" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.6</text>
+    <text x="56.38" y="133.54" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.7</text>
+    <text x="56.38" y="103.83" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.8</text>
+    <text x="56.38" y="74.12" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.9</text>
+    <text x="56.38" y="44.41" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.0</text>
+    <path d="M84.55 338.1 L84.55 342.1 M161.84 338.1 L161.84 342.1 M239.12 338.1 L239.12 342.1 M316.4 338.1 L316.4 342.1 M393.68 338.1 L393.68 342.1 M470.96 338.1 L470.96 342.1 M59.38 338.1 L63.38 338.1 M59.38 308.39 L63.38 308.39 M59.38 278.68 L63.38 278.68 M59.38 248.97 L63.38 248.97 M59.38 219.26 L63.38 219.26 M59.38 189.55 L63.38 189.55 M59.38 159.84 L63.38 159.84 M59.38 130.13 L63.38 130.13 M59.38 100.42 L63.38 100.42 M59.38 70.71 L63.38 70.71 M59.38 41 L63.38 41" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+  </g>
+  <text x="296.31" y="370.89" font-size="12" fill="#1A1A1A" text-anchor="middle">Time (d)</text>
+  <text x="25.14" y="189.55" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 189.55)">Survival</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <rect x="545.23" y="42.69" width="20" height="9.9" fill="#0072B2" fill-opacity="0.3"/>
+    <text x="571.23" y="51.21" font-size="11" fill="#1A1A1A">simulated survival</text>
+    <path d="M545.23 66.34 L565.23 66.34" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="571.23" y="69.91" font-size="11" fill="#1A1A1A">observed Kaplan-Meier</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="390.23" font-size="10" fill="#555555">all: 30 subjects, 21 events, 9 censored</text>
+    <text x="14" y="403.73" font-size="10" fill="#555555">design assumptions: every subject followed for 548 days (18 months); no other dropout</text>
+    <text x="14" y="417.23" font-size="10" fill="#555555">event times beyond 548 censored at 548, observed and simulated alike</text>
+    <text x="14" y="430.73" font-size="10" fill="#555555">fixed-estimate check: every replicate simulates the fitted estimates</text>
+    <text x="14" y="444.23" font-size="10" fill="#555555">simulated survival: 90% interval of the Kaplan-Meier survival over 200 replicates, their median dashed (qualified)</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="462.2" font-size="9" fill="#555555">Kaplan-Meier VPC · PFS [survival_vpc] · model 65588bf6f290 · endpoint PFS · 200 replicates, seed 736</text>
+  </g>
+</svg>

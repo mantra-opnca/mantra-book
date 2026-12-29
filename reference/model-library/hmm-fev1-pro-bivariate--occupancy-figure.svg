@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">State-occupancy VPC · copd</title>
+  <desc id="figure-desc">State-occupancy VPC · copd. analysis state_occupancy_vpc. x: Time (wk); y: Share of visits in the state. layers: decoded, each replicate (simulated statistic, ribbon, 12 rows); decoded, each replicate (simulated statistic, line, 12 rows); decoded from the data (observed statistic, line, 12 rows); decoded from the data (observed statistic, point, 12 rows). notes: panels by decoded state; design assumptions: weekly visits as recorded; no dropout; comparison: decoded replicates: the states are never observed, so each replicate&#39;s records are decoded exactly as the observed records are (fitted parameters, the replicate subject&#39;s own conditional mode, the same rule); decoding: each visit&#39;s smoothed state probabilities, summed over a bin&#39;s visits; fixed-estimate check: every replicate simulates the fitted estimates; decoded, each replicate: 90% interval of the share of visits over 200 replicates, their median dashed (qualified)</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:b9d328b287b8e21496ed555c2ef16cf2afef7ad8e6106a63de92144f48bede0b","figure_id":null,"footer":"State-occupancy VPC · copd [state_occupancy_vpc] · model 6396556f9b04 · endpoint copd · 200 replicates, seed 2361387","notes":["panels by decoded state","design assumptions: weekly visits as recorded; no dropout","comparison: decoded replicates: the states are never observed, so each replicate's records are decoded exactly as the observed records are (fitted parameters, the replicate subject's own conditional mode, the same rule)","decoding: each visit's smoothed state probabilities, summed over a bin's visits","fixed-estimate check: every replicate simulates the fitted estimates","decoded, each replicate: 90% interval of the share of visits over 200 replicates, their median dashed (qualified)"],"provenance":{"builder":{"name":"mantra-plot::state_occupancy_vpc","version":"0.1.0"},"endpoint":"copd","events_fingerprint":"d68203b821621ec1d62917c295e540b452e581561bc2640118f647b420a3594f","model_semantic_hash":"6396556f9b046025c4d3c8275836684e87bf0e4c122d29f9cb4f9fbdad0a6039","objective":"200 replicates, seed 2361387","request_digest":"sha256:46f959ebd3ca147061287d9cb2de6029c1172bf84c906b94dfdad78100ed07f4","sources":[{"digest":"sha256:cd81d091b246018f4b5ca464b9282a0416ecec5e1984f527a96bf60cd27e1633","kind":"vpc_summary"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":480.0,"width":720.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="63.38" y="61.35" width="223.04" height="249.75"/></clipPath>
+    <clipPath id="clip-1"><rect x="300.42" y="61.35" width="223.04" height="249.75"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="720" height="480" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">State-occupancy VPC · copd</text>
+  <g id="panel-remission" class="panel">
+    <title>category = remission</title>
+    <rect x="63.38" y="61.35" width="223.04" height="249.75" fill="#FFFFFF"/>
+    <path d="M130.29 61.35 L130.29 311.1 M211.4 61.35 L211.4 311.1 M63.38 311.1 L286.42 311.1 M63.38 261.15 L286.42 261.15 M63.38 211.2 L286.42 211.2 M63.38 161.25 L286.42 161.25 M63.38 111.3 L286.42 111.3 M63.38 61.35 L286.42 61.35" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-remission" class="data" clip-path="url(#clip-0)">
+      <g id="layer-interval-remission" class="layer role-simulated-statistic" data-layer="interval" data-table="proportions">
+        <title>decoded, each replicate</title>
+        <path d="M73.52 101.9 L114.07 120.4 L154.62 126.05 L195.18 124.05 L235.73 124.89 L276.29 127.08 L276.29 87.45 L235.73 86.38 L195.18 85.51 L154.62 84.93 L114.07 81.88 L73.52 72.78 Z" fill="#0072B2" fill-opacity="0.22"/>
+      </g>
+      <g id="layer-median-remission" class="layer role-simulated-statistic" data-layer="median" data-table="proportions">
+        <title>decoded, each replicate</title>
+        <path d="M73.52 84.79 L114.07 101.36 L154.62 103.45 L195.18 104.55 L235.73 106.27 L276.29 106.62" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed-remission" class="layer role-observed-statistic" data-layer="observed" data-table="proportions">
+        <title>decoded from the data</title>
+        <path d="M73.52 93.73 L114.07 114.38 L154.62 96.74 L195.18 105.56 L235.73 105.2 L276.29 108.8" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed_points-remission" class="layer role-observed-statistic" data-layer="observed_points" data-table="proportions">
+        <title>decoded from the data</title>
+        <path d="M 70.52 93.73 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="0"/>
+        <path d="M 111.07 114.38 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="2"/>
+        <path d="M 151.62 96.74 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="4"/>
+        <path d="M 192.18 105.56 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="6"/>
+        <path d="M 232.73 105.2 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="8"/>
+        <path d="M 273.29 108.8 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="10"/>
+      </g>
+    </g>
+    <path d="M63.38 61.35 L63.38 311.1 L286.42 311.1" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="130.29" y="325.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">10</text>
+    <text x="211.4" y="325.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">20</text>
+    <text x="56.38" y="314.51" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="56.38" y="264.56" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.2</text>
+    <text x="56.38" y="214.61" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.4</text>
+    <text x="56.38" y="164.66" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.6</text>
+    <text x="56.38" y="114.71" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.8</text>
+    <text x="56.38" y="64.76" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.0</text>
+    <path d="M130.29 311.1 L130.29 315.1 M211.4 311.1 L211.4 315.1 M59.38 311.1 L63.38 311.1 M59.38 261.15 L63.38 261.15 M59.38 211.2 L63.38 211.2 M59.38 161.25 L63.38 161.25 M59.38 111.3 L63.38 111.3 M59.38 61.35 L63.38 61.35" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="63.38" y="41" width="223.04" height="18.35" fill="#EFEFEF"/>
+    <text x="174.9" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">remission</text>
+  </g>
+  <g id="panel-exacerbation" class="panel">
+    <title>category = exacerbation</title>
+    <rect x="300.42" y="61.35" width="223.04" height="249.75" fill="#FFFFFF"/>
+    <path d="M367.34 61.35 L367.34 311.1 M448.44 61.35 L448.44 311.1 M300.42 311.1 L523.47 311.1 M300.42 261.15 L523.47 261.15 M300.42 211.2 L523.47 211.2 M300.42 161.25 L523.47 161.25 M300.42 111.3 L523.47 111.3 M300.42 61.35 L523.47 61.35" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-exacerbation" class="data" clip-path="url(#clip-1)">
+      <g id="layer-interval-exacerbation" class="layer role-simulated-statistic" data-layer="interval" data-table="proportions">
+        <title>decoded, each replicate</title>
+        <path d="M310.56 299.67 L351.12 290.57 L391.67 287.52 L432.22 286.94 L472.78 286.07 L513.33 285 L513.33 245.37 L472.78 247.56 L432.22 248.4 L391.67 246.4 L351.12 252.05 L310.56 270.55 Z" fill="#0072B2" fill-opacity="0.22"/>
+      </g>
+      <g id="layer-median-exacerbation" class="layer role-simulated-statistic" data-layer="median" data-table="proportions">
+        <title>decoded, each replicate</title>
+        <path d="M310.56 287.66 L351.12 271.09 L391.67 269 L432.22 267.9 L472.78 266.18 L513.33 265.83" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed-exacerbation" class="layer role-observed-statistic" data-layer="observed" data-table="proportions">
+        <title>decoded from the data</title>
+        <path d="M310.56 278.72 L351.12 258.07 L391.67 275.71 L432.22 266.89 L472.78 267.25 L513.33 263.65" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed_points-exacerbation" class="layer role-observed-statistic" data-layer="observed_points" data-table="proportions">
+        <title>decoded from the data</title>
+        <path d="M 307.56 278.72 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="1"/>
+        <path d="M 348.12 258.07 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="3"/>
+        <path d="M 388.67 275.71 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="5"/>
+        <path d="M 429.22 266.89 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="7"/>
+        <path d="M 469.78 267.25 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="9"/>
+        <path d="M 510.33 263.65 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="11"/>
+      </g>
+    </g>
+    <path d="M300.42 61.35 L300.42 311.1 L523.47 311.1" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="367.34" y="325.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">10</text>
+    <text x="448.44" y="325.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">20</text>
+    <path d="M367.34 311.1 L367.34 315.1 M448.44 311.1 L448.44 315.1 M296.42 311.1 L300.42 311.1 M296.42 261.15 L300.42 261.15 M296.42 211.2 L300.42 211.2 M296.42 161.25 L300.42 161.25 M296.42 111.3 L300.42 111.3 M296.42 61.35 L300.42 61.35" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="300.42" y="41" width="223.04" height="18.35" fill="#EFEFEF"/>
+    <text x="411.95" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">exacerbation</text>
+  </g>
+  <text x="293.42" y="343.89" font-size="12" fill="#1A1A1A" text-anchor="middle">Time (wk)</text>
+  <text x="25.14" y="186.23" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 186.23)">Share of visits in the state</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <rect x="539.47" y="63.04" width="20" height="9.9" fill="#0072B2" fill-opacity="0.3"/>
+    <text x="565.47" y="71.56" font-size="11" fill="#1A1A1A">decoded, each replicate</text>
+    <path d="M539.47 86.69 L559.47 86.69" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="565.47" y="90.26" font-size="11" fill="#1A1A1A">decoded from the data</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="363.23" font-size="10" fill="#555555">panels by decoded state</text>
+    <text x="14" y="376.73" font-size="10" fill="#555555">design assumptions: weekly visits as recorded; no dropout</text>
+    <text x="14" y="390.23" font-size="10" fill="#555555">comparison: decoded replicates: the states are never observed, so each replicate&#39;s records are decoded exactly as the observed records</text>
+    <text x="14" y="403.73" font-size="10" fill="#555555">are (fitted parameters, the replicate subject&#39;s own conditional mode, the same rule)</text>
+    <text x="14" y="417.23" font-size="10" fill="#555555">decoding: each visit&#39;s smoothed state probabilities, summed over a bin&#39;s visits</text>
+    <text x="14" y="430.73" font-size="10" fill="#555555">fixed-estimate check: every replicate simulates the fitted estimates</text>
+    <text x="14" y="444.23" font-size="10" fill="#555555">decoded, each replicate: 90% interval of the share of visits over 200 replicates, their median dashed (qualified)</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="462.2" font-size="9" fill="#555555">State-occupancy VPC · copd [state_occupancy_vpc] · model 6396556f9b04 · endpoint copd · 200 replicates, seed 2361387</text>
+  </g>
+</svg>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Categorical VPC · NAM</title>
+  <desc id="figure-desc">Categorical VPC · NAM. analysis categorical_vpc. x: Time (a); y: Proportion of records at or above. layers: simulated proportion (simulated statistic, ribbon, 4 rows); simulated proportion (simulated statistic, line, 4 rows); observed proportion (observed statistic, line, 4 rows); observed proportion (observed statistic, point, 4 rows). notes: panels by NAM; design assumptions: assessments as recorded; no dropout; fixed-estimate check: every replicate simulates the fitted estimates; simulated proportion: 90% interval of the proportion over 200 replicates, their median dashed (qualified)</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:41c58b53c11712dc6639931967a06fd2e1670fc50a2a819a4689675bc7f02605","figure_id":null,"footer":"Categorical VPC · NAM [categorical_vpc] · model e65f495dbbab · endpoint NAM · 200 replicates, seed 2365501","notes":["panels by NAM","design assumptions: assessments as recorded; no dropout","fixed-estimate check: every replicate simulates the fitted estimates","simulated proportion: 90% interval of the proportion over 200 replicates, their median dashed (qualified)"],"provenance":{"builder":{"name":"mantra-plot::categorical_vpc","version":"0.1.0"},"endpoint":"NAM","events_fingerprint":"b1b7ccccb49eea5a2e93d9f478f7f1b5ec66318ce2c30d71c7dbe16b1cef6c95","model_semantic_hash":"e65f495dbbabd37cf1fc95f57e7707e47162695cddc2c4b9679fcb2ed4d26712","objective":"200 replicates, seed 2365501","request_digest":"sha256:0a29daea0de4e52d86aea82b2afc308582d17e1cc9129357797e8fcab84369f5","sources":[{"digest":"sha256:6e5dee957cda97a6b1ce1d4a0214a27c790b75d91359edcb30ad14abbec524d9","kind":"vpc_summary"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":480.0,"width":720.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="63.38" y="61.35" width="477.25" height="290.25"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="720" height="480" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Categorical VPC · NAM</text>
+  <g id="panel-___1" class="panel">
+    <title>category = &gt;= 1</title>
+    <rect x="63.38" y="61.35" width="477.25" height="290.25" fill="#FFFFFF"/>
+    <path d="M85.07 61.35 L85.07 351.6 M157.38 61.35 L157.38 351.6 M229.69 61.35 L229.69 351.6 M302 61.35 L302 351.6 M374.31 61.35 L374.31 351.6 M446.63 61.35 L446.63 351.6 M518.94 61.35 L518.94 351.6 M63.38 351.6 L540.63 351.6 M63.38 322.58 L540.63 322.58 M63.38 293.55 L540.63 293.55 M63.38 264.52 L540.63 264.52 M63.38 235.5 L540.63 235.5 M63.38 206.48 L540.63 206.48 M63.38 177.45 L540.63 177.45 M63.38 148.42 L540.63 148.42 M63.38 119.4 L540.63 119.4 M63.38 90.38 L540.63 90.38 M63.38 61.35 L540.63 61.35" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-___1" class="data" clip-path="url(#clip-0)">
+      <g id="layer-interval-___1" class="layer role-simulated-statistic" data-layer="interval" data-table="proportions">
+        <title>simulated proportion</title>
+        <path d="M85.07 312.9 L229.69 293.55 L374.31 255.33 L518.94 235.5 L518.94 148.43 L374.31 177.45 L229.69 216.15 L85.07 235.5 Z" fill="#0072B2" fill-opacity="0.22"/>
+      </g>
+      <g id="layer-median-___1" class="layer role-simulated-statistic" data-layer="median" data-table="proportions">
+        <title>simulated proportion</title>
+        <path d="M85.07 279.04 L229.69 254.85 L374.31 216.15 L518.94 191.96" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed-___1" class="layer role-observed-statistic" data-layer="observed" data-table="proportions">
+        <title>observed proportion</title>
+        <path d="M85.07 303.23 L229.69 235.5 L374.31 196.8 L518.94 196.8" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed_points-___1" class="layer role-observed-statistic" data-layer="observed_points" data-table="proportions">
+        <title>observed proportion</title>
+        <path d="M 82.07 303.23 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="0"/>
+        <path d="M 226.69 235.5 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="1"/>
+        <path d="M 371.31 196.8 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="2"/>
+        <path d="M 515.94 196.8 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="3"/>
+      </g>
+    </g>
+    <path d="M63.38 61.35 L63.38 351.6 L540.63 351.6" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="85.07" y="366.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="157.38" y="366.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.5</text>
+    <text x="229.69" y="366.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.0</text>
+    <text x="302" y="366.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.5</text>
+    <text x="374.31" y="366.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">2.0</text>
+    <text x="446.63" y="366.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">2.5</text>
+    <text x="518.94" y="366.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">3.0</text>
+    <text x="56.38" y="355.01" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="56.38" y="325.99" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.1</text>
+    <text x="56.38" y="296.96" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.2</text>
+    <text x="56.38" y="267.94" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.3</text>
+    <text x="56.38" y="238.91" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.4</text>
+    <text x="56.38" y="209.89" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.5</text>
+    <text x="56.38" y="180.86" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.6</text>
+    <text x="56.38" y="151.84" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.7</text>
+    <text x="56.38" y="122.81" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.8</text>
+    <text x="56.38" y="93.79" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.9</text>
+    <text x="56.38" y="64.76" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.0</text>
+    <path d="M85.07 351.6 L85.07 355.6 M157.38 351.6 L157.38 355.6 M229.69 351.6 L229.69 355.6 M302 351.6 L302 355.6 M374.31 351.6 L374.31 355.6 M446.63 351.6 L446.63 355.6 M518.94 351.6 L518.94 355.6 M59.38 351.6 L63.38 351.6 M59.38 322.58 L63.38 322.58 M59.38 293.55 L63.38 293.55 M59.38 264.52 L63.38 264.52 M59.38 235.5 L63.38 235.5 M59.38 206.48 L63.38 206.48 M59.38 177.45 L63.38 177.45 M59.38 148.42 L63.38 148.42 M59.38 119.4 L63.38 119.4 M59.38 90.38 L63.38 90.38 M59.38 61.35 L63.38 61.35" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="63.38" y="41" width="477.25" height="18.35" fill="#EFEFEF"/>
+    <text x="302" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">&gt;= 1</text>
+  </g>
+  <text x="302" y="384.39" font-size="12" fill="#1A1A1A" text-anchor="middle">Time (a)</text>
+  <text x="25.14" y="206.48" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 206.48)">Proportion of records at or above</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <rect x="556.63" y="63.04" width="20" height="9.9" fill="#0072B2" fill-opacity="0.3"/>
+    <text x="582.63" y="71.56" font-size="11" fill="#1A1A1A">simulated proportion</text>
+    <path d="M556.63 86.69 L576.63 86.69" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="582.63" y="90.26" font-size="11" fill="#1A1A1A">observed proportion</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="403.73" font-size="10" fill="#555555">panels by NAM</text>
+    <text x="14" y="417.23" font-size="10" fill="#555555">design assumptions: assessments as recorded; no dropout</text>
+    <text x="14" y="430.73" font-size="10" fill="#555555">fixed-estimate check: every replicate simulates the fitted estimates</text>
+    <text x="14" y="444.23" font-size="10" fill="#555555">simulated proportion: 90% interval of the proportion over 200 replicates, their median dashed (qualified)</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="462.2" font-size="9" fill="#555555">Categorical VPC · NAM [categorical_vpc] · model e65f495dbbab · endpoint NAM · 200 replicates, seed 2365501</text>
+  </g>
+</svg>

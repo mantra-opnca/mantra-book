@@ -28,4 +28,4 @@ The public build uses the supplied synthetic data and recorded estimates. It doe
 
 ## Appendices
 
-The [command atlas](https://book.mantra.tools/commands.html) and [artifact atlas](https://book.mantra.tools/artifacts.html) have local filters and participate in book search. Each chapter links to relevant entries. The PDF includes a linked command index. See [keeping the appendices in sync](CONTRIBUTING.md#keeping-the-appendices-in-sync) for source checks, the local publication hook and the offline tests.
+The [example model library](https://book.mantra.tools/model-library.html#sec-library-index), [command atlas](https://book.mantra.tools/commands.html) and [artifact atlas](https://book.mantra.tools/artifacts.html) have local filters and participate in book search. Each chapter links to relevant entries. The PDF includes a linked command index. See [keeping the appendices in sync](CONTRIBUTING.md#keeping-the-appendices-in-sync) for source checks, the local publication hook and the offline tests.

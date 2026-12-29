@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Profile of the supplied objective along log_KON</title>
+  <desc id="figure-desc">Profile of the supplied objective along log_KON. analysis exploration_slice. x: log_KON (log_positive); y: supplied objective. layers: supplied objective (individual prediction, line, 7 rows); evaluated (observed, point, 7 rows); anchor (reference, reference, 0 rows); 95% profile set (reference, reference, 0 rows). notes: 95% profile set (wilks_chi_square): the minimum -167.7247 plus 1.9207; crossings -0.2789 and -0.0849; profiled nuisance coordinates; none: the model declares no random effect; one subject per experiment and replicate; DeterministicMechanisticLikelihood: L(p) = sum over calibration experiments e, their replicates and their scored records i of -log p(y_ei | h_ei(p)) under endpoint i&#39;s declared residual law, fully normalized; the model deterministic given p; evaluated as the FixedEffectsLikelihood of the compiled pair; 7 of 7 points evaluated (0 failed, 0 profiles not converged, 0 at a bound)</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:6f399a94f1a6f7d26b146efcdb0982a6f593e748a1b5ede62afe314bb798c95a","figure_id":null,"footer":"Profile of the supplied objective along log_KON [exploration_slice]","notes":["95% profile set (wilks_chi_square): the minimum -167.7247 plus 1.9207; crossings -0.2789 and -0.0849","profiled nuisance coordinates; none: the model declares no random effect; one subject per experiment and replicate","DeterministicMechanisticLikelihood: L(p) = sum over calibration experiments e, their replicates and their scored records i of -log p(y_ei | h_ei(p)) under endpoint i's declared residual law, fully normalized; the model deterministic given p; evaluated as the FixedEffectsLikelihood of the compiled pair","7 of 7 points evaluated (0 failed, 0 profiles not converged, 0 at a bound)"],"provenance":{"builder":{"name":"mantra-plot::exploration_slice","version":"0.1.0"},"sources":[{"digest":"sha256:3872ffa261e31b5f1775357627a3b7f0be346e800424d6f5a8eb211061158e04","kind":"qsp_profile_result"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":480.0,"width":720.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="73.85" y="41" width="481.9" height="283.6"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="720" height="480" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Profile of the supplied objective along log_KON</text>
+  <g id="panel-all" class="panel">
+    <rect x="73.85" y="41" width="481.9" height="283.6" fill="#FFFFFF"/>
+    <path d="M84.9 41 L84.9 324.6 M157.91 41 L157.91 324.6 M230.93 41 L230.93 324.6 M303.94 41 L303.94 324.6 M376.96 41 L376.96 324.6 M449.97 41 L449.97 324.6 M522.99 41 L522.99 324.6 M73.85 308.48 L555.74 308.48 M73.85 272.61 L555.74 272.61 M73.85 236.74 L555.74 236.74 M73.85 200.86 L555.74 200.86 M73.85 164.99 L555.74 164.99 M73.85 129.11 L555.74 129.11 M73.85 93.24 L555.74 93.24 M73.85 57.36 L555.74 57.36" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-all" class="data" clip-path="url(#clip-0)">
+      <g id="layer-line-all" class="layer role-individual-prediction" data-layer="line" data-table="points">
+        <title>supplied objective</title>
+        <path d="M95.75 53.89 L168.77 194.27 L241.78 282.3 L314.8 311.71 L387.81 284.32 L460.82 209.53 L533.84 101.05" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-p0-all" class="layer role-observed" data-layer="p0" data-table="state0">
+        <title>evaluated</title>
+        <path d="M 92.75 53.89 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="0"/>
+        <path d="M 165.77 194.27 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="1"/>
+        <path d="M 238.78 282.3 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="2"/>
+        <path d="M 311.8 311.71 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="3"/>
+        <path d="M 384.81 284.32 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="4"/>
+        <path d="M 457.82 209.53 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="5"/>
+        <path d="M 530.84 101.05 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="6"/>
+      </g>
+      <path d="M314.8 41 L314.8 324.6" fill="none" stroke="#5A5A5A" stroke-width="1" stroke-dasharray="1 2" stroke-linejoin="round" stroke-linecap="butt"/>
+      <path d="M73.85 284.15 L555.74 284.15" fill="none" stroke="#000000" stroke-width="1" stroke-dasharray="1 2" stroke-linejoin="round" stroke-linecap="butt"/>
+    </g>
+    <path d="M73.85 41 L73.85 324.6 L555.74 324.6" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="84.9" y="339.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">-0.5</text>
+    <text x="157.91" y="339.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">-0.4</text>
+    <text x="230.93" y="339.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">-0.3</text>
+    <text x="303.94" y="339.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">-0.2</text>
+    <text x="376.96" y="339.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">-0.1</text>
+    <text x="449.97" y="339.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="522.99" y="339.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.1</text>
+    <text x="66.85" y="311.9" font-size="10.5" fill="#1A1A1A" text-anchor="end">-167.5</text>
+    <text x="66.85" y="276.02" font-size="10.5" fill="#1A1A1A" text-anchor="end">-165.0</text>
+    <text x="66.85" y="240.15" font-size="10.5" fill="#1A1A1A" text-anchor="end">-162.5</text>
+    <text x="66.85" y="204.27" font-size="10.5" fill="#1A1A1A" text-anchor="end">-160.0</text>
+    <text x="66.85" y="168.4" font-size="10.5" fill="#1A1A1A" text-anchor="end">-157.5</text>
+    <text x="66.85" y="132.52" font-size="10.5" fill="#1A1A1A" text-anchor="end">-155.0</text>
+    <text x="66.85" y="96.65" font-size="10.5" fill="#1A1A1A" text-anchor="end">-152.5</text>
+    <text x="66.85" y="60.77" font-size="10.5" fill="#1A1A1A" text-anchor="end">-150.0</text>
+    <path d="M84.9 324.6 L84.9 328.6 M157.91 324.6 L157.91 328.6 M230.93 324.6 L230.93 328.6 M303.94 324.6 L303.94 328.6 M376.96 324.6 L376.96 328.6 M449.97 324.6 L449.97 328.6 M522.99 324.6 L522.99 328.6 M69.85 308.48 L73.85 308.48 M69.85 272.61 L73.85 272.61 M69.85 236.74 L73.85 236.74 M69.85 200.86 L73.85 200.86 M69.85 164.99 L73.85 164.99 M69.85 129.11 L73.85 129.11 M69.85 93.24 L73.85 93.24 M69.85 57.36 L73.85 57.36" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+  </g>
+  <text x="314.8" y="357.39" font-size="12" fill="#1A1A1A" text-anchor="middle">log_KON (log_positive)</text>
+  <text x="25.14" y="182.8" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 182.8)">supplied objective</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <path d="M571.74 47.64 L591.74 47.64" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="597.74" y="51.21" font-size="11" fill="#1A1A1A">supplied objective</text>
+    <path d="M 578.74 66.34 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="597.74" y="69.91" font-size="11" fill="#1A1A1A">evaluated</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="376.73" font-size="10" fill="#555555">95% profile set (wilks_chi_square): the minimum -167.7247 plus 1.9207; crossings -0.2789 and -0.0849</text>
+    <text x="14" y="390.23" font-size="10" fill="#555555">profiled nuisance coordinates; none: the model declares no random effect; one subject per experiment and replicate</text>
+    <text x="14" y="403.73" font-size="10" fill="#555555">DeterministicMechanisticLikelihood: L(p) = sum over calibration experiments e, their replicates and their scored records i of -log p(y_ei |</text>
+    <text x="14" y="417.23" font-size="10" fill="#555555">h_ei(p)) under endpoint i&#39;s declared residual law, fully normalized; the model deterministic given p; evaluated as the</text>
+    <text x="14" y="430.73" font-size="10" fill="#555555">FixedEffectsLikelihood of the compiled pair</text>
+    <text x="14" y="444.23" font-size="10" fill="#555555">7 of 7 points evaluated (0 failed, 0 profiles not converged, 0 at a bound)</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="462.2" font-size="9" fill="#555555">Profile of the supplied objective along log_KON [exploration_slice]</text>
+  </g>
+</svg>

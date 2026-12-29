@@ -5,6 +5,7 @@ from reviews import review, fingerprint, REPO
 from figure import plot
 from evergreen import check
 import atlas
+import model_library, library_page
 import recipes
 import method_sources
 import epigraphs
@@ -15,7 +16,7 @@ os.chdir(root)
 items=json.loads(Path("contents.json").read_text())
 recipes.check(items)
 reviews=json.loads(Path("reviews.json").read_text())
-assert len(items)==len({x['key'] for x in items})==40
+assert len(items)==len({x['key'] for x in items})==41
 assert set(reviews['comments']).issubset(x['key'] for x in items)
 subprocess.run([sys.executable,'examples/events/check.py','--offline'],check=True)
 assert plot()==Path('assets/oral.svg').read_text()
@@ -36,6 +37,7 @@ subprocess.run([sys.executable,'examples/workflow/check.py','--arithmetic'],chec
 subprocess.run([sys.executable,'scripts/evergreen.py'],check=True)
 subprocess.run([sys.executable,'scripts/test_reviews.py'],check=True)
 subprocess.run([sys.executable,'scripts/test_atlas.py'],check=True)
+subprocess.run([sys.executable,'scripts/test_library.py'],check=True)
 subprocess.run([sys.executable,'examples/longitudinal/figures.py'],check=True)
 subprocess.run([sys.executable,'examples/longitudinal/check.py','--arithmetic'],check=True)
 subprocess.run([sys.executable,'examples/appendices/check.py','--arithmetic'],check=True)
@@ -49,6 +51,7 @@ from catalog import local_binary
 binary=local_binary(source)
 import guides
 guides.verify(source if source.is_dir() else None)
+library=model_library.load(source if source.is_dir() else None)
 subprocess.run([sys.executable,'examples/pbpk/check.py','--offline',
                 *(['--source',str(source)] if source.is_dir() else [])],check=True)
 sources=method_sources.load()
@@ -105,7 +108,7 @@ toc: false
 Population Modeling and Inference *with MANTRA*
 :::
 
-[Download the working PDF](mantra-book.pdf) · [Part I](part-1.qmd) · [Chapter 1](introduction.qmd) · [Command atlas](commands.qmd) · [Review status](review.qmd)
+[Download the working PDF](mantra-book.pdf) · [Part I](part-1.qmd) · [Chapter 1](introduction.qmd) · [Command atlas](commands.qmd) · [Example models](model-library.qmd) · [Review status](review.qmd)
 
 {preface}
 """)
@@ -137,7 +140,7 @@ for i,item in enumerate(items):
         last=part
     contents.append(('        ' if i<30 else '    ')+'- '+key+'.qmd')
     human=review(item,reviews)
-    checks="No example checked"
+    checks="Library indexed, see individual results" if key==model_library.KEY else "No example checked"
     record=reviews['examples'].get(key)
     if record:
         if fingerprint(key)!=record['digest']:
@@ -163,6 +166,8 @@ for i,item in enumerate(items):
             bibliography=method_sources.markdown(sources)
             body+=bibliography
             printed+=bibliography
+        if key==model_library.KEY:
+            printed=printed.replace(library_page.MARKER,library_page.printed(pdf,library))
         if key=='commands':
             printed+='\n\n'+atlas.print_index()
     print_toc.append(f"{code}. {chapter} ({stage.lower()})")
@@ -224,5 +229,6 @@ render(pdf,'mantra-book.qmd')
 shutil.copy(pdf/'mantra-book.pdf',web/'mantra-book.pdf')
 render(web)
 atlas.insert(web/'_book',items)
+library_page.insert(web/'_book',library)
 shutil.copy(pdf/'mantra-book.pdf',web/'_book'/'mantra-book.pdf')
 print('Built',stamp,flush=True)

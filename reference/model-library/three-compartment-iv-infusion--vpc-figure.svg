@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">VPC · DV</title>
+  <desc id="figure-desc">VPC · DV. analysis vpc. x: Time (min); y: DV (mg/L). layers: simulated 5th and 95th percentiles (simulated statistic, ribbon, 17 rows); simulated median (simulated statistic, ribbon, 17 rows); simulated 5th and 95th percentiles (simulated statistic, ribbon, 17 rows); simulated 5th and 95th percentiles (simulated statistic, line, 17 rows); simulated median (simulated statistic, line, 17 rows); simulated 5th and 95th percentiles (simulated statistic, line, 17 rows); observed percentiles (observed statistic, line, 17 rows); observed percentiles (observed statistic, point, 17 rows); observed percentiles (observed statistic, line, 17 rows); observed percentiles (observed statistic, point, 17 rows); observed percentiles (observed statistic, line, 17 rows); observed percentiles (observed statistic, point, 17 rows). notes: design assumptions: dosing and sampling as recorded; no dropout; no adaptive dosing; fixed-estimate check: every replicate simulates the fitted estimates; simulated 5th and 95th percentiles: 90% interval of each percentile over 200 replicates, their median dashed (qualified); simulated median: 90% interval of each percentile over 200 replicates, their median dashed (qualified)</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:704f6afa0811e1f3d6d6be803eeb5b3ba11c47ec8ae09ea1e5bfa23b060328d7","figure_id":null,"footer":"VPC · DV [vpc] · model 7a9d7af38880 · endpoint DV · 200 replicates, seed 2361606","notes":["design assumptions: dosing and sampling as recorded; no dropout; no adaptive dosing","fixed-estimate check: every replicate simulates the fitted estimates","simulated 5th and 95th percentiles: 90% interval of each percentile over 200 replicates, their median dashed (qualified)","simulated median: 90% interval of each percentile over 200 replicates, their median dashed (qualified)"],"provenance":{"builder":{"name":"mantra-plot::vpc","version":"0.1.0"},"endpoint":"DV","events_fingerprint":"4d295c89c6227a85c62b6964bc0ca305afb319a493133df3ad30be869b6a3dc1","model_semantic_hash":"7a9d7af3888090bfdcb9360a2b0bf40f7653e8001f9b1a0c43ca8bd8f35565e0","objective":"200 replicates, seed 2361606","request_digest":"sha256:b81874b1cc42154e012d4ce6c5b3630ab15138f766adfce2f11de0b2af6ee671","sources":[{"digest":"sha256:80de52e810c9d498cf7fed5fd6394ca99331edc1551c38694ccc54d418760163","kind":"vpc_summary"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":480.0,"width":720.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="56.7" y="41" width="417.7" height="310.6"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="720" height="480" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">VPC · DV</text>
+  <g id="panel-all" class="panel">
+    <rect x="56.7" y="41" width="417.7" height="310.6" fill="#FFFFFF"/>
+    <path d="M74.63 41 L74.63 351.6 M180.4 41 L180.4 351.6 M286.18 41 L286.18 351.6 M391.95 41 L391.95 351.6 M56.7 338.18 L474.4 338.18 M56.7 293.96 L474.4 293.96 M56.7 249.73 L474.4 249.73 M56.7 205.51 L474.4 205.51 M56.7 161.28 L474.4 161.28 M56.7 117.06 L474.4 117.06 M56.7 72.83 L474.4 72.83" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-all" class="data" clip-path="url(#clip-0)">
+      <g id="layer-interval0-all" class="layer role-simulated-statistic" data-layer="interval0" data-table="p0">
+        <title>simulated 5th and 95th percentiles</title>
+        <path d="M75.68 267.67 L77.27 249.53 L79.92 242.91 L85.2 233.76 L95.78 230.22 L106.36 225.44 L107.42 305.63 L109 314.01 L111.65 319.59 L116.94 326.15 L122.23 330.52 L138.09 333.7 L169.82 335.01 L201.56 335.49 L265.02 336.27 L328.48 336.79 L455.41 337.48 L455.41 336.72 L328.48 335.49 L265.02 334.4 L201.56 333.1 L169.82 331.99 L138.09 328.77 L122.23 321.28 L116.94 314.43 L111.65 305.45 L109 296.05 L107.42 279.45 L106.36 182.51 L95.78 187.48 L85.2 202.46 L79.92 214.88 L77.27 221.8 L75.68 246.5 Z" fill="#0072B2" fill-opacity="0.22"/>
+      </g>
+      <g id="layer-interval1-all" class="layer role-simulated-statistic" data-layer="interval1" data-table="p1">
+        <title>simulated median</title>
+        <path d="M75.68 242.9 L77.27 216.75 L79.92 206.15 L85.2 191.47 L95.78 176.93 L106.36 169.21 L107.42 270.82 L109 292.32 L111.65 301.15 L116.94 311.47 L122.23 318.46 L138.09 327.29 L169.82 331.34 L201.56 332.3 L265.02 333.99 L328.48 335.01 L455.41 336.46 L455.41 335.34 L328.48 333.02 L265.02 331.61 L201.56 329.28 L169.82 327.55 L138.09 321.24 L122.23 309.37 L116.94 299.92 L111.65 284.7 L109 272.07 L107.42 243.12 L106.36 133.9 L95.78 142.74 L85.2 164.37 L79.92 180.12 L77.27 194.87 L75.68 224.97 Z" fill="#D55E00" fill-opacity="0.22"/>
+      </g>
+      <g id="layer-interval2-all" class="layer role-simulated-statistic" data-layer="interval2" data-table="p2">
+        <title>simulated 5th and 95th percentiles</title>
+        <path d="M75.68 219.06 L77.27 187.6 L79.92 171.16 L85.2 153.76 L95.78 129.88 L106.36 119.79 L107.42 232.95 L109 264.93 L111.65 279.52 L116.94 295.29 L122.23 304.8 L138.09 319.22 L169.82 326.5 L201.56 328.6 L265.02 330.67 L328.48 332.56 L455.41 334.86 L455.41 331.89 L328.48 327.72 L265.02 325.09 L201.56 320.96 L169.82 317.71 L138.09 306.37 L122.23 284.05 L116.94 272.54 L111.65 250.24 L109 224.95 L107.42 178.52 L106.36 55.12 L95.78 72.18 L85.2 101.59 L79.92 133.51 L77.27 159.31 L75.68 187.86 Z" fill="#0072B2" fill-opacity="0.22"/>
+      </g>
+      <g id="layer-median0-all" class="layer role-simulated-statistic" data-layer="median0" data-table="p0">
+        <title>simulated 5th and 95th percentiles</title>
+        <path d="M75.68 256.91 L77.27 236.57 L79.92 229.61 L85.2 218.98 L95.78 208.43 L106.36 203 L107.42 294.09 L109 306.09 L111.65 312.57 L116.94 321.37 L122.23 326.18 L138.09 331.55 L169.82 333.67 L201.56 334.45 L265.02 335.51 L328.48 336.22 L455.41 337.15" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-median1-all" class="layer role-simulated-statistic" data-layer="median1" data-table="p1">
+        <title>simulated median</title>
+        <path d="M75.68 233.92 L77.27 206.01 L79.92 193.03 L85.2 177.94 L95.78 161.77 L106.36 151.01 L107.42 256.45 L109 282.25 L111.65 293.26 L116.94 305.83 L122.23 314.3 L138.09 324.89 L169.82 329.49 L201.56 330.86 L265.02 332.85 L328.48 334.1 L455.41 335.96" fill="none" stroke="#D55E00" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-median2-all" class="layer role-simulated-statistic" data-layer="median2" data-table="p2">
+        <title>simulated 5th and 95th percentiles</title>
+        <path d="M75.68 205.44 L77.27 172.96 L79.92 155.56 L85.2 132.87 L95.78 104.27 L106.36 90.64 L107.42 209.68 L109 248.69 L111.65 265.58 L116.94 284.62 L122.23 297.04 L138.09 312.86 L169.82 322.72 L201.56 325.13 L265.02 328.26 L328.48 330.5 L455.41 333.53" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed0-all" class="layer role-observed-statistic" data-layer="observed0" data-table="p0">
+        <title>observed percentiles</title>
+        <path d="M75.68 258.38 L77.27 247.88 L79.92 240.11 L85.2 223.28 L95.78 221.72 L106.36 197.96 L107.42 295.29 L109 306.23 L111.65 311.83 L116.94 320.14 L122.23 325.68 L138.09 331.32 L169.82 332.74 L201.56 334.3 L265.02 335.3 L328.48 336.39 L455.41 337.01" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed_points0-all" class="layer role-observed-statistic" data-layer="observed_points0" data-table="p0">
+        <title>observed percentiles</title>
+        <path d="M 72.68 258.38 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="0"/>
+        <path d="M 74.27 247.88 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="1"/>
+        <path d="M 76.92 240.11 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="2"/>
+        <path d="M 82.2 223.28 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="3"/>
+        <path d="M 92.78 221.72 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="4"/>
+        <path d="M 103.36 197.96 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="5"/>
+        <path d="M 104.42 295.29 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="6"/>
+        <path d="M 106 306.23 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="7"/>
+        <path d="M 108.65 311.83 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="8"/>
+        <path d="M 113.94 320.14 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="9"/>
+        <path d="M 119.23 325.68 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="10"/>
+        <path d="M 135.09 331.32 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="11"/>
+        <path d="M 166.82 332.74 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="12"/>
+        <path d="M 198.56 334.3 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="13"/>
+        <path d="M 262.02 335.3 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="14"/>
+        <path d="M 325.48 336.39 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="15"/>
+        <path d="M 452.41 337.01 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="16"/>
+      </g>
+      <g id="layer-observed1-all" class="layer role-observed-statistic" data-layer="observed1" data-table="p1">
+        <title>observed percentiles</title>
+        <path d="M75.68 230.51 L77.27 213.64 L79.92 188.7 L85.2 171.14 L95.78 148.94 L106.36 155.81 L107.42 252.67 L109 279.65 L111.65 293.56 L116.94 307.17 L122.23 311.62 L138.09 322.74 L169.82 329.97 L201.56 330.47 L265.02 332.86 L328.48 333.93 L455.41 336.01" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed_points1-all" class="layer role-observed-statistic" data-layer="observed_points1" data-table="p1">
+        <title>observed percentiles</title>
+        <path d="M 72.68 230.51 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="0"/>
+        <path d="M 74.27 213.64 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="1"/>
+        <path d="M 76.92 188.7 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="2"/>
+        <path d="M 82.2 171.14 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="3"/>
+        <path d="M 92.78 148.94 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="4"/>
+        <path d="M 103.36 155.81 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="5"/>
+        <path d="M 104.42 252.67 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="6"/>
+        <path d="M 106 279.65 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="7"/>
+        <path d="M 108.65 293.56 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="8"/>
+        <path d="M 113.94 307.17 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="9"/>
+        <path d="M 119.23 311.62 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="10"/>
+        <path d="M 135.09 322.74 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="11"/>
+        <path d="M 166.82 329.97 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="12"/>
+        <path d="M 198.56 330.47 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="13"/>
+        <path d="M 262.02 332.86 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="14"/>
+        <path d="M 325.48 333.93 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="15"/>
+        <path d="M 452.41 336.01 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="16"/>
+      </g>
+      <g id="layer-observed2-all" class="layer role-observed-statistic" data-layer="observed2" data-table="p2">
+        <title>observed percentiles</title>
+        <path d="M75.68 206.56 L77.27 168.3 L79.92 133.15 L85.2 124.23 L95.78 109.08 L106.36 85.64 L107.42 202.45 L109 261.64 L111.65 273.47 L116.94 288.65 L122.23 298.47 L138.09 317.65 L169.82 323.39 L201.56 324.67 L265.02 328.53 L328.48 330.32 L455.41 333.1" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed_points2-all" class="layer role-observed-statistic" data-layer="observed_points2" data-table="p2">
+        <title>observed percentiles</title>
+        <path d="M 72.68 206.56 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="0"/>
+        <path d="M 74.27 168.3 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="1"/>
+        <path d="M 76.92 133.15 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="2"/>
+        <path d="M 82.2 124.23 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="3"/>
+        <path d="M 92.78 109.08 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="4"/>
+        <path d="M 103.36 85.64 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="5"/>
+        <path d="M 104.42 202.45 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="6"/>
+        <path d="M 106 261.64 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="7"/>
+        <path d="M 108.65 273.47 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="8"/>
+        <path d="M 113.94 288.65 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="9"/>
+        <path d="M 119.23 298.47 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="10"/>
+        <path d="M 135.09 317.65 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="11"/>
+        <path d="M 166.82 323.39 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="12"/>
+        <path d="M 198.56 324.67 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="13"/>
+        <path d="M 262.02 328.53 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="14"/>
+        <path d="M 325.48 330.32 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="15"/>
+        <path d="M 452.41 333.1 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="16"/>
+      </g>
+    </g>
+    <path d="M56.7 41 L56.7 351.6 L474.4 351.6" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="74.63" y="366.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="180.4" y="366.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">200</text>
+    <text x="286.18" y="366.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">400</text>
+    <text x="391.95" y="366.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">600</text>
+    <text x="49.7" y="341.59" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="49.7" y="297.37" font-size="10.5" fill="#1A1A1A" text-anchor="end">1</text>
+    <text x="49.7" y="253.14" font-size="10.5" fill="#1A1A1A" text-anchor="end">2</text>
+    <text x="49.7" y="208.92" font-size="10.5" fill="#1A1A1A" text-anchor="end">3</text>
+    <text x="49.7" y="164.69" font-size="10.5" fill="#1A1A1A" text-anchor="end">4</text>
+    <text x="49.7" y="120.47" font-size="10.5" fill="#1A1A1A" text-anchor="end">5</text>
+    <text x="49.7" y="76.25" font-size="10.5" fill="#1A1A1A" text-anchor="end">6</text>
+    <path d="M74.63 351.6 L74.63 355.6 M180.4 351.6 L180.4 355.6 M286.18 351.6 L286.18 355.6 M391.95 351.6 L391.95 355.6 M52.7 338.18 L56.7 338.18 M52.7 293.96 L56.7 293.96 M52.7 249.73 L56.7 249.73 M52.7 205.51 L56.7 205.51 M52.7 161.28 L56.7 161.28 M52.7 117.06 L56.7 117.06 M52.7 72.83 L56.7 72.83" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+  </g>
+  <text x="265.55" y="384.39" font-size="12" fill="#1A1A1A" text-anchor="middle">Time (min)</text>
+  <text x="25.14" y="196.3" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 196.3)">DV (mg/L)</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <rect x="490.4" y="42.69" width="20" height="9.9" fill="#0072B2" fill-opacity="0.3"/>
+    <text x="516.4" y="51.21" font-size="11" fill="#1A1A1A">simulated 5th and 95th percentiles</text>
+    <rect x="490.4" y="61.39" width="20" height="9.9" fill="#D55E00" fill-opacity="0.3"/>
+    <text x="516.4" y="69.91" font-size="11" fill="#1A1A1A">simulated median</text>
+    <path d="M490.4 85.04 L510.4 85.04" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="516.4" y="88.61" font-size="11" fill="#1A1A1A">observed percentiles</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="403.73" font-size="10" fill="#555555">design assumptions: dosing and sampling as recorded; no dropout; no adaptive dosing</text>
+    <text x="14" y="417.23" font-size="10" fill="#555555">fixed-estimate check: every replicate simulates the fitted estimates</text>
+    <text x="14" y="430.73" font-size="10" fill="#555555">simulated 5th and 95th percentiles: 90% interval of each percentile over 200 replicates, their median dashed (qualified)</text>
+    <text x="14" y="444.23" font-size="10" fill="#555555">simulated median: 90% interval of each percentile over 200 replicates, their median dashed (qualified)</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="462.2" font-size="9" fill="#555555">VPC · DV [vpc] · model 7a9d7af38880 · endpoint DV · 200 replicates, seed 2361606</text>
+  </g>
+</svg>

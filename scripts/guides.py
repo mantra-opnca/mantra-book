@@ -139,3 +139,5 @@ if __name__=='__main__':
     p.add_argument('--refresh',action='store_true',help='Record the reviewed document revisions')
     args=p.parse_args()
     verify(args.source,args.refresh)
+    import model_library
+    model_library.load(args.source)

@@ -1,0 +1,30 @@
+[Search the model library](#sec-library-index) by model, author, endpoint or command.
+
+After a 500 mg IV bolus, the one-compartment example gives an estimated clearance of 5.17 L/h. The value used to simulate the concentrations was 5 L/h. The fit started at 3 L/h. The three values appear in different places in a MANTRA analysis. The package defines the model for simulation, the fitting command reads a copy with altered starting values, and the fit report contains the estimates.
+
+## Reproducing an example {#sec-library-reproduce}
+
+Start at the root of a MANTRA source checkout. The library is in `examples/models`. Build the command line program once. The example checker uses Python 3.11 or later with `jsonschema`, NumPy and SciPy.
+
+~~~sh
+cargo build --release -p mantra-cli
+python3 examples/tools/examples.py check --tier full one-compartment-iv-bolus
+~~~
+
+Substitute the directory name of another model to repeat that analysis. The checker compiles the package and validates the event file. Where a build script is supplied, the rebuilt package must have the same semantic hash. Where a generator is declared, the reconstructed data must agree with the event file. The checker runs the commands in temporary storage and compares selected fields with the summaries in `expected/`. A numerical difference is acceptable up to the absolute tolerance plus the relative tolerance times the absolute reference value. A command intended to reject an analysis must return the specified exit code and diagnostic.
+
+The [online index](https://book.mantra.tools/model-library.html#sec-library-index) includes a shell script for each example. Run the script with `sh` from the same checkout to retain the results in a new directory. The script uses the supplied event file. The simulation seed for a predictive check and the seed used to generate the original observations have different purposes.
+
+## Reading the results {#sec-library-results}
+
+A byte comparison checks the complete SVG, including the labels and metadata. The population mixture and Box-Cox examples illustrate how this can fail even when the fit summaries agree.
+
+The data are synthetic. A citation identifies the source of an equation, parameter choice or modeling approach. Reproducing the calculation establishes agreement with a recorded example. Evidence for the accuracy of a method comes from a separate comparison, such as the analytical solution for an IV bolus.
+
+In a visual predictive check, compare each statistic with the pointwise interval for the same statistic across simulated data sets. Counts outside the intervals describe the display. Adjacent times and percentiles share observations, so treating those comparisons as independent tests would exaggerate the evidence. An undefined percentile remains in the count of attempted comparisons.
+
+The bivariate FEV1 example illustrates a further limitation. The recorded fit failed the convergence test. The plots describe simulations at the reported parameter values. Even close agreement with the observed percentiles would leave the convergence problem unresolved.
+
+## Index by model family {#sec-library-index}
+
+<!-- MODEL LIBRARY -->

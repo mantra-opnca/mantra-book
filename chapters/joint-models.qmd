@@ -66,9 +66,11 @@ $$
 S_i(t)=\exp\left\{-\int_0^t h_i(u)\,du\right\}.
 $$
 
-An event observed at $t$ contributes the density $h_i(t)S_i(t)$. Follow-up ending without an event contributes $S_i(t)$ under independent censoring conditional on the model. With a constant hazard of 0.02 per day for 10 days, the latter probability is 0.819. The event density at day 10 is 0.0164 per day. Substituting a missing response for a censored event time would discard evidence of ten days of survival.
+[Holford (2013)](https://doi.org/10.1038/psp.2013.18) describes the likelihood contributions for event histories in pharmacometric analyses. An event observed at $t$ contributes the density $h_i(t)S_i(t)$. Follow-up ending without an event contributes $S_i(t)$ under independent censoring conditional on the model. With a constant hazard of 0.02 per day for 10 days, the latter probability is 0.819. The event density at day 10 is 0.0164 per day. Substituting a missing response for a censored event time would discard evidence of ten days of survival.
 
-A hazard depending on predicted concentration can link the clearance effect to both likelihood contributions. If the endpoints are independent conditional on that effect, multiply the conditional contributions before integrating over clearance. The concentration term in the objective decomposition is evaluated at the joint mode. Comparing it with a separate concentration fit requires remembering that the event time helped determine that mode.
+A hazard depending on predicted concentration can link the clearance effect to both likelihood contributions. The association between the instantaneous hazard and the underlying longitudinal trajectory is the current value association in [Crowther et al. (2016), equation 3](https://doi.org/10.1002/sim.6779). If the endpoints are independent conditional on that effect, multiply the conditional contributions before integrating over clearance. The concentration term in the objective decomposition is evaluated at the joint mode. Comparing it with a separate concentration fit requires remembering that the event time helped determine that mode.
+
+[Lin et al. (2024)](https://doi.org/10.1007/s00280-024-04698-w) examined progression-free survival in relation to transformed alectinib trough concentrations. The [joint PK and survival example](https://book.mantra.tools/model-library.html#model-joint-pk-tte-alectinib) uses synthetic data and a one-compartment model with continuous input. The progression hazard depends on the instantaneous concentration. The concentration plot describes samples available before progression. The survival plot also uses the follow-up of participants who remain event free.
 
 An adverse event and the end of observation need not be the same event. If a participant withdraws because of a symptom that also predicts the event, independent censoring requires particular scrutiny.
 
@@ -118,6 +120,8 @@ L_\mathrm{origin}=
      {\int S(a\mid\eta)f(\eta)\,d\eta}.
 $$
 
+The denominator is the marginal probability of survival to entry in [Crowther et al. (2016), equation 5](https://doi.org/10.1002/sim.6779). To see why the order matters, consider two equally common groups at the origin with probabilities of surviving to entry of 0.9 and 0.3. Among entrants the first group accounts for $0.9/(0.9+0.3)=0.75$ of the population. An analysis that specifies equal proportions among entrants assigns the first group a probability of 0.5 instead.
+
 For P4 omit the hazard multiplier and use $t=20$. The two expressions agree for P1. For P3 and P4 the denominator in the second expression corresponds to a probability of survival to hour 8 of $\exp(-0.89843)$, approximately 0.407. Substantial selection has taken place before we see either participant.
 
 The `time_to_event` likelihood in `origin.model.json` names the `ENTRY` marker series and the follow-up covariate `FU`. The events file declares one entry per participant and a follow-up limit in hours. The name of the model file has no bearing on the choice of population. Make that choice in the analysis request. From the book root, use the same inputs for both evaluations.
@@ -147,7 +151,7 @@ The [independent calculation](https://github.com/mantra-opnca/mantra-book/blob/m
 
 ### Recurrent events and periods off risk {#sec-recurrent-clock}
 
-P1 can have events at 6 and 10 hours if the event is a recurrent symptom. For a hazard that increases with time, the hazard at the second event depends on whether ten hours or four hours have elapsed on the relevant clock. At $\eta=0$ the two rates are 0.160 and 0.112 per hour. A constant hazard would obscure this difference.
+P1 can have events at 6 and 10 hours if the event is a recurrent symptom. For a hazard that increases with time, the hazard at the second event depends on whether ten hours or four hours have elapsed on the relevant clock. At $\eta=0$ the two rates are 0.160 and 0.112 per hour. A constant hazard would obscure this difference. [Amorim and Cai (2015)](https://doi.org/10.1093/ije/dyu222) illustrate the distinction between total and gap time in recurrent event analysis. Here the same individual effect enters every gap, so resetting elapsed time preserves dependence within a participant.
 
 In `recurrent_total.model.json` the process specifies `kind` equal to `recurrent` and `clock` equal to `total`. In `recurrent_gap.model.json` the clock is `gap` and the hazard reads `time_since` the last event on the same endpoint. The anchor uses `select` equal to `last` and `side` equal to `before`. The record at hour 10 therefore contributes a gap of four hours before the clock resets. With delayed entry the gap clock requires an explicit origin series.
 
@@ -167,7 +171,7 @@ The first event occurs before either clock has been reset. By 18 hours, the medi
 
 ### Assessment intervals and competing causes {#sec-interval-causes}
 
-Suppose the first participant was examined at hours 4 and 8. The event was absent at the first visit and present at the second. The record in `assessed.events.json` is a `censored_observation` with direction `interval`, lower limit 4 and upper limit 8. The endpoint names the `VISIT` series in `assessments`. With observation from time zero, the contribution is $S(4\mid\eta)-S(8\mid\eta)$. At $\eta=0$ the cumulative hazard is $0.08(t+0.05t^2)$, giving a probability of about 0.273. The time of the positive visit identifies the upper limit. It supplies no exact event time.
+Suppose the first participant was examined at hours 4 and 8. The event was absent at the first visit and present at the second. The record in `assessed.events.json` is a `censored_observation` with direction `interval`, lower limit 4 and upper limit 8. The endpoint names the `VISIT` series in `assessments`. With observation from time zero, the contribution is $S(4\mid\eta)-S(8\mid\eta)$. At $\eta=0$ the cumulative hazard is $0.08(t+0.05t^2)$, giving a probability of about 0.273. The subtraction follows the interval likelihood in [Holford’s time-to-event notes, slide 16](https://holford.fmhs.auckland.ac.nz/docs/time-to-event-principles.pdf). The time of the positive visit identifies the upper limit. It supplies no exact event time.
 
 In the MANTRA assessment study, assigning every such event to the later visit shifted the estimates of $\log H_0$ and $\log G$ by an average of −1.665 and +2.205, respectively, relative to fitting the intervals on the same datasets. The incorrect timing suggested a lower initial hazard and a much faster increase. All 60 fits under the interval model converged. A visit detecting an event after the declared end of follow-up is refused.
 
@@ -176,6 +180,14 @@ In the MANTRA assessment study, assigning every such event to the later visit sh
 The two changes in @fig-joint-assessments are related. At $t=0$ only $H_0$ contributes to the hazard at zero random effect. At later times the product $H_0G$ determines the increase per hour. Assigning events to the later visit leaves an apparent period without events before the first assessment. A low initial hazard and rapid increase can reproduce that pattern even when the hazard at the start of follow-up was appreciable.
 
 For an exactly observed terminal event with a known cause, the relevant density is $h_k(t)S(t)$, where survival depends on the sum of all cause-specific hazards. In `causes.model.json` the outputs `BASE` and `GROWTH` sum to `HAZ`. The `causes` declaration maps codes 1 and 2 to these outputs. The record value `CAUSE` supplies a code at an event and an explicit missing state `event_free` at right censoring. At hour 10 the two instantaneous hazards are equal. Conditional on an event at that time, the probability of cause 2 is therefore one half, although only one third of the cumulative hazard to hour 10 comes from that cause.
+
+The probability of an event from cause 2 by hour 10 is a third quantity. Following [Brock et al. (2011)](https://doi.org/10.1186/1471-2288-11-144), weight the instantaneous hazard by the probability of remaining free of **both** causes,
+
+$$
+F_2(10\mid\eta)=\int_0^{10} S(u\mid\eta)h_2(u\mid\eta)\,du.
+$$
+
+At zero random effect the integrand is $0.008u\exp[-0.08(u+0.05u^2)]$. Integrating gives a cumulative incidence of 0.201. Increasing the hazard of cause 1 reduces the probability of observing cause 2 even if $h_2$ is unchanged.
 
 MANTRA simulates the cause using the hazards at the event time. For assessments it simulates the event and reports the enclosing visit interval. The two observation schemes are separate. The competing-cause calculation requires an exact time and a known cause. Neither causes nor assessment intervals can be attached to the recurrent process above. [Chapter 13](https://book.mantra.tools/diagnostics.html#sec-event-vpc) compares the resulting curves.
 
@@ -228,6 +240,40 @@ For a sum of item scores, linearity of expectation permits summing these expecta
 
 MANTRA fits the item observations. A separate score definition specifies the mapping of categories and how to combine the items. The command `mantra score` applies that definition to assessments. Including the derived total as an additional independent observation alongside the items would count the same evidence twice. [Ueckert et al. (2014)](https://doi.org/10.1007/s11095-014-1315-5) give an application to cognitive assessments. The tutorial by [Ueckert (2018)](https://doi.org/10.1002/psp4.12280) discusses checking item probabilities and scores calculated from several items.
 
+### Item characteristic curves {#sec-irt-curves}
+
+In the [six-item example](https://book.mantra.tools/model-library.html#model-irt-adas-cog-reduced), 30 simulated participants completed four annual assessments including baseline. A common disability $D_i(t)$ changes linearly with time. The population mean at baseline is zero and the baseline variance is fixed at one. Otherwise a change in the scale of disability could be offset by changing the item parameters. The items and parameter values are illustrative.
+
+For a binary item $j$, an error is coded 1. The fitted probability of an error at disability $d$ is
+
+$$
+P(Y_j=1\mid d)=\frac{1}{1+\exp[-a_j(d-b_j)]}.
+$$
+
+At $d=b_j$ the probability is one half and the slope is $a_j/4$. With the estimates from `fit-lbfgs`, the probability at $d=0$ is 0.689 for orientation and 0.228 for naming. The observed baseline proportion making a naming error was 5/30. The fitted probability at the mean disability and the average over participants need not coincide.
+
+![Fitted item characteristic curves from the six-item analysis. Circles mark the disability at which the probability of a binary error is one half. The four curves on the right give mutually exclusive probabilities at each disability.](assets/joint-items.svg){#fig-joint-items fig-alt="Orientation reaches an error probability of one half near minus 0.64 standard deviations and naming near 1.28. Intermediate language ratings peak between the lowest and highest categories."}
+
+For spoken language the ratings range from 1 to 4. The cumulative probability through category $k$ is $\operatorname{logit}^{-1}(c_k-a d)$ for $k=1,2,3$. MANTRA reads the first cutpoint and two positive increments in this example. The fitted cutpoints are 0.132, 1.526 and 2.628. Subtracting the cumulative probability through category 2 from that through category 3 gives the curve for rating 3 in @fig-joint-items. The decline at high disability reflects the increasing frequency of rating 4.
+
+### From item responses to a composite score {#sec-composite-items}
+
+Consider two items scored 0, 1 or 2. If the second is reversed, the total is $Y_1+2-Y_2$. Responses of 2 and 1 give 3. An unanswered second item gives no total under the default rule. Entering zero for the missing response would instead give the highest possible total.
+
+For `mantra score`, supply a separate score definition that maps every possible item category and declares the support. Items at the same time form an assessment. Two records of the same item at that time are ambiguous. The `prorate` option requires a positive-weight affine score and a declared minimum number answered. Report prorated assessments separately.
+
+The likelihood still belongs to the item endpoints. For the expected total in this example one can add the expected item contributions. For the probability of exceeding 3 one needs the distribution of the total. Apply the same score definition and incomplete-assessment rule to the observed and replicated histories in a derived-metric predictive check. A good fit to the mean total can conceal a badly predicted probability of the maximum score.
+
+### Checking an item and the total at the same visit {#sec-irt-check}
+
+In the six-item example, each binary error contributes one point. Subtracting one from each of the two ordered ratings gives contributions from zero to three. The total ranges from zero to ten. Run the [complete analysis](https://book.mantra.tools/model-library.html#run-irt-adas-cog-reduced) from a MANTRA checkout. The `fit-lbfgs` workflow fits `LaplaceContinuous` with the baseline variance held at one. The fit converged. The `score-observed` workflow applies `score-definition.json` to all 120 assessments. The predictive checks use the fitted parameter values for 200 replicate studies.
+
+![Proportions with a naming error or a spoken language rating of at least 3, and the median total score in points. Each panel compares the same 30 participants with the pointwise distribution across 200 simulated studies. All assessments were evaluable.](assets/joint-item-checks.svg){#fig-joint-item-checks fig-alt="At year three the observed language proportion is at the lower limit of the simulation interval. The proportion with a naming error and the median total are near the respective simulated medians."}
+
+At year 3, 14 of 30 participants had a spoken language rating of at least 3. The median simulated proportion was 0.60 and the lower limit was 0.467. The median observed total was 6, half a point below the median across replicates. A check of the total alone would give little reason to examine the language item.
+
+Change from baseline requires pairing the scores by participant. In `vpc-total.json`, the `worse_by_3` view counts 16 of 30 participants with an increase of at least three points at year 3. The corresponding central 90% simulation interval was 13 to 21 participants. Subtracting the median baseline score of 2.5 from the year 3 median of 6 gives no estimate of how many individuals crossed that threshold.
+
 ## Classification of latent subpopulations {#sec-joint-models-5}
 
 A population mixture can describe a class that remains fixed for the participant throughout follow-up. The command `mantra classify` gives the class probabilities conditional on the observations under a fitted mixture. In the clearance example of Chapter 9 the class probability of 0.75 concerns the participant as a whole.
@@ -239,11 +285,3 @@ For a persistent class, later observations may revise our assessment of which cl
 Suppose a low clearance increases the predicted concentrations and the risk of withdrawal. Adding withdrawal times to the analysis can change the fitted contribution from the concentration endpoint even without changing a single measured concentration. In an evaluation at a joint conditional mode the concentration predictions are calculated using an effect informed by both endpoints.
 
 Consequently, the difference between the concentration terms in two joint fits does not estimate the difference between two separate marginal likelihoods for concentration. To isolate the predictive contribution of an endpoint, specify the conditioning set and score the same held-out results in both analyses. For example, compare the prediction of a withdrawal time given baseline information with the prediction given baseline information and concentrations measured before a specified visit. Restrict both predictions to the same participants still at risk at that visit.
-
-## From item responses to a composite score {#sec-composite-items}
-
-Consider two items scored 0, 1 or 2. If the second is reversed, the total is $Y_1+2-Y_2$. Responses of 2 and 1 give 3. An unanswered second item gives no total under the default rule. Entering zero for the missing response would instead give the highest possible total.
-
-For `mantra score`, supply a separate score definition that maps every possible item category and declares the support. Items at the same time form an assessment. Two records of the same item at that time are ambiguous. The `prorate` option requires a positive-weight affine score and a declared minimum number answered. Report prorated assessments separately.
-
-The likelihood still belongs to the item endpoints. For the expected total in this example one can add the expected item contributions. For the probability of exceeding 3 one needs the distribution of the total. Apply the same score definition and incomplete-assessment rule to the observed and replicated histories in a derived-metric predictive check. A good fit to the mean total can conceal a badly predicted probability of the maximum score.

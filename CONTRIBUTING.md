@@ -67,3 +67,19 @@ The [PharmPy study](examples/adapter/README.md) runs under the Python interprete
 `scripts/guides.py` assigns each Markdown guide to a primary chapter or gives the reason for treating it as engineering material. Run `python3 scripts/guides.py ../mantra` to identify changed guides and worked requests. Review the implementation and the validation results for the affected chapters. A closed issue or a proposed feature alone does not establish support. Update the assignments for added or retired guides and use `--refresh` only after checking the text and examples. Inspect the diff in `reference/guides.json`. The hashes detect changes and do not certify coverage or human review.
 
 Run `python3 examples/pbpk/check.py --source ../mantra` to exercise the six PBPK commands and compare the illustrative documents with the source examples. The example script `examples/pbpk/run.sh` runs from a clean copy of that directory and writes a new `results` directory. To rebuild the paired concentration panels from a changed simulation run `python3 examples/pbpk/profile.py --sample --write` from the book root. Inspect the change to the time grid, both axes and the endpoint definition before updating the example records.
+
+## Maintaining the example model library
+
+Each section in `examples/models/catalog.toml` supplies an ordered list of models. Appendix K derives the entries from the example manifests, packages, records, workflow definitions, recorded numerical results and native SVGs. The short interpretation for each model belongs in `reference/library-notes.tsv`. Check the study design, scientific claims and limitations against the README and results before changing that text. A source checkout is needed for regeneration and replay. Public CI checks the saved index, shell syntax, drawing digests, search records, HTML anchors and PDF targets without credentials.
+
+~~~sh
+python3 scripts/model_library.py --source ../mantra
+python3 scripts/model_library.py --source ../mantra --refresh
+git diff -- reference/
+python3 scripts/test_library.py
+../mantra/.venv/bin/python scripts/model_library.py --source ../mantra --replay one-compartment-iv-bolus
+~~~
+
+Run the refresh command only after inspecting a reported difference. Review obsolete drawings separately. The checker refuses unknown example types and requires a note for each model. The pre-push guide check and local render compare the saved index with the MANTRA checkout, including input, README, expected report, generator and workflow changes. Build the release executable before replay. Use the MANTRA Python environment with jsonschema, NumPy and SciPy. Omit the model name after `--replay` to run the full library. The replay executes the documented shell recipes in temporary storage and uses the MANTRA harness to check the declared report fields. Expected refusals require a matching exit code and diagnostic. Any difference in the SVG is a failed comparison, including a difference in metadata. Investigate each difference before refreshing the source evidence.
+
+The book example suite excludes this separate replay. Appendix K identifies recorded results without granting a chapter-wide reproduction or human-review label. Recheck the specific limitations in `scripts/library_page.py` when refreshing the evidence.

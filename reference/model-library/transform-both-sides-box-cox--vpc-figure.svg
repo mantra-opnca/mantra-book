@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">VPC · DV</title>
+  <desc id="figure-desc">VPC · DV. analysis vpc. x: Time (h); y: DV (mg/L). layers: simulated 5th and 95th percentiles (simulated statistic, ribbon, 8 rows); simulated median (simulated statistic, ribbon, 8 rows); simulated 5th and 95th percentiles (simulated statistic, ribbon, 8 rows); simulated 5th and 95th percentiles (simulated statistic, line, 8 rows); simulated median (simulated statistic, line, 8 rows); simulated 5th and 95th percentiles (simulated statistic, line, 8 rows); observed percentiles (observed statistic, line, 8 rows); observed percentiles (observed statistic, point, 8 rows); observed percentiles (observed statistic, line, 8 rows); observed percentiles (observed statistic, point, 8 rows); observed percentiles (observed statistic, line, 8 rows); observed percentiles (observed statistic, point, 8 rows). notes: 8 simulated values are absent (failed subject simulations); they stay in the denominator and no value is put in their place; design assumptions: dosing and sampling as recorded; no dropout; no adaptive dosing; endpoint `DV` has a custom likelihood, compared as a continuous variable; 1 subject-replicate simulations failed: subject s09 replicate 24 (unsupported feature: subject s09 row 80 (time 12, prediction 0.0010550920858896089): cannot sample a user-defined likelihood: the density does not integrate to one (mass 0.995771); an unnormalised likelihood cannot be sampled); fixed-estimate check: every replicate simulates the fitted estimates; simulated 5th and 95th percentiles: 90% interval of each percentile over 200 replicates, their median dashed (unqualified: 8 simulated values absent (failed subject simulations), kept in the denominator); simulated median: 90% interval of each percentile over 200 replicates, their median dashed (unqualified: 8 simulated values absent (failed subject simulations), kept in the denominator)</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:2df196a21ea6af452d9dff81b54c51cbc93338410c4eb14c89524f6e0c8a3d18","figure_id":null,"footer":"VPC · DV [vpc] · model f51ff67c931c · endpoint DV · 200 replicates, seed 2361605","notes":["8 simulated values are absent (failed subject simulations); they stay in the denominator and no value is put in their place","design assumptions: dosing and sampling as recorded; no dropout; no adaptive dosing","endpoint `DV` has a custom likelihood, compared as a continuous variable","1 subject-replicate simulations failed: subject s09 replicate 24 (unsupported feature: subject s09 row 80 (time 12, prediction 0.0010550920858896089): cannot sample a user-defined likelihood: the density does not integrate to one (mass 0.995771); an unnormalised likelihood cannot be sampled)","fixed-estimate check: every replicate simulates the fitted estimates","simulated 5th and 95th percentiles: 90% interval of each percentile over 200 replicates, their median dashed (unqualified: 8 simulated values absent (failed subject simulations), kept in the denominator)","simulated median: 90% interval of each percentile over 200 replicates, their median dashed (unqualified: 8 simulated values absent (failed subject simulations), kept in the denominator)"],"provenance":{"builder":{"name":"mantra-plot::vpc","version":"0.1.0"},"endpoint":"DV","events_fingerprint":"e34f332abcf8e3976e9b541e741d075304db9ebdc2454f7c43c6a03422972e62","model_semantic_hash":"f51ff67c931cbb56418371277f730bf89dc7c4b2063c5399b74f49cfdcdb67e4","objective":"200 replicates, seed 2361605","request_digest":"sha256:3b64eb3d6f746496e8a23b4fb00c8a29b0ad77ec08195fe28313890b4bf19e53","sources":[{"digest":"sha256:7d9c71c25b7dcea348247c8acb0554e5fff9a18f00a7f3f1297981954e55efed","kind":"vpc_summary"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":480.0,"width":720.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="56.7" y="41" width="417.7" height="216.1"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="720" height="480" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">VPC · DV</text>
+  <g id="panel-all" class="panel">
+    <rect x="56.7" y="41" width="417.7" height="216.1" fill="#FFFFFF"/>
+    <path d="M59.17 41 L59.17 257.1 M141.72 41 L141.72 257.1 M224.27 41 L224.27 257.1 M306.82 41 L306.82 257.1 M389.37 41 L389.37 257.1 M471.92 41 L471.92 257.1 M56.7 248.74 L474.4 248.74 M56.7 213.58 L474.4 213.58 M56.7 178.42 L474.4 178.42 M56.7 143.26 L474.4 143.26 M56.7 108.1 L474.4 108.1 M56.7 72.94 L474.4 72.94" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-all" class="data" clip-path="url(#clip-0)">
+      <g id="layer-interval0-all" class="layer role-simulated-statistic" data-layer="interval0" data-table="p0">
+        <title>simulated 5th and 95th percentiles</title>
+        <path d="M75.68 204.17 L92.19 182.22 L125.21 173.82 L158.23 183.86 L191.25 201.85 L257.29 227.98 L323.33 240.01 L455.41 247.28 L455.41 240.87 L323.33 223.7 L257.29 207.4 L191.25 179.41 L158.23 163.43 L125.21 149.52 L92.19 158.03 L75.68 185.09 Z" fill="#0072B2" fill-opacity="0.22"/>
+      </g>
+      <g id="layer-interval1-all" class="layer role-simulated-statistic" data-layer="interval1" data-table="p1">
+        <title>simulated median</title>
+        <path d="M75.68 178.07 L92.19 145.98 L125.21 137.57 L158.23 150.86 L191.25 169.17 L257.29 196.33 L323.33 216.27 L455.41 236.2 L455.41 224.08 L323.33 198.93 L257.29 177.55 L191.25 148.87 L158.23 128.29 L125.21 112.12 L92.19 125.94 L75.68 160.45 Z" fill="#D55E00" fill-opacity="0.22"/>
+      </g>
+      <g id="layer-interval2-all" class="layer role-simulated-statistic" data-layer="interval2" data-table="p2">
+        <title>simulated 5th and 95th percentiles</title>
+        <path d="M75.68 150.48 L92.19 110.43 L125.21 98.27 L158.23 115.62 L191.25 136.62 L257.29 163.86 L323.33 187.99 L455.41 215.16 L455.41 188.63 L323.33 156.1 L257.29 135.62 L191.25 97.04 L158.23 72.78 L125.21 50.82 L92.19 65.07 L75.68 115.23 Z" fill="#0072B2" fill-opacity="0.22"/>
+      </g>
+      <g id="layer-median0-all" class="layer role-simulated-statistic" data-layer="median0" data-table="p0">
+        <title>simulated 5th and 95th percentiles</title>
+        <path d="M75.68 195.12 L92.19 170.87 L125.21 161.95 L158.23 172.01 L191.25 189.21 L257.29 217.57 L323.33 232.73 L455.41 244.97" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-median1-all" class="layer role-simulated-statistic" data-layer="median1" data-table="p1">
+        <title>simulated median</title>
+        <path d="M75.68 170.54 L92.19 137.22 L125.21 125.84 L158.23 139.96 L191.25 158.17 L257.29 187.45 L323.33 207.98 L455.41 230.44" fill="none" stroke="#D55E00" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-median2-all" class="layer role-simulated-statistic" data-layer="median2" data-table="p2">
+        <title>simulated 5th and 95th percentiles</title>
+        <path d="M75.68 136.19 L92.19 91 L125.21 78.06 L158.23 97.55 L191.25 117.88 L257.29 150.69 L323.33 173.36 L455.41 204.04" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed0-all" class="layer role-observed-statistic" data-layer="observed0" data-table="p0">
+        <title>observed percentiles</title>
+        <path d="M75.68 197.42 L92.19 160.42 L125.21 167.38 L158.23 180.52 L191.25 191.06 L257.29 223.5 L323.33 238.28 L455.41 245.05" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed_points0-all" class="layer role-observed-statistic" data-layer="observed_points0" data-table="p0">
+        <title>observed percentiles</title>
+        <path d="M 72.68 197.42 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="0"/>
+        <path d="M 89.19 160.42 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="1"/>
+        <path d="M 122.21 167.38 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="2"/>
+        <path d="M 155.23 180.52 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="3"/>
+        <path d="M 188.25 191.06 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="4"/>
+        <path d="M 254.29 223.5 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="5"/>
+        <path d="M 320.33 238.28 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="6"/>
+        <path d="M 452.41 245.05 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="7"/>
+      </g>
+      <g id="layer-observed1-all" class="layer role-observed-statistic" data-layer="observed1" data-table="p1">
+        <title>observed percentiles</title>
+        <path d="M75.68 171.53 L92.19 137.09 L125.21 128.87 L158.23 139.54 L191.25 154.01 L257.29 182.1 L323.33 205.35 L455.41 228.45" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed_points1-all" class="layer role-observed-statistic" data-layer="observed_points1" data-table="p1">
+        <title>observed percentiles</title>
+        <path d="M 72.68 171.53 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="0"/>
+        <path d="M 89.19 137.09 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="1"/>
+        <path d="M 122.21 128.87 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="2"/>
+        <path d="M 155.23 139.54 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="3"/>
+        <path d="M 188.25 154.01 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="4"/>
+        <path d="M 254.29 182.1 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="5"/>
+        <path d="M 320.33 205.35 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="6"/>
+        <path d="M 452.41 228.45 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="7"/>
+      </g>
+      <g id="layer-observed2-all" class="layer role-observed-statistic" data-layer="observed2" data-table="p2">
+        <title>observed percentiles</title>
+        <path d="M75.68 125.57 L92.19 82.03 L125.21 73.13 L158.23 95.51 L191.25 115.64 L257.29 157.03 L323.33 182.32 L455.41 210.37" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed_points2-all" class="layer role-observed-statistic" data-layer="observed_points2" data-table="p2">
+        <title>observed percentiles</title>
+        <path d="M 72.68 125.57 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="0"/>
+        <path d="M 89.19 82.03 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="1"/>
+        <path d="M 122.21 73.13 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="2"/>
+        <path d="M 155.23 95.51 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="3"/>
+        <path d="M 188.25 115.64 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="4"/>
+        <path d="M 254.29 157.03 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="5"/>
+        <path d="M 320.33 182.32 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="6"/>
+        <path d="M 452.41 210.37 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="7"/>
+      </g>
+    </g>
+    <path d="M56.7 41 L56.7 257.1 L474.4 257.1" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="59.17" y="271.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="141.72" y="271.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">2.5</text>
+    <text x="224.27" y="271.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">5.0</text>
+    <text x="306.82" y="271.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">7.5</text>
+    <text x="389.37" y="271.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">10.0</text>
+    <text x="471.92" y="271.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">12.5</text>
+    <text x="49.7" y="252.15" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="49.7" y="216.99" font-size="10.5" fill="#1A1A1A" text-anchor="end">1</text>
+    <text x="49.7" y="181.83" font-size="10.5" fill="#1A1A1A" text-anchor="end">2</text>
+    <text x="49.7" y="146.67" font-size="10.5" fill="#1A1A1A" text-anchor="end">3</text>
+    <text x="49.7" y="111.51" font-size="10.5" fill="#1A1A1A" text-anchor="end">4</text>
+    <text x="49.7" y="76.36" font-size="10.5" fill="#1A1A1A" text-anchor="end">5</text>
+    <path d="M59.17 257.1 L59.17 261.1 M141.72 257.1 L141.72 261.1 M224.27 257.1 L224.27 261.1 M306.82 257.1 L306.82 261.1 M389.37 257.1 L389.37 261.1 M471.92 257.1 L471.92 261.1 M52.7 248.74 L56.7 248.74 M52.7 213.58 L56.7 213.58 M52.7 178.42 L56.7 178.42 M52.7 143.26 L56.7 143.26 M52.7 108.1 L56.7 108.1 M52.7 72.94 L56.7 72.94" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+  </g>
+  <text x="265.55" y="289.89" font-size="12" fill="#1A1A1A" text-anchor="middle">Time (h)</text>
+  <text x="25.14" y="149.05" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 149.05)">DV (mg/L)</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <rect x="490.4" y="42.69" width="20" height="9.9" fill="#0072B2" fill-opacity="0.3"/>
+    <text x="516.4" y="51.21" font-size="11" fill="#1A1A1A">simulated 5th and 95th percentiles</text>
+    <rect x="490.4" y="61.39" width="20" height="9.9" fill="#D55E00" fill-opacity="0.3"/>
+    <text x="516.4" y="69.91" font-size="11" fill="#1A1A1A">simulated median</text>
+    <path d="M490.4 85.04 L510.4 85.04" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="516.4" y="88.61" font-size="11" fill="#1A1A1A">observed percentiles</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="309.23" font-size="10" fill="#555555">8 simulated values are absent (failed subject simulations); they stay in the denominator and no value is put in their place</text>
+    <text x="14" y="322.73" font-size="10" fill="#555555">design assumptions: dosing and sampling as recorded; no dropout; no adaptive dosing</text>
+    <text x="14" y="336.23" font-size="10" fill="#555555">endpoint `DV` has a custom likelihood, compared as a continuous variable</text>
+    <text x="14" y="349.73" font-size="10" fill="#555555">1 subject-replicate simulations failed: subject s09 replicate 24 (unsupported feature: subject s09 row 80 (time 12, prediction</text>
+    <text x="14" y="363.23" font-size="10" fill="#555555">0.0010550920858896089): cannot sample a user-defined likelihood: the density does not integrate to one (mass 0.995771); an</text>
+    <text x="14" y="376.73" font-size="10" fill="#555555">unnormalised likelihood cannot be sampled)</text>
+    <text x="14" y="390.23" font-size="10" fill="#555555">fixed-estimate check: every replicate simulates the fitted estimates</text>
+    <text x="14" y="403.73" font-size="10" fill="#555555">simulated 5th and 95th percentiles: 90% interval of each percentile over 200 replicates, their median dashed (unqualified: 8 simulated</text>
+    <text x="14" y="417.23" font-size="10" fill="#555555">values absent (failed subject simulations), kept in the denominator)</text>
+    <text x="14" y="430.73" font-size="10" fill="#555555">simulated median: 90% interval of each percentile over 200 replicates, their median dashed (unqualified: 8 simulated values absent</text>
+    <text x="14" y="444.23" font-size="10" fill="#555555">(failed subject simulations), kept in the denominator)</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="462.2" font-size="9" fill="#555555">VPC · DV [vpc] · model f51ff67c931c · endpoint DV · 200 replicates, seed 2361605</text>
+  </g>
+</svg>

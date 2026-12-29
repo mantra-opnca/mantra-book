@@ -1,0 +1,49 @@
+one-compartment-iv-bolus	The dose and volume determine the concentration immediately after injection. The ratio of clearance to volume determines the slope on a log scale.
+one-compartment-iv-infusion	The input rate depends on the infusion duration. Compare concentrations near the end of each infusion before interpreting differences in elimination.
+one-compartment-oral	The combined residual model describes quantifiable concentrations. A sample below the limit contributes a probability to the likelihood under M3.
+oral-lag-repeated-dosing	The trough precedes each dose. The lag shifts the start of absorption even when a dose and a sample share a nominal time.
+two-compartment-iv	Early samples reflect distribution into the peripheral compartment. Later samples define the slower phase of the biexponential decline.
+two-compartment-oral	Absorption and distribution both affect the rise to the peak. The model allows clearance and central volume to vary together.
+three-compartment-iv-infusion	The hour of infusion occupies 60 time units in this model. Two peripheral compartments contribute to the decline after the pump stops.
+michaelis-menten-elimination	As the concentration rises, the elimination rate approaches a maximum. Compare the decline across the three IV dose levels.
+transit-absorption	A gamma distribution describes the delay before absorption. The estimated shape can vary continuously between integer numbers of transit compartments.
+zero-first-order-absorption	The first-order rate constant depends on the duration and fraction of zero-order input. The input rate is continuous at the switch.
+parent-metabolite	Formation and elimination both influence metabolite concentrations. Read the parent and metabolite profiles together when judging the timing of the peak.
+enterohepatic-recirculation	A store returns drug to the gut at an estimated release time. A second peak can arise without a second dose.
+tmdd-full	Binding changes free drug and total target concentrations together. Compare the two checks on the log scale across the range of doses.
+voriconazole-autoinhibition	An inhibition compartment reduces clearance during repeated dosing. The CYP2C19 phenotype affects initial clearance and the fraction resistant to inhibition.
+carbamazepine-autoinduction	Drug stimulates production of the enzyme responsible for clearance. Turnover of the enzyme pool delays the change in exposure.
+indirect-response-type-1	Inhibition of production leaves loss initially unchanged. The response falls as the existing pool turns over.
+indirect-response-type-2	Inhibition of loss allows the response to accumulate. Compare the timing of the peak with the concentration profile.
+indirect-response-type-3	Stimulation of production raises the response above baseline. Compare recovery with model II, where inhibition of loss also raises the response.
+indirect-response-type-4	Stimulation of loss reduces the response. Compare the decline with model I, which reduces production.
+sigmoid-emax-effect-compartment	Plasma concentrations drive equilibration at the effect site. A sigmoid relationship links the effect-site concentration to paralysis.
+tolerance-moderator	The moderator follows the response and limits production during exposure. Look for attenuation during infusion and rebound after withdrawal.
+friberg-myelosuppression	Three maturation compartments separate the effect on proliferating cells from the fall in circulating neutrophils. Compare the nadir with the timing of exposure.
+simeoni-tumor-growth	Paclitaxel transfers proliferating cells to a sequence of damaged cell compartments. Damaged cells contribute to tumor weight until loss from the final compartment.
+claret-tumor-size	An exponential decline in the rate of drug-induced killing represents acquired resistance. Compare regrowth during dosing and during treatment breaks.
+glucose-insulin-minimal-model	Linear interpolation supplies plasma insulin between samples. The fitted glucose trajectory therefore depends on the measured insulin profile.
+alzheimer-disease-progression	The symptomatic effect changes the score through an effect compartment. A change in progression rate accumulates during treatment. The observation period extends beyond withdrawal.
+viral-kinetics-target-cell-limited	The equations use fractions of the initial target cell count. Viral production and that initial count enter as a product. Low titers contribute left-censored observations.
+qsp-ligand-receptor-signal	Four experiments inform the calibration. The fifth supplies a separate comparison. The profile shows how the objective changes along the log association rate.
+irt-adas-cog-reduced	Four binary and two ordered responses measure a common disability trajectory. Compare the item probabilities with the check of the composite score.
+irt-mixed-item-3pl	A lower asymptote allows a positive probability of success at low ability. The ordered items use a graded response model.
+hmm-fev1	The same FEV1 value can occur in remission or during an exacerbation. The occupancy check summarizes the decoded probabilities of the two states.
+hmm-fev1-arm-split	Treatment changes the transition into exacerbation. Separate endpoints permit comparison by arm while sharing parameters across the two chains.
+hmm-fev1-pro-bivariate	FEV1 and the patient-reported outcome depend on a common hidden state and can remain correlated within a state. Check the fit status before interpreting the two marginal plots.
+binary-logistic-exposure-response	A concentration-dependent logit describes the probability of an adverse event at each assessment. Repeated observations share a subject effect.
+ordinal-proportional-odds	A concentration-dependent shift applies across the cutpoints of a four-level pain relief scale. Compare the cumulative probabilities at each threshold.
+seizure-counts	The expected weekly count integrates a concentration-dependent seizure rate over the week. The negative binomial law allows dispersion beyond the Poisson variance.
+zero-inflated-counts	A day with no seizures can arise from either the point mass at zero or the Poisson component. Compare the first count threshold with the higher thresholds.
+transform-both-sides-box-cox	The same Box-Cox transformation applies to the measurement and the prediction. Holding the power at one provides an additive-error comparison.
+weibull-tte-exposure	A Weibull baseline hazard changes with time. Exposure shifts the hazard of a first event. Compare survival by dose stratum with censoring retained.
+joint-pk-tte-alectinib	The progression hazard depends on the concentration at each time at risk. Compare the longitudinal concentrations with progression-free survival.
+iov-occasions	Three dosing occasions distinguish persistent differences among participants from variation across visits within a participant.
+site-level-effects	Participants at a site share a random effect. Compare the estimated variance of individual clearance with the fit that omits the site level.
+allometry-maturation	Body size scales clearance and volume differently. A maturation function allows clearance to vary with age at a given weight.
+time-varying-renal-function	Daily measurements update the renal component of clearance. The comparison fit uses baseline creatinine clearance throughout treatment.
+frem-covariates	The joint covariance of age, weight and PK effects defines the coefficients for each covariate subset. Some participants have missing age.
+population-mixture	Two typical clearances describe the metabolizer classes. The likelihood averages over class membership before the posterior classification.
+model-events-rescue-dosing	A fall through 10 mg/L schedules a 500 mg rescue dose one hour later. The dosing time depends on the individual concentration trajectory.
+pkpd-composition	The concentration output of the oral PK package supplies the input to a model of inhibited production. Compare the component checks after composition.
+neural-covariate-effect	A network with four hidden units maps weight and age to a multiplier on clearance. The generating weights come from a seeded initialization.

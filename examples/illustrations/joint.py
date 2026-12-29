@@ -152,3 +152,78 @@ def decoding():
         c.dot(u,s,4.1,SEA,PAPER,.8)
     c.text(370,474,'Week',18,INK,bold=True)
     c.save('joint-decoding',21)
+
+
+def items():
+    from math import exp
+    p, = records('items')
+    c = Canvas(400,'Item response probabilities conditional on disability')
+    c.heading(24,33,'Probability of an error')
+    c.heading(377,33,'Probability of each language rating')
+    grid = [i/40 for i in range(-120,161)]
+    logistic = lambda z: 1/(1+exp(-z))
+    y = scale(0,1,326,100)
+    for left in (58,405):
+        x = scale(-3,4,left,left+278)
+        for t in range(-3,5):
+            c.line(x(t),100,x(t),326,GRID,1)
+            c.text(x(t),350,label(t),16,MUTED)
+        for t in (0,.25,.5,.75,1):
+            c.line(left,y(t),left+278,y(t),GRID,1)
+            c.text(left-9,y(t)+5,label(t),15,MUTED,'end')
+        if left==58:
+            for offset,item,name,color,dash in [(0,'ORI','Orientation',SEA,''),(156,'NAM','Naming',CLAY,'7 4')]:
+                a,b = p['A_'+item],p['B_'+item]
+                c.line(left+offset,67,left+offset+25,67,color,3,dash)
+                c.text(left+offset+31,73,name,16,color,'start',True)
+                c.path([(x(d),y(logistic(a*(d-b)))) for d in grid],color,3,dash)
+                c.dot(x(b),y(.5),5,PAPER,color,2.5)
+        else:
+            cuts = [p['C1_LNG']]
+            cuts.append(cuts[-1]+p['D2_LNG'])
+            cuts.append(cuts[-1]+p['D3_LNG'])
+            def probabilities(d):
+                cumulative = [0]+[logistic(t-p['A_LNG']*d) for t in cuts]+[1]
+                return [b-a for a,b in zip(cumulative,cumulative[1:])]
+            for d in grid:
+                assert min(probabilities(d))>=0 and abs(sum(probabilities(d))-1)<1e-12
+            for j,(color,dash) in enumerate([(INK,''),(SEA,'7 4'),(BLUE,'2 4'),(CLAY,'10 3 2 3')]):
+                a=left+72*j
+                c.line(a,67,a+28,67,color,3,dash)
+                c.text(a+36,73,str(j+1),17,color,'start',True)
+                c.path([(x(d),y(probabilities(d)[j])) for d in grid],color,3,dash)
+    c.text(360,386,'Disability in baseline standard deviations',18,INK,bold=True)
+    c.save('joint-items',21)
+
+
+def item_checks():
+    with (EX/'joint/item-checks.csv').open() as f:
+        rows=list(csv.DictReader(f))
+    assert len(rows)==12
+    c = Canvas(362,'Two item proportions and the median total at the same four visits')
+    c.dot(42,28,5,CLAY,CLAY)
+    c.text(55,34,'Observed',17,CLAY,'start',True)
+    c.line(186,28,232,28,FOAM,10)
+    c.line(209,20,209,36,SEA,3)
+    c.text(244,34,'Simulated median and central 90% interval',17,SEA,'start')
+    for j,(key,title) in enumerate([('nam','Naming error'),('lng','Language ≥ 3'),('total','Median total')]):
+        left=53+j*235
+        x=scale(0,3,left+15,left+159)
+        maximum=10 if j==2 else 1
+        y=scale(0,maximum,280,98)
+        c.heading(left,77,title)
+        for tick in range(6):
+            v=maximum*tick/5
+            c.line(left,y(v),left+176,y(v),GRID,1)
+            c.text(left-8,y(v)+5,label(v),15,MUTED,'end')
+        points=[r for r in rows if r['item']==key]
+        assert [int(r['year']) for r in points]==[0,1,2,3]
+        for t,r in enumerate(points):
+            low,mid,high,obs=[float(r[k]) for k in ('lower','median','upper','observed')]
+            assert 0<=low<=mid<=high<=maximum and 0<=obs<=maximum
+            c.line(x(t),y(low),x(t),y(high),FOAM,14)
+            c.line(x(t)-11,y(mid),x(t)+11,y(mid),SEA,3)
+            c.dot(x(t),y(obs),5.8,CLAY,PAPER,1.4)
+            c.text(x(t),304,str(t),16,MUTED)
+    c.text(360,343,'Years since baseline',18,INK,bold=True)
+    c.save('joint-item-checks',21)

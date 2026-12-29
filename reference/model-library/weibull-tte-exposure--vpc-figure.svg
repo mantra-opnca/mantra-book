@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Kaplan-Meier VPC · AE_ONSET</title>
+  <desc id="figure-desc">Kaplan-Meier VPC · AE_ONSET. analysis survival_vpc. x: Time (d); y: Survival. layers: simulated survival (simulated statistic, ribbon, 56 rows); simulated survival (simulated statistic, line, 56 rows); observed Kaplan-Meier (observed statistic, step, 101 rows). notes: panels by DOSE; DOSE &lt; 50: 30 subjects, 17 events, 13 censored; DOSE in [50, 150): 30 subjects, 20 events, 10 censored; DOSE in [150, 300): 30 subjects, 26 events, 4 censored; DOSE &gt;= 300: 30 subjects, 30 events, 0 censored; design assumptions: every subject followed for 52 weeks; no other dropout; event times beyond 364 censored at 364, observed and simulated alike; fixed-estimate check: every replicate simulates the fitted estimates; simulated survival: 90% interval of the Kaplan-Meier survival over 200 replicates, their median dashed (qualified)</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:5c62ad376ec522634b4ccf6c014cd14f7c9e6406f4684a87462894d50c19c68e","figure_id":null,"footer":"Kaplan-Meier VPC · AE_ONSET [survival_vpc] · model 03a1feb1e468 · endpoint AE_ONSET · 200 replicates, seed 736","notes":["panels by DOSE","DOSE < 50: 30 subjects, 17 events, 13 censored","DOSE in [50, 150): 30 subjects, 20 events, 10 censored","DOSE in [150, 300): 30 subjects, 26 events, 4 censored","DOSE >= 300: 30 subjects, 30 events, 0 censored","design assumptions: every subject followed for 52 weeks; no other dropout","event times beyond 364 censored at 364, observed and simulated alike","fixed-estimate check: every replicate simulates the fitted estimates","simulated survival: 90% interval of the Kaplan-Meier survival over 200 replicates, their median dashed (qualified)"],"provenance":{"builder":{"name":"mantra-plot::survival_vpc","version":"0.1.0"},"endpoint":"AE_ONSET","events_fingerprint":"76c0ae1a6551367ddbe8dc2babf39c6e961dae268b7e4d8cd29aad60e523e980","model_semantic_hash":"03a1feb1e46800d868784d071dea1865140c65ccc3ac4f1306c66e7cf54c1a9f","objective":"200 replicates, seed 736","request_digest":"sha256:a12606f36d60a974b46472cbd1da34067f3160390acf6a2096ec6d3a1f51e269","sources":[{"digest":"sha256:8fe2ba55485536bb08cd132dfbcb7a1e523c9b53c69195c5782e32fa12cf985b","kind":"vpc_summary"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":480.0,"width":720.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="63.38" y="61.35" width="145.95" height="94.2"/></clipPath>
+    <clipPath id="clip-1"><rect x="223.33" y="61.35" width="145.95" height="94.2"/></clipPath>
+    <clipPath id="clip-2"><rect x="383.28" y="61.35" width="145.95" height="94.2"/></clipPath>
+    <clipPath id="clip-3"><rect x="63.38" y="189.9" width="145.95" height="94.2"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="720" height="480" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Kaplan-Meier VPC · AE_ONSET</text>
+  <g id="panel-DOSE___50" class="panel">
+    <title>stratum = DOSE &lt; 50</title>
+    <rect x="63.38" y="61.35" width="145.95" height="94.2" fill="#FFFFFF"/>
+    <path d="M70.01 61.35 L70.01 155.55 M142.92 61.35 L142.92 155.55 M63.38 155.55 L209.33 155.55 M63.38 108.45 L209.33 108.45 M63.38 61.35 L209.33 61.35" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-DOSE___50" class="data" clip-path="url(#clip-0)">
+      <g id="layer-interval-DOSE___50" class="layer role-simulated-statistic" data-layer="interval" data-table="simulated">
+        <title>simulated survival</title>
+        <path d="M70.01 61.35 L80.22 67.63 L90.43 73.91 L100.63 80.19 L110.84 83.33 L121.04 89.61 L131.25 92.75 L141.46 99.03 L151.66 105.31 L161.87 111.59 L172.08 114.73 L182.28 121.01 L192.49 124.15 L202.7 127.45 L202.7 99.03 L192.49 95.89 L182.28 92.75 L172.08 89.61 L161.87 83.33 L151.66 80.19 L141.46 77.05 L131.25 70.77 L121.04 70.77 L110.84 64.49 L100.63 61.35 L90.43 61.35 L80.22 61.35 L70.01 61.35 Z" fill="#0072B2" fill-opacity="0.22"/>
+      </g>
+      <g id="layer-median-DOSE___50" class="layer role-simulated-statistic" data-layer="median" data-table="simulated">
+        <title>simulated survival</title>
+        <path d="M70.01 61.35 L80.22 61.35 L90.43 67.63 L100.63 70.77 L110.84 73.91 L121.04 80.19 L131.25 83.33 L141.46 86.47 L151.66 92.75 L161.87 95.89 L172.08 102.17 L182.28 105.31 L192.49 108.45 L202.7 111.59" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed-DOSE___50" class="layer role-observed-statistic" data-layer="observed" data-table="observed">
+        <title>observed Kaplan-Meier</title>
+        <path d="M70.01 61.35 L70.82 61.35 L70.82 64.49 L82.24 64.49 L82.24 67.63 L89.99 67.63 L89.99 70.77 L92.69 70.77 L92.69 73.91 L102.39 73.91 L102.39 77.05 L111.57 77.05 L111.57 80.19 L112.08 80.19 L112.08 83.33 L112.64 83.33 L112.64 86.47 L126.78 86.47 L126.78 89.61 L137.82 89.61 L137.82 92.75 L140.88 92.75 L140.88 95.89 L152.89 95.89 L152.89 99.03 L153.01 99.03 L153.01 102.17 L154.78 102.17 L154.78 105.31 L157.8 105.31 L157.8 108.45 L168.53 108.45 L168.53 111.59 L192.08 111.59 L192.08 114.73 L202.7 114.73 L202.7 114.73" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+    </g>
+    <path d="M63.38 61.35 L63.38 155.55 L209.33 155.55" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="56.38" y="158.96" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="56.38" y="111.86" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.5</text>
+    <text x="56.38" y="64.76" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.0</text>
+    <path d="M70.01 155.55 L70.01 159.55 M142.92 155.55 L142.92 159.55 M59.38 155.55 L63.38 155.55 M59.38 108.45 L63.38 108.45 M59.38 61.35 L63.38 61.35" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="63.38" y="41" width="145.95" height="18.35" fill="#EFEFEF"/>
+    <text x="136.35" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">DOSE &lt; 50</text>
+  </g>
+  <g id="panel-DOSE_in__50__150_" class="panel">
+    <title>stratum = DOSE in [50, 150)</title>
+    <rect x="223.33" y="61.35" width="145.95" height="94.2" fill="#FFFFFF"/>
+    <path d="M229.96 61.35 L229.96 155.55 M302.87 61.35 L302.87 155.55 M223.33 155.55 L369.28 155.55 M223.33 108.45 L369.28 108.45 M223.33 61.35 L369.28 61.35" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-DOSE_in__50__150_" class="data" clip-path="url(#clip-1)">
+      <g id="layer-interval-DOSE_in__50__150_" class="layer role-simulated-statistic" data-layer="interval" data-table="simulated">
+        <title>simulated survival</title>
+        <path d="M229.96 61.35 L240.17 70.77 L250.38 80.19 L260.58 86.47 L270.79 95.89 L281 102.17 L291.2 111.59 L301.41 114.73 L311.61 121.01 L321.82 127.29 L332.03 130.59 L342.23 133.57 L352.44 136.71 L362.65 142.99 L362.65 117.87 L352.44 114.73 L342.23 111.59 L332.03 105.31 L321.82 99.03 L311.61 95.89 L301.41 89.45 L291.2 83.33 L281 77.05 L270.79 70.77 L260.58 67.63 L250.38 64.33 L240.17 61.35 L229.96 61.35 Z" fill="#0072B2" fill-opacity="0.22"/>
+      </g>
+      <g id="layer-median-DOSE_in__50__150_" class="layer role-simulated-statistic" data-layer="median" data-table="simulated">
+        <title>simulated survival</title>
+        <path d="M229.96 61.35 L240.17 64.49 L250.38 70.77 L260.58 77.05 L270.79 83.33 L281 89.61 L291.2 95.89 L301.41 102.17 L311.61 108.45 L321.82 114.73 L332.03 117.87 L342.23 124.15 L352.44 127.29 L362.65 130.43" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed-DOSE_in__50__150_" class="layer role-observed-statistic" data-layer="observed" data-table="observed">
+        <title>observed Kaplan-Meier</title>
+        <path d="M229.96 61.35 L239.09 61.35 L239.09 64.49 L241.56 64.49 L241.56 67.63 L244.89 67.63 L244.89 70.77 L258.04 70.77 L258.04 73.91 L260.05 73.91 L260.05 77.05 L271.48 77.05 L271.48 80.19 L276.58 80.19 L276.58 83.33 L284.4 83.33 L284.4 86.47 L287.7 86.47 L287.7 89.61 L288.87 89.61 L288.87 92.75 L293.76 92.75 L293.76 95.89 L298.1 95.89 L298.1 99.03 L300.21 99.03 L300.21 102.17 L310.98 102.17 L310.98 105.31 L327.52 105.31 L327.52 108.45 L341.29 108.45 L341.29 111.59 L342.45 111.59 L342.45 114.73 L344.34 114.73 L344.34 117.87 L355.41 117.87 L355.41 121.01 L357.41 121.01 L357.41 124.15 L362.65 124.15 L362.65 124.15" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+    </g>
+    <path d="M223.33 61.35 L223.33 155.55 L369.28 155.55" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="229.96" y="170.3" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="302.87" y="170.3" font-size="10.5" fill="#1A1A1A" text-anchor="middle">200</text>
+    <path d="M229.96 155.55 L229.96 159.55 M302.87 155.55 L302.87 159.55 M219.33 155.55 L223.33 155.55 M219.33 108.45 L223.33 108.45 M219.33 61.35 L223.33 61.35" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="223.33" y="41" width="145.95" height="18.35" fill="#EFEFEF"/>
+    <text x="296.31" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">DOSE in [50, 150)</text>
+  </g>
+  <g id="panel-DOSE_in__150__300_" class="panel">
+    <title>stratum = DOSE in [150, 300)</title>
+    <rect x="383.28" y="61.35" width="145.95" height="94.2" fill="#FFFFFF"/>
+    <path d="M389.91 61.35 L389.91 155.55 M462.82 61.35 L462.82 155.55 M383.28 155.55 L529.23 155.55 M383.28 108.45 L529.23 108.45 M383.28 61.35 L529.23 61.35" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-DOSE_in__150__300_" class="data" clip-path="url(#clip-2)">
+      <g id="layer-interval-DOSE_in__150__300_" class="layer role-simulated-statistic" data-layer="interval" data-table="simulated">
+        <title>simulated survival</title>
+        <path d="M389.91 61.35 L400.12 77.05 L410.33 89.61 L420.53 102.17 L430.74 111.59 L440.95 121.01 L451.15 127.29 L461.36 136.71 L471.57 142.99 L481.77 146.13 L491.98 146.29 L502.18 149.27 L512.39 152.41 L522.6 152.41 L522.6 136.71 L512.39 130.43 L502.18 130.27 L491.98 124.15 L481.77 121.01 L471.57 114.73 L461.36 108.45 L451.15 102.17 L440.95 92.75 L430.74 86.47 L420.53 77.05 L410.33 67.63 L400.12 61.35 L389.91 61.35 Z" fill="#0072B2" fill-opacity="0.22"/>
+      </g>
+      <g id="layer-median-DOSE_in__150__300_" class="layer role-simulated-statistic" data-layer="median" data-table="simulated">
+        <title>simulated survival</title>
+        <path d="M389.91 61.35 L400.12 67.63 L410.33 77.05 L420.53 89.61 L430.74 99.03 L440.95 108.45 L451.15 114.73 L461.36 124.15 L471.57 127.29 L481.77 133.57 L491.98 136.71 L502.18 139.85 L512.39 142.99 L522.6 146.13" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed-DOSE_in__150__300_" class="layer role-observed-statistic" data-layer="observed" data-table="observed">
+        <title>observed Kaplan-Meier</title>
+        <path d="M389.91 61.35 L395.7 61.35 L395.7 64.49 L396.31 64.49 L396.31 67.63 L396.51 67.63 L396.51 70.77 L400.82 70.77 L400.82 73.91 L404.63 73.91 L404.63 77.05 L412.72 77.05 L412.72 80.19 L414.24 80.19 L414.24 83.33 L415.3 83.33 L415.3 86.47 L416.09 86.47 L416.09 89.61 L421.19 89.61 L421.19 92.75 L432.89 92.75 L432.89 95.89 L436.15 95.89 L436.15 99.03 L437.25 99.03 L437.25 102.17 L442.21 102.17 L442.21 105.31 L442.9 105.31 L442.9 108.45 L445.02 108.45 L445.02 111.59 L446.04 111.59 L446.04 114.73 L449.67 114.73 L449.67 117.87 L456.35 117.87 L456.35 121.01 L459.53 121.01 L459.53 124.15 L460.23 124.15 L460.23 127.29 L461.91 127.29 L461.91 130.43 L464.95 130.43 L464.95 133.57 L470.49 133.57 L470.49 136.71 L470.6 136.71 L470.6 139.85 L499.51 139.85 L499.51 142.99 L522.6 142.99 L522.6 142.99" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+    </g>
+    <path d="M383.28 61.35 L383.28 155.55 L529.23 155.55" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="389.91" y="170.3" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="462.82" y="170.3" font-size="10.5" fill="#1A1A1A" text-anchor="middle">200</text>
+    <path d="M389.91 155.55 L389.91 159.55 M462.82 155.55 L462.82 159.55 M379.28 155.55 L383.28 155.55 M379.28 108.45 L383.28 108.45 M379.28 61.35 L383.28 61.35" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="383.28" y="41" width="145.95" height="18.35" fill="#EFEFEF"/>
+    <text x="456.26" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">DOSE in [150, 300)</text>
+  </g>
+  <g id="panel-DOSE____300" class="panel">
+    <title>stratum = DOSE &gt;= 300</title>
+    <rect x="63.38" y="189.9" width="145.95" height="94.2" fill="#FFFFFF"/>
+    <path d="M70.01 189.9 L70.01 284.1 M142.92 189.9 L142.92 284.1 M63.38 284.1 L209.33 284.1 M63.38 237 L209.33 237 M63.38 189.9 L209.33 189.9" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-DOSE____300" class="data" clip-path="url(#clip-3)">
+      <g id="layer-interval-DOSE____300" class="layer role-simulated-statistic" data-layer="interval" data-table="simulated">
+        <title>simulated survival</title>
+        <path d="M70.01 189.9 L80.22 212.04 L90.43 233.86 L100.63 249.56 L110.84 262.12 L121.04 271.54 L131.25 274.68 L141.46 277.98 L151.66 280.96 L161.87 284.1 L172.08 284.1 L182.28 284.1 L192.49 284.1 L202.7 284.1 L202.7 277.82 L192.49 277.66 L182.28 274.68 L172.08 274.68 L161.87 271.54 L151.66 265.26 L141.46 262.12 L131.25 255.84 L121.04 246.42 L110.84 237 L100.63 224.44 L90.43 211.88 L80.22 196.18 L70.01 189.9 Z" fill="#0072B2" fill-opacity="0.22"/>
+      </g>
+      <g id="layer-median-DOSE____300" class="layer role-simulated-statistic" data-layer="median" data-table="simulated">
+        <title>simulated survival</title>
+        <path d="M70.01 189.9 L80.22 202.46 L90.43 221.3 L100.63 237 L110.84 249.56 L121.04 258.98 L131.25 265.26 L141.46 271.54 L151.66 274.68 L161.87 277.82 L172.08 279.39 L182.28 280.96 L192.49 280.96 L202.7 284.1" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-observed-DOSE____300" class="layer role-observed-statistic" data-layer="observed" data-table="observed">
+        <title>observed Kaplan-Meier</title>
+        <path d="M70.01 189.9 L74.33 189.9 L74.33 193.04 L74.83 193.04 L74.83 196.18 L80.55 196.18 L80.55 199.32 L81.5 199.32 L81.5 202.46 L82.95 202.46 L82.95 205.6 L83.56 205.6 L83.56 208.74 L85.29 208.74 L85.29 211.88 L87.68 211.88 L87.68 215.02 L89.06 215.02 L89.06 218.16 L89.15 218.16 L89.15 221.3 L93.16 221.3 L93.16 224.44 L96.28 224.44 L96.28 227.58 L97.62 227.58 L97.62 230.72 L98.25 230.72 L98.25 233.86 L98.81 233.86 L98.81 237 L108.1 237 L108.1 240.14 L110.84 240.14 L110.84 243.28 L114.4 243.28 L114.4 246.42 L114.56 246.42 L114.56 249.56 L115.01 249.56 L115.01 252.7 L118.89 252.7 L118.89 255.84 L126.46 255.84 L126.46 258.98 L128.9 258.98 L128.9 262.12 L130.38 262.12 L130.38 265.26 L131.67 265.26 L131.67 268.4 L145.29 268.4 L145.29 271.54 L146.17 271.54 L146.17 274.68 L154.78 274.68 L154.78 277.82 L166.8 277.82 L166.8 280.96 L183.49 280.96 L183.49 284.1 L183.49 284.1 L183.49 284.1" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+    </g>
+    <path d="M63.38 189.9 L63.38 284.1 L209.33 284.1" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="70.01" y="298.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="142.92" y="298.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">200</text>
+    <text x="56.38" y="287.51" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="56.38" y="240.41" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.5</text>
+    <text x="56.38" y="193.31" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.0</text>
+    <path d="M70.01 284.1 L70.01 288.1 M142.92 284.1 L142.92 288.1 M59.38 284.1 L63.38 284.1 M59.38 237 L63.38 237 M59.38 189.9 L63.38 189.9" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="63.38" y="169.55" width="145.95" height="18.35" fill="#EFEFEF"/>
+    <text x="136.35" y="182.51" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">DOSE &gt;= 300</text>
+  </g>
+  <text x="296.31" y="316.89" font-size="12" fill="#1A1A1A" text-anchor="middle">Time (d)</text>
+  <text x="25.14" y="172.73" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 172.73)">Survival</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <rect x="545.23" y="63.04" width="20" height="9.9" fill="#0072B2" fill-opacity="0.3"/>
+    <text x="571.23" y="71.56" font-size="11" fill="#1A1A1A">simulated survival</text>
+    <path d="M545.23 86.69 L565.23 86.69" fill="none" stroke="#000000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="571.23" y="90.26" font-size="11" fill="#1A1A1A">observed Kaplan-Meier</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="336.23" font-size="10" fill="#555555">panels by DOSE</text>
+    <text x="14" y="349.73" font-size="10" fill="#555555">DOSE &lt; 50: 30 subjects, 17 events, 13 censored</text>
+    <text x="14" y="363.23" font-size="10" fill="#555555">DOSE in [50, 150): 30 subjects, 20 events, 10 censored</text>
+    <text x="14" y="376.73" font-size="10" fill="#555555">DOSE in [150, 300): 30 subjects, 26 events, 4 censored</text>
+    <text x="14" y="390.23" font-size="10" fill="#555555">DOSE &gt;= 300: 30 subjects, 30 events, 0 censored</text>
+    <text x="14" y="403.73" font-size="10" fill="#555555">design assumptions: every subject followed for 52 weeks; no other dropout</text>
+    <text x="14" y="417.23" font-size="10" fill="#555555">event times beyond 364 censored at 364, observed and simulated alike</text>
+    <text x="14" y="430.73" font-size="10" fill="#555555">fixed-estimate check: every replicate simulates the fitted estimates</text>
+    <text x="14" y="444.23" font-size="10" fill="#555555">simulated survival: 90% interval of the Kaplan-Meier survival over 200 replicates, their median dashed (qualified)</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="462.2" font-size="9" fill="#555555">Kaplan-Meier VPC · AE_ONSET [survival_vpc] · model 03a1feb1e468 · endpoint AE_ONSET · 200 replicates, seed 736</text>
+  </g>
+</svg>

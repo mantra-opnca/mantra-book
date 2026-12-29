@@ -21,7 +21,7 @@ for group, plots in [
     (planning, ('limits','bands','frontier','rounding')),
     (optimization, ('structure','gap','handover')),
     (inference, ('age','scores','weights','approximation','penalty','exchange','errors')),
-    (joint, ('potency','clocks','assessments','decoding')),
+    (joint, ('potency','clocks','assessments','decoding','items','item_checks')),
     (applications, ('states','studies','pairing','intervention','decisions','project','remote')),
 ]:
     for plot in plots:

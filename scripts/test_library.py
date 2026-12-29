@@ -1,0 +1,91 @@
+"""Check chapter quantities, source projection, shell listings and image dependencies offline."""
+from copy import deepcopy
+from html import unescape
+import re
+import subprocess
+import unittest
+
+import library_page as page
+from model_library import load, output, recipe, finding
+
+
+class LibraryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = load()
+        cls.models = cls.data['entries']
+        cls.notes = page.notes(cls.data)
+
+    def test_complete(self):
+        for e in self.models.values():
+            with self.subTest(model=e['slug']):
+                self.assertIn('example.toml', e['inputs'])
+                self.assertIn('model.json', e['inputs'])
+                self.assertIn('events.json', e['inputs'])
+                self.assertIn('README.md', e['inputs'])
+                if e['authoring']:
+                    self.assertIn(e['authoring']['script'], e['inputs'])
+                for w in e['workflows']:
+                    if not ('expect_exit' in w or 'figure' in w):
+                        self.assertIn('expected/'+output(w), e['inputs'])
+                body = page.entry_html(e,self.notes[e['slug']])
+                blocks = re.findall(r'<pre><code>(.*?)</code></pre>',body,re.S)
+                self.assertEqual([unescape(re.sub('<[^>]+>','',s)) for s in blocks],
+                                 [page.check(e),recipe(e).rstrip()])
+                subprocess.run(['sh','-n'],input=recipe(e),text=True,check=True)
+                for w in page.figures(e):
+                    self.assertIn(w['name'],page.lineage(e,w))
+                    self.assertIn(page.art(e,w),body)
+                for r in e['references']:
+                    self.assertIn(page.citation(r),page.terms(e,self.notes[e['slug']]))
+
+    def test_atlas_options(self):
+        from atlas import COMMAND, CMD
+        for e in self.models.values():
+            for w in e['workflows']:
+                args = w['args']
+                command = COMMAND.match(' '.join(args))[0]
+                allowed = {'--'+a['long'] for k in ('global',command)
+                           for a in CMD[k]['arguments'] if a.get('long')}
+                for word in args:
+                    if word.startswith('--'):
+                        self.assertIn(word.split('=')[0],allowed,(e['slug'],command,word))
+
+    def test_interpretation(self):
+        iv = self.models['one-compartment-iv-bolus']
+        self.assertEqual(iv['parameters']['CL'],[5,'L/h'])
+        fit, = page.fits(iv)
+        self.assertEqual(fit['start']['CL'],3)
+        self.assertEqual(round(fit['result']['estimates']['parameters']['CL'],2),5.17)
+        self.assertEqual(page.figures(iv)[0]['image']['counts'],{'total':27})
+        hmm, = page.fits(self.models['hmm-fev1-pro-bivariate'])
+        self.assertEqual(page.fit(hmm)[2:],(False,False))
+        mixture = self.models['population-mixture']
+        self.assertTrue(page.fit(page.fits(mixture)[0])[3])
+        qsp = self.models['qsp-ligand-receptor-signal']
+        self.assertEqual(qsp['records']['missing_observation'],1)
+        self.assertEqual(qsp['records']['excluded_observation'],1)
+        self.assertEqual({page.fit(w)[0] for w in page.fits(qsp)},
+                         {'WeightedResidualCost','DeterministicMechanisticLikelihood'})
+        box = self.models['transform-both-sides-box-cox']
+        image, = page.figures(box)
+        self.assertEqual(box['subjects']*image['image']['replicates'],4800)
+        self.assertTrue(image['image']['failures'])
+        self.assertIn('fit-lbfgs →',page.lineage(self.models['irt-adas-cog-reduced'],
+                                                 page.figures(self.models['irt-adas-cog-reduced'])[-1]))
+
+    def test_unknowns_and_refusals(self):
+        intervals = [dict(observed=x,lower=1,upper=2) for x in [None,1,2,3]]
+        results = finding(dict(schema_version='categorical', replicates=30,
+                               strata=[dict(bins=[dict(proportions=intervals)])]))
+        self.assertEqual(results['counts'],dict(total=4,undefined=1,outside=1))
+        record = deepcopy(self.models['michaelis-menten-elimination'])
+        self.assertIn('grep -F --',recipe(record))
+        record['workflows'][0]['args'].append('$(date)')
+        self.assertRaises(ValueError,recipe,record)
+        record['workflows'][0]['args'][-1]='{unknown.out}'
+        self.assertRaises(KeyError,recipe,record)
+
+
+if __name__=='__main__':
+    unittest.main()

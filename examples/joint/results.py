@@ -2,6 +2,7 @@
 import argparse
 import csv
 import io
+from math import exp
 import json
 from pathlib import Path
 import subprocess
@@ -47,6 +48,52 @@ def report_rows(base):
     assert sorted(r[0] for r in rows) == list(range(60))
     yield 'visits', ['replicate', 'H0', 'H0_reference', 'H0_upper',
                      'G', 'G_reference', 'G_upper'], sorted(rows)
+
+
+    case = base.parent/'examples/models/irt-adas-cog-reduced'
+    fit = read(case/'expected/fit-lbfgs.json')
+    assert fit['converged'] and fit['uncertainty']['qualified']
+    p = fit['estimates']['parameters']
+    for item,prob in [('ORI',.689),('NAM',.228)]:
+        assert round(1/(1+exp(p['A_'+item]*p['B_'+item])),3)==prob
+    # Cause-specific cumulative incidence under the book example at zero random effect.
+    causes = read(EX/'events/causes.model.json')['scientific_model']
+    params = {x['id']:x['value'] for x in causes['parameters']}
+    h0,g = params['H0'],params['G']
+    dt = .001
+    hours = [(i+.5)*dt for i in range(10000)]
+    incidences = [sum(h(t)*exp(-h0*(t+g*t*t/2))*dt for t in hours)
+                  for h in (lambda t:h0, lambda t:h0*g*t)]
+    assert round(incidences[1],3)==.201 and abs(sum(incidences)+exp(-1.2)-1)<1e-8
+    keys = ['A_ORI','B_ORI','A_NAM','B_NAM','A_LNG','C1_LNG','D2_LNG','D3_LNG']
+    yield 'items', keys, [[p[k] for k in keys]]
+    total = read(case/'expected/vpc-total.json')
+    assert total['subjects']==30 and total['replicates']==200 and total['simulated_absent']==0
+    assert total['resolved_metrics'][1]['condition']==dict(comparison='greater_than_or_equal',
+                                                          series='change',threshold=3.)
+    worse = total['views'][-1]['strata'][0]
+    assert (worse['held'],worse['not_held'],worse['undecided'])==(16,14,0)
+    assert [round(worse['proportion'][k]*30) for k in ['lower','median','upper']]==[13,17,21]
+    rows = []
+    for name in ('nam','lng','total'):
+        if name=='total':
+            summary = total['views'][0]['summary']
+        else:
+            summary = read(case/f'expected/vpc-{name}.json')
+        assert summary['replicates']==200 and all(b['simulated_absent']==0 for b in summary['strata'][0]['bins'])
+        bins = summary['strata'][0]['bins']
+        assert [b['lower'] for b in bins]==[0,1,2,3]
+        for b in bins:
+            if name=='total':
+                point, = [p for p in b['simulated'] if p['probability']==.5]
+                observed, = [p['value'] for p in b['observed'] if p['probability']==.5]
+            else:
+                key = '>= 1' if name=='nam' else '>= 3'
+                point, = [p for p in b['proportions'] if p['category']==key]
+                observed = point['observed']
+            assert point['defined_replicates']==200
+            rows.append([name,b['lower'],observed,point['lower'],point['median'],point['upper']])
+    yield 'item-checks',['item','year','observed','lower','median','upper'],rows
 
 
 def run_rows(work):

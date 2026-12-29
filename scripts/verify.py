@@ -93,9 +93,25 @@ for href in entries:
 # Verify attribution in both formats, including the actual method anchors returned by search.
 import method_sources
 sources=method_sources.load()
-index=pages['notation.html']
 pdf_targets={unquote(row.split()[-1]) for row in subprocess.check_output(
     ['pdfinfo','-url',base/'mantra-book.pdf'],text=True).splitlines() if 'Annotation' in row}
+import model_library, library_page
+library=model_library.load()
+library_html=pages['model-library.html']
+for slug,entry in library['entries'].items():
+    fragment=library_page.tag(entry)
+    url='model-library.html#'+fragment
+    assert fragment in library_html.ids and slug in entries[url]['text'],slug
+    assert 'run-'+slug in library_html.ids
+    assert ROOT+url in pdf_targets and library_page.BOOK+'#run-'+slug in pdf_targets,slug
+    script='library/'+slug+'.sh'
+    assert script in library_html.targets
+    assert (base/script).read_text()==model_library.recipe(entry),slug
+    for workflow in library_page.figures(entry):
+        image='library/'+library_page.art(entry,workflow)
+        assert library_html.images[image]==workflow['image']['alt'] and library_html.images[image]
+        assert ROOT+image in pdf_targets and model_library.digest(base/image)==workflow['image']['sha256']
+index=pages['notation.html']
 for key,meta in sources['methods'].items():
     fragment='method-'+key
     link='notation.html#'+fragment
