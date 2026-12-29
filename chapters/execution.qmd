@@ -83,6 +83,68 @@ mantra site check examples/workflow/offline.json
 
 The command returns a failure status. The staging directory and the executable checks are `skipped`. There is no evidence here that the directory is unwritable or that the executable is missing. With a reachable site the remaining checks include the ability to start the supervisor and the availability of the commands specified for the manager.
 
+### Submitting and retrieving a staged run {#sec-direct-site}
+
+The [oral model with variable volume](https://book.mantra.tools/structural-models.html#sec-lua-model) gives us a reference result for a job. If the staged calculation gives different simulated observations, we can examine the inputs, seed and executable before interpreting a difference between fits.
+
+For this exercise the execution site is a separate directory on the same machine. A `local` transport runs the staging commands on this computer. A `direct` manager starts the supervisor without a queue. Both the working directory and the staging directory must remain available until retrieval. From the book root, run the [complete exercise](https://github.com/mantra-opnca/mantra-book/tree/main/examples/authoring) in temporary storage with `python3 examples/authoring/check.py`, or use the following commands in the `oral-build` directory from Chapter 3.
+
+~~~sh
+python3 ../examples/authoring/site.py
+mantra site check site.lua
+mantra job submit --profile site.lua --jobs-root jobs -- \
+  simulate expanded.json events.json --threads 1 --seed 71 \
+  --replicates 2 --bundle retrieved > receipt.json
+~~~
+
+The profile names an absolute staging directory and the path to MANTRA. Check for `usable` in the site report before submitting. The first `--` separates the job options from the analysis. The supervisor runs `simulate` at the site with paths to staged copies of the inputs. The job identifier is available before the result.
+
+The model has already been expanded. A remote job stages individual files, so MANTRA refuses `--model-source` on this submission. Retain the source and expansion report locally and compare the model hash in the simulation with the expansion report. The Lua code in `site.lua` concerns the execution environment alone.
+
+~~~sh
+job=$(python3 -c 'import json
+print(json.load(open("receipt.json"))["request"]["job_id"])')
+mantra job sync --jobs-root jobs "$job"
+mantra job status --jobs-root jobs "$job"
+~~~
+
+Repeat the sync while the job is running. The exit record is copied last. After the state is `completed`, retrieve the bundle to the destination declared at submission.
+
+~~~sh
+mantra job retrieve --jobs-root jobs "$job"
+mantra verify-bundle retrieved
+cmp local/simulation.json retrieved/simulation.json
+~~~
+
+The comparison produces no output on agreement. The two simulation files were identical, including the two replicates. The complete bundles differ because the local run documents the model expansion and each run has a separate identifier. Retrieval refuses to overwrite a destination. A bundle that fails verification is set aside with the suffix `.corrupt`.
+
+### A batch queue and a Lua profile {#sec-batch-profile}
+
+Transport and scheduling are separate choices. A site reached by SSH can run the supervisor directly or submit the script to a scheduler such as Slurm. A JSON execution profile specifies the transport argument vector, the site paths and the manager commands. Authentication belongs to the transport. Leave credentials out of the profile. Review the shell commands and environment lines before using a profile from another site.
+
+For a batch job, `submit` must return an identifier that the profile can extract. For example, `sbatch --parsable` returns a Slurm job identifier. The template can use `{job_id}` for the job name and `{script}` for the staged script. Use the scheduler identifier `{manager_id}` to query or cancel a known job. The `find` command looks up jobs by name when the identifier is missing. With a JSON profile, a companion Lua file pinned by digest can parse an unusual reply or map local status codes.
+
+Queue requirements can also depend on the study. In a complete Lua profile, `api_version = 2` and the `profile` table specify the site. A function can supply the quantities for a submit template containing `--partition={queue} --cpus-per-task={cpus} --time={time_limit_minutes}`. For example, this policy allows an hour for a simulation and at least a minute per participant for a fit.
+
+~~~lua
+function resources(job)
+  local minutes = 60
+  if job.command == "fit" then
+    minutes = math.max(minutes, job.subjects or 0)
+  end
+  return { queue = "batch", cpus = job.threads or 1,
+           time_limit_minutes = minutes }
+end
+~~~
+
+The [complete Slurm profile](https://github.com/mantra-opnca/mantra-book/blob/main/examples/authoring/slurm_ssh.lua) applies the longer allowance to every command except simulation. To adapt the example to an authorized site, set the SSH destination, absolute staging root, executable path and partition. Check the status codes and lookup command against the site scheduler. Run `mantra site check slurm_ssh.lua` and inspect the resolved profile. Use `--profile slurm_ssh.lua` in the submission above with a fresh result destination. The synchronization and retrieval commands take the local job identifier, even on a site that also assigns a numeric Slurm identifier.
+
+For a fit of 240 participants with four requested threads, this function asks for four CPUs and 240 minutes. The defaults for missing quantities are choices in this example. An unknown subject count reaches the function as `nil`. A template that requests a resource the function omits prevents submission. The `header` and `environment` functions can use the resolved resources when writing the script.
+
+In the MANTRA Slurm study the single-file profile requested one CPU for 60 minutes on the batch partition. Slurm recorded all three values. Across the four configurations tested, including direct execution and a JSON profile with Lua hooks, the estimates agreed with those obtained by running the fit directly at the site. The local exercise above tests file transfer and execution without testing a scheduler.
+
+Inspect `execution-profile.json` and `run.sh` in the local job directory for the resolved Lua settings and the submitted script. The profile and resolved settings are identified by digest in `remote.json`. Preserve the original profile for later commands. A changed profile is refused. For a project, submit a one-off job and ingest the verified bundle. `mantra project submit` records a local project attempt and refuses a remote profile.
+
 ## Progress, cancellation, recovery and retrieval {#sec-execution-4}
 
 The file `progress.jsonl` contains a sequence of events, including the start of the run and, for a successful execution, completion. A brief fit can finish before a periodic iteration update. Counting the iteration updates on screen would then underestimate the work. The fit result contains the optimization record.
@@ -94,6 +156,10 @@ For a remote job, `job sync` obtains the records and the status from the manager
 ![One possible sequence after a lost acknowledgment. Time runs down the page. The manager received the submission. The local record alone cannot establish that fact.](assets/remote-job.svg){#fig-remote-job fig-alt="A submission reaches the manager, but the reply is lost. The original job is found by lookup. The project obtains the status and retrieves files after completion."}
 
 In this sequence the lookup finds the job. A second submission in place of the lookup would produce two executions of the same request. Neither the acknowledgment nor a successful file transfer tells us whether the fit converged.
+
+An unexpected reply to a submission needs a different response from an interrupted download. Some managers accept a job and return an error. The first question is whether the manager lists a job with the submitted name. A single match supplies the missing identifier. A lost acknowledgment leaves an `uncertain` submission for `mantra job reconcile`. Do not start another copy merely because the state is `unknown`.
+
+An explicit `resubmit` policy applies to a job classified as `not_accepted` after a negative lookup. It requires `find`. Once the configured interval has elapsed, another `mantra job sync` within the window checks the name again before making another offer. A job accepted in the meantime can therefore be followed under the original name. Cancellation stops further offers. A request to cancel a running job still needs confirmation from the supervisor.
 
 ### Reconstructing a run after closing the terminal
 

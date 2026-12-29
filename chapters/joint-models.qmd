@@ -88,6 +88,87 @@ The time at the end of the record is identical in the two cases. The information
 
 This example treats withdrawal as the modeled event. Administrative closure of the study, missed blood collection and withdrawal for a reason related to exposure are separate occurrences. If a participant stops providing concentrations but remains under observation for the event, the survival contribution can continue after the last concentration.
 
+### Delayed entry and the population at risk {#sec-entry-law}
+
+Consider four participants observed for up to 20 hours from a common origin. P1 enters at hour 0 and has an event at hour 6. P2 enters at hour 4 and has an event at hour 10. P3 and P4 both enter at hour 8. P3 has an event at hour 14 and P4 completes follow-up without an event. At hour 6 just two participants are under observation. Recording four event-free participants at baseline would double the risk set at the first event.
+
+The [event examples](https://github.com/mantra-opnca/mantra-book/tree/main/examples/events) use a single endpoint to isolate the effect of the observation scheme. Write the hazard at hour $t$ as
+
+$$
+h(t\mid\eta)=H_0\exp(\eta)(1+Gt),\qquad
+H_0=0.08\ \mathrm{h}^{-1},\quad G=0.1\ \mathrm{h}^{-1}.
+$$
+
+Let $S(t\mid\eta)$ denote the corresponding survival probability and $f(\eta)$ a normal density with mean zero and variance 0.6. The interpretation of this density depends on whom we wish to describe. For entry at $a$ and an event at $t>a$, the likelihood under `entrant_population` is
+
+$$
+L_\mathrm{entrant}=\int h(t\mid\eta)
+\frac{S(t\mid\eta)}{S(a\mid\eta)} f(\eta)\,d\eta.
+$$
+
+Here $f$ describes the entrants. If the same density describes the population at the origin, those with high hazards are less likely to survive to entry. Under `origin_population` we condition after integrating over the random effect,
+
+$$
+L_\mathrm{origin}=
+\frac{\int h(t\mid\eta)S(t\mid\eta)f(\eta)\,d\eta}
+     {\int S(a\mid\eta)f(\eta)\,d\eta}.
+$$
+
+For P4 omit the hazard multiplier and use $t=20$. The two expressions agree for P1. For P3 and P4 the denominator in the second expression corresponds to a probability of survival to hour 8 of $\exp(-0.89843)$, approximately 0.407. Substantial selection has taken place before we see either participant.
+
+The `time_to_event` likelihood in `origin.model.json` names the `ENTRY` marker series and the follow-up covariate `FU`. The events file declares one entry per participant and a follow-up limit in hours. The name of the model file has no bearing on the choice of population. Make that choice in the analysis request. From the book root, use the same inputs for both evaluations.
+
+~~~sh
+mkdir event-study
+cp examples/events/*.model.json event-study/
+cd event-study
+python3 ../examples/events/prepare.py
+mantra evaluate-population origin.model.json entry.events.json \
+  --agq-nodes 15 --entry-law entrant_population --output entrant.json
+mantra evaluate-population origin.model.json entry.events.json \
+  --agq-nodes 15 --entry-law origin_population --output origin.json
+~~~
+
+Both calculations use `AdaptiveGaussHermiteContinuous` with 15 nodes for the single random effect, centered at the conditional mode and scaled by the inverse square root of the conditional Hessian. All four histories were evaluated in each calculation. For entrants, `objective` is 10.4202. For the origin population, read `entry_law.objective` and `entry_law.selection`. The reported name is `survival_selected(AdaptiveGaussHermiteContinuous)`. The entry adjustment applies once per participant.
+
+| Field in `entry_law.selection` | Negative log likelihood |
+|:--|--:|
+| Scored histories, `scored` | 12.1553 |
+| Survival to entry, `survival_to_entry` | 2.2389 |
+| Difference, `value` | 9.9164 |
+
+Using the top-level `objective` of 12.1553 for the second analysis would omit the adjustment and even reverse the ordering of the two numbers. These are evaluations at specified parameters. The sampling scheme determines the appropriate population. A smaller value at these parameters cannot tell us which population was sampled.
+
+The [independent calculation](https://github.com/mantra-opnca/mantra-book/blob/main/examples/events/check.py) integrates both expressions over a fixed grid. For estimation, declare `--entry-law` on `mantra fit` or `entry_law` in a pipeline stage. An origin-population fit requires a supported optimizer such as `rtr` and uses the observed Hessian for uncertainty. A population prior and a saddle audit are refused for this law. For simulation with `--fit` the fit supplies the entry law. Under the origin law, simulated random effects are drawn again until the participant survives to entry. Exhausting 10,000 attempts counts as a simulation failure.
+
+### Recurrent events and periods off risk {#sec-recurrent-clock}
+
+P1 can have events at 6 and 10 hours if the event is a recurrent symptom. For a hazard that increases with time, the hazard at the second event depends on whether ten hours or four hours have elapsed on the relevant clock. At $\eta=0$ the two rates are 0.160 and 0.112 per hour. A constant hazard would obscure this difference.
+
+In `recurrent_total.model.json` the process specifies `kind` equal to `recurrent` and `clock` equal to `total`. In `recurrent_gap.model.json` the clock is `gap` and the hazard reads `time_since` the last event on the same endpoint. The anchor uses `select` equal to `last` and `side` equal to `before`. The record at hour 10 therefore contributes a gap of four hours before the clock resets. With delayed entry the gap clock requires an explicit origin series.
+
+For event times $t_j$ and observed risk windows $\mathcal R$, the conditional negative log likelihood for the complete history is
+
+$$
+\int_{\mathcal R} h(u\mid\eta)\,du-\sum_j\log h(t_j\mid\eta).
+$$
+
+Each event contributes a log hazard. A right-censored record at the end of follow-up closes the history and accounts for the integrated hazard. With five events among four participants in `recurrent.events.json` there are still four closing records. Treating each recurrence as a separate first event would count periods of survival more than once on the total clock. Drawing a new random effect for each gap would also remove part of the dependence between events.
+
+An endpoint can name `suspend` and `resume` marker series in `risk_gaps`. MANTRA integrates the hazard inside each risk window. An event within a suspension, two simultaneous recurrences or a missing closing record causes the analysis to fail. A terminal event ending a recurrent process requires a different model.
+
+### Assessment intervals and competing causes {#sec-interval-causes}
+
+Suppose the first participant was examined at hours 4 and 8. The event was absent at the first visit and present at the second. The record in `assessed.events.json` is a `censored_observation` with direction `interval`, lower limit 4 and upper limit 8. The endpoint names the `VISIT` series in `assessments`. With observation from time zero, the contribution is $S(4\mid\eta)-S(8\mid\eta)$. At $\eta=0$ the cumulative hazard is $0.08(t+0.05t^2)$, giving a probability of about 0.273. The time of the positive visit identifies the upper limit. It supplies no exact event time.
+
+In the MANTRA assessment study, assigning every such event to the later visit shifted the estimates of $\log H_0$ and $\log G$ by an average of −1.665 and +2.205, respectively, relative to fitting the intervals on the same datasets. The incorrect timing suggested a lower initial hazard and a much faster increase. All 60 fits under the interval model converged. A visit detecting an event after the declared end of follow-up is refused.
+
+For an exactly observed terminal event with a known cause, the relevant density is $h_k(t)S(t)$, where survival depends on the sum of all cause-specific hazards. In `causes.model.json` the outputs `BASE` and `GROWTH` sum to `HAZ`. The `causes` declaration maps codes 1 and 2 to these outputs. The record value `CAUSE` supplies a code at an event and an explicit missing state `event_free` at right censoring. At hour 10 the two instantaneous hazards are equal. Conditional on an event at that time, the probability of cause 2 is therefore one half, although only one third of the cumulative hazard to hour 10 comes from that cause.
+
+MANTRA simulates the cause using the hazards at the event time. For assessments it simulates the event and reports the enclosing visit interval. The two observation schemes are separate. The competing-cause calculation requires an exact time and a known cause. Neither causes nor assessment intervals can be attached to the recurrent process above. [Chapter 13](https://book.mantra.tools/diagnostics.html#sec-event-vpc) compares the resulting curves.
+
+In a joint simulation, a terminal event may also end collection of another endpoint. With `mantra simulate`, `--follow-up-ends-at EVENT` marks subsequent records for the other endpoints as excluded and records the reason. A derived-metric request must name the same endpoint. A missed sample before the terminal event remains a separate observation state.
+
 ## Hidden Markov models and decoding {#sec-joint-models-3}
 
 For an intermittently assessed condition, a change of state may occur between visits. A hidden Markov model assigns probabilities to changes of state and to observations given the state. Suppose the probability of being in a symptomatic state just before an assessment is 0.2. A positive assessment has probability 0.8 in the symptomatic state and 0.1 otherwise. The probability of a positive assessment is 0.24. After a positive assessment the filtered probability of symptoms is $0.16/0.24=2/3$.

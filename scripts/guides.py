@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 ROUTES = {
     'introduction': 'architecture',
     'study-data': 'adppk-import data-binding reset-steady-state-conventions unit-definitions',
-    'structural-models': 'model-ir model-authoring model-events model-map',
+    'structural-models': 'model-ir model-macros model-authoring model-events model-map',
     'random-effects': 'covariate-trajectories',
     'observation-models': 'likelihood-library log-space-predictions',
     'simulation': 'derived-metrics output-traces virtual-population-events',
@@ -81,6 +81,36 @@ def verify(source=None, refresh=False):
 def check_studies(base):
     def read(name):
         return json.loads((base/name).read_text())
+    slurm='slurm_ssh.lua'
+    assert (ROOT/'examples/authoring'/slurm).read_bytes()==(base/'remote_execution/fixtures'/slurm).read_bytes()
+    site=read('remote_execution/reports/remote_slurm.json')['runs']
+    assert len(site)==4 and all(r['state']=='completed' and r['identical_to_the_direct_run_at_the_site'] for r in site)
+    lua=next(r for r in site if r['profile']=='slurm (one Lua file)')
+    assert lua['resources']==dict(queue='batch',cpus=1,time_limit_minutes=60)
+    assert {'Partition=batch','CPUs/Task=1','TimeLimit=01:00:00'}<=set(lua['slurm_says'])
+    for model in (ROOT/'examples/events').glob('*.model.json'):
+        assert model.read_bytes()==(base/'tte_processes/fixtures'/model.name).read_bytes()
+    processes=read('tte_processes/reports/processes.json')
+    assert processes['agq_nodes']==15 and len(processes['arms'])==6
+    for arm in processes['arms'].values():
+        assert arm['fits']['converged']==arm['fits']['fitted']==arm['fits']['planned']==60
+        assert arm['simulation']['replicates']==60 and arm['simulation']['failures']==0
+    shift=processes['arms']['assessed']['fits']['wrong_shift']
+    assert [round(shift[k]['mean_log_shift'],3) for k in ('G','H0')]==[2.205,-1.665]
+    discrete=read('discrete_geometry/reports/study.json')
+    assert discrete['subjects']==discrete['replicates']==200 and not discrete['failed']
+    assert (discrete['quadrature_nodes'],discrete['more_quadrature_nodes'])==(15,40)
+    cases=discrete['cells']
+    assert cases['binary_one']['expected']['smallest_unit_eigenvalue']<1e-12
+    assert [cases['binary_one']['fits'][k]['observed']['qualified'] for k in
+            ('laplace','quadrature','quadrature_more')]==[200,88,3]
+    wide=cases['binary_wide']['expected']['operators']
+    assert [round(wide[k]['factor'],2) for k in ('conditional_at_zero','laplace_score')]==[10.13,1.02]
+    assert round(discrete['curvature']['error_reduction']*100)==-6
+    for key,expected in {'event_common':[(159,165),(196,200)],'event_rare':[(4,100),(160,186)],
+                         'count_rare':[(125,145),(187,196)],'binary_rare':[(96,114),(166,175)]}.items():
+        reports=[cases[key]['fits'][k]['observed']['coverage']['OMEGA'] for k in ('laplace','quadrature')]
+        assert [(r['covered'],r['of']) for r in reports]==expected
     cells=read('optimizer_capabilities/reports/matrix.json')['cells']
     assert len(cells)==29 and all(len(r)==22 for r in cells.values())
     assert sum(v=='runs' for r in cells.values() for v in r.values())==493

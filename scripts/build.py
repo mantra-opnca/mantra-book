@@ -17,6 +17,7 @@ recipes.check(items)
 reviews=json.loads(Path("reviews.json").read_text())
 assert len(items)==len({x['key'] for x in items})==40
 assert set(reviews['comments']).issubset(x['key'] for x in items)
+subprocess.run([sys.executable,'examples/events/check.py','--offline'],check=True)
 assert plot()==Path('assets/oral.svg').read_text()
 sys.path.insert(0,str(root/'examples/oral'))
 from generate import trial

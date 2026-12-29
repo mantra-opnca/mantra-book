@@ -26,6 +26,16 @@ class AtlasTest(unittest.TestCase):
         self.assertIn(shell,printed)
         self.assertRaises(ValueError,link_terms,'`mantra missing-command`')
 
+    def test_job_arguments(self):
+        from unittest.mock import patch
+        line='~~~sh\nmantra job submit --profile site.lua -- simulate m e --replicates 2\n~~~'
+        with patch('atlas.recipes.chapter',return_value=line):
+            validate_examples(items[:1])
+        with patch('atlas.recipes.chapter',return_value=line.replace('--profile','--replicates')):
+            self.assertRaises(AssertionError,validate_examples,items[:1])
+        with patch('atlas.recipes.chapter',return_value=line.replace('--replicates','--replicatez')):
+            self.assertRaises(AssertionError,validate_examples,items[:1])
+
     def test_attribution(self):
         import method_sources as refs
         data=refs.load()

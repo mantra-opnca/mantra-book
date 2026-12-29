@@ -226,6 +226,23 @@ mantra plot render eigenvalues.json --format svg --output eigenvalues.svg
 
 When interpreting a direction, match the entries to `metric_spectrum.parameters` in order. Here the last coordinate is `omega_log_cholesky_0_0`. In this single-effect model a step of 0.1 in that coordinate multiplies the SD by $\exp(0.1)$ and the variance by $\exp(0.2)$. A small loading expressed on the log SD scale need not imply a small relative change in variance.
 
+### Coverage with sparse observations {#sec-discrete-coverage}
+
+In a study with few events, estimating the treatment effect well gives little assurance about the estimate of between-participant variability. In the rare event-time design from [Chapter 11](https://book.mantra.tools/identifiability.html#sec-discrete-geometry), 11.2% of participants in the reference arm were expected to have an event in 24 hours. Of 200 attempted fits using `LaplaceContinuous`, 100 converged and gave qualified observed-Hessian reports. Among those 100, the nominal 95% Wald interval for the arm effect covered the generating value 98 times. The interval for the log SD of the random effect covered the generating value four times.
+
+Each design below had 200 attempts with 200 participants per dataset. The denominator in each cell counts converged fits with qualified reports. The numerator counts intervals covering the generating log SD. Both analyses used the observed Hessian of the fitted objective. The `AdaptiveGaussHermiteContinuous` calculation used 15 nodes centered on the conditional mode with scale given by the inverse square root of the conditional Hessian in one dimension.
+
+| Observation scheme | `LaplaceContinuous` | Adaptive quadrature |
+|:--|--:|--:|
+| Eight binary responses, 2.7% positive in reference arm | 96/114 | 166/175 |
+| Four counts, reference mean 0.11 per record | 125/145 | 187/196 |
+| One event time, 88.8% with an event in reference arm | 159/165 | 196/200 |
+| One event time, 11.2% with an event in reference arm | 4/100 | 160/186 |
+
+For the last row, 160 of 200 attempts produced a qualified interval covering the truth. Among qualified fits the fraction was 160/186, about 86%. Even with improved integration a quadratic approximation to the likelihood can give poor limits. Substituting the expected block product does not address this problem. MANTRA refuses that calculation for ordinal and event-time endpoints.
+
+For a sparse single-level analysis within the scope of adaptive quadrature, refit the same data with `mantra fit` and `--agq-nodes 15`. Inspect convergence and qualification again. Compare the estimate and interval for the variance component across node counts, alongside the change in the arm effect. If the variance is weakly determined, examine the [profile](https://book.mantra.tools/uncertainty.html#sec-variance-profile) and the number of repeated observations per participant before interpreting a narrow interval. The [one-response example](https://book.mantra.tools/identifiability.html#sec-discrete-geometry) illustrates a design for which no choice of node count identifies the variance.
+
 ## Spectrum, stationary reference and regularization {#sec-uncertainty-2}
 
 Inverting the observed Hessian requires some care even when the optimizer has converged. Consider a version of the oral model in which we also estimate absolute bioavailability $B$. For first-order absorption the typical concentration after a single dose is

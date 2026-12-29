@@ -52,3 +52,23 @@ An automated analysis that treats a successful document check as permission to c
 Use `mantra document schemas --format json` to examine the document catalog on the analysis machine. A read-only document records an output or a result. A specialized authoring route identifies a command family such as `model`. A generic route permits operations from the document editor. The role and authoring route answer separate questions.
 
 When two contracts share an identifier, supply the intended schema key explicitly. Preserve the original document and write a conversion to a separate destination. Compare the values, units, event ordering and model behavior needed by the analysis. A successful structural conversion can establish that a document is readable while leaving the scientific interpretation to be checked.
+
+### Editing a request without changing the analysis inputs {#sec-document-edit}
+
+The interval around the simulated curves in [Chapter 13](https://book.mantra.tools/diagnostics.html#sec-event-vpc) contains the central 90% of the replicate distribution at a given time. To examine an 80% interval, we can summarize the same replicates again. In the `visit-check` directory open the saved request as a draft.
+
+~~~sh
+mantra document open --file request.json --draft interval.json
+mantra document set interval.json /interval --number 0.8
+mantra document status interval.json --format text
+mantra document export interval.json --output narrower.json
+mantra vpc assessed.model.json assessed.events.json \
+  --simulation assessed.sim.json --request narrower.json \
+  --output narrower.vpc.json
+~~~
+
+The draft records the source digest and the changes made to the document. The exported file contains the request alone. The path `/interval` identifies a number. Passing `--string 0.8` would supply a different type and the edit would be refused. Compare the limits and the observed bounds at hour 6. The same visits constrain the observed event time regardless of the interval chosen for the simulations.
+
+To start without a source file use `mantra document new` with a schema key and a draft path. `mantra document choose` selects an alternative where a field permits several structures. `mantra document insert` can append a number at `/times/-`. For repeated construction, `mantra document apply` takes an ordered list of operations and applies the entire list or none of it. Export checks the schema, typed document and applicable validation layers, including supplied context. The command that consumes the request evaluates the analysis.
+
+A model uses the [specialized editor](https://book.mantra.tools/structural-models.html#sec-model-build). The [source](https://book.mantra.tools/artifacts.html#doc-model-source) specifies how a package is constructed. The [expansion report](https://book.mantra.tools/artifacts.html#doc-model-expansion) records the arguments, typed operations and changes. The model package itself is the input to simulation or fitting.

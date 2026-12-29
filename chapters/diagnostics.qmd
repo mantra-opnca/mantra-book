@@ -133,11 +133,51 @@ MANTRA retains the censored records in the ordering. A percentile requiring inte
 
 A simulation that fails to supply an expected value poses a different problem. No inequality about concentration follows from the failure. The absent record is counted and the intervals in the figure are unqualified. In interpreting a gap in a predictive check, examine the record counts, censoring fractions and absent simulations before changing the binning.
 
+### Predictive checks for event histories {#sec-event-vpc}
+
+An event can be known to have occurred by hour 8 without being known to have occurred by hour 6. Suppose one of four participants has an event in $(4,8]$ and the other three remain event-free through hour 8. At hour 6 the event-free proportion could be 0.75 or 1. At hour 8 it is 0.75. Plotting a step down at the first positive visit would suggest more precision than the observations provide.
+
+From the book root, prepare the [four histories](https://github.com/mantra-opnca/mantra-book/tree/main/examples/events) in a fresh directory. The model specifies an increasing hazard and log-normal variation between participants. The assessment times are four hours apart. [Chapter 21](https://book.mantra.tools/joint-models.html#sec-interval-causes) develops the likelihood.
+
+~~~sh
+mkdir visit-check
+cp examples/events/*.model.json visit-check/
+cd visit-check
+python3 ../examples/events/prepare.py
+mantra simulate assessed.model.json assessed.events.json \
+  --replicates 20 --seed 71 --output assessed.sim.json
+mantra vpc assessed.model.json assessed.events.json \
+  --simulation assessed.sim.json --request request.json \
+  --output assessed.vpc.json
+mantra plot vpc assessed.vpc.json --output plot.json
+mantra plot render plot.json --format svg --output event.svg
+~~~
+
+The [event-process request](https://book.mantra.tools/artifacts.html#doc-event-process-vpc-request) supplies the times at which to read each curve, the interval level, the quantile definition, assumptions about the design and a failure policy. The model specifies the process. A conventional survival check assumes one event time per participant and refuses these records.
+
+In `assessed.vpc.json` the estimator is `turnbull`. The estimated mass can be assigned to an interval without locating an event inside that interval [as in Turnbull (1976)](https://doi.org/10.1111/j.2517-6161.1976.tb01597.x). Read the point for hour 6 in `strata[0].curves[0].points`. The `observed_bounds` are 0.75 and 1. The simulated limits `lower` and `upper` summarize uncertainty across replicates. A median is omitted where the bounds do not determine a single median. Increasing the number of replicates cannot recover missing assessment times. The assessment estimator requires follow-up without delayed entry or risk gaps.
+
+Repeat the simulation and check with the following pairs of files, retaining separate output names. All five runs completed 20 of 20 replicates with all four observed participants scored. The small number of replicates makes it easy to examine individual histories. It gives imprecise estimates of the tails of the simulation distribution.
+
+| Model and events (file stems) | Quantity to read | Observed result |
+|:--|:--|:--|
+| `origin`, `entry` | Kaplan–Meier event-free probability | 0.50 at 6 h |
+| `assessed`, `assessed` | Turnbull event-free bounds | 0.75 to 1 at 6 h |
+| `causes`, `causes` | Aalen–Johansen cumulative incidence | 0.50 and 0.25 at 18 h |
+| `recurrent_total`, `recurrent` | Mean cumulative count | 1.25 at 18 h |
+| `recurrent_gap`, `recurrent` | Mean cumulative count | 1.25 at 18 h |
+
+For `origin.model.json` and `entry.events.json` add `--entry-law origin_population` to the simulation. Check `simulated_under.entry_law` in the summary. The first event occurs at hour 6 with only two participants at risk. The estimate falls by one half. The `at_risk` field is especially useful when a large change in a curve represents a single event.
+
+With competing causes, each event removes a participant from the risk set for both causes. At hour 18 the two incidences sum to 0.75, leaving a quarter event-free. Censoring the other cause in two separate Kaplan–Meier analyses would answer different questions.
+
+With recurrence, each event contributes the reciprocal of the number at risk at that time. Five events among four participants give 1.25 events per participant. Both clocks give the same observed curve because the records are identical. The simulated medians at 18 hours were 3.375 under total time and 2.5 under gap time. Resetting an increasing hazard after each event reduces the rate soon after a recurrence. A check of time to the first event alone has no opportunity to distinguish the clocks.
+
 ## Noncompartmental checks {#sec-diagnostics-4}
 
 Three of the 30 participants had the highest measured concentration at 1 hour and the other 27 at 2 hours. For the first three, taking the concentration at 2 hours as the peak would underestimate the maximum in every case. Yet the median concentration at 2 hours and the median of the 30 individual maxima were identical to six decimal places. The difference is apparent lower in the distribution. The 10th percentile at 2 hours was 2.615 mg/L. The 10th percentile of the individual maxima was 2.631 mg/L.
 
-For a noncompartmental predictive check, we keep the samples from each participant together and calculate the same pharmacokinetic quantities in the observed and simulated studies. [Acharya et al. (2016)](https://pubmed.ncbi.nlm.nih.gov/27000291/) describe this comparison for the ncappc package. In MANTRA, `mantra nca-check` takes the fit and the simulations from the visual predictive check. The request specifies the MANTRA provider, actual sample times and the first dose through the last record. Each profile therefore supplies six concentrations from 0.5 to 12 hours.
+For a noncompartmental predictive check, we keep the samples from each participant together and calculate the same pharmacokinetic quantities in the observed and simulated studies. [Acharya et al. (2016)](https://pubmed.ncbi.nlm.nih.gov/27000291/) describe this comparison for the ncappc package. Return to `examples/oral` for this calculation. The inputs to `mantra nca-check` are the fit and 200 simulations from the concentration check. The request specifies the MANTRA provider, actual sample times and the first dose through the last record. Each profile therefore supplies six concentrations from 0.5 to 12 hours.
 
 ~~~sh
 mantra nca-check model.json events.json --fit fit.json \

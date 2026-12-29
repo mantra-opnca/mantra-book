@@ -126,6 +126,8 @@ For a binary response with conditional probability $p$ of success, a success con
 
 A built-in distribution specifies which parameters must be supplied by the model. A custom likelihood requires more work since a density for observed values alone may be insufficient for other analyses. For example, a censored observation requires a probability over a set of possible outcomes. The custom likelihood specification distinguishes the observed and censored negative log likelihoods, expected observation and information weight. Specifying a density does not by itself provide a procedure for generating observations.
 
+With a random intercept, the distinction between a missing observation and a zero matters even when the main interest is variability. Two observed responses on one person contribute information about association. One observed response and a missed visit give only a marginal probability. [Chapter 11](https://book.mantra.tools/identifiability.html#sec-discrete-geometry) develops this example for two treatment arms. For a clinical event discovered at a visit, the information can instead refer to an [interval between assessments](https://book.mantra.tools/joint-models.html#sec-interval-causes).
+
 ## Multiple endpoints and mixed observation laws {#sec-observation-models-5}
 
 A concentration and a binary response collected at the same visit can both depend on individual clearance. If the measurements are independent given the random effect, the two negative log likelihood contributions can be added at that value of the effect. After averaging over clearance the measurements can be associated. Estimating clearance from the concentrations and then treating the estimate as known in a response analysis makes a different assumption about uncertainty.

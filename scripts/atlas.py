@@ -261,9 +261,18 @@ def validate_examples(items):
                 groups=[CMD[name],CMD['global']]
                 if name=='project new-step' and ' -- ' in row:
                     groups.append(CMD[words[words.index('--command')+1]])
-                valid={spelling(a) for c in groups for a in c['arguments']}
-                for flag in re.findall(r'(?:^|\s)(--[\w-]+)',row):
-                    assert flag=='--help' or flag in valid,(item['key'],name,flag)
+                def check_flags(args,commands):
+                    valid={spelling(a) for c in commands for a in c['arguments']}
+                    for flag in re.findall(r'(?:^|\s)(--[\w-]+)',args):
+                        assert flag=='--help' or flag in valid,(item['key'],name,flag)
+                if name=='job submit' and '--' in words:
+                    pos=words.index('--')
+                    child=words[pos+1:]
+                    command=' '.join(child[:2])
+                    assert child and (command in CMD or child[0] in CMD),row
+                    check_flags(' '.join(child),[CMD[command if command in CMD else child[0]],CMD['global']])
+                    row=' '.join(words[:pos])
+                check_flags(row,groups)
 
 
 # Resolve the longest catalog name first, so "project show" and "fit-pipeline"

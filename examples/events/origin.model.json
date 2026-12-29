@@ -1,0 +1,136 @@
+{
+ "schema_version": "mantra.model-package/v1alpha5",
+ "scientific_model": {
+  "id": "tte-process-origin",
+  "parameters": [
+   {
+    "id": "H0",
+    "value": 0.08,
+    "unit": {
+     "symbol": "1/h"
+    },
+    "domain": "positive",
+    "role": "structural"
+   },
+   {
+    "id": "G",
+    "value": 0.1,
+    "unit": {
+     "symbol": "1/h"
+    },
+    "domain": "positive",
+    "role": "structural"
+   }
+  ],
+  "random_effects": [
+   {
+    "id": "IIV",
+    "effects": [
+     "ETA_H"
+    ],
+    "covariance": [
+     [
+      0.6
+     ]
+    ]
+   }
+  ],
+  "individual_parameters": [
+   {
+    "id": "H_i",
+    "unit": {
+     "symbol": "1/h"
+    },
+    "expression": {
+     "op": "multiply",
+     "args": [
+      {
+       "op": "fixed",
+       "id": "H0"
+      },
+      {
+       "op": "exp",
+       "arg": {
+        "op": "random_effect",
+        "id": "ETA_H"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "components": [
+   {
+    "kind": "generic_ode",
+    "id": "PK",
+    "compartments": [
+     "A"
+    ],
+    "derivatives": [
+     {
+      "op": "negate",
+      "arg": {
+       "op": "state",
+       "id": "A"
+      }
+     }
+    ],
+    "dosing": {
+     "mode": "direct",
+     "dose_compartment": "A"
+    }
+   }
+  ],
+  "interface": {
+   "outputs": [
+    {
+     "id": "HAZ",
+     "expression": {
+      "op": "add",
+      "args": [
+       {
+        "op": "individual",
+        "id": "H_i"
+       },
+       {
+        "op": "multiply",
+        "args": [
+         {
+          "op": "individual",
+          "id": "H_i"
+         },
+         {
+          "op": "fixed",
+          "id": "G"
+         },
+         {
+          "op": "time",
+          "unit": {
+           "symbol": "h"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "endpoints": [
+   {
+    "id": "EVENT",
+    "component": "PK",
+    "prediction": {
+     "output": {
+      "id": "HAZ"
+     }
+    },
+    "likelihood": {
+     "kind": "time_to_event",
+     "end_of_follow_up": "FU",
+     "entry": "ENTRY"
+    }
+   }
+  ]
+ }
+}

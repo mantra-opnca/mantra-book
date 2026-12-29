@@ -233,3 +233,80 @@ Repeating the fit with [`--agq-nodes 7`](https://book.mantra.tools/commands.html
 For a local direction $v$ normalized in the declared parameter chart, calculate predictions at $c+hv$ and $c-hv$ with all other chart coordinates fixed. Compare the change in the objective with the quadratic prediction on both sides. When the predicted curvature is small, a large difference between sides can indicate that the nearly flat region bends away from the straight line.
 
 Refitting the other coordinates at each displacement asks how much of that rise can be removed by compensation. Record the success of each refit. A failed refit cannot establish a high objective on the profile. Conversely, an apparent second minimum deserves a direct comparison of predictions, including times absent from the study. The exact exchange of rates in Chapter 3 persists at every time on the oral curve. A near coincidence confined to the sampled times is a different design problem.
+
+## Information for discrete responses and event times {#sec-discrete-geometry}
+
+Suppose that each participant contributes one binary response and belongs to one of two treatment arms. With a random intercept the response probability in arm $x$ is
+
+$$
+p_x=\int \operatorname{logit}^{-1}(\beta_0+\beta_1 x+\eta)
+\,\phi(\eta;0,\omega^2)\,d\eta,\qquad x=0,1.
+$$
+
+Here $\phi$ is the normal density. Estimating the two arm proportions with great precision would still leave three unknowns. For any specified positive $\omega$, adjust the intercept to reproduce the control proportion and then the arm effect to reproduce the treated proportion. An entire curve of parameter values gives the same distribution of the observations.
+
+In the coordinates $\theta=(\beta_0,\beta_1,\log\omega)$, the exact expected information of the marginal binary responses is
+
+$$
+I(\theta)=\sum_{x=0}^1
+\frac{n_x}{p_x(1-p_x)}\nabla p_x\,\nabla p_x^\mathsf{T},
+$$
+
+where $n_x$ is the number in arm $x$. Each term has rank at most one. Recruiting more participants multiplies the terms without increasing the rank. A second observation on the same participant supplies a joint probability that depends on the shared effect. Two observations on different participants supply no such probability.
+
+### A spurious third direction
+
+In the MANTRA discrete geometry study, 200 datasets were generated with 100 participants per arm and one binary observation each. The reference calculation integrated out the random intercept and summed over the possible responses. After scaling to unit diagonal, the smallest eigenvalue was approximately $4\times10^{-16}$. The observed Hessian of an approximate objective at a fitted point need not reproduce that null direction. The last column counts converged fits with qualified observed-Hessian reports.
+
+| Fitted objective | Qualified fits out of 200 |
+|:--|--:|
+| `LaplaceContinuous` | 200 |
+| `AdaptiveGaussHermiteContinuous`, 15 nodes | 88 |
+| `AdaptiveGaussHermiteContinuous`, 40 nodes | 3 |
+
+Both adaptive grids were centered at the conditional mode and scaled by the inverse square root of the conditional Hessian for the single random intercept. The increasing number of unqualified reports is informative. As the integration error decreases, less apparent information remains in a direction along which the exact likelihood is constant. Even a qualified covariance can describe the curvature of an approximation accurately while giving a misleading impression of the design.
+
+### Reading two information reports for the same four participants
+
+Now consider a design with two competing events and follow-up to 20 hours. For the [cause-specific model](https://book.mantra.tools/joint-models.html#sec-interval-causes), the hazards at zero random effect are $h_1(t)=H_0$ and $h_2(t)=H_0Gt$. For fixed effects $\theta=(\log H_0,\log G)$ and $u_k=\nabla_\theta\log h_k$, the conditional expected information for one participant is
+
+$$
+I_0=\int_0^{20} S(t\mid 0)
+\sum_k h_k(t\mid 0)u_k(t)u_k(t)^\mathsf{T}\,dt.
+$$
+
+This expectation includes follow-up ending without an event. For the first coordinate both log hazards have derivative one. The first diagonal entry therefore integrates the density of an event from either cause. At $H_0=0.08$ per hour and $G=0.1$ per hour, four participants give $4[1-\exp(-3.2)]=3.837$. Only the second hazard depends on $G$, so the off-diagonal and second diagonal entries are equal.
+
+Repeat the calculation in a new directory from the book root. The first command after preparation integrates over possible event times at $\eta=0$. The second simulates complete datasets and averages outer products of the `LaplaceContinuous` scores, marginalizing over the random effect by the Laplace approximation. The variance of the effect is fixed for this comparison.
+
+~~~sh
+mkdir event-information
+cd event-information
+cp ../examples/events/causes.model.json .
+python3 ../examples/events/prepare.py
+mantra information causes.model.json causes.events.json \
+  --kind event_time_expected_information_at_eta_zero \
+  --output conditional.json
+mantra information causes.model.json causes.events.json \
+  --kind monte_carlo_expected_fim --samples 2000 --threads 1 \
+  --seed 71 --output scores.json
+~~~
+
+Read `parameters`, `chart` and `random_effect_treatment` before comparing `values`. Each matrix has two rows in the order `log_H0` and `log_G`.
+
+| Expectation | First diagonal | Off-diagonal | Second diagonal |
+|:--|--:|--:|--:|
+| Event times and causes at $\eta=0$, numerical quadrature | 3.837 | 1.403 | 1.403 |
+| Marginal scores, 2,000 simulated datasets | 2.090 | 0.621 | 0.938 |
+
+The second row has Monte Carlo error. The first diagonal differs for a more basic reason. A late event can reflect either a low population hazard or a low individual hazard. Conditioning on a known individual effect removes that ambiguity. Neither matrix gives a standard error for the random-effect variance.
+
+For a recurrent process on a total-time clock, an event leaves the participant at risk and the survival multiplier drops out of the integral. For assessed events, the probabilities of the assessment intervals enter a multinomial information calculation. The gap clock requires averaging over preceding histories and is refused by this conditional operator. The `information` command also refuses delayed entry because it takes no entry law. In an identifiability request the operator key is `event_time_expected_information`. The conditional calculation cannot represent selection from the origin population.
+
+### Comparing approximations across designs
+
+The study compares operators under a common distribution of outcomes. For each regular design the reference averages over the possible responses or event times and integrates over one random effect. A directional factor of two means that one quadratic form gives twice the information of the other in the direction of greatest disagreement, allowing either matrix to be larger.
+
+With eight binary records per participant and random-intercept variance 4, the largest factor for the conditional calculation at zero was 10.13 over the fixed effects. For the expected outer product of the `LaplaceContinuous` scores, the corresponding factor over the same two fixed effects was 1.02. The expected score product and the observed Hessian at a fitted point are different calculations. [Chapter 12](https://book.mantra.tools/uncertainty.html#sec-discrete-coverage) examines how often intervals from the latter covered the generating value.
+
+The [study](https://github.com/mantra-opnca/mantra-book/tree/main/examples/events) also compared the discrepancy between Wald and likelihood limits across designs. With one design left out at a time, adding the scalar curvature of the reference marginal information to the largest standard error and smallest eigenvalue increased prediction error by about 6%. The conditional metric for the two-arm designs has zero scalar curvature. Neither result provides a useful curvature threshold for deciding whether a Wald interval is adequate.

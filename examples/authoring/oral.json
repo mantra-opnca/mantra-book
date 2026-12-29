@@ -1,0 +1,102 @@
+[
+  {
+    "kind": "add_parameter",
+    "id": "CL",
+    "role": "structural",
+    "unit": "L/h",
+    "domain": "positive",
+    "value": 4.0
+  },
+  {
+    "kind": "add_parameter",
+    "id": "V",
+    "role": "structural",
+    "unit": "L",
+    "domain": "positive",
+    "value": 30.0
+  },
+  {
+    "kind": "add_parameter",
+    "id": "KA",
+    "role": "structural",
+    "unit": "1/h",
+    "domain": "positive",
+    "value": 1.0
+  },
+  {
+    "kind": "add_parameter",
+    "id": "SD",
+    "role": "residual",
+    "unit": "mg/L",
+    "domain": "positive",
+    "value": 0.08
+  },
+  {
+    "kind": "add_random_effect",
+    "effect": "etaCL",
+    "block": "between",
+    "variance": 0.09
+  },
+  {
+    "kind": "add_individual",
+    "id": "clearance",
+    "unit": "L/h",
+    "expression": {
+      "op": "multiply",
+      "args": [
+        {
+          "op": "fixed",
+          "id": "CL"
+        },
+        {
+          "op": "exp",
+          "arg": {
+            "op": "random_effect",
+            "id": "etaCL"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "add_individual",
+    "id": "volume",
+    "unit": "L",
+    "expression": {
+      "op": "fixed",
+      "id": "V"
+    }
+  },
+  {
+    "kind": "add_individual",
+    "id": "absorption",
+    "unit": "1/h",
+    "expression": {
+      "op": "fixed",
+      "id": "KA"
+    }
+  },
+  {
+    "kind": "set_component",
+    "component": {
+      "kind": "one_compartment_linear",
+      "id": "oral",
+      "administration": "extravascular_first_order",
+      "clearance": "clearance",
+      "volume": "volume",
+      "absorption_rate": "absorption"
+    }
+  },
+  {
+    "kind": "add_endpoint",
+    "endpoint": {
+      "id": "DV",
+      "component": "oral",
+      "prediction": "central_concentration",
+      "likelihood": {
+        "kind": "additive_normal",
+        "sigma_add": "SD"
+      }
+    }
+  }
+]

@@ -1212,6 +1212,32 @@
       "arguments": [
         {
           "action": "set",
+          "id": "entry_law",
+          "long": "entry-law",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "entrant_population",
+            "origin_population"
+          ],
+          "required": false,
+          "value_name": "LAW",
+          "value_type": "string",
+          "help": "Whose random effects the subjects of a model with a delayed entry have: `entrant_population`, the subjects who entered, or `origin_population`, the population they survived from, whose likelihood is divided by each subject's marginal probability of being event-free at entry and whose objective is named `survival_selected(...)`. Required where a `time_to_event` endpoint declares an `entry`, and refused for every other model"
+        },
+        {
+          "action": "set",
+          "id": "follow_up_ends_at",
+          "long": "follow-up-ends-at",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "ENDPOINT",
+          "value_type": "string",
+          "help": "The `time_to_event` endpoint whose event ends a subject's follow-up, as death does: each record of another endpoint after the drawn event is kept in the report as excluded, with that reason"
+        },
+        {
+          "action": "set",
           "documents": [
             "model-package"
           ],
@@ -1523,6 +1549,20 @@
           "value_type": "path"
         },
         {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "model_source",
+          "long": "model-source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
+        },
+        {
           "action": "set_true",
           "default_values": [
             "false"
@@ -1592,6 +1632,20 @@
           "value_name": "BUNDLE",
           "value_type": "path",
           "help": "Write a hash-verified run bundle (the request, the report and the EBE artifact read, if any) to this directory"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "model_source",
+          "long": "model-source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
         },
         {
           "action": "set_true",
@@ -2055,6 +2109,20 @@
           "value_type": "path"
         },
         {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "model_source",
+          "long": "model-source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
+        },
+        {
           "action": "set_true",
           "default_values": [
             "false"
@@ -2502,6 +2570,20 @@
           "value_type": "path"
         },
         {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "model_source",
+          "long": "model-source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
+        },
+        {
           "action": "set_true",
           "default_values": [
             "false"
@@ -2613,6 +2695,21 @@
       "result": "report",
       "interactive": false,
       "arguments": [
+        {
+          "action": "set",
+          "id": "entry_law",
+          "long": "entry-law",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "entrant_population",
+            "origin_population"
+          ],
+          "required": false,
+          "value_name": "LAW",
+          "value_type": "string",
+          "help": "Whose random effects the subjects of a model with a delayed entry have: `entrant_population`, the subjects who entered, or `origin_population`, the population they survived from, whose likelihood is divided by each subject's marginal probability of being event-free at entry and whose objective is named `survival_selected(...)`. Required where a `time_to_event` endpoint declares an `entry`, and refused for every other model"
+        },
         {
           "action": "set_true",
           "default_values": [
@@ -2851,6 +2948,20 @@
           "help": "Writes a run bundle whose `population_evaluation` artifact is the evaluation, so a project step can run the command"
         },
         {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "model_source",
+          "long": "model-source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
+        },
+        {
           "action": "set_true",
           "default_values": [
             "false"
@@ -2943,6 +3054,21 @@
       "result": "report",
       "interactive": false,
       "arguments": [
+        {
+          "action": "set",
+          "id": "entry_law",
+          "long": "entry-law",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "entrant_population",
+            "origin_population"
+          ],
+          "required": false,
+          "value_name": "LAW",
+          "value_type": "string",
+          "help": "Whose random effects the subjects of a model with a delayed entry have: `entrant_population`, the subjects who entered, or `origin_population`, the population they survived from, whose likelihood is divided by each subject's marginal probability of being event-free at entry and whose objective is named `survival_selected(...)`. Required where a `time_to_event` endpoint declares an `entry`, and refused for every other model"
+        },
         {
           "action": "set_true",
           "default_values": [
@@ -3111,6 +3237,20 @@
           "value_type": "path"
         },
         {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "model_source",
+          "long": "model-source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
+        },
+        {
           "action": "set_true",
           "default_values": [
             "false"
@@ -3276,7 +3416,7 @@
       ]
     },
     "vpc": {
-      "about": "A visual predictive check: the observed records against a simulation of the model on the same design, every denominator kept. The request's schema says which check: `mantra.vpc-request/v1alpha1` (percentiles of a continuous endpoint, binned or binless, stratified, prediction- or reference-corrected), `mantra.categorical-vpc-request/v1alpha1` (the proportion in each category of a discrete endpoint), `mantra.survival-vpc-request/v1alpha1` (Kaplan-Meier curves of event times), `mantra.derived-metric-vpc-request/v1alpha1` to `v1alpha3` or `mantra.state-occupancy-vpc-request/v1alpha1` (a hidden-Markov chain's decoded states, against each replicate's decoded or drawn states). Reads artifacts only: make the simulation with `mantra simulate MODEL EVENTS --fit FIT --replicates N --seed S`. Draw it with `mantra plot vpc`",
+      "about": "A visual predictive check: the observed records against a simulation of the model on the same design, every denominator kept. The request's schema says which check: `mantra.vpc-request/v1alpha1` (percentiles of a continuous endpoint, binned or binless, stratified, prediction- or reference-corrected), `mantra.categorical-vpc-request/v1alpha1` (the proportion in each category of a discrete endpoint), `mantra.survival-vpc-request/v1alpha1` (Kaplan-Meier curves of event times), `mantra.event-process-vpc-request/v1alpha1`, `mantra.derived-metric-vpc-request/v1alpha1` to `v1alpha3` or `mantra.state-occupancy-vpc-request/v1alpha1` (a hidden-Markov chain's decoded states, against each replicate's decoded or drawn states). Reads artifacts only: make the simulation with `mantra simulate MODEL EVENTS --fit FIT --replicates N --seed S`. Draw it with `mantra plot vpc`",
       "result": "report",
       "interactive": false,
       "arguments": [
@@ -3337,6 +3477,7 @@
             "categorical-vpc-request",
             "state-occupancy-vpc-request",
             "survival-vpc-request",
+            "event-process-vpc-request",
             "derived-metric-vpc-request"
           ],
           "id": "request",
@@ -3721,6 +3862,20 @@
           "required": false,
           "value_name": "BUNDLE",
           "value_type": "path"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "model_source",
+          "long": "model-source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
         },
         {
           "action": "set_true",
@@ -5601,6 +5756,20 @@
           "value_type": "path"
         },
         {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "model_source",
+          "long": "model-source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
+        },
+        {
           "action": "set_true",
           "default_values": [
             "false"
@@ -5742,6 +5911,20 @@
           "value_type": "path"
         },
         {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "model_source",
+          "long": "model-source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
+        },
+        {
           "action": "set_true",
           "default_values": [
             "false"
@@ -5761,6 +5944,21 @@
       "result": "report",
       "interactive": false,
       "arguments": [
+        {
+          "action": "set",
+          "id": "entry_law",
+          "long": "entry-law",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "entrant_population",
+            "origin_population"
+          ],
+          "required": false,
+          "value_name": "LAW",
+          "value_type": "string",
+          "help": "Whose random effects the subjects of a model with a delayed entry have: `entrant_population`, the subjects who entered, or `origin_population`, the population they survived from, whose likelihood is divided by each subject's marginal probability of being event-free at entry and whose objective is named `survival_selected(...)`. Required where a `time_to_event` endpoint declares an `entry`, and refused for every other model"
+        },
         {
           "action": "set_true",
           "default_values": [
@@ -6953,6 +7151,20 @@
           "value_type": "path"
         },
         {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "model_source",
+          "long": "model-source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
+        },
+        {
           "action": "set_true",
           "default_values": [
             "false"
@@ -7364,6 +7576,20 @@
           "value_type": "path"
         },
         {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "model_source",
+          "long": "model-source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
+        },
+        {
           "action": "set_true",
           "default_values": [
             "false"
@@ -7732,6 +7958,20 @@
           "value_type": "path"
         },
         {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "model_source",
+          "long": "model-source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
+        },
+        {
           "action": "set_true",
           "default_values": [
             "false"
@@ -8073,6 +8313,20 @@
           "required": false,
           "value_name": "BUNDLE",
           "value_type": "path"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "model_source",
+          "long": "model-source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
         },
         {
           "action": "set_true",
@@ -8417,6 +8671,20 @@
           "value_name": "BUNDLE",
           "value_type": "path",
           "help": "Write a run bundle holding the report, its request and the base fit: what a project plotset reads"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "model_source",
+          "long": "model-source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
         },
         {
           "action": "set_true",
@@ -11015,6 +11283,7 @@
             "categorical-vpc-request",
             "state-occupancy-vpc-request",
             "survival-vpc-request",
+            "event-process-vpc-request",
             "derived-metric-vpc-request"
           ],
           "id": "vpc_request",
@@ -11790,6 +12059,51 @@
       "result": "report",
       "interactive": false,
       "arguments": []
+    },
+    "model expand": {
+      "about": "Expands a model source (`mantra.model-source/v1alpha1`: a base package and calls of Lua modules, each file named with its SHA-256) into an ordinary model package. A module returns the typed operations `apply` takes, so it can write nothing the grammar lacks; the package holds no script, and its semantic hash is that of the same model written by hand. Prints the expansion report: every call's arguments, operations and the declarations it added, changed and removed. Refused, with nothing written: a changed file, a call that touches a declaration it does not list, an id outside its namespace, a script past its limits, and a result that does not compile",
+      "result": "file",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "source",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 1,
+          "required": true,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source; the files it names are beside it"
+        },
+        {
+          "action": "set",
+          "id": "output",
+          "long": "output",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": true,
+          "value_name": "OUTPUT",
+          "value_type": "path",
+          "help": "Where the expanded package is written"
+        },
+        {
+          "action": "set",
+          "id": "report",
+          "long": "report",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "result",
+          "required": false,
+          "value_name": "REPORT",
+          "value_type": "path",
+          "help": "Also write the report (`mantra.model-expansion/v1alpha1`) here"
+        }
+      ]
     },
     "model apply": {
       "about": "Applies typed operations (`mantra project transform`'s vocabulary), each `--op` a JSON object, a JSON list of them, or `@FILE` holding either",
@@ -40821,7 +41135,7 @@
           "required": true,
           "value_name": "SOURCE",
           "value_type": "path",
-          "help": "A `mantra.vpc-summary/v1alpha1`, or a categorical, Kaplan-Meier or derived-metric check's summary"
+          "help": "A `mantra.vpc-summary/v1alpha1`, or a categorical, Kaplan-Meier, event-process or derived-metric check's summary"
         },
         {
           "action": "set_true",
@@ -40896,7 +41210,7 @@
           "required": false,
           "value_name": "Y_SCALE",
           "value_type": "string",
-          "help": "The y axis of a continuous check: `log10` draws a concentration on a log scale; a percentile, interval bound or record at or below zero is then not drawn and is counted in a note, never clipped. Refused with `--censored-fraction` and for a categorical, Kaplan-Meier or derived-metric check"
+          "help": "The y axis of a continuous check: `log10` draws a concentration on a log scale; a percentile, interval bound or record at or below zero is then not drawn and is counted in a note, never clipped. Refused with `--censored-fraction` and for a categorical, Kaplan-Meier, event-process or derived-metric check"
         },
         {
           "action": "set",
@@ -41862,7 +42176,7 @@
           "required": true,
           "value_name": "PROFILE",
           "value_type": "path",
-          "help": "The execution profile (`mantra.execution-profile/v1alpha1`)"
+          "help": "The execution profile: a `mantra.execution-profile/v1alpha1` document, or a `.lua` file that gives one, whose resolved settings the report then prints"
         }
       ]
     }
@@ -42075,6 +42389,23 @@
       "role": "input",
       "authoring": {
         "kind": "generic"
+      }
+    },
+    "model-source": {
+      "schema_id": "mantra.model-source/v1alpha1",
+      "title": "MANTRA model source",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "model-expansion": {
+      "schema_id": "mantra.model-expansion/v1alpha1",
+      "title": "MANTRA model expansion report",
+      "role": "output",
+      "authoring": {
+        "kind": "read_only",
+        "reason": "a command writes it"
       }
     },
     "network-replay-request": {
@@ -43973,6 +44304,23 @@
     "survival-vpc-summary": {
       "schema_id": "mantra.survival-vpc-summary/v1alpha1",
       "title": "MANTRA Kaplan-Meier visual predictive check summary",
+      "role": "output",
+      "authoring": {
+        "kind": "read_only",
+        "reason": "a command writes it"
+      }
+    },
+    "event-process-vpc-request": {
+      "schema_id": "mantra.event-process-vpc-request/v1alpha1",
+      "title": "MANTRA event-process visual predictive check request",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "event-process-vpc-summary": {
+      "schema_id": "mantra.event-process-vpc-summary/v1alpha1",
+      "title": "MANTRA event-process visual predictive check summary",
       "role": "output",
       "authoring": {
         "kind": "read_only",

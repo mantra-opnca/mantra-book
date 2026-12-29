@@ -40,6 +40,109 @@ mantra plot render structure.json --width 1200 --height 1100 \
 
 A diagram that does not fit the requested page can be rendered again from `structure.json` with larger dimensions. Changing the model calls for a new specification. On replacing volume, for example, check both routes by which the change reaches the predicted concentration before comparing simulations.
 
+### Building the oral model {#sec-model-build}
+
+The expression for clearance illustrates why a structural model requires several declarations. The typical value $CL$ is 4 L/h. For participant $i$ the clearance used in the differential equation is $CL_i=CL\exp(\eta_{CL,i})$. The component therefore reads `clearance`, the individual parameter. Connecting the component directly to a constant would remove the variability we intended to estimate.
+
+To construct the model from the book root, make a new working directory. The file [oral.json](https://github.com/mantra-opnca/mantra-book/blob/main/examples/authoring/oral.json) lists the ten operations in order. Preview the changes before writing the package.
+
+~~~sh
+mkdir oral-build
+cd oral-build
+cp ../examples/oral/events.json .
+mantra model new blank.json --id single-oral-dose
+mantra model status blank.json
+mantra model explain component one_compartment_linear
+mantra model apply blank.json --op @../examples/authoring/oral.json \
+  --require compiles --output built.json --dry-run
+mantra model apply blank.json --op @../examples/authoring/oral.json \
+  --require compiles --output built.json
+~~~
+
+`blank.json` is a readable draft. The two entries in `status.missing` identify the absent component and endpoint. `mantra model explain` gives the fields for the component, including the individual parameters to which the slots refer. For a new model close to a supplied example, `mantra model new` also accepts a template.
+
+The first four operations declare $CL$, $V$, $k_a$ and the additive residual SD. All four are positive. The SD has units of mg/L and the role `residual`. The next operation puts `etaCL` in the block `between` with variance 0.09. Three expressions give the individual clearance, volume and absorption rate. Finally, `set_component` connects these quantities to the oral model and `add_endpoint` assigns the additive normal likelihood to the central concentration. The residual SD is applied to concentration even though the central state is an amount.
+
+Individual commands are convenient while deciding on these relationships. For example, the clearance declarations alone can be written in a separate draft.
+
+~~~sh
+mantra model new draft.json
+mantra model add-parameter draft.json CL 4 --unit L/h --domain positive
+mantra model add-effect draft.json etaCL --block between --variance 0.09
+mantra model add-individual draft.json clearance --unit L/h \
+  --expression 'CL * exp(etaCL)'
+~~~
+
+The editor resolves the names in the expression and writes a typed expression tree. An edit without `--output` rewrites the draft in place. An edit can succeed while the draft still lacks an endpoint. This is useful between declarations. On the final edit, `--require compiles` prevents an incomplete model from being written. For a saved file, `mantra model check` exits unsuccessfully if compilation fails. A [project transformation](https://book.mantra.tools/projects.html) requires the complete result of the operations to compile before registering a revision.
+
+~~~sh
+mantra model check ../examples/oral/model.json
+mantra model review built.json --events events.json --evaluate
+~~~
+
+Compare `semantic_hash` across these reports. Rebuilding the package gives the same hash as the supplied oral model. In the review, check the SD of 0.3 for the clearance effect, the route and the scale of the residual error. The third entry in `data.evaluation.first_records` gives 2.425 mg/L at 2 hours with the random effect set to zero. The mass balance above provides an independent check on the interpretation of the dose.
+
+### A reusable Lua model module {#sec-lua-model}
+
+Suppose volume also varies between participants. Write $V_i=V\exp(\eta_{V,i})$ with a log-scale SD of 0.2. We can make the two changes directly.
+
+~~~sh
+mantra model add-effect built.json VOL_eta --block between \
+  --sd 0.2 --output effect.json
+mantra model set-expression effect.json volume \
+  --expression 'V * exp(VOL_eta)' --require compiles --output manual.json
+~~~
+
+The change in volume affects both the concentration and the elimination rate. Editing the prediction alone would change only the first. Also, replacing the expression is appropriate here because the original expression was simply `V`. On a model with a weight adjustment this replacement would discard the adjustment.
+
+A group of models may require this same pair of edits under different parameter names. A [Lua module](https://github.com/mantra-opnca/mantra-book/blob/main/examples/authoring/variation.lua) can specify the operation once. The declaration at the top of the file gives `api_version = 1`, the module identifier and version, three arguments of type `declaration` and a numeric SD with unit `1`. The function body is short enough to inspect in full.
+
+~~~lua
+function expand(context, a)
+  assert(a.sd > 0, "Specify a positive log-scale SD")
+  local effect = context.namespace .. "_eta"
+  return {
+    { kind = "add_random_effect", effect = effect,
+      block = a.block, variance = a.sd * a.sd },
+    { kind = "set_expression", individual = a.target,
+      expression = {
+        expression_text = a.parameter .. " * exp(" .. effect .. ")"
+      } }
+  }
+end
+~~~
+
+The [source document](https://book.mantra.tools/artifacts.html#doc-model-source) names the base package, modules and ordered calls. A call sees the model resulting from the preceding calls in `context.model`. The namespace `VOL` supplies the prefix for the new effect. The call must also list `between` and `volume` in `changes`. Adding a row to an existing covariance matrix changes that declaration even when the original entries remain unchanged.
+
+Continue in `oral-build`. The [preparation script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/authoring/prepare.py) copies the module and records the SHA-256 digests of the base file and the module beside the call in `source.json`.
+
+~~~sh
+python3 ../examples/authoring/prepare.py
+mantra model expand source.json --output expanded.json \
+  --report expansion.json
+mantra model check manual.json
+mantra model review expanded.json --events events.json --evaluate
+~~~
+
+Read `calls[0].operations` in `expansion.json`. The SD argument `{"value": 0.2, "unit": "1"}` becomes a variance of 0.04. The covariance with `etaCL` starts at zero. Supplying the SD in liters causes expansion to fail. The module declares the scale of the random effect, even though the quantity that varies is measured in liters.
+
+All calls are listed in the source. A module can restrict the component kinds it accepts. Each call returns typed edits for the ordinary model compiler. Overlapping namespaces, undeclared changes and untyped patches are refused. Modules have no access to files, a clock or random numbers. MANTRA repeats the expansion in fresh interpreters and checks agreement. The resulting model contains no Lua code to execute during estimation.
+
+Compare `model.semantic_hash` in the expansion report with `semantic_hash` for `manual.json`. They agree. The field `expansion_sha256` identifies how the model was made. Even editing a comment changes the module digest. Review such a change before updating the source. To preserve the complete derivation with a simulation, supply both the expanded package and the source.
+
+~~~sh
+mantra simulate expanded.json events.json --threads 1 --seed 71 \
+  --replicates 2 --bundle local --model-source source.json
+mantra verify-bundle local
+mantra model expand local/authoring/source.json --output replay.json
+~~~
+
+MANTRA expands the source again and compares the semantic hash with the supplied package before simulating. The bundle includes `model-expansion.json` and the source files under `authoring`. [Chapter 29](https://book.mantra.tools/execution.html#sec-direct-site) repeats the numerical calculation at an execution site. Return to `examples/oral` for the remaining calculations in this chapter.
+
+~~~sh
+cd ../examples/oral
+~~~
+
 ## Absorption, distribution and elimination {#sec-structural-models-3}
 
 To separate these effects, consider changing clearance while leaving the volume and the rate of absorption unchanged. The following edit writes a separate model with clearance increased from 4 to 8 L/h. Both simulations use the parameter values in the respective packages.
