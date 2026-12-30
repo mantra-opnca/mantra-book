@@ -214,7 +214,9 @@ In [bounds.json](https://github.com/mantra-opnca/mantra-book/blob/main/examples/
 }
 ~~~
 
-The lower limit gives $\exp(0)=1$ L/h and the upper limit gives $\exp(1.5)=4.48169$ L/h. Entering 4.48169 as the upper coordinate would permit nearly 88.4 L/h. The starting value $\log(4)=1.38629$ lies inside the interval.
+The positive domain alone permits any $CL>0$. The conventional trust-region step requires two finite limits for each coordinate listed in `bounds`. We choose 0 for the lower coordinate to make the conversion easy to check. Since $\exp(0)=1$, this choice excludes typical clearances below 1 L/h. The study supplies no reason to exclude those values. Omitting the `log_CL` entry leaves both sides of the log coordinate unrestricted.
+
+The upper limit gives $\exp(1.5)=4.48169$ L/h. Entering 4.48169 as the upper coordinate would permit nearly 88.4 L/h. The starting value $\log(4)=1.38629$ lies strictly inside the interval.
 
 ~~~sh
 mantra fit model.json events.json --trust-region-step conventional \
@@ -223,7 +225,11 @@ mantra fit model.json events.json --trust-region-step conventional \
 
 The conventional step uses the distance to the side in the direction of descent to scale the step. Near the upper side a further increase in clearance becomes expensive. MANTRA considers alternatives when the step encounters a side. See [Coleman and Li](https://doi.org/10.1137/0806023) and the comparison of trust-region implementations by [Fröhlich and Sorger](https://doi.org/10.1371/journal.pcbi.1010322). Use `scales` to supply a unit for an identity coordinate without an intrinsic scale. An `offset` interval is relative to the anchor.
 
-Both fits converge. The constrained estimate reaches 4.48169 L/h and the `LaplaceContinuous` negative log likelihood increases from −197.329 to −192.930. Read `estimate_at_declared_bound` before quoting precision. The ordinary covariance describes variation across the very boundary the analysis excludes. The uncertainty is unqualified. A global search box limits proposed starts. Specify the conventional step and bounds for the local `rtr` polish when that restriction must persist.
+Both fits converge. The constrained estimate reaches 4.48169 L/h and the `LaplaceContinuous` negative log likelihood increases from −197.329 to −192.930. Read `estimate_at_declared_bound` before quoting precision. The ordinary covariance describes variation across the very boundary the analysis excludes. The uncertainty is unqualified.
+
+Repeat the fit with `absolute` set to `[-1, 1.5]`. This admits typical clearances down to $\exp(-1)=0.36788$ L/h. The estimate and objective agree to the precision shown. The upper limit determines where this fit stops.
+
+A global search box limits proposed starts. Specify the conventional step and bounds for the local `rtr` polish when that restriction must persist.
 
 ## Joint simultaneous optimization {#sec-joint-simultaneous}
 
