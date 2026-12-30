@@ -1,0 +1,13 @@
+# Numerical integration and population fitting
+
+From the book root run `python3 examples/methods/check.py --export work/methods` with MANTRA on PATH. Use a new directory. The script writes the lowered oral model with KA set to 1,000 per hour, the events for P01 and the combined-error version of the analytical model. Use `python3 examples/redraw.py solver-steps copy.svg` for the exact illustration. The underlying native reports are simulation predictions and solver telemetry. The step comparison uses Python.
+
+The integration study uses the single dose of 100 mg and six observation times in [the oral example](../oral). All eight method settings at each of four rates use one thread, seed 12, no residual or random variation, forced integration and the default tolerances. The reference is the analytical solution at the initial parameter values. The maximum absolute discrepancy is in mg/L. The step-budget experiment tests both the explicit failure and the retry. Timing is excluded.
+
+The population study uses all 30 participants and the original analytical component. Only the comparison of error models adds a proportional SD of 0.10. Each optimization starts from the original package with a budget of 100 iterations. The seven-node grid has one dimension, conditional mode centering, the observed conditional Hessian anchor and the lower Cholesky factor of the inverse. A refused pairing has no estimate. All reported marginal fits retain the convergence and uncertainty decisions separately. The three Gaussian estimates come from the stage header.
+
+## Evidence
+
+- In MANTRA, see `GenericOdeSolverPolicy` in `crates/mantra-model/src/lib.rs`, `crates/mantra-fit/src/ode_solver.rs` and `docs/execution-contract.md`. The independent fit comparisons in `validation/ode_solver_cost/README.md` supply the poor-start and stiff Michaelis–Menten results in the execution chapter. These model-specific measurements use the hardware and iteration limits recorded there.
+- See `docs/lower-laplace.md`, `docs/fit-pipeline.md`, `crates/mantra-engine/src/expected_curvature.rs` and `crates/mantra-information/src/linearization.rs` for the two calculations at the conditional mode. The normal integral in Chapter 7 follows by completing the square at that mode.
+- A local source check reads the solver study with `--source PATH`. An offline build checks the saved results and redraws the figure. To update, inspect a fresh run, use `--record` after reviewing the differences, run `python3 examples/methods/figure.py --write` and reconcile the chapters. Counts, stopping rules and the last few digits can be sensitive to arithmetic and compiler settings.

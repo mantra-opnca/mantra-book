@@ -94,6 +94,33 @@ At the training estimates in Chapter 1, the derivatives with respect to log clea
 
 For a linearization at $b$ the affine expansion is $f(b)-g_b b+g_b\eta$. Omitting the subtraction shifts the implied population mean. The expansion point for a conditional calculation also changes with the population parameters. Differentiation of the resulting Gaussian objective must account for that dependence. A change of expansion point is consequently more than a different choice of starting value for an optimizer.
 
+### Clearance under three Gaussian criteria {#sec-gaussian-estimates}
+
+In the [oral study](https://github.com/mantra-opnca/mantra-book/tree/main/examples/oral), the concentration at 8 hours depends on the exponential of the individual clearance. Approximating this curve by a tangent at the same point for every participant changes how a low concentration contributes to the estimate of typical clearance. To measure the effect, use the complete records of the 30 participants throughout and change only the population criterion.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --optimizer full-fisher-rao-trust-region \
+  --population-objective first-order-gaussian-continuous \
+  --max-iterations 100 --threads 1 --output zero.json
+mantra fit model.json events.json --optimizer full-fisher-rao-trust-region \
+  --population-objective first-order-conditional-gaussian-continuous \
+  --max-iterations 100 --threads 1 --output conditional.json
+jq '.header | [.objective_name,.converged,.standing,.model.parameters[0]]' zero.json
+~~~
+
+The [third calculation](https://book.mantra.tools/staged-estimation.html#sec-moment-stage) uses three nodes for prior moments. All three fits converged with 30 participants and no participant failures. The clearance in `header.model` is the population parameter in the model used for that stage.
+
+| Gaussian criterion | Evaluation of the concentration curve | Typical clearance (L/h) |
+|:--|:--|--:|
+| First order | Tangent at zero | 4.75190 |
+| Conditional first order | Tangent at each conditional mode | 5.05347 |
+| Prior moments | Three nodes under the prior | 4.78504 |
+
+Relative to the estimate of 5.05418 L/h under `LaplaceContinuous`, linearization at zero gave a clearance about 6% lower. The conditional calculation gave nearly the same clearance as the marginal fit. The [additive-error calculation](https://book.mantra.tools/marginal-likelihood.html#sec-objective-choice) explains the closer agreement with `LaplaceExpectedCurvatureContinuous`. A change to proportional error removes that identity.
+
+The optimizer name specifies the trust-region procedure for all three Gaussian calculations. It cannot identify the expansion point. Read `header.population_objective` for the declaration, `header.terminal_reason` for the stopping test and `header.standing` for the value and participant counts. The ordinary first-order calculation can supply an estimate for an occasion model. The conditional calculation requires a single level. For the prior-moment calculation, the number of profiles grows exponentially with the number of random effects. MANTRA restricts this calculation to a single level, at most three effects and additive normal errors.
+
 ### Transferring a Gaussian estimate {#sec-moment-stage}
 
 To fit the [three-node law](https://book.mantra.tools/marginal-likelihood.html#sec-prior-moments), use `mantra fit model.json events.json --optimizer full-fisher-rao-trust-region --population-objective prior-moment-gaussian-continuous --prior-moment-nodes 3`. The `mantra.stage-result` estimates `PriorMomentGaussianContinuous`. The covariance uses expected information for the finite Gaussian law in the estimation chart, including the dependence of the moments on the random-effect covariance. A subsequent marginal stage inherits the requested estimates and recomputes the conditional modes. Only a final marginal stage that meets the declared convergence rule supplies the authoritative marginal fit.

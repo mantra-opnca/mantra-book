@@ -104,6 +104,56 @@ Start with the quantity to be estimated. For example, a conditional linearizatio
 
 For a standalone group and occasion model the [optimizer study](https://github.com/mantra-opnca/mantra-book/tree/main/examples/optimization) runs `bfgs`, `lbfgs`, `rtr`, `rbfgs`, `natural-gradient`, `fisher`, `euclidean`, `gage`, `cma-es` and `multistart`. A successful dispatch says nothing about convergence. Read `mantra optimizers` alongside the objective and structure of each stage. The first-order law at zero admits occasions in a pipeline but refuses shared groups. Even when the structure is eligible a [missing prior on an occasion variance](https://book.mantra.tools/bayesian-inference.html#sec-omega-prior) can prevent sampling.
 
+### Pairing the optimizer with the objective {#sec-fit-pairings}
+
+In the oral study, switching from `rtr` to `lbfgs` gave the same estimate of clearance to five significant figures under `LaplaceContinuous`. It is tempting to conclude that the two methods are interchangeable for this model. Repeat the comparison with the [expected conditional curvature](https://book.mantra.tools/marginal-likelihood.html#sec-objective-choice) in the determinant.
+
+~~~sh
+cd examples/oral
+mantra fit model.json events.json --optimizer rtr --expected-curvature \
+  --threads 1 --max-iterations 100 --output trust.json
+mantra fit model.json events.json --optimizer lbfgs --expected-curvature \
+  --threads 1 --max-iterations 100 --output limited.json
+jq '[.population_evaluation.objective_name, .objective, .converged,
+     .uncertainty.qualification.qualified, .iterations[-1]]' limited.json
+~~~
+
+The [paired runs](https://github.com/mantra-opnca/mantra-book/tree/main/examples/methods) give the following negative log likelihood approximations. Read across a row to compare optimizers. The first and last rows use `LaplaceContinuous` and `LaplaceExpectedCurvatureContinuous`, respectively. The middle row uses `AdaptiveGaussHermiteContinuous` with seven nodes in one dimension, centered at the conditional mode with the lower Cholesky factor of the inverse observed conditional Hessian. Every returned fit evaluated all 30 participants.
+
+| Objective | `rtr` | `lbfgs` | `fisher` | Joint simultaneous |
+|:--|--:|--:|--:|--:|
+| Observed curvature | −197.3294 | −197.3294 | −36.1443 | −197.3294 |
+| Seven-node grid | −197.3334 | −197.3334 | −36.1443 | Refused |
+| Expected curvature | −197.4154 | −197.4154 | −36.1443 | Refused |
+
+In the last row the first two estimates of typical clearance were 5.05347 and 5.05346 L/h. The trust-region fit converged and the uncertainty report was qualified. The last `lbfgs` iteration recorded 25 trials and a step of zero. The gradient norm was 0.00320. The fit stopped short of convergence and the uncertainty report was unqualified. Increasing the iteration budget alone leaves the unsuccessful line search unchanged.
+
+All three scoring fits passed the stopping rule. All three returned unqualified uncertainty. Changing the integration rule did little to dislodge the solution with negligible between-participant variance. A refusal has a different interpretation. The joint algorithm constructs a trial merit specific to `LaplaceContinuous`. A seven-node request under that optimizer produces no estimate to place in the comparison.
+
+### Choosing a local method {#sec-local-choice}
+
+For a model with few population parameters, `rtr` gives a useful starting comparison. Examine the ratio of actual to predicted decrease when progress is slow. If that ratio is poor, a smaller radius limits the region over which the quadratic needs to describe the objective. If a step is expensive even when the prediction is good, inspect the cost of the [higher derivatives](https://book.mantra.tools/execution.html#sec-ode-orders).
+
+For $p$ free coordinates, a dense BFGS inverse Hessian approximation stores $p^2$ entries. At $p=10{,}000$, that is 800 MB with eight-byte numbers. Retaining $m$ pairs of length-$p$ vectors takes $2mp$ entries. For illustration, ten pairs occupy 1.6 MB. This calculation covers the approximation alone. Conditional solves, derivative storage and a requested covariance calculation can still dominate memory. Use `lbfgs` for a comparison when storage is limiting. Where the units of a real-valued coefficient matter, repeat the [change of units](https://book.mantra.tools/optimization.html#sec-optimization-1) before attributing slow progress to weak information.
+
+For a line search, let $d$ be a descent direction and $\alpha$ the proposed multiplier. The [Armijo constant](https://book.mantra.tools/commands.html#cmd-fit--armijo-c1) specifies how much of the decrease anticipated from the gradient must be realized.
+
+$$
+F(x)-F(x+\alpha d)\ \geq\ c_1(-\alpha g^\mathsf{T}d).
+$$
+
+With the default $c_1=0.01$, a predicted decrease of 20 requires at least 0.2. A trial that improves the objective by 0.01 still prompts a shorter step. The test is particularly relevant when the coordinate is a log standard deviation. Adding 5 to that coordinate multiplies the variance by $\exp(10)$, even if the likelihood improves only slightly.
+
+### Three uses of curvature {#sec-step-curvature}
+
+In `mantra fit` the word *curvature* can refer to three decisions with different consequences.
+
+* **Integrating over random effects.** [Expected curvature](https://book.mantra.tools/commands.html#cmd-fit--expected-curvature) changes the determinant in the objective. The last row of the comparison uses this option.
+* **Constructing a step.** With [adaptive trust-region curvature](https://book.mantra.tools/commands.html#cmd-fit--rtr-curvature), `rtr` initially omits the second derivative of the log determinant from the quadratic model of `LaplaceContinuous`. The objective and gradient include the determinant. This saves a fourth-order calculation. Three consecutive accepted steps for which the predicted change in gradient misses by more than 10% switch the calculation to exact curvature for the rest of the fit. Expected-curvature integration, a population mixture and the implicit-adjoint gradient exclude this option.
+* **Quantifying uncertainty.** The choice of [information for a covariance estimate](https://book.mantra.tools/uncertainty.html#sec-uncertainty-1) concerns the reported point. A cheap quadratic used to choose a step supplies no evidence that this matrix has full rank.
+
+When the conditional searches dominate instead, the [mode predictor](https://book.mantra.tools/commands.html#cmd-fit--eta-predictor) uses the change in population coordinates to anticipate the next conditional mode. The corrector still has to solve the conditional problem. Use the full implicit closure for this comparison and count all trial evaluations. In a joint simultaneous step the individual effects already move with the population parameters.
+
 ### Curvature from successive gradients
 
 With `euclidean` the search direction is the negative gradient in the chosen chart. There is no adjustment for the different curvatures in the volume and absorption directions. A length short enough to make progress along the steep direction may do very little along the other. In the oral example this method tried 682 step lengths in 100 iterations.

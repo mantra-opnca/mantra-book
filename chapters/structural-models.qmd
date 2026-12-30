@@ -290,3 +290,39 @@ Joining just the two concentrations by a straight line gives $4(2.080+0.942)/2=6
 In the [paired oral study](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked), `mantra lower-model model.json --output ode.json` expands the analytical component into a generic ODE. Locate the depot, central amount and dose destination. An extravascular dose enters the depot. Only $k_a A_{\mathrm{depot}}$ transfers to the central compartment.
 
 Run `mantra simulate model.json events.json --seed 12 --replicates 2` and repeat with `ode.json`. Across 360 predictions matched by replicate, participant and source row, the largest absolute discrepancy is below $10^{-10}$ mg/L. Comparing after the first dose alone could miss a difference at a reset. Retain the route and reset records when [combining components](https://book.mantra.tools/joint-models.html#sec-child-names).
+
+### Stiffness and the choice of a time step {#sec-ode-stiffness}
+
+A simulation of P01 requires six concentrations over 12 hours. For an absorption rate constant of 1 per hour, the explicit Tsitouras method takes 110 steps. Increasing the absorption rate constant to 1,000 per hour increases the count to 3,550. By the first sample at 30 minutes, almost the entire dose has left the depot. Why should the rapid phase still be so expensive?
+
+The two rates in the oral equations are $k_a$ and $k=CL/V=4/30$ per hour at the starting values. For a perturbation $e$ in the depot amount, the differential equation is $e'=-k_a e$. Over a step of length $h$ the exact perturbation shrinks by a factor of $\exp(-k_a h)$. An explicit Runge–Kutta method multiplies the perturbation by a polynomial in $-k_a h$. For a sufficiently large step the magnitude of that polynomial exceeds one. A small error in a nearly empty depot can then grow and affect the input to the central compartment. This restriction on the step can persist for hours after the short absorption phase. The concentration curve alone gives little indication of the stiffness of the equations.
+
+An implicit method incurs the cost of solving equations within a step. For the backward Euler formula the multiplier is $1/(1+k_a h)$. Even a long step damps the perturbation, although a long step through the absorption phase can still give a poor approximation to the amount absorbed. This simple example explains the attraction of implicit methods when a rapid process and a slow process occur together.
+
+![Steps to calculate six concentrations for P01. Both axes are logarithmic. The dots show separate runs of the integrator. The numbers at the ends give step counts at 1 and 1,000 per hour.](assets/solver-steps.svg){#fig-solver-steps}
+
+For the comparison, use the [oral model and event records](https://github.com/mantra-opnca/mantra-book/tree/main/examples/oral) from the book. The following commands start in `examples/oral`. Select the dose and all six samples for P01. Change the absorption rate constant by identifier and suppress both sources of random variation.
+
+~~~sh
+jq '.records |= map(select(.subject == "P01"))' events.json > one.json
+mantra lower-model model.json --output ode.json
+mantra model set-parameter ode.json KA --value 1000
+mantra simulate ode.json one.json --replicates 1 --seed 12 --threads 1 \
+  --no-random-effects --no-residual-noise --generic-ode-backend integrator \
+  --generic-ode-solver-value-only tsit45 --solver-telemetry steps.json \
+  --output fast.json
+jq '.by_order[] | select(.order == "value")' steps.json
+~~~
+
+Repeat with `bdf` in place of `tsit45`. The backward differentiation formula (BDF) takes 397 steps. Each implicit step can require several Newton iterations. The counts of `newton_iterations` and `linear_solver_setups` in the same report help explain why a ninefold difference in steps need not translate to a ninefold difference in computing time.
+
+Here the analytical concentration in mg/L after 100 mg provides an independent check at each requested time in hours.
+
+$$
+C(t)=\frac{100}{30}\frac{k_a}{k_a-k}
+\left\{\exp(-kt)-\exp(-k_a t)\right\}.
+$$
+
+Across the [four rates and eight solver settings](https://github.com/mantra-opnca/mantra-book/tree/main/examples/methods), the largest absolute difference at a sample was below $5\times10^{-7}$ mg/L. There is no sample during the first minute. A calculation of the maximum concentration after rapid absorption needs a check during that minute.
+
+The [integration policy for a fit](https://book.mantra.tools/execution.html#sec-ode-methods) also specifies how to integrate derivatives. A comparison of simulations exercises only the value calculation.

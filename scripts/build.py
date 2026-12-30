@@ -17,6 +17,7 @@ subprocess.run([sys.executable,'scripts/test_coverage.py'],check=True)
 subprocess.run([sys.executable,'examples/worked/figures.py'],check=True)
 items=json.loads(Path("contents.json").read_text())
 recipes.check(items)
+subprocess.run([sys.executable,'examples/methods/figure.py'],check=True)
 reviews=json.loads(Path("reviews.json").read_text())
 assert len(items)==len({x['key'] for x in items})==41
 assert set(reviews['comments']).issubset(x['key'] for x in items)
@@ -51,6 +52,8 @@ subprocess.run([sys.executable,'examples/investigations/figures.py'],check=True)
 source=Path(os.environ.get('MANTRA_SOURCE',root.parent/'mantra'))
 from catalog import local_binary
 binary=local_binary(source)
+subprocess.run([sys.executable,'examples/methods/check.py','--offline',
+                *(['--source',str(source)] if source.is_dir() else [])],check=True)
 import guides
 guides.verify(source if source.is_dir() else None)
 library=model_library.load(source if source.is_dir() else None)

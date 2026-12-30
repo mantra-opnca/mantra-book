@@ -1,0 +1,259 @@
+{
+  "rates": [
+    1,
+    10,
+    100,
+    1000
+  ],
+  "solvers": {
+    "bdf": [
+      {
+        "steps": 267,
+        "error": 9.62e-08
+      },
+      {
+        "steps": 366,
+        "error": 5.45e-08
+      },
+      {
+        "steps": 384,
+        "error": 1e-07
+      },
+      {
+        "steps": 397,
+        "error": 1.56e-07
+      }
+    ],
+    "tsit45": [
+      {
+        "steps": 110,
+        "error": 1.17e-09
+      },
+      {
+        "steps": 165,
+        "error": 6.13e-11
+      },
+      {
+        "steps": 473,
+        "error": 5.33e-12
+      },
+      {
+        "steps": 3550,
+        "error": 3.52e-12
+      }
+    ],
+    "esdirk34": [
+      {
+        "steps": 490,
+        "error": 2.36e-07
+      },
+      {
+        "steps": 619,
+        "error": 3.06e-07
+      },
+      {
+        "steps": 633,
+        "error": 4.42e-07
+      },
+      {
+        "steps": 638,
+        "error": 4.54e-07
+      }
+    ],
+    "rodas4": [
+      {
+        "steps": 304,
+        "error": 2.68e-09
+      },
+      {
+        "steps": 389,
+        "error": 6.39e-09
+      },
+      {
+        "steps": 399,
+        "error": 2.63e-09
+      },
+      {
+        "steps": 401,
+        "error": 5.31e-09
+      }
+    ],
+    "rodas4_jet": [
+      {
+        "steps": 311,
+        "error": 1.98e-09
+      },
+      {
+        "steps": 394,
+        "error": 4.66e-09
+      },
+      {
+        "steps": 403,
+        "error": 8.75e-09
+      },
+      {
+        "steps": 405,
+        "error": 8.03e-09
+      }
+    ],
+    "tsit45_jet": [
+      {
+        "steps": 105,
+        "error": 2.08e-09
+      },
+      {
+        "steps": 159,
+        "error": 1.07e-10
+      },
+      {
+        "steps": 466,
+        "error": 7.47e-12
+      },
+      {
+        "steps": 3536,
+        "error": 6.27e-12
+      }
+    ],
+    "vern7_jet": [
+      {
+        "steps": 41,
+        "error": 9.78e-11
+      },
+      {
+        "steps": 75,
+        "error": 1.92e-11
+      },
+      {
+        "steps": 306,
+        "error": 3.41e-13
+      },
+      {
+        "steps": 2627,
+        "error": 2.75e-13
+      }
+    ],
+    "auto": [
+      {
+        "steps": 110,
+        "error": 1.17e-09
+      },
+      {
+        "steps": 165,
+        "error": 6.13e-11
+      },
+      {
+        "steps": 473,
+        "error": 5.33e-12
+      },
+      {
+        "steps": 3550,
+        "error": 3.52e-12
+      }
+    ]
+  },
+  "fixed": {
+    "additive": [
+      2860.609635,
+      2860.609635
+    ],
+    "combined": [
+      524.239008,
+      503.354967
+    ]
+  },
+  "fits": {
+    "LaplaceContinuous": {
+      "rtr": {
+        "nll": -197.329445,
+        "converged": true,
+        "qualified": true,
+        "clearance": 5.05418,
+        "last_trials": 1,
+        "zero_step": false
+      },
+      "lbfgs": {
+        "nll": -197.329445,
+        "converged": true,
+        "qualified": true,
+        "clearance": 5.05418,
+        "last_trials": 1,
+        "zero_step": false
+      },
+      "fisher": {
+        "nll": -36.144348,
+        "converged": true,
+        "qualified": false,
+        "clearance": 5.01907,
+        "last_trials": 0,
+        "zero_step": true
+      },
+      "joint-simultaneous": {
+        "nll": -197.329445,
+        "converged": true,
+        "qualified": true,
+        "clearance": 5.05418,
+        "last_trials": null,
+        "zero_step": false
+      }
+    },
+    "AdaptiveGaussHermiteContinuous": {
+      "rtr": {
+        "nll": -197.333442,
+        "converged": true,
+        "qualified": true,
+        "clearance": 5.05417,
+        "last_trials": 1,
+        "zero_step": false
+      },
+      "lbfgs": {
+        "nll": -197.333442,
+        "converged": true,
+        "qualified": true,
+        "clearance": 5.05417,
+        "last_trials": 1,
+        "zero_step": false
+      },
+      "fisher": {
+        "nll": -36.144348,
+        "converged": true,
+        "qualified": false,
+        "clearance": 5.01907,
+        "last_trials": 0,
+        "zero_step": true
+      },
+      "joint-simultaneous": "refused"
+    },
+    "LaplaceExpectedCurvatureContinuous": {
+      "rtr": {
+        "nll": -197.415412,
+        "converged": true,
+        "qualified": true,
+        "clearance": 5.05347,
+        "last_trials": 1,
+        "zero_step": false
+      },
+      "lbfgs": {
+        "nll": -197.415412,
+        "converged": false,
+        "qualified": false,
+        "clearance": 5.05346,
+        "last_trials": 25,
+        "zero_step": true
+      },
+      "fisher": {
+        "nll": -36.144348,
+        "converged": true,
+        "qualified": false,
+        "clearance": 5.01907,
+        "last_trials": 0,
+        "zero_step": true
+      },
+      "joint-simultaneous": "refused"
+    }
+  },
+  "gaussian": {
+    "FirstOrderGaussianContinuous": 4.7519,
+    "FirstOrderConditionalGaussianContinuous": 5.05347,
+    "PriorMomentGaussianContinuous": 4.78504
+  }
+}

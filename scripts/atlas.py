@@ -98,6 +98,31 @@ def example_links(items):
     return links
 
 
+def method_guide(name, flag):
+    if name=='global':
+        if flag=='generic-ode-solver-value-only':
+            return 'structural-models.html#sec-ode-stiffness','Stiffness and step counts'
+        if flag.startswith('generic-ode-solver-'):
+            return 'execution.html#sec-ode-orders','Solvers by derivative order'
+        if flag in ('generic-ode-backend','generic-ode-step-budget'):
+            return 'execution.html#sec-ode-methods','Integration methods and limits'
+        if flag.startswith('generic-ode-'):
+            return 'execution.html#sec-ode-tolerance','Tolerances and linear systems'
+        if flag=='solver-telemetry':
+            return 'execution.html#sec-solver-choice','Comparing solves in a fit'
+    if name in ('fit','evaluate-population','fit-pipeline','optimizers'):
+        if flag in ('population-objective','expected-curvature'):
+            return 'marginal-likelihood.html#sec-objective-choice','Comparing population criteria'
+        if flag.startswith('agq-') or flag=='max-quadrature-points':
+            return 'marginal-likelihood.html#sec-integration-limits','Grid placement and point limits'
+        if flag=='optimizer':
+            return 'optimization.html#sec-fit-pairings','Pairing optimizers and objectives'
+        if flag in ('rtr-curvature','eta-predictor'):
+            return 'optimization.html#sec-step-curvature','Curvature and mode prediction'
+        if flag=='ode-solver':
+            return 'execution.html#sec-solver-choice','One integration method for a fit'
+
+
 def render_command(name,c,items,searches,uses,examples):
     key=anchor(name)
     title='Global options' if name=='global' else 'mantra '+name
@@ -154,6 +179,9 @@ def render_command(name,c,items,searches,uses,examples):
             parts.append(escape(a['not_a_document'].replace('_',' ')))
         if a.get('help'):
             parts.append(format_help(a['help']))
+        guide=method_guide(name,a.get('long') or '')
+        if guide:
+            parts.append(href(*guide))
         out.append(f'<dt id="{aid}">'+href('#'+aid,word)+'</dt><dd>'+'<br>'.join(parts)+'</dd>')
         if a.get('long'):
             searches.append(search('commands',aid,title+' '+spelling(a),spelling(a),title+' '+spelling(a)+' '+a.get('help','')))

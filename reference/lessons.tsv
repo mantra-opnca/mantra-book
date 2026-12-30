@@ -27,7 +27,13 @@ systems-pharmacology	binding-indices	qsp sensitivity|--metric cmax|Morris|Saltel
 projects	project-views	project add-view|--bootstrap-seed|project record-attempt|project materialize|project gc|project set-ref
 projects	sweep	project tune-show|project tune-resume|project tune-rerun|project tune-export|frozen
 execution	recovery	--resume|--checkpoint-every|fit-pipeline|draws_artifact.sha256|second analysis key
-execution	solver-choice	--ode-solver per_fit|--solver-telemetry|1,230|restart|--generic-ode-linear-solver|--generic-ode-state-atol|--generic-ode-sensitivity-error-control
+execution	solver-choice	--ode-solver per_fit|--solver-telemetry|1,230|restart|1.43
+execution	ode-tolerance	--generic-ode-linear-solver|--generic-ode-state-atol|--generic-ode-sensitivity-error-control|40 states
+execution	ode-methods	affine_split|rodas4_jet|esdirk34|tsit45_jet|vern7_jet|StepBudgetExceeded|bdf
+structural-models	ode-stiffness	--generic-ode-backend integrator|--generic-ode-solver-value-only|3,550|397|solver-steps.svg
+marginal-likelihood	objective-choice	FirstOrderConditionalGaussianContinuous|LaplaceExpectedCurvatureContinuous|503.3550|524.2390
+optimization	fit-pairings	--expected-curvature|lbfgs|25 trials|refused|converged
+staged-estimation	gaussian-estimates	--population-objective|full-fisher-rao-trust-region|4.75190|5.05347|4.78504
 execution	execution-gpu	contracted_adjoint|checkpointed_adjoint|rbfgs|transit absorption|mode searches
 figures	surface-sequence	plot vectors|plot surface|plot frames|hole|covector
 figures	paired-figures	plot exposure-forest|plot frem-variability|1.25

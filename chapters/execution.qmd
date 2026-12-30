@@ -294,6 +294,60 @@ A slow start followed by three inexpensive iterations can look quite different f
 
 For repeated analyses under automation, distinguish verification of a saved bundle from reproduction in a fresh directory. An integrity check can succeed even if a changed analysis gives a different scientific result. Preserve the reviewed baseline separately from the outputs of the run being checked, select the same analysis identifiers, and retain the comparison report even when reproduction fails.
 
+## ODE solvers and sensitivities {#sec-ode-methods}
+
+The two-state oral model in [Chapter 3](https://book.mantra.tools/structural-models.html#sec-ode-stiffness) can be solved without taking a single integration step. Changing the relative tolerance by a factor of 100 then has no effect. Begin with `mantra inspect-model ode.json`. A component marked `affine_in_state` qualifies for propagation by the matrix exponential under the default backend. For a numerical comparison, `--generic-ode-backend integrator` forces integration even in this case.
+
+A nonlinear component may contain a linear subsystem. Consider linear absorption into a central compartment with saturable elimination. The input to the central compartment depends on the depot amount. Solving for the depot amount requires no knowledge of the central compartment. Where inspection identifies such a block under `affine_split`, the [split backend](https://book.mantra.tools/commands.html#cmd-global--generic-ode-backend) propagates that block by the matrix exponential and uses the solution as input to the remaining equations. Only the latter enter the integration error test. Select `tsit45_jet` or `vern7_jet` at every order for this calculation. Feedback from the central compartment to the depot would invalidate this particular separation.
+
+### Explicit and implicit integration {#sec-step-methods}
+
+Suppose that accuracy at the observation times is adequate, but integration still takes most of the time in a fit. Check the counts of steps, failed error tests and matrix factorizations by derivative order in the [solver telemetry](https://book.mantra.tools/commands.html#cmd-global--solver-telemetry).
+
+| Method | Work within a step and indications for a comparison |
+|:--|:--|
+| `bdf` | A variable-order backward differentiation formula uses the solution history. Compare this implicit method when rapid transients force small explicit steps over a long interval. Repeated restarts limit the history available. |
+| `tsit45` | The explicit Tsitouras 5(4) pair estimates error by comparing two approximations formed from the same stages. There is no system of linear equations to factor. Check the step count as the fastest rate increases. |
+| `esdirk34` | The first stage is explicit. Successive implicit stages solve nonlinear equations with a common diagonal coefficient. Check the Newton iterations and failed error tests when comparing with BDF. |
+| `rodas4` | A Rosenbrock method solves linear systems at the stages using a Jacobian. It avoids nonlinear Newton iterations. The cost of constructing and factoring the matrix can dominate with many sensitivities. |
+
+For the BDF implementation see [Shampine and Reichelt (1997)](https://doi.org/10.1137/S1064827594276424) and the [diffsol implementation](https://doi.org/10.21105/joss.09384). [Jørgensen and colleagues](https://arxiv.org/abs/1803.01613) describe the ESDIRK family. The [Rodas4 coefficients](https://github.com/SciML/OrdinaryDiffEq.jl/blob/1428d6fe23a5276bd11e44b8412d4894ac42d4e1/lib/OrdinaryDiffEqRosenbrockTableaus/src/rosenbrock_tableaus.jl) and [Verner coefficients](https://github.com/SciML/OrdinaryDiffEq.jl/blob/b0c4b0f0dd1b1765c5c3b83393fdcd9efa57abff/lib/OrdinaryDiffEqVerner/src/verner_tableaus.jl) identify the software precedents for the two sets of stages.
+
+For `auto` at a given order, MANTRA tries `tsit45`. Exhausting the step budget or reaching the minimum step size triggers a second solution of the segment by `bdf`. A nonfinite state still fails. In the rapid absorption example `tsit45` reaches 12 hours in 3,550 steps, within the default budget of 5,000. Consequently `auto` uses all 3,550 steps even though `bdf` needs only 397. The rule responds to failure. It does not compare two successful calculations.
+
+Repeat the [P01 simulation](https://book.mantra.tools/structural-models.html#sec-ode-stiffness) with `--generic-ode-step-budget 500`. The explicit method reports `StepBudgetExceeded`. Changing just the method to `auto` recovers all six predictions. The telemetry includes work spent on the unsuccessful attempt. A budget that rules out both methods prevents evaluation of that trajectory. In a fit, inspect the trial refusals before deciding to allow more steps. An optimizer may have proposed a physiologically implausible rate.
+
+### Derivatives of the trajectory {#sec-ode-orders}
+
+For a state $x$ satisfying $x'=f(t,x,\theta)$, the sensitivity $S=\partial x/\partial\theta$ satisfies
+
+$$
+S'=f_x S+f_\theta.
+$$
+
+With $m$ states and $p$ parameters, a direct forward calculation adds $mp$ first derivatives. Even if a concentration changes little over an interval, the derivative with respect to a rate can change considerably. For example, an amount proportional to $\exp(-kt)$ has a derivative with respect to $k$ proportional to $-t\exp(-kt)$. An error test on the amount alone gives no direct bound on the error in this derivative.
+
+| Calculation | Method selector | Default |
+|:--|:--|:--|
+| Predictions without derivatives | [Value](https://book.mantra.tools/commands.html#cmd-global--generic-ode-solver-value-only) | `bdf` |
+| First sensitivities | [First order](https://book.mantra.tools/commands.html#cmd-global--generic-ode-solver-first-order) | `bdf` |
+| Conditional mode curvature and joint second derivatives | [Second order](https://book.mantra.tools/commands.html#cmd-global--generic-ode-solver-second-order) | `auto` |
+| Joint third and fourth derivatives | [Higher orders](https://book.mantra.tools/commands.html#cmd-global--generic-ode-solver-higher-order) | `bdf` |
+
+A method specified for values alone leaves the other rows unchanged. In a marginal fit the determinant of the conditional Hessian enters the objective. Differentiating that determinant can require third derivatives, and a second differentiation can require fourth derivatives. This explains how a solver that runs a simulation quickly can have little influence on the cost of [a trust-region step](https://book.mantra.tools/optimization.html#sec-optimization-3).
+
+The suffix `_jet` indicates that each state value travels with derivatives. For `rodas4_jet` the stage matrix has one row per physical state. Each entry can involve substantial derivative arithmetic. In the [stiff Michaelis–Menten comparison](https://github.com/mantra-opnca/mantra-book/tree/main/examples/methods#evidence), `rtr` took 12 iterations under the default policy and 13 under `rodas4_jet` at every order. The elapsed times on the study machine were 1.27 and 6.59 seconds. The smaller matrix alone is a poor predictor of total cost.
+
+The explicit pairs `tsit45_jet` and `vern7_jet` choose steps from state values alone. For the same inputs the derivative calculations follow the steps taken for the values. Verner's 7(6) pair lands on each requested output time. Dense sampling can therefore reduce the advantage of a long step. It lacks the continuous extension needed to locate a model event within a step. Both explicit jet methods exclude window and output integrals, transit dosing and matrix-free directional solves. Ordinary concentration samples are eligible. Check [algebraic constraints, delays and diffusion](https://book.mantra.tools/technical-reading.html#sec-equation-classes) separately.
+
+### Tolerances and linear systems {#sec-ode-tolerance}
+
+The [relative tolerance](https://book.mantra.tools/commands.html#cmd-global--generic-ode-rtol) and [absolute tolerance](https://book.mantra.tools/commands.html#cmd-global--generic-ode-atol) apply where MANTRA integrates the equations. With the default relative tolerance of $10^{-8}$ and an absolute tolerance of $10^{-10}$ mg, the two contributions to the error scale are equal at 0.01 mg. The absolute tolerance predominates as the depot empties. If another state measures an amount in micrograms, assigning the same numerical absolute tolerance imposes a different physical requirement. Use `--generic-ode-state-atol depot=1e-10` to set the tolerance for a state named `depot`. The state name must occur in the model.
+
+For second and higher derivatives, the default [absolute tolerance factor](https://book.mantra.tools/commands.html#cmd-global--generic-ode-deriv-atol-factor) of 100 gives $10^{-8}$ when the state tolerance is $10^{-10}$. For first-order `bdf`, `esdirk34` and `tsit45`, `--generic-ode-sensitivity-error-control excluded` lets the values alone determine step acceptance. Repeat the calculation with tighter tolerances at the same parameter values and compare the gradient as well as predictions. [Appendix G](https://book.mantra.tools/technical-reading.html#sec-technical-reading-1) gives a separate derivative check.
+
+For an implicit calculation with many states, inspect the Jacobian. If most rates depend on only a few amounts, a sparse factorization can reduce the work. The [linear solver](https://book.mantra.tools/commands.html#cmd-global--generic-ode-linear-solver) defaults to dense. To request a sparse factorization explicitly, use `--generic-ode-linear-solver sparse`. The `auto` setting selects sparse LU for at least 40 states and a structural fill of at most 15%. This choice applies to `bdf`, `esdirk34` and `rodas4` at value and first order and to the checkpointed adjoint. Second and higher orders use separate linear solvers. The two states of the oral model offer little scope for savings.
+
 ### One integration method for a fit {#sec-solver-choice}
 
 A solver that takes few steps at the starting values may become expensive as clearance changes. With `--ode-solver declared` the fit follows the declared solver policy. For a comparison on the [lowered oral model](https://book.mantra.tools/structural-models.html#sec-lower-oral), force integration so that an exact matrix exponential does not bypass the calculation.
@@ -306,9 +360,11 @@ mantra fit ode.json events.json --generic-ode-backend integrator \
 
 The probe at the prior mean covers all 30 participants. It records 8,010 declared steps and 1,230 for `vern7_jet` with no explicit failures. The choice uses steps and failures. A stopwatch comparison could change with the load on the computer. The two-iteration limit makes this a solver experiment.
 
-An eligible explicit method must retain the advantage at accepted points. A failed stepper, loss of that advantage or a fit error discards the attempt and restarts the whole fit from the original point with the declared solver. Check `ode_solver.reason`, the probe and restart costs. Include the discarded work when comparing runtimes. `mantra fit-pipeline` also accepts this policy. An explicitly named solver method conflicts with `per_fit`.
+For an eligible single-level integrated fit, MANTRA tries `vern7_jet` first for eligibility and then `tsit45_jet` if necessary. The candidate must complete every starting solve with a total step count no larger than the declared count. MANTRA checks the advantage again at accepted points. A stepper failure or loss of the advantage triggers a restart from the original point on the declared solver. An unrelated fitting error still propagates. Read `ode_solver.reason` and include the probe and any discarded work in the cost of fitting. An explicitly named solver method conflicts with `per_fit`.
 
-For a controlled comparison return to `declared`. In `cost.json` compare steps, error-test failures, Newton iterations and linear solver setups by derivative order. On an implicit solve try `--generic-ode-linear-solver sparse` against dense factorization. The two-state oral example leaves little room for savings. Set a separate absolute tolerance for a small depot amount with `--generic-ode-state-atol depot=1e-10` if the state is named `depot`. The derivative tolerance factor `--generic-ode-deriv-atol-factor` affects derivative error tests. With `--generic-ode-sensitivity-error-control excluded` eligible first-order methods choose steps on states alone. Compare the gradient as well as predictions against tighter tolerances before accepting any reduction in cost.
+The choice applies to `LaplaceContinuous` and adaptive Gauss–Hermite fits with a supported joint derivative calculation. For a plan outside that scope the declared policy applies. `mantra fit-pipeline` also accepts this policy. Check the reported method on the stage of interest.
+
+A successful probe is a limited prediction of the cost of a fit. In the [Michaelis–Menten study with poor starting values](https://github.com/mantra-opnca/mantra-book/tree/main/examples/methods#evidence), `rtr` met the convergence test at iteration 99 of 100 under the declared policy. The fit using `vern7_jet` reached the limit 1.43 negative log likelihood units above that solution. Independent reevaluation reproduced the value at each point within $10^{-6}$. Small differences in the calculation of a step can change which points are visited. Compare convergence and estimates over the full budget before adopting a faster policy.
 
 ## GPU acceleration of ODE calculations {#sec-execution-gpu}
 

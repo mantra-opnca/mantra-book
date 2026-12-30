@@ -24,6 +24,8 @@ mantra project starter-plotset --help
 
 [Global options](https://book.mantra.tools/commands.html#cmd-global) include progress and numerical solver controls. The command `fit` also has settings specific to the requested fit. A solver tolerance affects evaluation of a trajectory. A limit on optimization iterations governs how long the search for estimates continues. The same units or the same effect on a result cannot be inferred from the proximity of two options in a help listing.
 
+For a simulation, start with the [six-sample comparison](https://book.mantra.tools/structural-models.html#sec-ode-stiffness). For a fit, identify the [population criterion](https://book.mantra.tools/marginal-likelihood.html#sec-objective-choice), check the [eligible optimizers](https://book.mantra.tools/optimization.html#sec-fit-pairings) and inspect the [solver at each derivative order](https://book.mantra.tools/execution.html#sec-ode-orders).
+
 ## Arguments, defaults and input documents {#sec-commands-2}
 
 Consider the [population objective](https://book.mantra.tools/commands.html#cmd-fit--population-objective) in Chapter 7. The default selector `marginal-integral` leaves a second choice, the marginal approximation. In the oral example the default yields `LaplaceContinuous`. The `first-order-gaussian-continuous` selection specifies a separate population law. The corresponding optimizer is `full-fisher-rao-trust-region`. Choosing the first-order law and leaving the default optimizer in place is an incompatible request.

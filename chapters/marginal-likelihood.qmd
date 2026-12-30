@@ -194,6 +194,62 @@ With [`--expected-curvature`](https://book.mantra.tools/commands.html#cmd-evalua
 
 Selecting the smallest entry would be a rather odd means of choosing the most accurate integration procedure. All three calculations concern the same model and the same parameter values. The comparison with the midpoint calculation was made for P01 alone.
 
+### Two calculations at the same conditional mode {#sec-objective-choice}
+
+At the starting values for the oral study, `FirstOrderConditionalGaussianContinuous` also gives 2,860.6096. Agreement to four decimal places seems unusual for two different approximations. In this example we can account for the agreement without assuming that either calculation approximates the integral particularly well.
+
+Write $b$ for a participant's conditional mode, $J$ for the derivative of the predictions at $b$, and $R$ for the constant residual covariance. Replace the prediction by the tangent
+
+$$
+\tilde f(\eta)=f(b)+J(\eta-b).
+$$
+
+The value and first derivative of the conditional negative log joint density at $b$ are unchanged. In particular the derivative is zero, so $b$ is also the mode under the tangent model. The new negative log joint density is quadratic with Hessian
+
+$$
+H_E=\Omega^{-1}+J^\mathsf{T}R^{-1}J.
+$$
+
+Integrating this quadratic exponential gives the value at the mode plus the same determinant correction used by `LaplaceExpectedCurvatureContinuous` on the negative log scale. The two formulas therefore agree for these additive normal observations, up to numerical error. The original nonlinear prediction still has a second derivative. The ordinary observed-curvature calculation includes the residual-weighted term involving that derivative.
+
+Now retain the additive SD of 0.08 mg/L and add independent proportional error with SD 0.10 on the relative scale. The variance at prediction $f$ becomes $V(f)=0.08^2+0.10^2 f^2$ in squared concentration units. For a normal response the expected information weight for the mean is
+
+$$
+w(f)=\frac{1}{V(f)}+\frac12\left\{\frac{V'(f)}{V(f)}\right\}^2.
+$$
+
+The expected-curvature calculation uses this weight at the individual prediction in the determinant. The conditional Gaussian calculation uses the observation variance at the population prediction $f(0)$ throughout the linearization. Even the variance at the point of expansion can therefore differ between the calculations.
+
+Run the [comparison](https://github.com/mantra-opnca/mantra-book/tree/main/examples/methods) from the book root. The script creates `combined.json` by adding the positive residual parameter `PROP` and assigning `combined_normal` with `sigma_add` set to `SD` and `sigma_prop` set to `PROP`. The file contains the analytical oral model. Both commands evaluate the starting values without taking an optimization step.
+
+~~~sh
+python3 examples/methods/check.py --export work/methods
+mantra evaluate-population work/methods/combined.json examples/oral/events.json \
+  --expected-curvature --output work/methods/expected.json
+mantra evaluate-population work/methods/combined.json examples/oral/events.json \
+  --population-objective first-order-conditional-gaussian-continuous \
+  --output work/methods/conditional.json
+~~~
+
+| Residual variance | Expected curvature | Conditional linearization |
+|:--|--:|--:|
+| Constant additive | 2,860.6096 | 2,860.6096 |
+| Combined | 524.2390 | 503.3550 |
+
+Read `objective` in the first report and `evaluation.value` in the second. All 30 participants contributed in each case. The difference of 20.884 units in the second row arises at fixed parameter values. A likelihood ratio test of the proportional error term would require a common likelihood calculation and reestimation under both models.
+
+A further distinction matters for prediction. The tangent at zero defines a Gaussian density for the observations before seeing them. The conditional tangent depends on the same participant's responses through $b$. Evaluating this Gaussian expression at the observed responses gives a working criterion. There is no general guarantee that integrating the expression over all possible responses gives one. The covariance from [the conditional Gaussian fit](https://book.mantra.tools/staged-estimation.html#sec-staged-estimation-3) describes uncertainty under that local calculation.
+
+### Limits of the approximation {#sec-integration-limits}
+
+For a poorly determined random effect, inspect the conditional Hessian relative to the prior precision. If an eigenvalue of the prior-whitened Hessian is 0.04, the ordinary quadrature scale along that direction is $1/\sqrt{0.04}=5$ prior standard deviations before multiplication by the node abscissa and $\sqrt{2}$. The nearest noncentral nodes may be a considerable distance from a narrow region of appreciable likelihood.
+
+The [prior-floored anchor](https://book.mantra.tools/commands.html#cmd-fit--agq-anchor) raises eigenvalues below one to one **for placing the grid**. In the example the scale becomes one prior standard deviation. The model and the mode remain unchanged. Record the anchor and the [grid factor](https://book.mantra.tools/commands.html#cmd-fit--agq-grid-factor) as well as the node count. Two factors with the same product $AA^\mathsf{T}$ can give different orientations of a finite tensor grid. For a [steep response curve](https://book.mantra.tools/diagnostics.html#sec-nearest-point), inspect the alternative modes and the convergence status under each rule. A narrower grid cannot establish that the fitted point is a minimum.
+
+The [point limit](https://book.mantra.tools/commands.html#cmd-fit--max-quadrature-points) defaults to 100,000 per participant. Seven nodes for each of six random effects exceed it. MANTRA refuses the request without thinning the grid. Check the node count in a lower dimension before committing to an expensive comparison. Adaptive quadrature requires ordinary single-level subject effects. A model with shared groups needs the [corresponding block integral](https://book.mantra.tools/staged-estimation.html#sec-staged-estimation-1).
+
+Expected curvature also requires a single level and supports observed records with built-in normal or log-normal errors. For example, a censored record fails the participant under this calculation. Replacing the determinant leaves the need for a factorizable observed Hessian at the conditional mode, since the derivative of the mode still depends on that Hessian. A failure remains in the participant count. The [choice of optimizer](https://book.mantra.tools/optimization.html#sec-fit-pairings) cannot remove these restrictions.
+
 ### A Gaussian law from the first two moments {#sec-prior-moments}
 
 For nonlinear clearance, averaging predicted concentrations over participants and predicting at the mean random effect give different answers. The first-order Gaussian law expands at zero. The research law `PriorMomentGaussianContinuous` evaluates the curve away from zero. With $\eta=Bw$, $BB^\mathsf{T}=\Omega$, prediction vector $f_k=f(Bw_k)$ and additive observation covariance $R$, the Gaussian mean and covariance are

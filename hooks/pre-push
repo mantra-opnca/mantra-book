@@ -25,4 +25,5 @@ python3 examples/planning/check.py --source "$source_dir"
 python3 examples/optimization/check.py --source "$source_dir"
 python3 examples/neural/check.py --source "$source_dir"
 python3 examples/workflow/threads.py --source "$source_dir" --repeats 1
+python3 examples/methods/check.py --source "$source_dir"
 python3 scripts/evergreen.py

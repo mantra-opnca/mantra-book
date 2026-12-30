@@ -467,5 +467,14 @@
     "commands": [
       "python3 examples/worked/run.py study"
     ]
+  },
+  "solver-steps": {
+    "source": "examples/methods/figure.py",
+    "guide": "MANTRA reports steps by order under solver telemetry. The Python generator plots the value rows across rates. The exported ode.json has KA set to 1,000 per hour. Change KA with mantra model set-parameter for another point. Read by_order in counts.json.",
+    "commands": [
+      "python3 examples/methods/check.py --export work/methods",
+      "cd work/methods",
+      "mantra simulate ode.json one.json --seed 12 --replicates 1 --threads 1 --no-random-effects --no-residual-noise --generic-ode-backend integrator --generic-ode-solver-value-only bdf --solver-telemetry counts.json --output simulated.json"
+    ]
   }
 }
