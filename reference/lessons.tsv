@@ -8,7 +8,7 @@ simulation	guard-input	--guard-reads measured|--guard-reads prediction|24.34|reg
 simulation	extra-times	--sample-grid|1,440|360
 marginal-likelihood	conditional-point	evaluate-point|105.89318|eta_score|observed Hessian
 marginal-likelihood	prior-moments	PriorMomentGaussianContinuous|--prior-moment-nodes|2698.225|additive normal
-optimization	bounded-steps	--trust-region-step conventional|--trust-region-bounds|Coleman and Li|4.48169|estimate_at_declared_bound
+optimization	bounded-steps	log_positive|log_log_CL|uncertainty.metric.parameters|../worked/bounds.json|--trust-region-step conventional|--trust-region-bounds|Coleman and Li|4.48169|estimate_at_declared_bound
 staged-estimation	ordered-cuts	inspect-segmentation|--ordered-time|at_record|failed seeds|SegmentedIovOrderedTimeLaplace
 staged-estimation	moment-stage	full-fisher-rao-trust-region|PriorMomentGaussianContinuous|stage-result
 convergence	inner-search	--eta-optimizer|--unidentifiable-eta-policy|--rtr-curvature adaptive|--eta-predictor|--inner-treatment|--occasion-logdet|block_evaluations

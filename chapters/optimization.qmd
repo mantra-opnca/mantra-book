@@ -181,16 +181,49 @@ The trust-region fit made the least progress on the first iteration and reached 
 
 ### A bound on clearance {#sec-bounded-steps}
 
-In the [paired analysis](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked), the oral fit gives clearance 5.05418 L/h. Suppose the protocol imposes an upper limit of $\exp(1.5)=4.48169$ L/h. This deliberately restrictive choice illustrates how a bound changes the interpretation of convergence. In `bounds.json` the entry `{"label":"log_CL","range":{"absolute":[0,1.5]}}` bounds the logged coordinate. Putting 4.48169 in that field would permit nearly 88.4 L/h.
+The trust-region fit above gives a typical clearance of 5.05418 L/h. Suppose we restrict typical clearance to between 1 and 4.48169 L/h. This deliberately low upper limit lets us see how a constraint affects a converged fit.
+
+Use the [single-dose oral model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/oral/model.json) and [the records for all 30 participants](https://github.com/mantra-opnca/mantra-book/blob/main/examples/oral/events.json). In `scientific_model.parameters` the entry for `CL` declares a positive domain, an initial value of 4 and the unit L/h. The individual clearance expression is $CL_i=CL\exp(\eta_i)$. The bound applies to $CL$. An individual clearance can exceed the upper limit.
+
+The model supplies the **parameter identifier** `CL`. The positive domain selects the logarithmic chart. MANTRA assigns the **coordinate label** `log_CL` to the natural logarithm of the numerical value of clearance in L/h. To see both names, run the unrestricted fit from `examples/oral` and inspect the report with `jq`.
+
+~~~sh
+mantra fit model.json events.json --output ordinary.json
+jq '.uncertainty.parameters[] | select(.parameter == "CL") | .chart' ordinary.json
+jq '.uncertainty.metric.parameters' ordinary.json
+~~~
+
+The first query returns `log_positive`. The second lists the coordinate labels, beginning with `log_CL`. Copy the label from the report. The bounds reader looks for an exact match. Supplying `CL` here gives a validation error. The distinction is easiest to see by changing one declaration at a time.
+
+| Parameter identifier | Declared domain | Chart | Label for the bound |
+|:---|:---|:---|:---|
+| `CL` | `positive` | Natural logarithm | `log_CL` |
+| `log_CL` | `positive` | Natural logarithm | `log_log_CL` |
+| `log_CL` | `real` | Identity | `log_CL` |
+
+The first row is the oral study. The other rows illustrate how the label is formed. In the last row, an upper coordinate of 4.5 means a parameter value of 4.5 despite the spelling of the identifier. The identity coordinate also requires a declared scale for this step.
+
+In [bounds.json](https://github.com/mantra-opnca/mantra-book/blob/main/examples/worked/bounds.json) the two limits are absolute values on that chart.
+
+~~~json
+{
+  "bounds": [
+    {"label": "log_CL", "range": {"absolute": [0, 1.5]}}
+  ],
+  "scales": []
+}
+~~~
+
+The lower limit gives $\exp(0)=1$ L/h and the upper limit gives $\exp(1.5)=4.48169$ L/h. Entering 4.48169 as the upper coordinate would permit nearly 88.4 L/h. The starting value $\log(4)=1.38629$ lies inside the interval.
 
 ~~~sh
 mantra fit model.json events.json --trust-region-step conventional \
-  --trust-region-bounds bounds.json --output constrained.json
+  --trust-region-bounds ../worked/bounds.json --output constrained.json
 ~~~
 
 The conventional step uses the distance to the side in the direction of descent to scale the step. Near the upper side a further increase in clearance becomes expensive. MANTRA considers alternatives when the step encounters a side. See [Coleman and Li](https://doi.org/10.1137/0806023) and the comparison of trust-region implementations by [Fröhlich and Sorger](https://doi.org/10.1371/journal.pcbi.1010322). Use `scales` to supply a unit for an identity coordinate without an intrinsic scale. An `offset` interval is relative to the anchor.
 
-Both fits converge. The constrained estimate reaches 4.48169 and the `LaplaceContinuous` negative log likelihood increases from −197.329 to −192.930. Read `estimate_at_declared_bound` before quoting precision. The ordinary covariance describes variation across the very boundary the analysis excludes. The uncertainty is unqualified. A global search box limits proposed starts. Specify the conventional step and bounds for the local `rtr` polish when that restriction must persist.
+Both fits converge. The constrained estimate reaches 4.48169 L/h and the `LaplaceContinuous` negative log likelihood increases from −197.329 to −192.930. Read `estimate_at_declared_bound` before quoting precision. The ordinary covariance describes variation across the very boundary the analysis excludes. The uncertainty is unqualified. A global search box limits proposed starts. Specify the conventional step and bounds for the local `rtr` polish when that restriction must persist.
 
 ## Joint simultaneous optimization {#sec-joint-simultaneous}
 

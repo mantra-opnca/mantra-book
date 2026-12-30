@@ -60,7 +60,7 @@ def run(work):
             raise RuntimeError(p.stderr)
         return read(out) if out else json.loads(p.stdout)
 
-    for f in [*INPUTS.iterdir(), *(HERE.parent/p for p in (
+    for f in [HERE/'bounds.json', *INPUTS.iterdir(), *(HERE.parent/p for p in (
             'oral/model.json', 'oral/events.json', 'advanced/correlated.json',
             'advanced/sampling.json', 'advanced/prior.json','estimation/pipeline.json'))]:
         shutil.copyfile(f, work/f.name)
@@ -76,7 +76,6 @@ def run(work):
                           steps=[dict(kind='release', parameters=['V'])]))
     prior = call('prior policy correlated.json --model model.json --request release.json','changed')
     assert prior['policy']['base_digest'] and prior['factors'][0]['family']['dispersion']['sd'] == .2
-    write('bounds', {'bounds':[{'label':'log_CL','range':{'absolute':[0.,1.5]}}],'scales':[]})
     results = {}
     oral = ' model.json events.json'
     for key, args in [('ordinary',''), ('bounded',' --trust-region-step conventional --trust-region-bounds bounds.json'),
@@ -85,8 +84,39 @@ def run(work):
                           f' initial_{key}.model.json population.events.json'), key)
         assert fit['converged']
         results[key] = [fit['model']['parameters'][0]['value'], fit['objective']]
+        if key == 'ordinary':
+            report = fit['uncertainty']
+            cl, = [p for p in report['parameters'] if p['parameter']=='CL']
+            assert cl['chart']=='log_positive'
+            assert report['metric']['parameters'].count('log_CL')==1
+        if key == 'bounded':
+            assert not fit['uncertainty']['qualification']['qualified']
+            assert any(s.startswith('estimate_at_declared_bound: log_CL ')
+                       for s in fit['boundary_diagnostics'])
         if key == 'occasion':
             results['occasions'] = fit['diagnostics']['kappa_shrinkage']['kappa_shrinkage'][0]['estimated_count']
+    # The bounds resolver matches a chart label exactly. A prefix in a
+    # parameter identifier neither selects a chart nor suppresses a transform.
+    box = read('bounds')
+    box['bounds'][0]['label']='CL'
+    write('natural-name',box)
+    bounds_args=' events.json --trust-region-step conventional --trust-region-bounds '
+    call('fit model.json'+bounds_args+'natural-name.json', refusal='no coordinate CL')
+    renamed = read('model')
+    model = renamed['scientific_model']
+    cl, = [p for p in model['parameters'] if p['id']=='CL']
+    assert cl['domain']=='positive'
+    cl['id']='log_CL'
+    clearance, = [p for p in model['individual_parameters'] if p['id']=='clearance']
+    ref, = [p for p in clearance['expression']['args'] if p.get('id')=='CL']
+    ref['id']='log_CL'
+    write('renamed',renamed)
+    call('fit renamed.json'+bounds_args+'bounds.json', refusal='no coordinate log_CL')
+    box['bounds'][0]['label']='log_log_CL'
+    write('renamed-bounds',box)
+    repeat=call('fit renamed.json'+bounds_args+'renamed-bounds.json','renamed-fit')
+    assert repeat['converged']
+    compare(results['bounded'], [repeat['model']['parameters'][0]['value'],repeat['objective']])
     for name, suffix in [('sites','only'), ('both','iov')]:
         report = call(f'diagnostics one_compartment_iv_bolus_group_{suffix}.model.json '
                       'one_compartment_iv_bolus_group_iov.events.json',name)

@@ -9,6 +9,12 @@ cd study
 
 Choose a new directory. The driver prints every command and leaves inputs, generated requests, reports, checkpoint directories and expected refusals together. Run individual commands from this directory with fresh output names. To repeat the numerical checks from the repository root use `python3 examples/worked/run.py --check`. Use `--source PATH` to check the copied fixtures against the MANTRA tree. The checks use temporary directories and never update a MANTRA validation report. The SVG generator reads `results.json`. Run `python3 examples/worked/figures.py` to compare all four illustrations.
 
+## A bound on population clearance
+
+The two fits use [the oral model](../oral/model.json) and [the 30-participant event document](../oral/events.json). The bounded fit also reads [bounds.json](bounds.json). The separate file `inputs/oral_distance.model.json` belongs to the geometric observation law and the small-study example.
+
+The model declares CL positive. The parameter domain determines the transformation in `crates/mantra-model/src/lib.rs` (`coordinate_label`). The conventional step takes the chart labels in `crates/mantra-fit/src/conventional_trust_region.rs` and looks up the supplied string in `crates/mantra-fit/src/chart_box.rs` (`coordinate_index`). The driver checks the reported chart and label, rejection of the natural parameter name, and agreement after changing the identifier to `log_CL` and the bound label to `log_log_CL`.
+
 ## Evidence by analysis
 
 The oral study, priors and first pipeline stage come from `examples/oral`, `examples/advanced` and `examples/estimation` in the book. The conversion uses a fictitious substance. The following paths refer to MANTRA. The synthetic examples and fixtures are distributed under the [license](../../reference/model-library/LICENSE.txt) and [notice](../../reference/model-library/NOTICE.txt). Study names identify the scientific comparisons independently of a release number.
