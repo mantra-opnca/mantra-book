@@ -1,0 +1,266 @@
+{
+  "schema_version": "mantra.mmf-evidence-plan/v1alpha1",
+  "plan_id": "synthetic-oral-exposure-plan",
+  "version": 1,
+  "declared_on": "2026-12-27",
+  "declared_by": {
+    "name": "Example Holder",
+    "role": "fictional"
+  },
+  "request_sha256": "129c6782cd95307a17cb5f0f107d9c663fa5c12d34bc3ee4858ed8884c126b1f",
+  "evidence": [
+    {
+      "id": "engine",
+      "class": "software_verification",
+      "method": "Compare the engine's predictions for one typical subject with the closed form of the one-compartment oral model, evaluated outside MANTRA.",
+      "command": "python3 validation/scripts/mmf_example.py . --only oracle"
+    },
+    {
+      "id": "fit",
+      "class": "model_estimation",
+      "method": "Fit the model to the study from displaced starting values.",
+      "command": "mantra fit final.model.json study.events.json --threads 1 --bundle runs/fit"
+    },
+    {
+      "id": "recovery",
+      "class": "parameter_recovery",
+      "method": "Fit the same model to data drawn again from the truth.",
+      "command": "mantra fit final.model.json redrawn.events.json --threads 1 --bundle runs/recovery"
+    },
+    {
+      "id": "simulation",
+      "class": "predictive_validation",
+      "method": "Simulate 200 replicates of the study from the fit.",
+      "command": "mantra simulate final.model.json study.events.json --fit runs/fit --replicates 200 --seed 328 --threads 1 --bundle runs/simulation",
+      "reads": [
+        "fit"
+      ]
+    },
+    {
+      "id": "vpc",
+      "class": "predictive_validation",
+      "method": "A visual predictive check: 5th, 50th and 95th percentiles at each sampling time against their 90% simulation intervals.",
+      "command": "mantra vpc final.model.json study.events.json --fit runs/fit --simulation runs/simulation --request vpc-request.json --output runs/vpc.json",
+      "reads": [
+        "fit",
+        "simulation"
+      ]
+    },
+    {
+      "id": "sensitivity",
+      "class": "sensitivity_uncertainty",
+      "method": "Fit the model without between-subject variability in absorption, on a budget of two iterations.",
+      "command": "mantra fit fixed_absorption.model.json study.events.json --max-iterations 2 --threads 1 --bundle runs/sensitivity"
+    },
+    {
+      "id": "external",
+      "class": "external_validation",
+      "method": "Check the fitted model on a second study."
+    },
+    {
+      "id": "literature",
+      "class": "applicability",
+      "method": "Compare clearance with a published value."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "closed-form",
+      "class": "software_verification",
+      "context": "adult-single-dose",
+      "statement": "Predictions agree with the closed form.",
+      "rationale": "An engine that solves the model wrongly makes every other result wrong.",
+      "evidence": "engine",
+      "rule": {
+        "kind": "range",
+        "measure": {
+          "quantity": "reported_value",
+          "pointer": "/max_relative_error",
+          "denominator": "/records"
+        },
+        "upper": 1e-09,
+        "minimum_denominator": 7
+      }
+    },
+    {
+      "id": "fit-converged",
+      "class": "model_estimation",
+      "context": "adult-single-dose",
+      "statement": "The fit converged.",
+      "rationale": "Estimates of an unfinished search are not the model's.",
+      "evidence": "fit",
+      "rule": {
+        "kind": "state",
+        "state": "converged"
+      }
+    },
+    {
+      "id": "fit-modes",
+      "class": "model_estimation",
+      "context": "adult-single-dose",
+      "statement": "Every subject's mode search finished.",
+      "rationale": "The Laplace approximation is taken at the mode.",
+      "evidence": "fit",
+      "rule": {
+        "kind": "state",
+        "state": "all_mode_searches_converged"
+      }
+    },
+    {
+      "id": "fit-curvature",
+      "class": "model_estimation",
+      "context": "adult-single-dose",
+      "statement": "The conditional-Hessian audit names no subject.",
+      "rationale": "A nearly singular block makes the approximation unreliable.",
+      "evidence": "fit",
+      "rule": {
+        "kind": "state",
+        "state": "conditional_hessian_audit_clear"
+      }
+    },
+    {
+      "id": "clearance-precision",
+      "class": "model_estimation",
+      "context": "adult-single-dose",
+      "statement": "Clearance has a relative standard error of at most 15%.",
+      "rationale": "Exposure is dose over clearance.",
+      "evidence": "fit",
+      "rule": {
+        "kind": "range",
+        "measure": {
+          "quantity": "parameter_rse_percent",
+          "parameter": "CL"
+        },
+        "upper": 15.0
+      }
+    },
+    {
+      "id": "absorption-shrinkage",
+      "class": "model_estimation",
+      "context": "adult-single-dose",
+      "statement": "Shrinkage of the absorption effect is at most 5%.",
+      "rationale": "Individual absorption estimates are to be read. The limit is strict on purpose: this example has a criterion that fails.",
+      "evidence": "fit",
+      "rule": {
+        "kind": "range",
+        "measure": {
+          "quantity": "eta_shrinkage_percent",
+          "effect": "ETA_KA"
+        },
+        "upper": 5.0
+      }
+    },
+    {
+      "id": "plausible-estimates",
+      "class": "model_estimation",
+      "context": "adult-single-dose",
+      "statement": "The estimates are plausible for the drug.",
+      "rationale": "No single number decides it.",
+      "evidence": "fit",
+      "rule": {
+        "kind": "human_judgement",
+        "rule": "Clearance, volume and absorption lie where the drug's class puts them."
+      }
+    },
+    {
+      "id": "clearance-recovery",
+      "class": "parameter_recovery",
+      "context": "adult-single-dose",
+      "statement": "Clearance is recovered within 20% of the truth, 4 L/h.",
+      "rationale": "The design and the estimator must be able to find a known answer.",
+      "evidence": "recovery",
+      "rule": {
+        "kind": "range",
+        "measure": {
+          "quantity": "parameter_estimate",
+          "parameter": "CL"
+        },
+        "lower": 3.2,
+        "upper": 4.8
+      }
+    },
+    {
+      "id": "simulation-complete",
+      "class": "predictive_validation",
+      "context": "adult-single-dose",
+      "statement": "No simulation task failed.",
+      "rationale": "A failed replicate is not a missing one.",
+      "evidence": "simulation",
+      "rule": {
+        "kind": "range",
+        "measure": {
+          "quantity": "failed_simulation_fraction"
+        },
+        "upper": 0.0,
+        "minimum_denominator": 4800
+      }
+    },
+    {
+      "id": "vpc-coverage",
+      "class": "predictive_validation",
+      "context": "adult-single-dose",
+      "statement": "At most 20% of the observed percentiles fall outside their intervals.",
+      "rationale": "About 10% are expected outside a 90% interval; with 21 dependent percentiles the count varies.",
+      "evidence": "vpc",
+      "rule": {
+        "kind": "range",
+        "measure": {
+          "quantity": "vpc_quantiles_outside_interval"
+        },
+        "upper": 0.2,
+        "minimum_denominator": 15
+      },
+      "accepts": [
+        {
+          "finding": "provenance_not_recorded",
+          "rationale": "A VPC summary records no engine version or time; the fit and the simulation it names do."
+        },
+        {
+          "finding": "undefined_check_cells",
+          "rationale": "At the late times the lowest percentile can fall below the limit of quantification, in the data or in a replicate."
+        }
+      ]
+    },
+    {
+      "id": "clearance-sensitivity",
+      "class": "sensitivity_uncertainty",
+      "context": "adult-single-dose",
+      "statement": "Without variability in absorption, clearance stays between 3 and 5 L/h.",
+      "rationale": "The answer should not rest on one random effect.",
+      "evidence": "sensitivity",
+      "rule": {
+        "kind": "range",
+        "measure": {
+          "quantity": "parameter_estimate",
+          "parameter": "CL"
+        },
+        "lower": 3.0,
+        "upper": 5.0
+      }
+    },
+    {
+      "id": "external-prediction",
+      "class": "external_validation",
+      "context": "adult-single-dose",
+      "statement": "The model predicts a second study.",
+      "rationale": "Development data cannot show it.",
+      "evidence": "external",
+      "rule": {
+        "kind": "human_judgement",
+        "rule": "The predictive check of the second study shows no trend."
+      }
+    },
+    {
+      "id": "literature-clearance",
+      "class": "applicability",
+      "context": "adult-single-dose",
+      "statement": "Clearance agrees with a published value.",
+      "rationale": "A second source would support use outside the study.",
+      "evidence": "literature",
+      "rule": {
+        "kind": "human_judgement",
+        "rule": "The published value lies within the fit's uncertainty."
+      }
+    }
+  ]
+}

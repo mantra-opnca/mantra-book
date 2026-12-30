@@ -1,0 +1,90 @@
+{
+  "schema_version": "mantra.mmf-request/v1alpha1",
+  "request_id": "synthetic-oral-exposure",
+  "title": "Exposure of a synthetic oral drug after one dose",
+  "profile": "population_pk_nlme",
+  "mmf_type": "product_model",
+  "holder": {
+    "name": "Example Holder",
+    "role": "fictional"
+  },
+  "question": "What exposure does one oral dose of the synthetic drug give in adults?",
+  "intended_decision": "Choose the dose of a further synthetic study. No person is dosed.",
+  "scientific_rationale": "One compartment with first-order absorption and elimination describes the concentrations; between-subject variability enters clearance, volume and absorption.",
+  "context_of_use": {
+    "id": "adult-single-dose",
+    "statement": "Predict concentrations in adults after one oral dose of tablet A.",
+    "scope": {
+      "population": "adults",
+      "product": "synthetic drug, tablet A",
+      "formulations": [
+        "immediate-release tablet"
+      ],
+      "routes": [
+        "extravascular"
+      ],
+      "dose_amount": {
+        "lower": 50.0,
+        "upper": 150.0,
+        "unit": "mg"
+      },
+      "endpoints": [
+        "DV"
+      ]
+    },
+    "assumptions": [
+      "Clearance does not change with dose between 50 and 150 mg.",
+      "One dose tells nothing of accumulation."
+    ]
+  },
+  "model_influence": {
+    "level": "medium",
+    "rationale": "The model interpolates between a small number of doses that a study could also test."
+  },
+  "decision_consequence": {
+    "level": "low",
+    "rationale": "A wrong choice wastes a synthetic study."
+  },
+  "limitations": [
+    "Every subject received 100 mg, so the rest of the dose range rests on linearity.",
+    "No covariate was recorded."
+  ],
+  "exclusions": [
+    "Children, other formulations, and repeated doses."
+  ],
+  "subject": {
+    "models": [
+      {
+        "id": "final",
+        "role": "assessed",
+        "semantic_hash": "c914e3a72a49fff1f5b0a43c4eb3c2ba700df2fc2cce2df24c0b32ccb32bf99a"
+      },
+      {
+        "id": "fixed-absorption",
+        "role": "sensitivity_alternative",
+        "semantic_hash": "6bd795d0cd6a72d8cf9863779eac58c808dd2d7fbf217f167fa6f35f67dee576"
+      },
+      {
+        "id": "truth",
+        "role": "simulation_truth",
+        "semantic_hash": "0b1283cddfbd40ca7e1e6af1db24ca3fb6d5887995dac9872a9fff8463876285"
+      }
+    ],
+    "data": [
+      {
+        "id": "study",
+        "role": "development",
+        "sha256": "ec0ce35bf26b535f2192a7157bfa1f9b57ddd81fcdcbeb394d4fc56ead73a0f7",
+        "source": "Drawn from `truth` (seed 2361001): 24 subjects, 100 mg, seven samples."
+      },
+      {
+        "id": "redrawn",
+        "role": "simulated",
+        "sha256": "5da8c77aba5959df24a479302005f08f93398c24e0f0ecb06e72ac34836a8932",
+        "source": "The study's design drawn again from `truth` (seed 328)."
+      }
+    ],
+    "objective": "LaplaceContinuous",
+    "engine_version": "0.1.0"
+  }
+}

@@ -152,13 +152,121 @@ Reserve an experiment at 2 nmol/L after one minute. With an association rate of 
 
 ![Receptor occupancy at 2 nmol/L from an unoccupied state. Both pairs of rate constants give the same limiting fraction.](assets/occupancy.svg){#fig-occupancy fig-alt="The fast process reaches half occupancy within two minutes. The slow process approaches the same limit over twelve minutes."}
 
-This [analytical comparison](https://github.com/mantra-opnca/mantra-book/blob/main/examples/applications/check.py) illustrates why an experiment held out for reduction should test the time scale of interest. In MANTRA, `reduce trace` follows a direction of weak sensitivity toward a boundary of the prediction manifold. The `reduce limit` calculation constructs a smaller model and assesses the specified predictions on held-out experiments. [Transtrum and Qiu (2014)](https://doi.org/10.1103/PhysRevLett.113.098701) describe the manifold boundary approximation method.
+The [occupancy calculation](https://github.com/mantra-opnca/mantra-book/blob/main/examples/applications/check.py) suggests a practical way to choose a validation experiment. Sample early enough to distinguish the rates that disappear from the equilibrium model. In a concentration–effect model, the analogous experiment may require a higher dose.
 
-### Reduction of a population model
+### A linear approximation to a saturable effect {#sec-reduction-emax}
 
-A reduction that preserves a typical trajectory can change the correlation between two samples from the same participant. For example, a shared deviation with variance $v$ and sensitivities $s_1,s_2$ contributes $s_1s_2v$ to the linearized covariance, even when the typical concentration does not change at either time. Removing the deviation sets this contribution to zero.
+Consider an intravenous bolus of $D$ nmol. In the [worked example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/evidence/reduction), clearance is 1 L/h and volume is 10 L. Concentration in nmol/L and a dimensionless effect are given by
 
-The research library for population reduction follows the first-order Gaussian predictive law on declared designs. It compares complete participant records, including covariance. The comparison of the nonlinear marginal laws by quadrature at the end of the path is a separate check. A direction that appears uninformative after linearization can affect the nonlinear distribution. Use `mantra reduce trace` and `mantra reduce limit` for deterministic reduction. Neither command computes a geodesic of the nonlinear population law.
+$$
+C(t)=\frac{D}{V}\exp(-CL\,t/V),\qquad
+E(t)=E_0+\frac{E_{\max}C(t)}{EC_{50}+C(t)}.
+$$
+
+With $E_0=1$, $E_{\max}=2$ and $EC_{50}=20$ nmol/L, a dose of 10 nmol gives an initial concentration of only 1 nmol/L. At this concentration, doubling both $E_{\max}$ and $EC_{50}$ changes the effect from 1.0952 to 1.0976. The experiment tells us considerably more about the ratio of the two parameters than about either parameter separately.
+
+Write $S=E_{\max}/EC_{50}$. Then the increment in effect is $SC/(1+C/EC_{50})$. Increasing both parameters indefinitely at fixed $S$ gives the linear model $E_0+SC$. Even before fitting the smaller model, we can identify a circumstance in which the approximation is poor. At $C=EC_{50}$, the linear increment at the original slope is twice the saturable increment.
+
+[Transtrum and Qiu (2014)](https://doi.org/10.1103/PhysRevLett.113.098701) describe the manifold boundary approximation method (MBAM). The [geodesic and recalibration procedure](https://doi.org/10.1371/journal.pcbi.1004915) provides a way to find such limits when several reactions contribute to the measured response. In MANTRA the analyst specifies which predictions matter and supplies the interpretation of a candidate boundary. The [method index](https://book.mantra.tools/notation.html#method-mbam) links both papers to the commands.
+
+### Tracing a weak direction
+
+From the [book repository](https://github.com/mantra-opnca/mantra-book), run the two comparisons in a new directory. The warning about the high dose is an expected result. The script retains both reports for inspection.
+
+~~~sh
+python3 examples/evidence/run.py reduction effect-study
+cd effect-study
+~~~
+
+The protocol assigns the 10 nmol experiment to calibration. The request selects concentration and effect at 0.5, 1, 2, 4, 8 and 12 hours. Each prediction $h_i$ has a scale $s_i$ of 0.01 in the corresponding endpoint unit. These scales specify how much a discrepancy in one endpoint counts relative to a discrepancy in the other. Halving one scale quadruples the contribution of that prediction to the sum of squared differences.
+
+To repeat the low-dose trace separately, use the files in `effect-study`.
+
+~~~sh
+mantra reduce trace pkpd_emax.model.json pkpd.protocol.json \
+  pkpd_low_dose.request.json \
+  --generic-ode-rtol 1e-10 --generic-ode-atol 1e-12 \
+  --output repeat.trace.json
+~~~
+
+The starting point, or anchor, is the set of values in the model package. To start from fitted estimates, write those values into the package before tracing. For chart coordinates $c$ the local squared distance between predictions is approximately $dc^\mathsf{T}G\,dc$, where
+
+$$
+J_{ia}=\frac{\partial(h_i/s_i)}{\partial c_a},\qquad
+G=J^\mathsf{T}J.
+$$
+
+The positive structural parameters in this example use log coordinates. A displacement of equal size in two such coordinates represents the same proportional change. MANTRA reports the metric as `prediction_gauss_newton_pullback`. A choice of scales for comparing predictions alone specifies no sampling distribution.
+
+Read `branches` in `low.trace.json`. MANTRA starts along both signs of the weakest right singular vector of $J$ and follows a geodesic, recalculating the sensitivities along the path. The smallest singular value must decline and separate from the others while the predictions level off and the direction stabilizes. A tighter integration must recover a compatible direction. Both branches here reach `boundary_candidate`. On the plus branch, look under `boundary.loads`. The weakest direction has loadings of 0.7071 on both `log_EMAX` and `log_EC50`. Equal changes in the logs preserve the difference $\log E_{\max}-\log EC_{50}$, precisely the log slope of the linear model.
+
+If the anchor is rank deficient, investigate [identifiability](https://book.mantra.tools/identifiability.html) before choosing a limit. If the two weakest directions are too similar in strength, the trace reports `unresolved_direction`. A parameter reaching the search box or a derivative losing numerical resolution gives no evidence for a limiting model.
+
+### Calibrating and testing the smaller model
+
+A vanishing rate can often be set to zero by a `rewrite`. The coupled limit here requires a `supplied` package with a new parameter. In `template.json` the powers of `EMAX` and `EC50` are 1 and $-1$, respectively, and the endpoint map identifies `EFFECT` in both models. The script adds the SHA-256 of each trace to the corresponding declaration. Keep the input files together. A declaration for the low-dose request cannot be used with the high-dose trace.
+
+~~~sh
+mantra reduce limit pkpd_emax.model.json pkpd.protocol.json \
+  pkpd_low_dose.request.json low.trace.json low.limit.json \
+  --reduced-package pkpd_linear.model.json \
+  --generic-ode-rtol 1e-10 --generic-ode-atol 1e-12 \
+  --child repeat.child.json --output repeat.report.json
+~~~
+
+Read `approach` before `calibration`. Multiplying both parent parameters by 10, 100 and 1,000 reduces the root mean squared distance in scaled predictions from 0.0213 to 0.00213 to 0.000214. This checks the algebra of the proposed limit. Calibration asks a different question. How closely can four free parameters reproduce the predictions of the original five at the design dose? Minimizing `WeightedResidualCost` with `rtr` gives $S=0.0940$ L/nmol, compared with the limiting starting value of 0.1000 L/nmol. The small change in slope partly accommodates the curvature at 10 nmol.
+
+The two requests reserve different doses for validation. Each protects concentration and effect at 1 and 6 hours. Every absolute discrepancy must be at most 0.03 in endpoint units and at most 10 after division by the scale. Here the absolute tolerance is stricter. Both concentration comparisons pass at each dose.
+
+![Effect errors on the two held-out experiments. Shading marks the values within the absolute tolerance.](assets/reduction-errors.svg){#fig-reduction-errors fig-alt="Both errors at 5 nmol are below 0.001. Both errors at 400 nmol exceed 1, well above the tolerance of 0.03."}
+
+At one hour after 400 nmol, concentration is 36.19 nmol/L. The parent predicts an effect of 2.288 and the calibrated child predicts 4.404, above even the asymptote of 3 in the parent. In `high.report.json`, two of four rows fail. The report retains the estimates and errors, but MANTRA writes a child package only for the accepted comparison, `low.child.json`. Check `qualification.status` before passing a child to another analysis. A successful command can report a rejected reduction.
+
+### Reduction of a population model {#sec-population-reduction}
+
+Two samples from one participant share the same random effect on clearance. Removing that effect can preserve both typical concentrations while changing the correlation between them. The appropriate object for comparison is the joint distribution of the records for one new participant under a specified regimen and sampling schedule.
+
+The population reduction in MANTRA is a research extension available through the Rust library. The deterministic commands exclude random effects and population mixtures. For each design template $d$, `FirstOrderGaussianContinuous` approximates the record vector by a normal distribution with mean $m_d$ evaluated at $\eta=0$ and covariance
+
+$$
+V_d=J_{\eta,d}\Omega J_{\eta,d}^{\mathsf T}+R_d.
+$$
+
+Here $J_{\eta,d}$ contains prediction derivatives with respect to the random effects at zero and $R_d$ contains the residual variances at the population predictions. For a single shared effect with variance $v$, the contribution to the covariance of samples 1 and 2 is $vJ_{1}J_{2}$. The trace uses the full expected information of this first-order Gaussian law in the population chart, including derivatives of the covariance and cross terms between fixed effects, residual scales and covariance parameters. A trace based on the mean alone would miss the contribution just calculated.
+
+In a disposable MANTRA source checkout, run the research study and open `validation/nlme_model_reduction/reports/nlme_model_reduction.json`.
+
+~~~sh
+just on-demand nlme-model-reduction
+~~~
+
+In `cases.two_compartment` the minus branch suggests eliminating distribution clearance $Q$. The plus branch stops with an unresolved derivative. The proposed child retains correlated variability on clearance and central volume. MANTRA calibrates the child by minimizing the weighted sum of forward Kullback–Leibler divergences from parent to child on the discovery templates. It then freezes the parameters. In `limits.no_distribution.contexts`, compare the two sets of held-out designs. The matched set includes rich and sparse sampling. The other set includes late samples after repeated dosing and after a large single dose. Each entry gives the largest discrepancy across the two templates in that set.
+
+| Measure | Matched | Late | Limit |
+|:--|--:|--:|--:|
+| Forward divergence | 0.000118 | 0.967 | 0.02 |
+| Mean error (SD) | 0.00385 | 0.629 | 0.10 |
+| Absolute log SD ratio | 0.000533 | 0.176 | 0.10 |
+| Correlation error | 0.00111 | 0.351 | 0.10 |
+
+Every template must pass all four tests. A missing or unevaluable template counts as a failure. The child passes on the matched regimens. The late samples reveal a consequence of return from the peripheral compartment that the matched schedules scarcely detect. A second child that also omits variability in central volume fails on both sets.
+
+### A random effect with zero local sensitivity
+
+The first-order comparison can be misleading even when every test passes. For three observations on the same participant, let
+
+$$
+Y_j=2+0.6\eta^2+\epsilon_j,\qquad
+\eta\sim N(0,0.64),\quad \epsilon_j\sim N(0,0.3^2),
+$$
+
+with independent errors, independent of $\eta$. The derivative of $0.6\eta^2$ vanishes at zero. In `cases.eta_squared` the anchor is rank deficient, so neither branch produces a path. The study tests a separately specified child that omits the random effect. The first-order divergence is effectively zero.
+
+Averaging the three records reduces the residual variance to $0.3^2/3$ and leaves the shared term intact. The mean of $\bar Y$ is $2+0.6(0.64)=2.384$ mg and the variance is $2(0.6\times0.64)^2+0.3^2/3$. Under the proposed child, the corresponding values are 2 mg and 0.03 mg². Numerical integration of the nonlinear marginal distributions gives a divergence of 6.51. Even a separate Gaussian approximation matched to the correct mean and variance misses much of the upper tail.
+
+![Upper tail of the mean of three measurements per participant. The Gaussian comparison uses the exact marginal mean and variance.](assets/population-tail.svg){#fig-population-tail fig-alt="Above the mean plus three standard deviations, about 2 percent of nonlinear means and 0.135 percent of matched Gaussian means remain."}
+
+At about 4.09 mg, the nonlinear model assigns roughly 15 times the probability of exceedance given by the matched Gaussian. For a decision based on extreme responses, include that probability in the comparison. The numerical integration checks the proposed endpoint of a reduction independently of the first-order geometry used to search for one.
 
 ## Spatial refinement and limits of differential-equation support {#sec-systems-pharmacology-6}
 

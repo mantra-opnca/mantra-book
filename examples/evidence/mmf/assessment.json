@@ -1,0 +1,149 @@
+{
+  "schema_version": "mantra.mmf-assessment/v1alpha1",
+  "assessment_id": "synthetic-oral-exposure-1",
+  "assessed_on": "2026-12-27",
+  "plan_sha256": "343edb2a613393b2c51866997daaea46068997a79ef132c7c62b42c07f029c22",
+  "evidence": [
+    {
+      "evidence": "engine",
+      "source": {
+        "kind": "document",
+        "path": "runs/engine.json"
+      }
+    },
+    {
+      "evidence": "fit",
+      "source": {
+        "kind": "run_bundle",
+        "path": "runs/fit"
+      }
+    },
+    {
+      "evidence": "recovery",
+      "source": {
+        "kind": "run_bundle",
+        "path": "runs/recovery"
+      }
+    },
+    {
+      "evidence": "simulation",
+      "source": {
+        "kind": "run_bundle",
+        "path": "runs/simulation"
+      }
+    },
+    {
+      "evidence": "vpc",
+      "source": {
+        "kind": "document",
+        "path": "runs/vpc.json"
+      }
+    },
+    {
+      "evidence": "sensitivity",
+      "source": {
+        "kind": "run_bundle",
+        "path": "runs/sensitivity"
+      }
+    },
+    {
+      "evidence": "literature",
+      "source": {
+        "kind": "reference",
+        "citation": "A published clearance the holder has not supplied (fictional)",
+        "supplied_by": {
+          "name": "Example Holder",
+          "role": "fictional"
+        }
+      }
+    }
+  ],
+  "supporting_files": [
+    {
+      "id": "truth-model",
+      "path": "truth.model.json",
+      "role": "source_data",
+      "description": "The model the data were drawn from."
+    },
+    {
+      "id": "data-dictionary",
+      "path": "data-dictionary.json",
+      "role": "data_dictionary",
+      "description": "The fields of the event documents."
+    },
+    {
+      "id": "vpc-request",
+      "path": "vpc-request.json",
+      "role": "script",
+      "description": "The predictive check's own request."
+    }
+  ],
+  "assertions": [
+    {
+      "id": "estimates-read",
+      "by": {
+        "name": "Example Reviewer",
+        "role": "fictional"
+      },
+      "date": "2026-12-27",
+      "criterion": "plausible-estimates",
+      "verdict": "met",
+      "text": "The estimates are close to the values the data were drawn from."
+    }
+  ],
+  "candidate_uses": [
+    {
+      "id": "adult-75-mg",
+      "statement": "The same tablet at 75 mg.",
+      "scope": {
+        "population": "adults",
+        "product": "synthetic drug, tablet A",
+        "formulations": [
+          "immediate-release tablet"
+        ],
+        "routes": [
+          "extravascular"
+        ],
+        "dose_amount": {
+          "lower": 75.0,
+          "upper": 75.0,
+          "unit": "mg"
+        },
+        "endpoints": [
+          "DV"
+        ]
+      }
+    },
+    {
+      "id": "child-infusion",
+      "statement": "An infusion in children.",
+      "scope": {
+        "population": "children",
+        "product": "synthetic drug, solution B",
+        "formulations": [
+          "solution"
+        ],
+        "routes": [
+          "iv"
+        ],
+        "dose_amount": {
+          "lower": 5.0,
+          "upper": 20.0,
+          "unit": "mg"
+        },
+        "endpoints": [
+          "DV"
+        ]
+      }
+    }
+  ],
+  "withheld": [
+    {
+      "item": {
+        "kind": "evidence",
+        "id": "simulation"
+      },
+      "reason": "11 MB of simulated records, left out of the repository. The planned command makes them again."
+    }
+  ]
+}

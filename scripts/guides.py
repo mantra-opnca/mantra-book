@@ -139,6 +139,8 @@ if __name__=='__main__':
     p.add_argument('--refresh',action='store_true',help='Record the reviewed document revisions')
     args=p.parse_args()
     verify(args.source,args.refresh)
+    import subprocess, sys
+    subprocess.run([sys.executable, 'examples/evidence/check.py', '--source', str(args.source)], check=True)
     import model_library
     import construction
     construction.verify(model_library.load(args.source)['entries'], args.source)

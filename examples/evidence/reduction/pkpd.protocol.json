@@ -1,0 +1,80 @@
+{
+  "schema_version": "mantra.qsp-protocol/v1alpha1",
+  "id": "pkpd",
+  "context_of_use": {
+    "question": "Which mechanism can the QoIs do without?",
+    "intended_outputs": [
+      "QoIs"
+    ]
+  },
+  "units": {
+    "time": "h",
+    "amount": "nmol",
+    "concentration": "nmol/L"
+  },
+  "conditions": [
+    {
+      "id": "baseline",
+      "values": {}
+    }
+  ],
+  "experiments": [
+    {
+      "id": "design",
+      "condition": "baseline",
+      "split": "calibration",
+      "initial_state": {
+        "policy": "declared"
+      },
+      "interventions": [
+        {
+          "time": 0.0,
+          "action": {
+            "kind": "dose",
+            "administration": "iv",
+            "amount": 10.0
+          }
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "low_dose",
+      "condition": "baseline",
+      "split": "validation",
+      "initial_state": {
+        "policy": "declared"
+      },
+      "interventions": [
+        {
+          "time": 0.0,
+          "action": {
+            "kind": "dose",
+            "administration": "iv",
+            "amount": 5.0
+          }
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "high_dose",
+      "condition": "baseline",
+      "split": "validation",
+      "initial_state": {
+        "policy": "declared"
+      },
+      "interventions": [
+        {
+          "time": 0.0,
+          "action": {
+            "kind": "dose",
+            "administration": "iv",
+            "amount": 400.0
+          }
+        }
+      ],
+      "outputs": []
+    }
+  ]
+}

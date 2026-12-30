@@ -1,0 +1,139 @@
+{
+  "schema_version": "mantra.reduction-request/v1alpha1",
+  "qois": [
+    {
+      "experiment": "design",
+      "endpoint": "CONC",
+      "time": 0.5,
+      "scale": 0.01
+    },
+    {
+      "experiment": "design",
+      "endpoint": "CONC",
+      "time": 1,
+      "scale": 0.01
+    },
+    {
+      "experiment": "design",
+      "endpoint": "CONC",
+      "time": 2,
+      "scale": 0.01
+    },
+    {
+      "experiment": "design",
+      "endpoint": "CONC",
+      "time": 4,
+      "scale": 0.01
+    },
+    {
+      "experiment": "design",
+      "endpoint": "CONC",
+      "time": 8,
+      "scale": 0.01
+    },
+    {
+      "experiment": "design",
+      "endpoint": "CONC",
+      "time": 12,
+      "scale": 0.01
+    },
+    {
+      "experiment": "design",
+      "endpoint": "EFFECT",
+      "time": 0.5,
+      "scale": 0.01
+    },
+    {
+      "experiment": "design",
+      "endpoint": "EFFECT",
+      "time": 1,
+      "scale": 0.01
+    },
+    {
+      "experiment": "design",
+      "endpoint": "EFFECT",
+      "time": 2,
+      "scale": 0.01
+    },
+    {
+      "experiment": "design",
+      "endpoint": "EFFECT",
+      "time": 4,
+      "scale": 0.01
+    },
+    {
+      "experiment": "design",
+      "endpoint": "EFFECT",
+      "time": 8,
+      "scale": 0.01
+    },
+    {
+      "experiment": "design",
+      "endpoint": "EFFECT",
+      "time": 12,
+      "scale": 0.01
+    }
+  ],
+  "validation": [
+    {
+      "experiment": "low_dose",
+      "endpoint": "EFFECT",
+      "time": 1.0,
+      "scale": 0.01,
+      "tolerance": 0.03,
+      "protected": true
+    },
+    {
+      "experiment": "low_dose",
+      "endpoint": "EFFECT",
+      "time": 6.0,
+      "scale": 0.01,
+      "tolerance": 0.03,
+      "protected": true
+    },
+    {
+      "experiment": "low_dose",
+      "endpoint": "CONC",
+      "time": 1.0,
+      "scale": 0.01,
+      "tolerance": 0.03,
+      "protected": true
+    },
+    {
+      "experiment": "low_dose",
+      "endpoint": "CONC",
+      "time": 6.0,
+      "scale": 0.01,
+      "tolerance": 0.03,
+      "protected": true
+    }
+  ],
+  "trace": {
+    "rank_tolerance": 1e-10,
+    "eigengap": 0.5,
+    "max_time": 200.0,
+    "initial_step": 0.001,
+    "relative_tolerance": 1e-08,
+    "absolute_tolerance": 1e-10,
+    "max_steps": 5000,
+    "min_step": 1e-14,
+    "box_radius": 40.0,
+    "boundary": {
+      "singular_value_decline": 0.001,
+      "separation": 0.05,
+      "window": 5,
+      "plateau_tolerance": 0.001,
+      "loading_stability": 0.99
+    },
+    "refinement_factor": 10.0,
+    "loading_agreement": 0.99
+  },
+  "calibration": {
+    "optimizer": "rtr",
+    "max_iterations": 200
+  },
+  "gates": {
+    "max_scaled_error": 10.0,
+    "approach_tolerance": 0.01
+  }
+}

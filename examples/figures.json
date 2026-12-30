@@ -421,5 +421,23 @@
   "joint-item-checks": {
     "source": "examples/illustrations/figures.py",
     "guide": "Run [the complete six-item script](https://book.mantra.tools/model-library.html#run-irt-adas-cog-reduced). MANTRA draws the naming, language and total score checks with `mantra plot vpc` and `mantra plot render`. Use `vpc-nam.json`, `vpc-lng.json` and the series view of `vpc-total.json`. The [book panels](https://github.com/mantra-opnca/mantra-book/blob/main/examples/joint/item-checks.csv) align one statistic per report by visit."
+  },
+  "reduction-errors": {
+    "source": "examples/evidence/figures.py",
+    "guide": "The exercise runs `mantra reduce trace` and `mantra reduce limit` for each request. In each report, read `validation.rows` for EFFECT. The book plots the absolute difference between the two predictions on a logarithmic scale.",
+    "commands": [
+      "python3 examples/evidence/run.py reduction example-study"
+    ]
+  },
+  "population-tail": {
+    "source": "examples/evidence/figures.py",
+    "guide": "The population study uses the MANTRA research library. In a disposable MANTRA source checkout run `just on-demand nlme-model-reduction` and read `cases.eta_squared.marginal` in `validation/nlme_model_reduction/reports/nlme_model_reduction.json`. The book integrates conditional normal tail probabilities for the three-record mean. The validation study integrates the marginal density on a finite grid."
+  },
+  "mmf-scope": {
+    "source": "examples/evidence/figures.py",
+    "guide": "The exercise runs `mantra mmf check` before and after assembling the evidence. Compare `result.context_support` and `result.applicability` in `result.json`. The dots count the four outcomes in `result.criteria`. The dose display uses the request, proposed use and dose records.",
+    "commands": [
+      "python3 examples/evidence/run.py mmf example-study"
+    ]
   }
 }

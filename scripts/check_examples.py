@@ -23,6 +23,8 @@ if not appendices_only:
     subprocess.run([sys.executable,'examples/joint/results.py','--run'],check=True)
     for lesson in ('authoring','events'):
         subprocess.run([sys.executable,f'examples/{lesson}/check.py'],check=True)
+    subprocess.run([sys.executable,'examples/evidence/check.py',
+                *(['--source',str(source)] if source.is_dir() else [])],check=True)
     subprocess.run([sys.executable,'examples/pbpk/check.py',
                     *(['--source',str(source)] if source.is_dir() else [])],check=True)
     subprocess.run([sys.executable,'examples/advanced/forecast.py'],check=True)

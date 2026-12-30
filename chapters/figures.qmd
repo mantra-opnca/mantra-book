@@ -139,3 +139,84 @@ Retain the report and panel with the archive. Starting from the decision in the 
 Starting with the report alone, copy the decision identifier and use the imported project to resolve the selected attempt. Check the data view first. Then compare the figure source with the selected attempt and use the file verification result to establish which export was included. The order matters. An intact file and a converged estimate can both belong to the wrong analysis.
 
 The final check is numerical. Read the clearance parameter by identifier from the selected fit, convert it to the units used in the report and round only at the end. The reported 5.054 L/h can then be traced to an estimate in a particular fit on a specified set of records. The value 5.992 L/h is equally reproducible. The record of the dose correction explains why only one belongs in the study summary.
+
+## A Model Master File for an oral exposure study {#sec-mmf}
+
+A group proposes to use a population model to predict exposure after a 75 mg tablet. Each of the 24 adults in the study received 100 mg. With dose-independent apparent clearance, the model predicts that the area under the concentration–time curve at 75 mg is three quarters of the area at 100 mg. Even a very precise estimate of clearance at 100 mg leaves dose proportionality untested.
+
+A Model Master File (MMF) gives another analyst a basis for deciding which parts of an analysis apply to a proposed use. The [workshop report on sharing models](https://doi.org/10.1208/s12248-024-00897-8) discusses reuse of a model within a specified context. [ICH M15](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/m15-general-principles-model-informed-drug-development) gives general principles for planning, evaluating and documenting model-informed drug development. The [FDA request for comment](https://www.federalregister.gov/d/2025-01182) concerns Type V drug master files in support of abbreviated new drug applications. [Tsakalozou’s presentation](https://www.fda.gov/media/186969/download) illustrates how a holder might organize the evidence and explicitly identifies the views as those of the author.
+
+The files below use MANTRA’s own format for assembling research evidence. MANTRA has not been validated for clinical or regulatory use. The packet records the evidence and limitations without issuing an overall verdict or making a regulatory submission.
+
+### Specifying the question and criteria
+
+Open the [synthetic study files](https://github.com/mantra-opnca/mantra-book/tree/main/examples/evidence/mmf). Start with `request.json`. The proposed use covers a single immediate-release tablet of product A in adults over a dose range of 50 to 150 mg. The intended decision concerns the design of a synthetic study. The request names the model, data, `LaplaceContinuous` objective and engine version. It also records the influence of the model on the decision and the consequences of an error. A prediction of accumulation would require another justification, even at 100 mg.
+
+The `population_pk_nlme` profile requires at least one random effect. The holder can describe a product model, a reusable framework or a reusable method. This exercise uses a product model. The MMF commands refuse a PBPK or QSP profile. The [assessment of a PBPK calibration](https://book.mantra.tools/systems-pharmacology.html#sec-pbpk-credibility) belongs with the experiments and criteria for that analysis.
+
+Read `evidence-plan.json` alongside the request. Each criterion identifies a reason, the evidence to examine, a rule and any findings acceptable under that rule. For example, the plan requires a relative standard error of at most 15% for clearance. At fixed dose and bioavailability, $\log(\mathrm{AUC})$ changes by the negative of the change in $\log(CL)$. Precision of clearance therefore bears directly on precision of predicted exposure. The numerical threshold belongs to the exercise.
+
+A `range` rule can also specify a minimum denominator. A `state` rule can require convergence or qualified uncertainty. A `human_judgement` rule calls for a named, dated assertion, as in the assessment of the plausibility of the estimates here. Such an assertion cannot override a numerical rule. The example holder and judgements are fictional.
+
+The plan records the SHA-256 of the request. The assessment records the SHA-256 of the plan and identifies the supplied evidence. Even reformatting a document changes the digest. To check the plan alone, start at the book repository root.
+
+~~~sh
+cd examples/evidence/mmf
+mantra mmf check request.json evidence-plan.json
+~~~
+
+All 13 criteria read `not_run`. This is a useful time to ask whether every planned calculation can supply the measure named in the rule. The model file, for instance, contains neither a standard error for clearance nor evidence of convergence.
+
+### From a fit to an assessment
+
+In a new shell at the book root, run the [study script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/evidence/run.py). Choose an unused directory. The script copies the inputs, generates the evidence, checks the assessment and builds and verifies a packet. The second command repeats the assessment in a separate file.
+
+~~~sh
+python3 examples/evidence/run.py mmf exposure-study
+cd exposure-study
+mantra mmf check request.json evidence-plan.json \
+  assessment.json --output repeat.json
+~~~
+
+The generating values are 4 L/h for clearance, 20 L for volume and 1.2 per hour for the absorption rate constant. For the typical participant the script turns off random effects and residual noise and compares seven simulated concentrations with the [analytical oral solution](https://book.mantra.tools/structural-models.html#sec-structural-models-3). Agreement to numerical precision checks the calculation of concentrations. Recovery of clearance from another sample generated under the model is a separate experiment. The estimate on that sample is 3.995 L/h.
+
+The study fit gives 3.95 L/h. The simulation uses that fit for 200 replicates of 24 participants. MANTRA follows the recorded digests from the [visual predictive check](https://book.mantra.tools/diagnostics.html#sec-diagnostics-3) through the simulation to the fitted estimates. A problem with the source fit can therefore affect a criterion assessed from the simulation, even if all 4,800 simulation tasks finish.
+
+![The proposed use and the observations compared with the declared context. Each dot in the lower panel represents one criterion.](assets/mmf-scope.svg){#fig-mmf-scope fig-alt="75 mg falls within 50 to 150 mg. All 24 adults receive 100 mg. Nine criteria are met, one is not met, two are indeterminate and one is not run."}
+
+Read `result.criteria` in `repeat.json`. The distinction between an unfavorable finding and an inconclusive experiment is particularly useful for planning another analysis.
+
+| Criterion | Evidence | Outcome |
+|:--|:--|:--|
+| Clearance precision | RSE 5.14%, limit 15% | `met` |
+| Shrinkage of the absorption random effect | 11.89%, limit 5% | `not_met` |
+| Clearance without variability in absorption | 3.007 L/h, allowed range 3 to 5 L/h, unconverged fit | `indeterminate` |
+| Literature comparison | Citation without the underlying evidence | `indeterminate` |
+| External prediction | No independent study supplied | `not_run` |
+
+The 5% limit is deliberately stringent because the example calls for reading individual absorption estimates. The sensitivity run stops after two iterations. The last clearance estimate is within range, but `fit_not_converged` prevents a favorable conclusion. Giving that fit an adequate iteration budget addresses a different problem from obtaining an external study. A successful exit from `mantra mmf check` indicates that the assessment ran. Inspect the outcomes before summarizing the evidence.
+
+Read the findings alongside the count for `vpc-coverage`. The plan allows at most 20% of observed percentiles outside the simulated intervals and requires a denominator of at least 15. The report gives zero outside over 21 combinations of time bin and percentile. For four of these combinations, at least one replicate lacks a value. The plan accepts `undefined_check_cells` and also accepts incomplete provenance in the summary. A trial run informed the exception for undefined cells. Version 1 of this teaching plan omits that history. In a prospective analysis, retain the original plan, issue a revision and identify the results already examined. The affected claims then carry `seen_before_revision`. The reported `met` for this criterion cannot establish that the exception was specified prospectively.
+
+### Applying the evidence to another dose
+
+Compare `result.applicability` with `result.context_support`. The first compares each proposed use with the declared population, product, formulation, route, dose, endpoints and covariate ranges. An adult taking 75 mg of the same tablet is within the declaration. An infusion in a child falls outside it on several dimensions. A missing dimension or a difference in units can leave a comparison undetermined.
+
+The second comparison asks how much of the declaration the data cover. The observed dose range begins and ends at 100 mg. A report for the proposed study can therefore state the assumption of proportionality, give the predicted ratio of 0.75 and identify the missing comparison across doses. The nine favorable outcomes provide no additional dose level.
+
+### Building, verifying and revising the packet
+
+In `exposure-study`, repeat the export under a new name. The study script saves the digest of the original manifest in `manifest.sha256`. With unchanged inputs the repeated build produces the same manifest.
+
+~~~sh
+mantra mmf build request.json evidence-plan.json \
+  assessment.json --output-dir second-packet
+mantra mmf verify second-packet \
+  --expect-digest "$(cat manifest.sha256)"
+~~~
+
+Start with `report/orientation.md` and `report/model-analysis-report.md`. The manifest lists each included or withheld file, size and digest. This restricted packet contains 41 checked files and six withheld files. The simulation is withheld. The recipient can verify the available material and see which evidence must be taken as recorded. With a different MANTRA version the verifier checks file integrity and takes the claims as recorded. For an independent exchange, obtain the expected manifest digest through a separate trusted channel. A digest delivered alongside an untrusted packet cannot establish who supplied it.
+
+Withholding a dataset leaves derived participant values in some fits and simulations. Inspect those files and recorded command paths before sharing. MANTRA withholds whole files and performs no redaction within them.
+
+When comparing revisions, supply the completed assessment as `previous` and inspect `result.against_previous`. In the synthetic reassessments a change to one threshold invalidates one of 13 claims. A change of data cut invalidates ten. A change of engine version invalidates all 13. Unchanged dependencies alone do not ensure that a criterion remains met under a revised plan. A sign-off cites `claims_sha256` and becomes stale when the claim set changes. The reviewer remains responsible for the judgement and for establishing the identity of the signer.

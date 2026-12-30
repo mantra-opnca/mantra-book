@@ -146,3 +146,5 @@ The imported project has six attempts and five runs. Four completed successfully
 There are several defensible denominators here. Six is appropriate for a count of all attempted executions. Four is the number of candidates in the recorded decision. Two is the number of converged candidates satisfying the stated data and analysis requirements. Reporting that two analyses were attempted would lose evidence of both the deliberately short fit and the refusal.
 
 The result of `project stale` answers a different question. The original analysis on the superseded view has a counterpart on the corrected data. A later repeat of the counterpart may also satisfy the recomputation check. Use the recorded selection to identify the source of a particular result, even after every affected analysis has been recomputed.
+
+For a [Model Master File assessment](https://book.mantra.tools/figures.html#sec-mmf), identify the selected attempt by the immutable attempt identifier. Supply the project directory with `--project` to `mantra mmf check` or `mantra mmf build`. A reference that can move to another attempt is refused.

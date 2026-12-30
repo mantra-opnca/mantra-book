@@ -1,0 +1,46 @@
+{
+  "schema_version": "mantra.reduction-limit/v1alpha1",
+  "branch": "plus",
+  "description": "EMAX and EC50 diverge together with EMAX/EC50 finite: a linear effect",
+  "assumptions": [
+    "C << EC50 at every protected time"
+  ],
+  "limit": {
+    "kind": "supplied",
+    "map": [
+      {
+        "parameter": "S",
+        "coefficient": 1.0,
+        "powers": {
+          "EMAX": 1.0,
+          "EC50": -1.0
+        }
+      }
+    ],
+    "objects": [
+      {
+        "kind": "endpoint",
+        "parent": "EFFECT",
+        "child": "EFFECT",
+        "note": "E0 + S C"
+      }
+    ]
+  },
+  "approach": {
+    "parameters": [
+      {
+        "parameter": "EMAX",
+        "direction": "diverging"
+      },
+      {
+        "parameter": "EC50",
+        "direction": "diverging"
+      }
+    ],
+    "factors": [
+      10.0,
+      100.0,
+      1000.0
+    ]
+  }
+}

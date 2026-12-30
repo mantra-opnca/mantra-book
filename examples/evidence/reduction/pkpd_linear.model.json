@@ -1,0 +1,194 @@
+{
+  "schema_version": "mantra.model-package/v1alpha5",
+  "scientific_model": {
+    "id": "pkpd_linear",
+    "parameters": [
+      {
+        "id": "CL",
+        "value": 1.0,
+        "unit": {
+          "symbol": "L/h"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "V",
+        "value": 10.0,
+        "unit": {
+          "symbol": "L"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "E0",
+        "value": 1.0,
+        "unit": {
+          "symbol": "1"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "S",
+        "value": 0.1,
+        "unit": {
+          "symbol": "L/nmol"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "SIGMA_C",
+        "value": 0.01,
+        "unit": {
+          "symbol": "nmol/L"
+        },
+        "domain": "positive",
+        "role": "residual"
+      },
+      {
+        "id": "SIGMA_E",
+        "value": 0.01,
+        "unit": {
+          "symbol": "1"
+        },
+        "domain": "positive",
+        "role": "residual"
+      }
+    ],
+    "random_effects": [],
+    "individual_parameters": [],
+    "components": [
+      {
+        "kind": "generic_ode",
+        "id": "PK",
+        "compartments": [
+          "X"
+        ],
+        "state_units": {
+          "X": {
+            "symbol": "nmol"
+          }
+        },
+        "derivatives": [
+          {
+            "op": "negate",
+            "arg": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "divide",
+                  "numerator": {
+                    "op": "fixed",
+                    "id": "CL"
+                  },
+                  "denominator": {
+                    "op": "fixed",
+                    "id": "V"
+                  }
+                },
+                {
+                  "op": "state",
+                  "id": "X"
+                }
+              ]
+            }
+          }
+        ],
+        "dosing": {
+          "mode": "direct",
+          "dose_compartment": "X"
+        }
+      }
+    ],
+    "interface": {
+      "outputs": [
+        {
+          "id": "CONC",
+          "expression": {
+            "op": "divide",
+            "numerator": {
+              "op": "state",
+              "id": "X"
+            },
+            "denominator": {
+              "op": "fixed",
+              "id": "V"
+            }
+          }
+        },
+        {
+          "id": "EFFECT",
+          "expression": {
+            "op": "add",
+            "args": [
+              {
+                "op": "fixed",
+                "id": "E0"
+              },
+              {
+                "op": "multiply",
+                "args": [
+                  {
+                    "op": "fixed",
+                    "id": "S"
+                  },
+                  {
+                    "op": "divide",
+                    "numerator": {
+                      "op": "state",
+                      "id": "X"
+                    },
+                    "denominator": {
+                      "op": "fixed",
+                      "id": "V"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "endpoints": [
+      {
+        "id": "CONC",
+        "component": "PK",
+        "unit": {
+          "symbol": "nmol/L"
+        },
+        "prediction": {
+          "output": {
+            "id": "CONC"
+          }
+        },
+        "likelihood": {
+          "kind": "additive_normal",
+          "sigma_add": "SIGMA_C"
+        }
+      },
+      {
+        "id": "EFFECT",
+        "component": "PK",
+        "unit": {
+          "symbol": "1"
+        },
+        "prediction": {
+          "output": {
+            "id": "EFFECT"
+          }
+        },
+        "likelihood": {
+          "kind": "additive_normal",
+          "sigma_add": "SIGMA_E"
+        }
+      }
+    ]
+  },
+  "data_bindings": [],
+  "extensions": {},
+  "capability_requirements": []
+}

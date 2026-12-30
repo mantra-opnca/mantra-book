@@ -1,0 +1,70 @@
+{
+  "population": {
+    "matched": {
+      "kl": 0.000118,
+      "mean_error": 0.00385,
+      "log_sd_ratio": 0.000533,
+      "correlation_error": 0.00111
+    },
+    "stress": {
+      "kl": 0.967,
+      "mean_error": 0.629,
+      "log_sd_ratio": 0.176,
+      "correlation_error": 0.351
+    },
+    "square": {
+      "divergence_of_no_effect": 6.51,
+      "matched_gaussian_divergence": 0.324,
+      "tail_beyond_3_sd": 0.0202,
+      "matched_gaussian_tail": 0.00134
+    }
+  },
+  "reduction": {
+    "low": [
+      [
+        1.0,
+        1.0442411,
+        1.0441125
+      ],
+      [
+        6.0,
+        1.0270692,
+        1.0273796
+      ]
+    ],
+    "high": [
+      [
+        1.0,
+        2.2881739,
+        4.4037435
+      ],
+      [
+        6.0,
+        2.0465399,
+        3.065115
+      ]
+    ]
+  },
+  "mmf": {
+    "outcomes": {
+      "closed-form": "met",
+      "fit-converged": "met",
+      "fit-modes": "met",
+      "fit-curvature": "met",
+      "clearance-precision": "met",
+      "absorption-shrinkage": "not_met",
+      "plausible-estimates": "met",
+      "clearance-recovery": "met",
+      "simulation-complete": "met",
+      "vpc-coverage": "met",
+      "clearance-sensitivity": "indeterminate",
+      "external-prediction": "not_run",
+      "literature-clearance": "indeterminate"
+    },
+    "values": {
+      "clearance-precision": 5.14,
+      "absorption-shrinkage": 11.894,
+      "clearance-sensitivity": 3.007
+    }
+  }
+}
