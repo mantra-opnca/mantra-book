@@ -8,6 +8,7 @@ config=json.loads(path.read_text())
 version=subprocess.check_output(["mantra","--version"],text=True).strip().replace('mantra ','MANTRA ')
 items=json.loads(Path("contents.json").read_text())
 appendices_only='--appendices' in sys.argv
+subprocess.run([sys.executable,"examples/methods/check.py"],check=True)
 subprocess.run([sys.executable,'examples/interfaces/check.py'],check=True)
 source=Path(os.environ.get("MANTRA_SOURCE","../mantra"))
 adapter=os.environ.get("MANTRA_PHARMPY_PYTHON") or source/"adapters/pharmpy/.venv/bin/python"
