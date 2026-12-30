@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 ROUTES = {
     'introduction': 'architecture',
     'study-data': 'adppk-import data-binding reset-steady-state-conventions unit-definitions',
-    'structural-models': 'model-ir model-macros model-authoring model-events model-map',
+    'structural-models': 'model-text model-text-reference model-ir model-macros model-authoring model-events model-map',
     'random-effects': 'covariate-trajectories',
     'observation-models': 'likelihood-library log-space-predictions',
     'simulation': 'derived-metrics output-traces virtual-population-events',
@@ -18,7 +18,7 @@ ROUTES = {
     'convergence': 'saddle-audit',
     'identifiability': 'curvature-geodesics identifiability structural-identifiability surface-exploration',
 
-    'diagnostics': 'nca-check vpc',
+    'diagnostics': 'nca-check vpc geometric-residuals',
     'covariates': 'covariate-screening covariate-search frem',
     'model-selection': 'model-averaging model-discrimination model-screening tuning',
     'bayesian-inference': 'population-priors posterior-sampling',
@@ -84,6 +84,8 @@ def check_studies(base):
     slurm='slurm_ssh.lua'
     assert (ROOT/'examples/authoring'/slurm).read_bytes()==(base/'remote_execution/fixtures'/slurm).read_bytes()
     import subprocess, sys
+    subprocess.run([sys.executable, 'examples/worked/run.py', '--source', str(base.parent)], check=True)
+    subprocess.run([sys.executable, 'scripts/test_coverage.py'], check=True)
     subprocess.run([sys.executable,ROOT/'examples/joint/results.py','--source',base.parent],check=True)
     site=read('remote_execution/reports/remote_slurm.json')['runs']
     assert len(site)==4 and all(r['state']=='completed' and r['identical_to_the_direct_run_at_the_site'] for r in site)
@@ -114,8 +116,8 @@ def check_studies(base):
         reports=[cases[key]['fits'][k]['observed']['coverage']['OMEGA'] for k in ('laplace','quadrature')]
         assert [(r['covered'],r['of']) for r in reports]==expected
     cells=read('optimizer_capabilities/reports/matrix.json')['cells']
-    assert len(cells)==29 and all(len(r)==22 for r in cells.values())
-    assert sum(v=='runs' for r in cells.values() for v in r.values())==493
+    assert len(cells)==30 and all(len(r)==22 for r in cells.values())
+    assert sum(v=='runs' for r in cells.values() for v in r.values())==554
     study=read('gp_flow_geometry/reports/study.json')['decision']
     assert study['decision']=='no_go' and not study['checks']['numerics']['met']
     assert study['checks']['identifiability']['value']['sparse']==.44

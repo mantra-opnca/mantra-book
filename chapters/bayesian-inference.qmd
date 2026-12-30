@@ -95,6 +95,25 @@ When a previous study informs several parameters, using separate standard errors
 
 The `mantra prior from-fit` command reads the qualified uncertainty result for a specified fit. The mapping identifies the parameters to transfer. If only a subset is required, the relevant submatrix of the covariance gives the marginal covariance. Inverting a submatrix of the precision would condition on the omitted parameters. A prior constructed from a fit cannot be reapplied to the same data as independent information.
 
+### Releasing a correlated parameter {#sec-prior-release}
+
+In [the correlated prior](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked) the variances of log clearance and log volume are 0.04 and 0.09 with covariance 0.03. To ask how strongly the result depends on borrowing information about volume, release V.
+
+~~~sh
+mantra prior policy correlated.json --model model.json \
+  --request release.json --output released.json
+~~~
+
+Inspect `policy.base_digest` against the base used for the comparison and check `steps`. The remaining Gaussian factor for log clearance has SD 0.20. Conditioning on a known volume would give variance $0.04-0.03^2/0.09=0.03$. Releasing V retains the marginal variance 0.04. The likelihood can still estimate volume.
+
+Use `weaken` to reduce precision while retaining a factor, `recenter` for an eligible change of reference on the chart measure and `hold` with `--held-output` to fix a parameter in a separate request. A policy applied to a prior derived from a fit preserves the restriction on reusing the source observations. Record the base digest with every sensitivity analysis.
+
+### A prior on the covariance block {#sec-omega-prior}
+
+In the [one-participant calculation](https://book.mantra.tools/convergence.html#sec-covariance-count), a prior on clearance alone leaves all six covariance coordinates uncovered. Proper inverse-Wishart factors covering every Omega coordinate remove the subject-count refusal. Specify the scale and degrees of freedom for each whole covariance unit. The result estimates `map(LaplaceContinuous)`. Compare the likelihood and prior terms separately and report posterior precision under the chosen prior.
+
+The prior requirements for posterior sampling extend further. For instance, `mantra optimizers` lists occasion support for `nuts` and `metropolis-gibbs`. Both refuse the occasion example in the optimizer study because `pi_log_cholesky_0_0` lacks a prior factor. Check Pi as well as Omega and all free population parameters before starting chains. The allowance for a partial prior in a MAP analysis does not supply default densities for a sampler.
+
 ## MAP estimation and posterior-local uncertainty {#sec-bayesian-inference-3}
 
 ~~~sh

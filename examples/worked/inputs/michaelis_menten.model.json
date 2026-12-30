@@ -1,0 +1,173 @@
+{
+  "schema_version": "mantra.model-package/v1alpha5",
+  "scientific_model": {
+    "id": "segmented-iov-oracle-michaelis-menten",
+    "parameters": [
+      {
+        "id": "VMAX",
+        "value": 6.0,
+        "unit": {
+          "symbol": "mg/h"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "KM",
+        "value": 30.0,
+        "unit": {
+          "symbol": "mg"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "SIGMA_ADD",
+        "value": 1.5,
+        "unit": {
+          "symbol": "mg"
+        },
+        "domain": "nonnegative",
+        "role": "residual"
+      }
+    ],
+    "random_effects": [
+      {
+        "id": "IIV",
+        "effects": [
+          "ETA_VMAX"
+        ],
+        "covariance": [
+          [
+            0.09
+          ]
+        ]
+      },
+      {
+        "id": "IOV",
+        "effects": [
+          "KAPPA_VMAX"
+        ],
+        "covariance": [
+          [
+            0.16
+          ]
+        ],
+        "level": {
+          "inferred_occasion": {
+            "max_breakpoints": 1,
+            "count_law": {
+              "kind": "fixed",
+              "probabilities": [
+                0.6,
+                0.4
+              ]
+            },
+            "location_law": {
+              "kind": "uniform_over_admissible_cut_sets"
+            },
+            "inadmissible_count": "error"
+          }
+        }
+      }
+    ],
+    "individual_parameters": [
+      {
+        "id": "VMAX_i",
+        "unit": {
+          "symbol": "mg/h"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "fixed",
+              "id": "VMAX"
+            },
+            {
+              "op": "exp",
+              "arg": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "random_effect",
+                    "id": "ETA_VMAX"
+                  },
+                  {
+                    "op": "random_effect",
+                    "id": "KAPPA_VMAX"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "components": [
+      {
+        "kind": "generic_ode",
+        "id": "PK",
+        "compartments": [
+          "Central"
+        ],
+        "derivatives": [
+          {
+            "op": "negate",
+            "arg": {
+              "op": "divide",
+              "numerator": {
+                "op": "multiply",
+                "args": [
+                  {
+                    "op": "individual",
+                    "id": "VMAX_i"
+                  },
+                  {
+                    "op": "state",
+                    "id": "Central"
+                  }
+                ]
+              },
+              "denominator": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "fixed",
+                    "id": "KM"
+                  },
+                  {
+                    "op": "state",
+                    "id": "Central"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "dosing": {
+          "mode": "direct",
+          "dose_compartment": "Central"
+        }
+      }
+    ],
+    "endpoints": [
+      {
+        "id": "DV",
+        "component": "PK",
+        "prediction": {
+          "compartment": {
+            "id": "Central"
+          }
+        },
+        "likelihood": {
+          "kind": "additive_normal",
+          "sigma_add": "SIGMA_ADD"
+        }
+      }
+    ]
+  },
+  "data_bindings": [],
+  "capability_requirements": [],
+  "extensions": {}
+}

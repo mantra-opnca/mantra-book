@@ -1,0 +1,146 @@
+{
+ "schema_version": "mantra.events/v1alpha5",
+ "measured_covariates": [
+  {
+   "id": "WT",
+   "value": {
+    "type": "numeric",
+    "unit": "kg",
+    "lower": 0.0
+   },
+   "missingness": {
+    "policy": "explicit_states",
+    "states": [
+     "not_weighed"
+    ]
+   }
+  }
+ ],
+ "records": [
+  {
+   "subject": "s1",
+   "time": 0.0,
+   "order": null,
+   "source_row": 0,
+   "kind": "covariate_measurement",
+   "covariate": "WT",
+   "value": 3.31
+  },
+  {
+   "subject": "s1",
+   "time": 0.5,
+   "order": null,
+   "source_row": 1,
+   "kind": "covariate_measurement",
+   "covariate": "WT",
+   "value": 3.29
+  },
+  {
+   "subject": "s1",
+   "time": 0.25,
+   "order": null,
+   "source_row": 2,
+   "kind": "observation",
+   "endpoint": "Y",
+   "value": 2.41
+  },
+  {
+   "subject": "s1",
+   "time": 3.0,
+   "order": null,
+   "source_row": 3,
+   "kind": "covariate_measurement",
+   "covariate": "WT",
+   "missing": "not_weighed"
+  },
+  {
+   "subject": "s1",
+   "time": 4.0,
+   "order": null,
+   "source_row": 4,
+   "kind": "observation",
+   "endpoint": "Y",
+   "value": 2.55
+  },
+  {
+   "subject": "s1",
+   "time": 6.0,
+   "order": null,
+   "source_row": 5,
+   "kind": "observation",
+   "endpoint": "Y",
+   "value": 2.6
+  },
+  {
+   "subject": "s1",
+   "time": 7.0,
+   "order": null,
+   "source_row": 6,
+   "kind": "covariate_measurement",
+   "covariate": "WT",
+   "value": 3.7
+  },
+  {
+   "subject": "s1",
+   "time": 7.0,
+   "order": null,
+   "source_row": 7,
+   "kind": "covariate_measurement",
+   "covariate": "WT",
+   "value": 3.7
+  },
+  {
+   "subject": "s2",
+   "time": 0.0,
+   "order": null,
+   "source_row": 8,
+   "kind": "covariate_measurement",
+   "covariate": "WT",
+   "value": 2.9
+  },
+  {
+   "subject": "s2",
+   "time": 10.0,
+   "order": null,
+   "source_row": 9,
+   "kind": "covariate_measurement",
+   "covariate": "WT",
+   "value": 3.4
+  },
+  {
+   "subject": "s3",
+   "time": 1.0,
+   "order": null,
+   "source_row": 10,
+   "kind": "observation",
+   "endpoint": "Y",
+   "value": 2.2
+  },
+  {
+   "subject": "s3",
+   "time": 8.0,
+   "order": null,
+   "source_row": 11,
+   "kind": "observation",
+   "endpoint": "Y",
+   "value": 2.4
+  },
+  {
+   "subject": "s4",
+   "time": 2.0,
+   "order": null,
+   "source_row": 12,
+   "kind": "covariate_measurement",
+   "covariate": "WT",
+   "missing": "not_weighed"
+  },
+  {
+   "subject": "s4",
+   "time": 2.0,
+   "order": null,
+   "source_row": 13,
+   "kind": "missing_observation",
+   "endpoint": "Y"
+  }
+ ]
+}

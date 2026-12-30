@@ -439,6 +439,7 @@
         "discriminate study",
         "fit",
         "fit-pipeline",
+        "geometric-residuals",
         "held-out-density",
         "mie-be",
         "pbpk audit",
@@ -500,6 +501,7 @@
         "discriminate study",
         "fit",
         "fit-pipeline",
+        "geometric-residuals",
         "held-out-density",
         "mie-be",
         "pbpk audit",
@@ -564,6 +566,7 @@
         "discriminate study",
         "fit",
         "fit-pipeline",
+        "geometric-residuals",
         "held-out-density",
         "mie-be",
         "pbpk audit",
@@ -1558,6 +1561,7 @@
         "discriminate study",
         "fit",
         "fit-pipeline",
+        "geometric-residuals",
         "held-out-density",
         "mie-be",
         "pbpk audit",
@@ -1629,6 +1633,28 @@
         ],
         "ueckert2018": [
           "pharmacometric_introduction"
+        ]
+      }
+    },
+    "minimum-distance-curve": {
+      "title": "Curve of least summed squared distance to the records",
+      "commands": [
+        "geometric-residuals"
+      ],
+      "credits": {
+        "boggs1992": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "geometric-distance": {
+      "title": "Normalized law of the shortest distance to the predicted curve",
+      "commands": [
+        "geometric-residuals"
+      ],
+      "credits": {
+        "pihajoki2017": [
+          "variant_implemented"
         ]
       }
     }
@@ -3056,6 +3082,25 @@
       "year": 2018,
       "title": "Modeling Composite Assessment Data Using Item Response Theory",
       "url": "https://doi.org/10.1002/psp4.12280"
+    },
+    "boggs1992": {
+      "authors": [
+        "Boggs",
+        "Byrd",
+        "Rogers",
+        "Schnabel"
+      ],
+      "year": 1992,
+      "title": "User's Reference Guide for ODRPACK Version 2.01: Software for Weighted Orthogonal Distance Regression",
+      "url": "https://docs.scipy.org/doc/external/odrpack_guide.pdf"
+    },
+    "pihajoki2017": {
+      "authors": [
+        "Pihajoki"
+      ],
+      "year": 2017,
+      "title": "A geometric approach to non-linear correlations with intrinsic scatter",
+      "url": "https://doi.org/10.1093/mnras/stx2179"
     }
   }
 }

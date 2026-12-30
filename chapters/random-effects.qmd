@@ -247,3 +247,18 @@ $$
 $$
 
 This calculation is separate from the one-effect rows in `variability`.
+
+### Three doses per participant {#sec-lumped-occasions}
+
+Consider 50 participants with three occasions each. Every dose starts an occasion. On occasion $j$, write clearance as $CL\exp(\kappa_{ij})$. The separate subject effect in this study acts on volume. Giving each participant three extra coordinates in the subject block is practical here. The first applies until the second dose, the second until the third, and the last thereafter. Adding the three effects to every dose would give one more source of between-subject variability.
+
+The [library example](https://book.mantra.tools/model-library.html#parameters-iov-lumped) also includes a persistent subject effect on clearance. In the library construction, `mantra model add-iov-lumped` takes `--max-groups 3 --trigger dose --sharing independent`. The three effects are independent of each other and of the other effects. A `same` declaration ties the variances. A fourth occasion would require another coordinate. When the number of visits varies widely, a separate occasion block avoids allocating the maximum for every participant. The two representations are mutually exclusive.
+
+Run both fits in the [paired study directory](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked).
+
+~~~sh
+mantra fit initial_iov_lumped.model.json population.events.json --output a.json
+mantra fit initial_occasion.model.json population.events.json --output b.json
+~~~
+
+Both fits converge. Population clearance is 4.96326 L/h in each. The `LaplaceContinuous` negative log likelihoods are 213.252780 and 213.252777. Agreement depends on the common variance, independence and matching boundaries. With lumped effects, read `iov_lumped_groups` to find the three rows of subject shrinkage. With an occasion block the report counts 150 occasions under `kappa_shrinkage`. [Chapter 13](https://book.mantra.tools/diagnostics.html#sec-level-shrinkage) explains the denominators.

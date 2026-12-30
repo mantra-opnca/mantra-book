@@ -1,0 +1,61 @@
+{
+  "schema_version": "mantra.surface-exploration-request/v1alpha1",
+  "anchor": {
+    "kind": "model"
+  },
+  "axes": [
+    {
+      "coordinate": "log_KON",
+      "range": {
+        "kind": "chart_offset_from_anchor",
+        "min": -1.0,
+        "max": 1.0
+      }
+    },
+    {
+      "coordinate": "log_KOFF",
+      "range": {
+        "kind": "chart_offset_from_anchor",
+        "min": -1.0,
+        "max": 1.0
+      }
+    },
+    {
+      "coordinate": "log_V",
+      "range": {
+        "kind": "chart_offset_from_anchor",
+        "min": -0.5,
+        "max": 0.5
+      }
+    }
+  ],
+  "nuisance_treatment": {
+    "kind": "held_at_anchor"
+  },
+  "evaluands": [
+    {
+      "id": "q",
+      "kind": "supplied_quantity",
+      "supplied": {
+        "name": "protocol_output:dosed/COMPLEX@1.5",
+        "likelihood_scale": false
+      }
+    }
+  ],
+  "design": {
+    "kind": "morris",
+    "scheme": {
+      "kind": "trajectory",
+      "levels": 4,
+      "jump": 2
+    },
+    "trajectories": 24,
+    "seed": 11
+  },
+  "summaries": [
+    {
+      "kind": "morris_elementary_effects",
+      "evaluand": "q"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+ "schema_version": "mantra.model-discrimination-request/v1alpha1",
+ "models": {
+  "a": {
+   "label": "no weight effect on clearance"
+  },
+  "b": {
+   "label": "power weight effect on clearance",
+   "fit": {
+    "starts": [
+     {
+      "kind": "from_fit_of_other"
+     }
+    ]
+   }
+  }
+ },
+ "statistic": {
+  "kind": "likelihood_ratio",
+  "restricted": "a"
+ },
+ "decision": {
+  "reject_a_above": {
+   "provider": "empirical",
+   "scenario": "null",
+   "level": 0.05
+  },
+  "reject_b_below": {
+   "provider": "never"
+  }
+ },
+ "scenarios": [
+  {
+   "id": "null",
+   "generator": {
+    "kind": "a"
+   },
+   "hypothesis": {
+    "role": "null",
+    "rejection": "prefer_b"
+   }
+  },
+  {
+   "id": "effect",
+   "generator": {
+    "kind": "b"
+   },
+   "truths": [
+    {
+     "id": "beta_0_75",
+     "values": {
+      "BETA_WT": 0.75
+     }
+    }
+   ],
+   "hypothesis": {
+    "role": "alternative",
+    "rejection": "prefer_b"
+   }
+  }
+ ],
+ "designs": [
+  {
+   "kind": "subjects",
+   "id": "n12",
+   "subjects": 12
+  },
+  {
+   "kind": "subjects",
+   "id": "n24",
+   "subjects": 24
+  }
+ ],
+ "replicates": {
+  "calibration": 12,
+  "evaluation": 8
+ },
+ "seed": 238,
+ "gates": {
+  "type_one_error": {
+   "nominal": 0.05
+  },
+  "power": {
+   "target": 0.8
+  }
+ }
+}

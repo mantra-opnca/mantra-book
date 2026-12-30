@@ -1,0 +1,18 @@
+{
+  "schema_version": "mantra.segmentation-request/v1alpha1",
+  "support": {
+    "candidates": {
+      "kind": "before_records",
+      "kinds": [
+        "dose",
+        "observation"
+      ]
+    },
+    "min_records_per_segment": 2,
+    "min_included_observations_per_segment": 1,
+    "max_configurations": 50
+  },
+  "analysis": {
+    "kind": "mixture"
+  }
+}

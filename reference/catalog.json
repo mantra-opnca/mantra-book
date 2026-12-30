@@ -33,7 +33,7 @@
           "required": false,
           "value_name": "DEVICE",
           "value_type": "string",
-          "help": "Where a run's batches of model solves are computed: `off` (the default), on this machine's threads, or `cuda`, on its first CUDA device. Runtime policy like `--threads`: no result changes by a bit. Taken by `simulate`, by `sir` of a single-level fit, by `fit` with `importance-sampling`, `importance-em`, `npag`, `saem`, `variational`, `metropolis-gibbs`, `gage`, `cma-es`, `multistart` or `ess` (a search's candidates, not its local fits), by `information --kind complete_data_louis`, by `qsp cohort`, `qsp surrogate-cohort`, `qsp abc`, `qsp simulate --vpop`, `qsp sensitivity` of an output and `qsp fit` with a search under `weighted_residual_cost` (its candidates' scores), by `held-out-density`, and by `postre bank` and the `postre` methods on a draw bank (its draws and redraws), for a model whose value-only `generic_ode` solves step by `tsit45_jet` or `vern7_jet`; any other run, and a program built without a device back end (the R package), refuses it by name. `saem`, `complete_data_louis`, `sir`, a population search and a subject-surface bank need such a second-order method too, and `variational` the checkpointed adjoint (`--ode-gradient`) under such a first-order one. What a device does not finish is computed here and counted on stderr"
+          "help": "Where a run's batches of model solves are computed: `off` (the default), on this machine's threads, or `cuda`, on its first CUDA device. Runtime policy like `--threads`: no result changes by a bit. Taken by `simulate`, by `sir` of a single-level fit, by `fit` with `importance-sampling`, `importance-em`, `npag`, `saem`, `variational`, `metropolis-gibbs`, `nuts`, `lbfgs`, `bfgs`, `rbfgs`, `rtr` (a `LaplaceContinuous` fit's mode searches and its gradients; a metric or Hessian stays on the threads), `natural-gradient`, `fisher`, `euclidean` (its mode searches), `gage`, `cma-es`, `multistart` or `ess` (a search's candidates), by `information --kind complete_data_louis`, by `qsp cohort`, `qsp surrogate-cohort`, `qsp abc`, `qsp simulate --vpop`, `qsp sensitivity` of an output and `qsp fit` with a search under `weighted_residual_cost` (its candidates' scores), by `held-out-density`, and by `postre bank` and the `postre` methods on a draw bank (its draws and redraws), for a model whose value-only `generic_ode` solves step by `tsit45_jet` or `vern7_jet`, or a closed form other than transit absorption (where the items are observation terms, and a simulation's records); any other run, and a program built without a device back end (the R package), refuses it by name. `saem`, `complete_data_louis`, `sir`, a population search and a subject-surface bank need such a second-order method too, `variational` and `nuts` the checkpointed adjoint (`--ode-gradient`) under such a first-order one, and `lbfgs` and `bfgs` the contracted adjoint (`--ode-gradient contracted_adjoint`) under such a higher-order one; `rbfgs` and `rtr` take it too, and without it only their mode searches run there. What a device does not finish is computed here and counted on stderr"
         },
         {
           "action": "set",
@@ -2326,7 +2326,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -4464,7 +4464,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -4784,7 +4784,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -5143,7 +5143,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -5262,6 +5262,326 @@
           "value_name": "CHECKPOINT",
           "value_type": "path",
           "help": "Keeps each finished bootstrap replicate in this NDJSON file and resumes from it; refused for another request, another input or another numerical policy"
+        },
+        {
+          "action": "set",
+          "id": "output",
+          "long": "output",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": false,
+          "value_name": "OUTPUT",
+          "value_type": "path"
+        }
+      ]
+    },
+    "geometric-residuals": {
+      "about": "How far each observed record of an endpoint lies from its subject's predicted curve, by the shortest distance in declared units of time and response: the nearest point, the vector to it, the signed distance and, with a dispersion, the record under the normalized distance law. A request may also fit the curve of least summed squared distance (`MinimumDistanceLoss`), which is no likelihood: it has no standard error and no information criterion. A nearest point is a place on the curve, never a corrected sampling time",
+      "result": "report",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "default_values": [
+            "damped-newton"
+          ],
+          "id": "eta_optimizer",
+          "long": "eta-optimizer",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "damped-newton",
+            "fisher-scoring",
+            "trust-region"
+          ],
+          "required": false,
+          "value_name": "ETA_OPTIMIZER",
+          "value_type": "string",
+          "help": "How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "auto"
+          ],
+          "id": "laplace_gradient_backend",
+          "long": "laplace-gradient-backend",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "auto",
+            "full-implicit-closure",
+            "implicit-adjoint"
+          ],
+          "required": false,
+          "value_name": "LAPLACE_GRADIENT_BACKEND",
+          "value_type": "string",
+          "help": "`auto` picks `implicit-adjoint` for a `generic_ode` model or a model with networks under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under the factored joint pass (`--joint-pass`) for every model it covers, and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "off"
+          ],
+          "id": "eta_predictor",
+          "long": "eta-predictor",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "off",
+            "accepted-step",
+            "accepted-step-and-line-search"
+          ],
+          "required": false,
+          "value_name": "ETA_PREDICTOR",
+          "value_type": "string",
+          "help": "IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "exact"
+          ],
+          "id": "rtr_curvature",
+          "long": "rtr-curvature",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "exact",
+            "adaptive"
+          ],
+          "required": false,
+          "value_name": "RTR_CURVATURE",
+          "value_type": "string",
+          "help": "the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it. Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "ignore"
+          ],
+          "id": "unidentifiable_eta_policy",
+          "long": "unidentifiable-eta-policy",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "ignore",
+            "shrink-to-prior-mean",
+            "strict-error"
+          ],
+          "required": false,
+          "value_name": "UNIDENTIFIABLE_ETA_POLICY",
+          "value_type": "string",
+          "help": "What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "0.01"
+          ],
+          "id": "identifiability_threshold",
+          "long": "identifiability-threshold",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "IDENTIFIABILITY_THRESHOLD",
+          "value_type": "number",
+          "help": "The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`"
+        },
+        {
+          "action": "set",
+          "id": "threads",
+          "long": "threads",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "THREADS",
+          "value_type": "integer",
+          "help": "Worker threads. Runtime policy: no result changes by a bit with the count"
+        },
+        {
+          "action": "set",
+          "id": "lanes",
+          "long": "lanes",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "LANES",
+          "value_type": "integer",
+          "help": "Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8. Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "strict"
+          ],
+          "id": "numerical_mode",
+          "long": "numerical-mode",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "strict",
+            "relaxed"
+          ],
+          "required": false,
+          "value_name": "NUMERICAL_MODE",
+          "value_type": "string",
+          "help": "`relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold. Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance, is still the same at every thread count, and says so in its result's `execution` entry"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "auto"
+          ],
+          "id": "joint_pass",
+          "long": "joint-pass",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "auto",
+            "direct",
+            "factored"
+          ],
+          "required": false,
+          "value_name": "JOINT_PASS",
+          "value_type": "string",
+          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "forward"
+          ],
+          "id": "ode_gradient",
+          "long": "ode-gradient",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "forward",
+            "checkpointed_adjoint",
+            "contracted_adjoint"
+          ],
+          "required": false,
+          "value_name": "ODE_GRADIENT",
+          "value_type": "string",
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "capture_failures",
+          "long": "capture-failures",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "CAPTURE_FAILURES",
+          "value_type": "logical",
+          "help": "Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "true"
+          ],
+          "id": "retry_captured_subjects",
+          "long": "retry-captured-subjects",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "required": false,
+          "value_name": "RETRY_CAPTURED_SUBJECTS",
+          "value_type": "logical",
+          "help": "With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run. Under `--optimizer joint-simultaneous` a subject that fails at the starting values is left out of the whole fit either way: that optimizer carries every subject's random effects from the start"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "no_retry_captured_subjects",
+          "long": "no-retry-captured-subjects",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "NO_RETRY_CAPTURED_SUBJECTS",
+          "value_type": "logical",
+          "help": "The same as `--retry-captured-subjects false`"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "sensitivity-filter"
+          ],
+          "id": "sde_information_route",
+          "long": "sde-information-route",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "sensitivity-filter",
+            "joint-covariance"
+          ],
+          "required": false,
+          "value_name": "SDE_INFORMATION_ROUTE",
+          "value_type": "string",
+          "help": "how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "model-package"
+          ],
+          "id": "model",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 1,
+          "required": true,
+          "value_name": "MODEL",
+          "value_type": "path"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "events"
+          ],
+          "id": "events",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 2,
+          "required": true,
+          "value_name": "EVENTS",
+          "value_type": "path"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "geometric-residual-request"
+          ],
+          "id": "request",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 3,
+          "required": true,
+          "value_name": "REQUEST",
+          "value_type": "path",
+          "help": "The `mantra.geometric-residual-request/v1alpha1`"
+        },
+        {
+          "action": "set",
+          "id": "fit",
+          "long": "fit",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "result",
+          "required": false,
+          "value_name": "FIT",
+          "value_type": "path",
+          "help": "Measure at a fit's estimates: a fit result of this model, or its run bundle"
         },
         {
           "action": "set",
@@ -5479,7 +5799,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -6171,6 +6491,20 @@
           "help": "How far the fit follows a random-effect covariance toward singular: a trial point is refused when a Cholesky pivot of Omega, Pi, Rho or a group covariance is at or below this fraction of its variance (default 1e-14, where the covariance stops being positive definite as a matrix; 0 follows a pivot until it is no longer a positive number). A fit that meets it says so in its trace and boundary diagnostics"
         },
         {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "allow_fewer_subjects_than_omega_coordinates",
+          "long": "allow-fewer-subjects-than-omega-coordinates",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "ALLOW_FEWER_SUBJECTS_THAN_OMEGA_COORDINATES",
+          "value_type": "logical",
+          "help": "Fit with fewer subjects than Omega has free coordinates, which is refused by default: the data do not determine such a covariance. The fit says so in its boundary diagnostics and its uncertainty is not qualified"
+        },
+        {
           "action": "set",
           "id": "agq_nodes",
           "long": "agq-nodes",
@@ -6381,7 +6715,7 @@
           "required": false,
           "value_name": "OPTIMIZER",
           "value_type": "string",
-          "help": "`joint-simultaneous` is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by an optimizer that structure lists; any other is refused by name."
+          "help": "`joint-simultaneous` is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by any optimizer built for that structure; one that is not is refused by name, and a slow one says that it has not converged."
         },
         {
           "action": "set",
@@ -6567,7 +6901,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -6632,6 +6966,21 @@
           "value_name": "SDE_INFORMATION_ROUTE",
           "value_type": "string",
           "help": "how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)"
+        },
+        {
+          "action": "set",
+          "id": "ode_solver",
+          "long": "ode-solver",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "declared",
+            "per_fit"
+          ],
+          "required": false,
+          "value_name": "CHOICE",
+          "value_type": "string",
+          "help": "Who chooses the `generic_ode` solver of the fit: `declared`, the default, integrates on the solver methods `--generic-ode-solver-*` name or default to, and `per_fit` leaves one choice to the fit. It solves every subject once at the starting values on an explicit pair (`vern7_jet`, else `tsit45_jet`) and on the default methods, takes the pair for the whole fit where every solve arrives in no more steps, and starts the whole fit again on the default methods where a later solve fails or takes more. Taken by a `LaplaceContinuous` or adaptive Gauss-Hermite fit of a single-level integrated plan by an optimizer that reads `--joint-pass`, or, where the factored pass does not cover the plan (a network's weights, a baseline that reads the parameters), by one that reads the contracted adjoint; every other fit integrates as declared. The result's `ode_solver` entry says what was chosen, why, and any restart. Refused beside a named solver method."
         },
         {
           "action": "set",
@@ -7448,7 +7797,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -7513,6 +7862,21 @@
           "value_name": "SDE_INFORMATION_ROUTE",
           "value_type": "string",
           "help": "how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)"
+        },
+        {
+          "action": "set",
+          "id": "ode_solver",
+          "long": "ode-solver",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "declared",
+            "per_fit"
+          ],
+          "required": false,
+          "value_name": "CHOICE",
+          "value_type": "string",
+          "help": "Who chooses the `generic_ode` solver of every stage: `declared`, the default, integrates on the solver methods `--generic-ode-solver-*` name or default to, and `per_fit` leaves one choice to the fit. It solves every subject once at the starting values on an explicit pair (`vern7_jet`, else `tsit45_jet`) and on the default methods, takes the pair for the whole fit where every solve arrives in no more steps, and starts the whole pipeline again on the default methods where a later solve fails or takes more. Taken by a `LaplaceContinuous` or adaptive Gauss-Hermite fit of a single-level integrated plan by an optimizer that reads `--joint-pass`, or, where the factored pass does not cover the plan (a network's weights, a baseline that reads the parameters), by one that reads the contracted adjoint; every other fit integrates as declared. The result's `ode_solver` entry says what was chosen, why, and any restart. Refused beside a named solver method."
         },
         {
           "action": "set",
@@ -7846,7 +8210,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -8226,7 +8590,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -8583,7 +8947,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -8991,7 +9355,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -18317,6 +18681,213 @@
         }
       ]
     },
+    "model add-iov-lumped": {
+      "about": "Adds lumped inter-occasion variability to the individual parameter INDIVIDUAL: one subject-level effect per occasion, `ID_OCC1` to `ID_OCC<N>` for `--max-groups N`, in the subject-level `--block`, all with the one `--variance` and none covarying with any other effect. Each record reads its own occasion's effect alone. Use it where the occasions are few and known; `add-occasion-effect` has no such limit",
+      "result": "model",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "documents": [
+            "model-package"
+          ],
+          "id": "model",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 1,
+          "required": true,
+          "value_name": "MODEL",
+          "value_type": "path",
+          "help": "The model package to edit; rewritten in place unless `--output` names another path"
+        },
+        {
+          "action": "set",
+          "id": "output",
+          "long": "output",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": false,
+          "value_name": "OUTPUT",
+          "value_type": "path",
+          "help": "Write the edited package here and leave MODEL as it is"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "dry_run",
+          "long": "dry-run",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "DRY_RUN",
+          "value_type": "logical",
+          "help": "Print the report and write nothing"
+        },
+        {
+          "action": "set",
+          "id": "require",
+          "long": "require",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "compiles"
+          ],
+          "required": false,
+          "value_name": "REQUIRE",
+          "value_type": "string",
+          "help": "Refuse the edit, write nothing and exit 1 unless its result meets this: `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "summary",
+          "long": "summary",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "SUMMARY",
+          "value_type": "logical",
+          "help": "Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way"
+        },
+        {
+          "action": "set",
+          "id": "to_batch",
+          "long": "to-batch",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "model_operations",
+          "required": false,
+          "value_name": "FILE",
+          "value_type": "path",
+          "help": "Append the edit's operations to this batch file and leave the model as it is: the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "preview",
+          "long": "preview",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "PREVIEW",
+          "value_type": "logical",
+          "help": "Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write"
+        },
+        {
+          "action": "set",
+          "id": "expect_digest",
+          "long": "expect-digest",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SHA256",
+          "value_type": "string",
+          "help": "Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed"
+        },
+        {
+          "action": "set",
+          "id": "id",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 2,
+          "required": true,
+          "value_name": "ID",
+          "value_type": "string"
+        },
+        {
+          "action": "set",
+          "id": "individual",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 3,
+          "required": true,
+          "value_name": "INDIVIDUAL",
+          "value_type": "string"
+        },
+        {
+          "action": "set",
+          "id": "block",
+          "long": "block",
+          "max_values": 1,
+          "min_values": 1,
+          "required": true,
+          "value_name": "BLOCK",
+          "value_type": "string"
+        },
+        {
+          "action": "set",
+          "id": "variance",
+          "long": "variance",
+          "max_values": 1,
+          "min_values": 1,
+          "required": true,
+          "value_name": "VARIANCE",
+          "value_type": "number"
+        },
+        {
+          "action": "set",
+          "id": "max_groups",
+          "long": "max-groups",
+          "max_values": 1,
+          "min_values": 1,
+          "required": true,
+          "value_name": "MAX_GROUPS",
+          "value_type": "integer",
+          "help": "The most occasions any subject has; a subject with more is refused when data are bound"
+        },
+        {
+          "action": "set",
+          "id": "trigger",
+          "long": "trigger",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "TRIGGER",
+          "value_type": "string",
+          "help": "What opens an occasion: `dose`, `dose:every_nth=N`, `dose:administration_change`, `dose:tag_change=TAG`, `series_occurrence:SERIES` or `series_change:SERIES`"
+        },
+        {
+          "action": "set",
+          "id": "sharing",
+          "long": "sharing",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SHARING",
+          "value_type": "string",
+          "help": "Whether occasions share a draw: `independent`, `pooled_by_key:series_value=SERIES`, `pooled_by_key:dose_tag=TAG` or `pooled_by_key:administration`"
+        },
+        {
+          "action": "set",
+          "id": "before_first_boundary",
+          "long": "before-first-boundary",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "BEFORE_FIRST_BOUNDARY",
+          "value_type": "string",
+          "help": "Records before a subject's first boundary: `reject`, `own_occasion` or `join_first`"
+        },
+        {
+          "action": "set",
+          "id": "missing_value",
+          "long": "missing-value",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "MISSING_VALUE",
+          "value_type": "string",
+          "help": "A consumed record in a declared missing state: `reject` or `as_level`. Given only where the trigger or key reads a series or tag that admits one"
+        }
+      ]
+    },
     "model remove-endpoint": {
       "about": "Removes an endpoint; a residual parameter no likelihood reads afterwards goes with it",
       "result": "model",
@@ -19657,7 +20228,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -20043,7 +20614,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -20409,7 +20980,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -20778,7 +21349,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -21147,7 +21718,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -21501,7 +22072,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -21855,7 +22426,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -22224,7 +22795,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -22578,7 +23149,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -22907,7 +23478,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -23638,7 +24209,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -24134,7 +24705,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -24487,7 +25058,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -24848,7 +25419,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -25172,7 +25743,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -25496,7 +26067,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -25820,7 +26391,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -26144,7 +26715,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -26556,7 +27127,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -27030,7 +27601,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -27352,7 +27923,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -27674,7 +28245,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -27998,7 +28569,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -28334,7 +28905,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -28658,7 +29229,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -29095,7 +29666,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -29216,6 +29787,20 @@
           "value_name": "REQUEST",
           "value_type": "path",
           "help": "The `mantra.qsp-calibration-request/v1alpha1`"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "no_uncertainty",
+          "long": "no-uncertainty",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "NO_UNCERTAINTY",
+          "value_type": "logical",
+          "help": "Leave the parameter uncertainty out of the result: the fit's `uncertainty` is null. It is a second derivative in every pair of estimated parameters, which on a large network costs far more than the fit. Refused for `WeightedResidualCost`, whose covariance is read from the metric its own steps form"
         },
         {
           "action": "set",
@@ -29419,7 +30004,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -29854,7 +30439,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -30193,7 +30778,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -30530,7 +31115,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -30882,7 +31467,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -31235,7 +31820,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -31574,7 +32159,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -31884,7 +32469,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -32792,7 +33377,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -33116,7 +33701,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -33463,7 +34048,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -33799,7 +34384,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -34146,7 +34731,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -34503,7 +35088,7 @@
           "required": false,
           "value_name": "ODE_GRADIENT",
           "value_type": "string",
-          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one) and by the `variational` stage, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
         },
         {
           "action": "set_true",
@@ -43109,6 +43694,23 @@
     "model-averaging-report": {
       "schema_id": "mantra.model-averaging-report/v1alpha1",
       "title": "MANTRA model-averaging report",
+      "role": "output",
+      "authoring": {
+        "kind": "read_only",
+        "reason": "a command writes it"
+      }
+    },
+    "geometric-residual-request": {
+      "schema_id": "mantra.geometric-residual-request/v1alpha1",
+      "title": "MANTRA geometric-residual request",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "geometric-residual-report": {
+      "schema_id": "mantra.geometric-residual-report/v1alpha1",
+      "title": "MANTRA geometric-residual report",
       "role": "output",
       "authoring": {
         "kind": "read_only",

@@ -1,0 +1,31 @@
+{
+  "schema_version": "mantra.model-composition/v1alpha1",
+  "id": "pkpd-effect-emax",
+  "children": [
+    {
+      "namespace": "pk",
+      "semantic_hash": "2f1f60dec303cd9b37273d22ad8262e2ea35e5965fe126110b8859fd8fa116f6",
+      "source": "validation/model_composition/fixtures/pk_oral_concentration.model.json"
+    },
+    {
+      "namespace": "pd",
+      "semantic_hash": "613c5adba055bcf530b2170f3d75ca83e0d9c72c8c86877e48ea7951c5f2a577",
+      "source": "validation/model_composition/fixtures/pd_effect_emax.model.json"
+    }
+  ],
+  "links": [
+    {
+      "from": {
+        "child": "pk",
+        "port": "CP"
+      },
+      "to": {
+        "child": "pd",
+        "port": "CP_IN"
+      }
+    }
+  ],
+  "dosing": {
+    "child": "pk"
+  }
+}

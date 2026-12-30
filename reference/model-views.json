@@ -10625,6 +10625,177 @@
   "chains": [],
   "svg": "539aa270d0ffb4ba9b3e36650b062afcc027b10ea0def420ddaf9b6b5c492dcc"
  },
+ "iov-lumped": {
+  "map": {
+   "schema_version": "mantra.model-map/v1alpha2",
+   "scientific_model": "iov-lumped-one-compartment-oral",
+   "semantic_hash": "921b53fbab12e8551c9c3e1873745847de1686c24d2362b455889ae452451020",
+   "component": "PK",
+   "component_kind": "one_compartment_linear",
+   "profile": "structural",
+   "direction": "row_source_to_column_target",
+   "nodes": [
+    {
+     "id": "dose_modifier:amount",
+     "role": "dose_modifier",
+     "label": "amount",
+     "equation": "amount from the dose record",
+     "provenance": "dose_record"
+    },
+    {
+     "id": "dose_modifier:lag",
+     "role": "dose_modifier",
+     "label": "lag",
+     "equation": "lag from the dose record (0 where it gives none)",
+     "provenance": "dose_record"
+    },
+    {
+     "id": "dose_modifier:bioavailability",
+     "role": "dose_modifier",
+     "label": "bioavailability",
+     "equation": "bioavailability from the dose record (1 where it gives none)",
+     "provenance": "dose_record"
+    },
+    {
+     "id": "input:extravascular",
+     "role": "input",
+     "label": "extravascular",
+     "details": [
+      "accepts: extravascular instantaneous"
+     ]
+    },
+    {
+     "id": "state:central",
+     "role": "state",
+     "label": "central"
+    },
+    {
+     "id": "state:depot",
+     "role": "state",
+     "label": "depot"
+    },
+    {
+     "id": "readout:central_concentration",
+     "role": "readout",
+     "label": "central_concentration"
+    },
+    {
+     "id": "endpoint:DV",
+     "role": "endpoint",
+     "label": "DV",
+     "unit": "mg/L"
+    },
+    {
+     "id": "sink:outside",
+     "role": "sink",
+     "label": "outside"
+    }
+   ],
+   "relations": [
+    {
+     "id": "modify:amount->extravascular",
+     "display_id": "M1",
+     "kind": "modify",
+     "source": "dose_modifier:amount",
+     "target": "input:extravascular",
+     "provenance": "dose_record"
+    },
+    {
+     "id": "modify:lag->extravascular",
+     "display_id": "M2",
+     "kind": "modify",
+     "source": "dose_modifier:lag",
+     "target": "input:extravascular",
+     "provenance": "dose_record"
+    },
+    {
+     "id": "modify:bioavailability->extravascular",
+     "display_id": "M3",
+     "kind": "modify",
+     "source": "dose_modifier:bioavailability",
+     "target": "input:extravascular",
+     "provenance": "dose_record"
+    },
+    {
+     "id": "input:extravascular->depot",
+     "display_id": "I1",
+     "kind": "input",
+     "source": "input:extravascular",
+     "target": "state:depot",
+     "provenance": "route_table"
+    },
+    {
+     "id": "derive:central->central_concentration",
+     "display_id": "D1",
+     "kind": "derive",
+     "source": "state:central",
+     "target": "readout:central_concentration",
+     "equation": "central_concentration = central / V_i",
+     "reads": [
+      "V_i"
+     ],
+     "provenance": "central_concentration_prediction"
+    },
+    {
+     "id": "removal:central->outside",
+     "display_id": "R1",
+     "kind": "removal",
+     "source": "state:central",
+     "target": "sink:outside",
+     "equation": "rate = CL_i / V_i * central",
+     "reads": [
+      "CL_i",
+      "V_i"
+     ],
+     "provenance": "declared_clearance"
+    },
+    {
+     "id": "transfer:depot->central",
+     "display_id": "T1",
+     "kind": "transfer",
+     "source": "state:depot",
+     "target": "state:central",
+     "equation": "rate = Ka_i * depot",
+     "reads": [
+      "Ka_i"
+     ],
+     "provenance": "declared_absorption_rate"
+    },
+    {
+     "id": "observe:central_concentration->DV",
+     "display_id": "O1",
+     "kind": "observe",
+     "source": "readout:central_concentration",
+     "target": "endpoint:DV",
+     "equation": "combined_normal(SIGMA_ADD, SIGMA_PROP)",
+     "reads": [
+      "SIGMA_ADD",
+      "SIGMA_PROP"
+     ],
+     "provenance": "endpoint_likelihood"
+    }
+   ],
+   "omissions": [
+    {
+     "code": "structural_profile",
+     "reason": "individual parameters, random effects and covariates are not drawn; `--profile dependency` adds them as a second matrix and `mantra model show` lists each with its expression"
+    },
+    {
+     "code": "iov_lumped",
+     "reason": "lumped interoccasion effects"
+    }
+   ]
+  },
+  "laws": {
+   "DV": {
+    "kind": "combined_normal",
+    "sigma_add": "SIGMA_ADD",
+    "sigma_prop": "SIGMA_PROP"
+   }
+  },
+  "chains": [],
+  "svg": "bc07e5422cf5c8de4137ebf434c067411bc885c14fbebb5e660f8771713cab40"
+ },
  "population-mixture": {
   "map": {
    "schema_version": "mantra.model-map/v1alpha2",

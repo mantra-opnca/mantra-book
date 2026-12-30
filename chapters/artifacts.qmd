@@ -74,3 +74,11 @@ To start without a source file use `mantra document new` with a schema key and a
 A model uses the [specialized editor](https://book.mantra.tools/structural-models.html#sec-model-build). The [source](https://book.mantra.tools/artifacts.html#doc-model-source) specifies how a package is constructed. The [expansion report](https://book.mantra.tools/artifacts.html#doc-model-expansion) records the arguments, typed operations and changes. The model package itself is the input to simulation or fitting.
 
 The [Model Master File exercise](https://book.mantra.tools/figures.html#sec-mmf) uses three separate inputs. The request describes the use of a model, the plan specifies how evidence is assessed, and the assessment identifies the supplied records. Check an individual document with `mantra document check --file request.json`. Use `mantra mmf check` to examine the relationships among the documents and the evidence.
+
+### One answer or a complete editing session {#sec-entry-session}
+
+For a program that asks one question at a time, run `mantra document prompt draft.json` on the saved draft. Read the field and allowed answers, then repeat with `--answer 3.5` when the field takes that number. A refused answer leaves the draft unchanged. Read the returned prompt before sending another answer.
+
+For a terminal session use `mantra document build --interactive --file request.json --output edited.json`. Enter `:back` to reconsider an answer and `:done` to export through validation. To interrupt the session, choose a draft path with `--draft` and use `:save`. Exiting alone writes no document.
+
+Migration applies to a contract with a defined conversion. For a saved `mantra.plot-spec/v1alpha1` run `mantra document migrate --file old-plot.json --output migrated.json`. Check the output schema and render the migrated figure alongside the original export. Compare the plotted rows, units and grouping before accepting the edit.

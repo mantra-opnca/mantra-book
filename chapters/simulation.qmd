@@ -53,6 +53,16 @@ A `mantra generate-events` request can specify arms, administrations, a sampling
 
 A scheduled sample is missing by design. A simulation supplies the prediction there. With `mantra plot envelope --values predictions` the plotted variation excludes residual noise. A `placeholder_value` allows a sampling-design calculation that requires observation records. The value is artificial and cannot support estimation or an observed predictive check. Generating records differs from [screening a PBPK population](https://book.mantra.tools/systems-pharmacology.html#sec-pbpk-oral) on predictions after simulation.
 
+### An observation that changes the next dose {#sec-guard-input}
+
+A simulated platelet study has a visit at 504 h. A count below 25 sets a `hold` register. The dosing rule reads that stored decision at subsequent administrations. If the decision depends on the reported count, measurement error at a visit can change exposure for days.
+
+In the [simulation exercise](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked), run `mantra simulate platelet.model.json visits.json --seed 20 --guard-reads prediction`. Repeat with `--guard-reads measured`. At 504 h the prediction is 25.42. In the measured run the simulated observation is 24.34. Read that value from the measured run itself, since the two modes use different residual streams. The event log records the hold at 504 h. The first rule permits dosing and the second suspends it. The measured rule reads the same draw as the observation in the report. Drawing a second value could make a simulated decision disagree with the recorded count.
+
+![Predicted responses under two rules for reading a visit. The red line marks the hold threshold. Weekly points connect values from one simulated participant.](assets/visit-guard.svg){#fig-visit-guard fig-alt="Predictions agree through 504 hours. Holding doses after the low measured count leads to a higher predicted response by 672 hours."}
+
+The decision occurs at a marker in the visit series, even though the file contains daily observations. A line crossing 25 between markers does not trigger a visit. This choice of guard input applies to simulation. Keep the actual dosing history when fitting study data.
+
 ## Random streams and reproducibility {#sec-simulation-3}
 
 With a single sequence of random numbers, omitting a draw for residual error could change which number was used for the next participant. MANTRA assigns separate streams by participant, replicate and purpose. It is thus possible to remove residual error while preserving the individual effects, as in the example above.
@@ -90,6 +100,10 @@ The [parallel execution exercise](https://book.mantra.tools/execution.html#sec-e
 In some instances the quantity of interest is the amount remaining at the site of absorption, which was never sampled. An output trace specifies the quantity and the times at which it is to be calculated. In `mantra outputs` the schedule can follow event records or specify additional times, including a regular grid. There is no need to add fictitious concentration measurements to the study.
 
 The side of an event is pertinent to this calculation. Immediately before the first oral dose the depot is empty, whereas immediately after the dose it contains 100 mg. Both answers refer to time zero. For a schedule based on records the side is relative to the specified record. For a schedule based on times it is relative to the set of events at that time.
+
+### Additional output times {#sec-extra-times}
+
+The oral study leaves a wide interval around the peak. Running `mantra simulate model.json events.json --seed 12 --replicates 2 --sample-grid 0.25:11.75:0.5` adds 24 times per participant. Select rows with `grid: true` for the denser display. Removing those 1,440 rows leaves the 360 original rows exactly as in the run without the grid, including residual draws. To study the information available from a denser design, put the new samples in the design itself.
 
 ## Exposure and response metrics {#sec-simulation-5}
 

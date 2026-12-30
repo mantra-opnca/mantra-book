@@ -35,6 +35,38 @@ python3 examples/workflow/check.py .build/lesson
 cd .build/lesson
 ~~~
 
+### A common domain for a surface and directions {#sec-surface-sequence}
+
+Consider the log clearance and log volume axes of a tensor grid with all remaining coordinates fixed. Retain the differentials when running the exploration. A failed evaluation between two good evaluations leaves a hole. Filling that position with zero could create an apparent minimum.
+
+In the oral study directory save the following request as `view.json`. Each axis runs from 0.1 below to 0.1 above the starting log parameter. All 25 evaluations yield gradients on the two axes.
+
+~~~json
+{
+  "schema_version": "mantra.surface-exploration-request/v1alpha1",
+  "anchor": {"kind": "model"},
+  "axes": [
+    {"coordinate": "log_CL", "range": {
+      "kind": "chart_offset_from_anchor", "min": -0.1, "max": 0.1}},
+    {"coordinate": "log_V", "range": {
+      "kind": "chart_offset_from_anchor", "min": -0.1, "max": 0.1}}
+  ],
+  "nuisance_treatment": {"kind": "held_at_anchor"},
+  "evaluands": [{"id": "nll", "kind": "laplace_continuous_observed_nll"}],
+  "design": {"kind": "tensor_grid", "points_per_axis": 5},
+  "summaries": [{"kind": "grid_differential", "evaluand": "nll"}]
+}
+~~~
+
+Run `mantra explore model.json events.json view.json --bundle slice`. Check `points_with_gradient` against `points_total` in the summary. Then use `mantra plot surface slice --output surface.json`. Inspect the states in the table before rendering. Use `mantra plot vectors slice --from gradients --representation identity-chart-euclidean --output arrows.json` for arrows in those chart coordinates. A differential is a covector. Reading the components directly as a direction assumes a Euclidean metric in the chart. To display descent under a specified metric use `--metric` with a geometry report and `--sense descent` on a held slice. A profiled surface needs the corresponding metric on the profile.
+
+For a sequence, vary a third coordinate such as log absorption rate by adding `"frame":{"coordinate":"log_KA","values":[-0.1,0,0.1]}` inside `design`. Repeat the exploration in a fresh bundle and write a new surface specification. The three frames contain 75 evaluations in total. Run `mantra plot frames surface.json --format svg --output-dir frames` on the resulting framed specification. Compare `1.svg` and `2.svg` with the same axis and color limits. With separate limits a nearly flat surface can appear as steep as the first.
+
+### Two comparisons with a reference {#sec-paired-figures}
+For paired simulations use `mantra plot exposure-forest --source standard=a.json --source alternate=b.json --reference standard --output ratios.json` with the two `mantra metrics` reports. A pair of AUCs of 80 and 100 contributes 1.25. Form ratios within realizations before taking the median and central interval. Dividing the two medians can give another answer.
+
+For the [FREM calculation](https://book.mantra.tools/covariates.html#sec-covariates-4), `mantra plot frem-variability` reads the report from `mantra frem report`. With a variance of 0.09 before conditioning and 0.06 afterwards, one third is explained. Label the ordinate as either fraction explained or remaining variance, since the latter retains the units of the variance.
+
 ## Starter plotsets and figure provenance {#sec-figures-2}
 
 A plotset specifies a group of figures that can be built from named sources. Run `mantra project starter-kinds` to see the available starting points and required inputs. For `fit-diagnostics` a fit is required. The visual predictive check also requires a simulation and a request specifying the check.

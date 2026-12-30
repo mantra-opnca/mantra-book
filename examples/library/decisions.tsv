@@ -38,6 +38,7 @@ zero-inflated-counts	Keep the integrated intensity as the mean of the Poisson co
 transform-both-sides-box-cox	Leave the component prediction in mg/L. Specify the Box-Cox transformation and additive normal error together in the endpoint so the observation and prediction undergo the same transformation.
 weibull-tte-exposure	Form LOG_LAMBDA from the baseline term and individual exposure. The endpoint maps the result through the log link and takes K separately for the Weibull shape.
 joint-pk-tte-alectinib	Use A divided by V_i for both the concentration prediction and the concentration term in HAZ. The hazard equals H0 at a concentration of 0.6 mg/L. FU supplies the end of follow-up.
+iov-lumped	Keep the subject effect on clearance. Add one independent clearance effect for each of the three doses and tie the three variances. Check the dose boundary and the choice of active effect on each record.
 iov-occasions	Start a new occasion at each dose. In the expressions for clearance and absorption rate, add an occasion effect to the subject effect before exponentiating. The subject effect persists across occasions.
 population-mixture	Define EM and PM with weights 0.75 and 0.25. Supply the clearance values in the same order. Both classes use the same disposition component and concentration endpoint.
 site-level-effects	Assign KAPPA_SITE to the SITE grouping level. For the comparison, remove that effect in a separate file and rewrite CL_i with only ETA_CL. Both fits use the same event records.

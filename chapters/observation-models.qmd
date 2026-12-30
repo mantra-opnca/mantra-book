@@ -84,6 +84,19 @@ mantra plot render residuals.json --format svg --output residuals.svg
 
 In `assay/diagnostics.json` find the first P01 observation at 0.5 hours in `residuals`. The measured value is 1.959672 and the individual prediction is 1.926148 mg/L. Dividing the difference by the fitted additive SD of 0.05693 mg/L gives an individual weighted residual of 0.589. Substituting the starting SD of 0.08 would give 0.419. With a proportional error term the denominator also changes with the prediction. Checking one observation by hand can reveal a mismatch between a residual plot and the model used to interpret it.
 
+### An error distribution that depends on the slope {#sec-geometric-law}
+
+During rapid absorption a discrepancy corresponding to six minutes on the rising limb could represent several hours near the peak. Scale time by $T$ and response by $S$ and measure the shortest distance $d(t,y)$ to the curve in those units. [Pihajoki](https://doi.org/10.1093/mnras/stx2179) discusses the distinction between geometric scatter and conditioning on one coordinate. MANTRA fixes the sampling time. The research observation law `geometric_distance` assigns density
+
+$$
+p(y\mid t)=\frac{\exp[-d(t,y)^2/(2s^2)]}
+{\int_{\mathbb R}\exp[-d(t,v)^2/(2s^2)]\,dv}.
+$$
+
+For a line of slope $b$ extending in both directions, $d^2=(y-f(t))^2/(S^2+b^2T^2)$. The response SD is therefore $s\sqrt{S^2+b^2T^2}$. At a horizontal segment the contribution from time vanishes. On a curved segment the mean can differ from $f(t)$. The scales $T$ and $S$ are declared and the dimensionless dispersion $s$ can be estimated.
+
+The denominator changes with the slope. Fitting by `mantra fit` includes that denominator and `mantra simulate` draws responses under the conditional law at the scheduled times. A [table of nearest points](https://book.mantra.tools/diagnostics.html#sec-nearest-point) can also be calculated for ordinary additive error. That calculation leaves the observation law unchanged.
+
 ## Log-scale predictions and censoring {#sec-observation-models-3}
 
 Under `log_normal`, the logarithm of a positive observation is normally distributed about $\log\mu$ with variance $s^2$. Consequently $\mu$ is the median on the original scale and the arithmetic mean is $\mu\exp(s^2/2)$. The negative log density on the original scale includes $\log y$ from the change of variable. Although this term is constant with respect to the fitted parameters, it matters when comparing densities expressed on different scales.

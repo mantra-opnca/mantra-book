@@ -292,6 +292,10 @@ The estimated oral area was 19.79 mg h/L. Both results agree to the precision sh
 
 The report remains unqualified for both calculations. For inference about oral area we can fit the five-coordinate model and interpret clearance as apparent clearance. Predicting intravenous area requires independent information about absolute bioavailability or clearance.
 
+### Precision in a small study {#sec-covariance-support}
+
+For the [one-participant example](https://book.mantra.tools/convergence.html#sec-covariance-count), a well-conditioned matrix at a trial point cannot make six free covariance coordinates estimable across individuals. Read the participant count and the boundary diagnostics alongside the spectrum. With a [proper prior covering the covariance](https://book.mantra.tools/bayesian-inference.html#sec-omega-prior), distinguish the likelihood curvature from `posterior_local` precision. Using a posterior standard error as the precision supplied by the study gives the study credit for information supplied by the prior.
+
 ## Shared effects, censoring and conditioning {#sec-uncertainty-3}
 
 A participant measured on two occasions supplies two sets of observations and one realization of the between-participant effect. Suppose for illustration that the log clearance on occasion $j$ is $\mu+\eta_i+\kappa_{ij}$, with independent normal effects of variances $\omega^2$ and $\pi^2$. If both occasion clearances could be observed without error, the covariance of the pair on the log scale would be

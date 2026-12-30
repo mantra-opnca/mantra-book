@@ -1,0 +1,38 @@
+{
+  "schema_version": "mantra.model-package/v1alpha5",
+  "scientific_model": {
+    "id": "group-occasion-cli-smoke",
+    "parameters": [
+      {"id": "CL", "value": 4.0, "unit": {"symbol": "L/h"}, "domain": "positive", "role": "structural"},
+      {"id": "V", "value": 20.0, "unit": {"symbol": "L"}, "domain": "positive", "role": "structural"},
+      {"id": "SIGMA_ADD", "value": 0.3, "unit": {"symbol": "mg/L"}, "domain": "nonnegative", "role": "residual"}
+    ],
+    "random_effects": [
+      {"id": "IIV", "effects": ["ETA_CL"], "covariance": [[0.04]]},
+      {"id": "IOV", "effects": ["KAPPA_CL"], "covariance": [[0.03]],
+       "level": {"occasion": {"trigger": {"kind": "dose"}, "sharing": {"mode": "independent"},
+                 "before_first_boundary": "own_occasion"}}},
+      {"id": "IOG", "effects": ["KAPPA_SITE"], "covariance": [[0.09]],
+       "level": {"group": {"covariate": "SITE"}}}
+    ],
+    "individual_parameters": [
+      {"id": "CL_i", "unit": {"symbol": "L/h"}, "expression": {"op": "multiply", "args": [
+        {"op": "fixed", "id": "CL"},
+        {"op": "exp", "arg": {"op": "add", "args": [
+          {"op": "add", "args": [
+            {"op": "random_effect", "id": "ETA_CL"},
+            {"op": "random_effect", "id": "KAPPA_CL"}]},
+          {"op": "random_effect", "id": "KAPPA_SITE"}]}}]}},
+      {"id": "V_i", "unit": {"symbol": "L"}, "expression": {"op": "fixed", "id": "V"}}
+    ],
+    "components": [
+      {"kind": "one_compartment_linear", "id": "PK", "administration": "iv_bolus",
+       "clearance": "CL_i", "volume": "V_i"}
+    ],
+    "endpoints": [
+      {"id": "DV", "component": "PK", "prediction": "central_concentration",
+       "likelihood": {"kind": "additive_normal", "sigma_add": "SIGMA_ADD"}}
+    ]
+  },
+  "data_bindings": [], "capability_requirements": [], "extensions": {}
+}

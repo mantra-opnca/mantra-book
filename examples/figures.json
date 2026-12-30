@@ -439,5 +439,33 @@
     "commands": [
       "python3 examples/evidence/run.py mmf example-study"
     ]
+  },
+  "visit-guard": {
+    "source": "examples/worked/figures.py",
+    "guide": "The two simulation reports prediction.json and measured.json contain the predicted platelet responses. The lines connect weekly values. The horizontal line marks the hold threshold.",
+    "commands": [
+      "python3 examples/worked/run.py study"
+    ]
+  },
+  "nearest-point": {
+    "source": "examples/worked/figures.py",
+    "guide": "Read the first record of residuals.json from the geometric residual calculation. The book draws the analytical oral curve and both segments on axes with equal lengths per declared scale.",
+    "commands": [
+      "python3 examples/worked/run.py study"
+    ]
+  },
+  "forecast-cutoff": {
+    "source": "examples/worked/figures.py",
+    "guide": "Read requested Y at 9 h in forecast.json and smooth.json and the corresponding reports with the edited observation. The segments connect the outer simulated percentiles.",
+    "commands": [
+      "python3 examples/worked/run.py study"
+    ]
+  },
+  "binding-sensitivity": {
+    "source": "examples/worked/figures.py",
+    "guide": "The sensitivity reports sobol-report.json and sobol-peak-report.json contain the raw indices under exploration.summaries. The book pairs first-order and total estimates for each coordinate.",
+    "commands": [
+      "python3 examples/worked/run.py study"
+    ]
   }
 }

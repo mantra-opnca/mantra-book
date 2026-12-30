@@ -58,6 +58,20 @@ The comparison concerns recovery of the same parameters from simulated data. Ran
 
 [Zhang, Beal and Sheiner (2003, part II)](https://doi.org/10.1023/B:JOPA.0000012999.36063.4e) consider misspecification of the concentration or response model. This matters for a simultaneous fit because a systematic error in the response model can affect the pharmacokinetic estimates. Holding those estimates fixed prevents that feedback while leaving the consequences of a misspecified concentration model in the response analysis.
 
+### Matching a sample to a child model {#sec-child-names}
+
+In the [composition exercise](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked) the PK child exports concentration through `CP`. The response child reads `CP_IN`. The link defines the predictor at every evaluation time. The observation at 0.5 h still needs an endpoint.
+
+~~~sh
+mantra compose pkpd_effect_emax.composition.json \
+  --child pk=pk_oral_concentration.model.json \
+  --child pd=pd_effect_emax.model.json --output pair.json
+mantra compose-rebind-events pkpd_effect_emax.events.json \
+  --model pair.json --output pair-events.json
+~~~
+
+Inspect source row 1. The value 2.10467 remains on the same row and `CONC` becomes `pk.CONC`. The dose remains extravascular. The same rule of unique ownership applies to compartment names in resets. If both children declare `central`, an unqualified reset of `central` is ambiguous. Qualify the intended child explicitly and check the amount on each side of the reset. Resetting both compartments changes the model.
+
 ## Joint exposure and time-to-event models {#sec-joint-models-2}
 
 Let $h_i(t)$ be the hazard of the adverse event given the individual effects. For a participant observed from time zero, the probability of remaining event free through $t$ is

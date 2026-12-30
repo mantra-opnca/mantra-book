@@ -20,6 +20,23 @@ At 12 hours the laboratory supplied a number and the analysis excludes it. At 24
 
 The conversion from minutes to hours applies to the sampling times as well as the dose time. Similarly, both the reported concentrations and the quantification limit are multiplied by 0.001. Converting the measurements alone would leave the upper bound for the last concentration at 100 mg/L, a fairly generous definition of an unquantifiable result in this study.
 
+### Concentration units and the substance measured {#sec-conversion-factors}
+
+An assay reports 750 ng/mL. Multiplying by $10^{-6}$ for the mass and dividing by $10^{-3}$ for the volume gives 0.750 mg/L. The `factor` from `mantra units ng/mL --to mg/L` is 0.001.
+
+Suppose a second assay reports micromoles per litre. There is no common multiplier for all compounds. In the [paired analyses](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked), X has a molar mass of 250 g/mol. From the book repository run
+
+~~~sh
+python3 examples/worked/run.py study
+cd study
+mantra units 'mg{X}/L' --to 'umol{X}/L'
+mantra units 'mg{X}/L' --to 'umol{X}/L' --unit-definitions X.json
+~~~
+
+The first result has no factor. In the second, `commensurable` remains false. Read `conversion.basis` and `conversion.factor`. The molar mass supplies the missing relation, 4 µmol per mg, so the same sample contains 3 µmol/L. [UCUM](https://ucum.org/ucum) defines the unit codes. MANTRA gives the annotation X a chemical meaning through the definitions document.
+
+Put the factor 4 in the binding profile, identify the definitions by digest and supply the same file to `mantra bind-data` with `--unit-definitions`. The binding checks the arithmetic and records the conversion steps. A rounded shortcut can fail this check.
+
 ## CSV and CDISC ADPPK bindings {#sec-study-data-2}
 
 A data binding describes the correspondence between columns in the source and quantities used in an analysis. For example, `TYPE` is the event column in `binding.json`, with `S` identifying a sample and `D` identifying a dose. Whether a sample was obtained and whether the result was quantifiable are separate considerations, coded here in `MISS` and `BLQ`.

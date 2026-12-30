@@ -1,0 +1,2513 @@
+{
+  "schema_version": "mantra.model-package/v1alpha5",
+  "scientific_model": {
+    "id": "valemetostat-platelet-monitoring",
+    "parameters": [
+      {
+        "id": "CL",
+        "value": 450.33871516762093,
+        "unit": {
+          "symbol": "L/h"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "V2",
+        "value": 96.54410977284468,
+        "unit": {
+          "symbol": "L"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "Q3",
+        "value": 35.163197145106615,
+        "unit": {
+          "symbol": "L/h"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "V3",
+        "value": 3463.3790654794548,
+        "unit": {
+          "symbol": "L"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "Q4",
+        "value": 208.51271028909628,
+        "unit": {
+          "symbol": "L/h"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "V4",
+        "value": 2208.347991887209,
+        "unit": {
+          "symbol": "L"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "KA",
+        "value": 0.5921472156074813,
+        "unit": {
+          "symbol": "1/h"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "D1",
+        "value": 0.7626164964050653,
+        "unit": {
+          "symbol": "h"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "F1",
+        "value": 1.0,
+        "unit": {
+          "symbol": "1"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "KSS",
+        "value": 0.12151041751873486,
+        "unit": {
+          "symbol": "mg/L"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "RMAX",
+        "value": 4.491760511548689,
+        "unit": {
+          "symbol": "mg/L"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "BASE",
+        "value": 197.0,
+        "unit": {
+          "symbol": "10*9/L"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "GAMP",
+        "value": 0.144,
+        "unit": {
+          "symbol": "1"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "EC501",
+        "value": 0.0815,
+        "unit": {
+          "symbol": "mg/L"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "EC502",
+        "value": 0.115,
+        "unit": {
+          "symbol": "mg/L"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "GAM1",
+        "value": 0.846,
+        "unit": {
+          "symbol": "1"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "GAM2",
+        "value": 2.0,
+        "unit": {
+          "symbol": "1"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "MTT",
+        "value": 134.0,
+        "unit": {
+          "symbol": "h"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "RATIO",
+        "value": 0.436,
+        "unit": {
+          "symbol": "1"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "THALF",
+        "value": 43.6,
+        "unit": {
+          "symbol": "h"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "DOSE1",
+        "value": 200.0,
+        "unit": {
+          "symbol": "mg"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "STEP",
+        "value": 50.0,
+        "unit": {
+          "symbol": "mg"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "SIGMA_PROP",
+        "value": 0.20199009876724155,
+        "unit": {
+          "symbol": "1"
+        },
+        "domain": "nonnegative",
+        "role": "residual"
+      }
+    ],
+    "random_effects": [
+      {
+        "id": "IIV",
+        "effects": [
+          "ETA_BASE",
+          "ETA_EC50",
+          "ETA_GAMP",
+          "ECL",
+          "EKA",
+          "ERM",
+          "EF1",
+          "ED1"
+        ],
+        "covariance": [
+          [
+            0.182,
+            0.0664,
+            -0.0651,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0664,
+            0.863,
+            -0.332,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -0.0651,
+            -0.332,
+            0.334,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0395,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.85,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0445,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.343,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.41
+          ]
+        ]
+      }
+    ],
+    "individual_parameters": [
+      {
+        "id": "CL_i",
+        "unit": {
+          "symbol": "L/h"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "fixed",
+              "id": "CL"
+            },
+            {
+              "op": "exp",
+              "arg": {
+                "op": "random_effect",
+                "id": "ECL"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "KA_i",
+        "unit": {
+          "symbol": "1/h"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "fixed",
+              "id": "KA"
+            },
+            {
+              "op": "exp",
+              "arg": {
+                "op": "random_effect",
+                "id": "EKA"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "RMAX_i",
+        "unit": {
+          "symbol": "mg/L"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "fixed",
+              "id": "RMAX"
+            },
+            {
+              "op": "exp",
+              "arg": {
+                "op": "random_effect",
+                "id": "ERM"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "F1_i",
+        "unit": {
+          "symbol": "1"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "fixed",
+              "id": "F1"
+            },
+            {
+              "op": "exp",
+              "arg": {
+                "op": "random_effect",
+                "id": "EF1"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "D1_i",
+        "unit": {
+          "symbol": "h"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "fixed",
+              "id": "D1"
+            },
+            {
+              "op": "exp",
+              "arg": {
+                "op": "random_effect",
+                "id": "ED1"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "BASE_i",
+        "unit": {
+          "symbol": "10*9/L"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "fixed",
+              "id": "BASE"
+            },
+            {
+              "op": "exp",
+              "arg": {
+                "op": "random_effect",
+                "id": "ETA_BASE"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "GAMP_i",
+        "unit": {
+          "symbol": "1"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "fixed",
+              "id": "GAMP"
+            },
+            {
+              "op": "exp",
+              "arg": {
+                "op": "random_effect",
+                "id": "ETA_GAMP"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "EC502_i",
+        "unit": {
+          "symbol": "mg/L"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "fixed",
+              "id": "EC502"
+            },
+            {
+              "op": "exp",
+              "arg": {
+                "op": "random_effect",
+                "id": "ETA_EC50"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PP1_0",
+        "unit": {
+          "symbol": "10*9/L"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "individual",
+              "id": "BASE_i"
+            },
+            {
+              "op": "subtract",
+              "left": {
+                "op": "constant",
+                "value": 1.0
+              },
+              "right": {
+                "op": "fixed",
+                "id": "RATIO"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PP2_0",
+        "unit": {
+          "symbol": "10*9/L"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "individual",
+              "id": "BASE_i"
+            },
+            {
+              "op": "fixed",
+              "id": "RATIO"
+            }
+          ]
+        }
+      },
+      {
+        "id": "DOSE_i",
+        "unit": {
+          "symbol": "mg"
+        },
+        "expression": {
+          "op": "select",
+          "cmp": "ge",
+          "lhs": {
+            "op": "register",
+            "id": "count"
+          },
+          "rhs": {
+            "op": "constant",
+            "value": 3.0
+          },
+          "then": {
+            "op": "subtract",
+            "left": {
+              "op": "fixed",
+              "id": "DOSE1"
+            },
+            "right": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "constant",
+                  "value": 2.0
+                },
+                {
+                  "op": "fixed",
+                  "id": "STEP"
+                }
+              ]
+            }
+          },
+          "otherwise": {
+            "op": "select",
+            "cmp": "ge",
+            "lhs": {
+              "op": "register",
+              "id": "count"
+            },
+            "rhs": {
+              "op": "constant",
+              "value": 2.0
+            },
+            "then": {
+              "op": "subtract",
+              "left": {
+                "op": "fixed",
+                "id": "DOSE1"
+              },
+              "right": {
+                "op": "fixed",
+                "id": "STEP"
+              }
+            },
+            "otherwise": {
+              "op": "fixed",
+              "id": "DOSE1"
+            }
+          }
+        }
+      },
+      {
+        "id": "GIVEN_i",
+        "unit": {
+          "symbol": "1"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "individual",
+              "id": "F1_i"
+            },
+            {
+              "op": "subtract",
+              "left": {
+                "op": "constant",
+                "value": 1.0
+              },
+              "right": {
+                "op": "register",
+                "id": "hold"
+              }
+            },
+            {
+              "op": "subtract",
+              "left": {
+                "op": "constant",
+                "value": 1.0
+              },
+              "right": {
+                "op": "register",
+                "id": "term"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "components": [
+      {
+        "kind": "generic_ode",
+        "id": "PKPD",
+        "compartments": [
+          "DEPOT",
+          "CENT",
+          "PERIPH",
+          "PERIPH2",
+          "CIRC",
+          "PP1",
+          "PP2",
+          "T1",
+          "T2",
+          "T3",
+          "CE"
+        ],
+        "derivatives": [
+          {
+            "op": "negate",
+            "arg": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "individual",
+                  "id": "KA_i"
+                },
+                {
+                  "op": "state",
+                  "id": "DEPOT"
+                }
+              ]
+            }
+          },
+          {
+            "op": "subtract",
+            "left": {
+              "op": "add",
+              "args": [
+                {
+                  "op": "multiply",
+                  "args": [
+                    {
+                      "op": "individual",
+                      "id": "KA_i"
+                    },
+                    {
+                      "op": "state",
+                      "id": "DEPOT"
+                    }
+                  ]
+                },
+                {
+                  "op": "multiply",
+                  "args": [
+                    {
+                      "op": "divide",
+                      "numerator": {
+                        "op": "fixed",
+                        "id": "Q3"
+                      },
+                      "denominator": {
+                        "op": "fixed",
+                        "id": "V3"
+                      }
+                    },
+                    {
+                      "op": "state",
+                      "id": "PERIPH"
+                    }
+                  ]
+                },
+                {
+                  "op": "multiply",
+                  "args": [
+                    {
+                      "op": "divide",
+                      "numerator": {
+                        "op": "fixed",
+                        "id": "Q4"
+                      },
+                      "denominator": {
+                        "op": "fixed",
+                        "id": "V4"
+                      }
+                    },
+                    {
+                      "op": "state",
+                      "id": "PERIPH2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "right": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "divide",
+                      "numerator": {
+                        "op": "individual",
+                        "id": "CL_i"
+                      },
+                      "denominator": {
+                        "op": "fixed",
+                        "id": "V2"
+                      }
+                    },
+                    {
+                      "op": "divide",
+                      "numerator": {
+                        "op": "fixed",
+                        "id": "Q3"
+                      },
+                      "denominator": {
+                        "op": "fixed",
+                        "id": "V2"
+                      }
+                    },
+                    {
+                      "op": "divide",
+                      "numerator": {
+                        "op": "fixed",
+                        "id": "Q4"
+                      },
+                      "denominator": {
+                        "op": "fixed",
+                        "id": "V2"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "multiply",
+                  "args": [
+                    {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "multiply",
+                          "args": [
+                            {
+                              "op": "constant",
+                              "value": 0.5
+                            },
+                            {
+                              "op": "subtract",
+                              "left": {
+                                "op": "subtract",
+                                "left": {
+                                  "op": "divide",
+                                  "numerator": {
+                                    "op": "state",
+                                    "id": "CENT"
+                                  },
+                                  "denominator": {
+                                    "op": "fixed",
+                                    "id": "V2"
+                                  }
+                                },
+                                "right": {
+                                  "op": "individual",
+                                  "id": "RMAX_i"
+                                }
+                              },
+                              "right": {
+                                "op": "fixed",
+                                "id": "KSS"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "op": "multiply",
+                          "args": [
+                            {
+                              "op": "constant",
+                              "value": 0.5
+                            },
+                            {
+                              "op": "sqrt",
+                              "arg": {
+                                "op": "add",
+                                "args": [
+                                  {
+                                    "op": "multiply",
+                                    "args": [
+                                      {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "subtract",
+                                          "left": {
+                                            "op": "divide",
+                                            "numerator": {
+                                              "op": "state",
+                                              "id": "CENT"
+                                            },
+                                            "denominator": {
+                                              "op": "fixed",
+                                              "id": "V2"
+                                            }
+                                          },
+                                          "right": {
+                                            "op": "individual",
+                                            "id": "RMAX_i"
+                                          }
+                                        },
+                                        "right": {
+                                          "op": "fixed",
+                                          "id": "KSS"
+                                        }
+                                      },
+                                      {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "subtract",
+                                          "left": {
+                                            "op": "divide",
+                                            "numerator": {
+                                              "op": "state",
+                                              "id": "CENT"
+                                            },
+                                            "denominator": {
+                                              "op": "fixed",
+                                              "id": "V2"
+                                            }
+                                          },
+                                          "right": {
+                                            "op": "individual",
+                                            "id": "RMAX_i"
+                                          }
+                                        },
+                                        "right": {
+                                          "op": "fixed",
+                                          "id": "KSS"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "op": "multiply",
+                                    "args": [
+                                      {
+                                        "op": "constant",
+                                        "value": 4.0
+                                      },
+                                      {
+                                        "op": "fixed",
+                                        "id": "KSS"
+                                      },
+                                      {
+                                        "op": "divide",
+                                        "numerator": {
+                                          "op": "state",
+                                          "id": "CENT"
+                                        },
+                                        "denominator": {
+                                          "op": "fixed",
+                                          "id": "V2"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "fixed",
+                      "id": "V2"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "op": "subtract",
+            "left": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "divide",
+                  "numerator": {
+                    "op": "fixed",
+                    "id": "Q3"
+                  },
+                  "denominator": {
+                    "op": "fixed",
+                    "id": "V2"
+                  }
+                },
+                {
+                  "op": "multiply",
+                  "args": [
+                    {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "multiply",
+                          "args": [
+                            {
+                              "op": "constant",
+                              "value": 0.5
+                            },
+                            {
+                              "op": "subtract",
+                              "left": {
+                                "op": "subtract",
+                                "left": {
+                                  "op": "divide",
+                                  "numerator": {
+                                    "op": "state",
+                                    "id": "CENT"
+                                  },
+                                  "denominator": {
+                                    "op": "fixed",
+                                    "id": "V2"
+                                  }
+                                },
+                                "right": {
+                                  "op": "individual",
+                                  "id": "RMAX_i"
+                                }
+                              },
+                              "right": {
+                                "op": "fixed",
+                                "id": "KSS"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "op": "multiply",
+                          "args": [
+                            {
+                              "op": "constant",
+                              "value": 0.5
+                            },
+                            {
+                              "op": "sqrt",
+                              "arg": {
+                                "op": "add",
+                                "args": [
+                                  {
+                                    "op": "multiply",
+                                    "args": [
+                                      {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "subtract",
+                                          "left": {
+                                            "op": "divide",
+                                            "numerator": {
+                                              "op": "state",
+                                              "id": "CENT"
+                                            },
+                                            "denominator": {
+                                              "op": "fixed",
+                                              "id": "V2"
+                                            }
+                                          },
+                                          "right": {
+                                            "op": "individual",
+                                            "id": "RMAX_i"
+                                          }
+                                        },
+                                        "right": {
+                                          "op": "fixed",
+                                          "id": "KSS"
+                                        }
+                                      },
+                                      {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "subtract",
+                                          "left": {
+                                            "op": "divide",
+                                            "numerator": {
+                                              "op": "state",
+                                              "id": "CENT"
+                                            },
+                                            "denominator": {
+                                              "op": "fixed",
+                                              "id": "V2"
+                                            }
+                                          },
+                                          "right": {
+                                            "op": "individual",
+                                            "id": "RMAX_i"
+                                          }
+                                        },
+                                        "right": {
+                                          "op": "fixed",
+                                          "id": "KSS"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "op": "multiply",
+                                    "args": [
+                                      {
+                                        "op": "constant",
+                                        "value": 4.0
+                                      },
+                                      {
+                                        "op": "fixed",
+                                        "id": "KSS"
+                                      },
+                                      {
+                                        "op": "divide",
+                                        "numerator": {
+                                          "op": "state",
+                                          "id": "CENT"
+                                        },
+                                        "denominator": {
+                                          "op": "fixed",
+                                          "id": "V2"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "fixed",
+                      "id": "V2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "right": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "divide",
+                  "numerator": {
+                    "op": "fixed",
+                    "id": "Q3"
+                  },
+                  "denominator": {
+                    "op": "fixed",
+                    "id": "V3"
+                  }
+                },
+                {
+                  "op": "state",
+                  "id": "PERIPH"
+                }
+              ]
+            }
+          },
+          {
+            "op": "subtract",
+            "left": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "divide",
+                  "numerator": {
+                    "op": "fixed",
+                    "id": "Q4"
+                  },
+                  "denominator": {
+                    "op": "fixed",
+                    "id": "V2"
+                  }
+                },
+                {
+                  "op": "multiply",
+                  "args": [
+                    {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "multiply",
+                          "args": [
+                            {
+                              "op": "constant",
+                              "value": 0.5
+                            },
+                            {
+                              "op": "subtract",
+                              "left": {
+                                "op": "subtract",
+                                "left": {
+                                  "op": "divide",
+                                  "numerator": {
+                                    "op": "state",
+                                    "id": "CENT"
+                                  },
+                                  "denominator": {
+                                    "op": "fixed",
+                                    "id": "V2"
+                                  }
+                                },
+                                "right": {
+                                  "op": "individual",
+                                  "id": "RMAX_i"
+                                }
+                              },
+                              "right": {
+                                "op": "fixed",
+                                "id": "KSS"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "op": "multiply",
+                          "args": [
+                            {
+                              "op": "constant",
+                              "value": 0.5
+                            },
+                            {
+                              "op": "sqrt",
+                              "arg": {
+                                "op": "add",
+                                "args": [
+                                  {
+                                    "op": "multiply",
+                                    "args": [
+                                      {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "subtract",
+                                          "left": {
+                                            "op": "divide",
+                                            "numerator": {
+                                              "op": "state",
+                                              "id": "CENT"
+                                            },
+                                            "denominator": {
+                                              "op": "fixed",
+                                              "id": "V2"
+                                            }
+                                          },
+                                          "right": {
+                                            "op": "individual",
+                                            "id": "RMAX_i"
+                                          }
+                                        },
+                                        "right": {
+                                          "op": "fixed",
+                                          "id": "KSS"
+                                        }
+                                      },
+                                      {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "subtract",
+                                          "left": {
+                                            "op": "divide",
+                                            "numerator": {
+                                              "op": "state",
+                                              "id": "CENT"
+                                            },
+                                            "denominator": {
+                                              "op": "fixed",
+                                              "id": "V2"
+                                            }
+                                          },
+                                          "right": {
+                                            "op": "individual",
+                                            "id": "RMAX_i"
+                                          }
+                                        },
+                                        "right": {
+                                          "op": "fixed",
+                                          "id": "KSS"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "op": "multiply",
+                                    "args": [
+                                      {
+                                        "op": "constant",
+                                        "value": 4.0
+                                      },
+                                      {
+                                        "op": "fixed",
+                                        "id": "KSS"
+                                      },
+                                      {
+                                        "op": "divide",
+                                        "numerator": {
+                                          "op": "state",
+                                          "id": "CENT"
+                                        },
+                                        "denominator": {
+                                          "op": "fixed",
+                                          "id": "V2"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "fixed",
+                      "id": "V2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "right": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "divide",
+                  "numerator": {
+                    "op": "fixed",
+                    "id": "Q4"
+                  },
+                  "denominator": {
+                    "op": "fixed",
+                    "id": "V4"
+                  }
+                },
+                {
+                  "op": "state",
+                  "id": "PERIPH2"
+                }
+              ]
+            }
+          },
+          {
+            "op": "subtract",
+            "left": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "divide",
+                  "numerator": {
+                    "op": "constant",
+                    "value": 4.0
+                  },
+                  "denominator": {
+                    "op": "fixed",
+                    "id": "MTT"
+                  }
+                },
+                {
+                  "op": "state",
+                  "id": "T3"
+                }
+              ]
+            },
+            "right": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "divide",
+                  "numerator": {
+                    "op": "constant",
+                    "value": 4.0
+                  },
+                  "denominator": {
+                    "op": "fixed",
+                    "id": "MTT"
+                  }
+                },
+                {
+                  "op": "state",
+                  "id": "CIRC"
+                }
+              ]
+            }
+          },
+          {
+            "op": "subtract",
+            "left": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "divide",
+                  "numerator": {
+                    "op": "constant",
+                    "value": 4.0
+                  },
+                  "denominator": {
+                    "op": "fixed",
+                    "id": "MTT"
+                  }
+                },
+                {
+                  "op": "state",
+                  "id": "PP1"
+                },
+                {
+                  "op": "subtract",
+                  "left": {
+                    "op": "constant",
+                    "value": 1.0
+                  },
+                  "right": {
+                    "op": "divide",
+                    "numerator": {
+                      "op": "pow",
+                      "base": {
+                        "op": "divide",
+                        "numerator": {
+                          "op": "max",
+                          "left": {
+                            "op": "state",
+                            "id": "CE"
+                          },
+                          "right": {
+                            "op": "constant",
+                            "value": 1e-30
+                          }
+                        },
+                        "denominator": {
+                          "op": "fixed",
+                          "id": "EC501"
+                        }
+                      },
+                      "exponent": {
+                        "op": "fixed",
+                        "id": "GAM1"
+                      }
+                    },
+                    "denominator": {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "pow",
+                          "base": {
+                            "op": "divide",
+                            "numerator": {
+                              "op": "max",
+                              "left": {
+                                "op": "state",
+                                "id": "CE"
+                              },
+                              "right": {
+                                "op": "constant",
+                                "value": 1e-30
+                              }
+                            },
+                            "denominator": {
+                              "op": "fixed",
+                              "id": "EC501"
+                            }
+                          },
+                          "exponent": {
+                            "op": "fixed",
+                            "id": "GAM1"
+                          }
+                        },
+                        {
+                          "op": "constant",
+                          "value": 1.0
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "op": "pow",
+                  "base": {
+                    "op": "divide",
+                    "numerator": {
+                      "op": "individual",
+                      "id": "BASE_i"
+                    },
+                    "denominator": {
+                      "op": "state",
+                      "id": "CIRC"
+                    }
+                  },
+                  "exponent": {
+                    "op": "individual",
+                    "id": "GAMP_i"
+                  }
+                }
+              ]
+            },
+            "right": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "divide",
+                  "numerator": {
+                    "op": "constant",
+                    "value": 4.0
+                  },
+                  "denominator": {
+                    "op": "fixed",
+                    "id": "MTT"
+                  }
+                },
+                {
+                  "op": "state",
+                  "id": "PP1"
+                }
+              ]
+            }
+          },
+          {
+            "op": "subtract",
+            "left": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "divide",
+                  "numerator": {
+                    "op": "constant",
+                    "value": 4.0
+                  },
+                  "denominator": {
+                    "op": "fixed",
+                    "id": "MTT"
+                  }
+                },
+                {
+                  "op": "state",
+                  "id": "PP2"
+                },
+                {
+                  "op": "subtract",
+                  "left": {
+                    "op": "constant",
+                    "value": 1.0
+                  },
+                  "right": {
+                    "op": "divide",
+                    "numerator": {
+                      "op": "pow",
+                      "base": {
+                        "op": "divide",
+                        "numerator": {
+                          "op": "max",
+                          "left": {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "multiply",
+                                "args": [
+                                  {
+                                    "op": "constant",
+                                    "value": 0.5
+                                  },
+                                  {
+                                    "op": "subtract",
+                                    "left": {
+                                      "op": "subtract",
+                                      "left": {
+                                        "op": "divide",
+                                        "numerator": {
+                                          "op": "state",
+                                          "id": "CENT"
+                                        },
+                                        "denominator": {
+                                          "op": "fixed",
+                                          "id": "V2"
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "individual",
+                                        "id": "RMAX_i"
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "fixed",
+                                      "id": "KSS"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "op": "multiply",
+                                "args": [
+                                  {
+                                    "op": "constant",
+                                    "value": 0.5
+                                  },
+                                  {
+                                    "op": "sqrt",
+                                    "arg": {
+                                      "op": "add",
+                                      "args": [
+                                        {
+                                          "op": "multiply",
+                                          "args": [
+                                            {
+                                              "op": "subtract",
+                                              "left": {
+                                                "op": "subtract",
+                                                "left": {
+                                                  "op": "divide",
+                                                  "numerator": {
+                                                    "op": "state",
+                                                    "id": "CENT"
+                                                  },
+                                                  "denominator": {
+                                                    "op": "fixed",
+                                                    "id": "V2"
+                                                  }
+                                                },
+                                                "right": {
+                                                  "op": "individual",
+                                                  "id": "RMAX_i"
+                                                }
+                                              },
+                                              "right": {
+                                                "op": "fixed",
+                                                "id": "KSS"
+                                              }
+                                            },
+                                            {
+                                              "op": "subtract",
+                                              "left": {
+                                                "op": "subtract",
+                                                "left": {
+                                                  "op": "divide",
+                                                  "numerator": {
+                                                    "op": "state",
+                                                    "id": "CENT"
+                                                  },
+                                                  "denominator": {
+                                                    "op": "fixed",
+                                                    "id": "V2"
+                                                  }
+                                                },
+                                                "right": {
+                                                  "op": "individual",
+                                                  "id": "RMAX_i"
+                                                }
+                                              },
+                                              "right": {
+                                                "op": "fixed",
+                                                "id": "KSS"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "op": "multiply",
+                                          "args": [
+                                            {
+                                              "op": "constant",
+                                              "value": 4.0
+                                            },
+                                            {
+                                              "op": "fixed",
+                                              "id": "KSS"
+                                            },
+                                            {
+                                              "op": "divide",
+                                              "numerator": {
+                                                "op": "state",
+                                                "id": "CENT"
+                                              },
+                                              "denominator": {
+                                                "op": "fixed",
+                                                "id": "V2"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "right": {
+                            "op": "constant",
+                            "value": 1e-30
+                          }
+                        },
+                        "denominator": {
+                          "op": "individual",
+                          "id": "EC502_i"
+                        }
+                      },
+                      "exponent": {
+                        "op": "fixed",
+                        "id": "GAM2"
+                      }
+                    },
+                    "denominator": {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "pow",
+                          "base": {
+                            "op": "divide",
+                            "numerator": {
+                              "op": "max",
+                              "left": {
+                                "op": "add",
+                                "args": [
+                                  {
+                                    "op": "multiply",
+                                    "args": [
+                                      {
+                                        "op": "constant",
+                                        "value": 0.5
+                                      },
+                                      {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "subtract",
+                                          "left": {
+                                            "op": "divide",
+                                            "numerator": {
+                                              "op": "state",
+                                              "id": "CENT"
+                                            },
+                                            "denominator": {
+                                              "op": "fixed",
+                                              "id": "V2"
+                                            }
+                                          },
+                                          "right": {
+                                            "op": "individual",
+                                            "id": "RMAX_i"
+                                          }
+                                        },
+                                        "right": {
+                                          "op": "fixed",
+                                          "id": "KSS"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "op": "multiply",
+                                    "args": [
+                                      {
+                                        "op": "constant",
+                                        "value": 0.5
+                                      },
+                                      {
+                                        "op": "sqrt",
+                                        "arg": {
+                                          "op": "add",
+                                          "args": [
+                                            {
+                                              "op": "multiply",
+                                              "args": [
+                                                {
+                                                  "op": "subtract",
+                                                  "left": {
+                                                    "op": "subtract",
+                                                    "left": {
+                                                      "op": "divide",
+                                                      "numerator": {
+                                                        "op": "state",
+                                                        "id": "CENT"
+                                                      },
+                                                      "denominator": {
+                                                        "op": "fixed",
+                                                        "id": "V2"
+                                                      }
+                                                    },
+                                                    "right": {
+                                                      "op": "individual",
+                                                      "id": "RMAX_i"
+                                                    }
+                                                  },
+                                                  "right": {
+                                                    "op": "fixed",
+                                                    "id": "KSS"
+                                                  }
+                                                },
+                                                {
+                                                  "op": "subtract",
+                                                  "left": {
+                                                    "op": "subtract",
+                                                    "left": {
+                                                      "op": "divide",
+                                                      "numerator": {
+                                                        "op": "state",
+                                                        "id": "CENT"
+                                                      },
+                                                      "denominator": {
+                                                        "op": "fixed",
+                                                        "id": "V2"
+                                                      }
+                                                    },
+                                                    "right": {
+                                                      "op": "individual",
+                                                      "id": "RMAX_i"
+                                                    }
+                                                  },
+                                                  "right": {
+                                                    "op": "fixed",
+                                                    "id": "KSS"
+                                                  }
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "op": "multiply",
+                                              "args": [
+                                                {
+                                                  "op": "constant",
+                                                  "value": 4.0
+                                                },
+                                                {
+                                                  "op": "fixed",
+                                                  "id": "KSS"
+                                                },
+                                                {
+                                                  "op": "divide",
+                                                  "numerator": {
+                                                    "op": "state",
+                                                    "id": "CENT"
+                                                  },
+                                                  "denominator": {
+                                                    "op": "fixed",
+                                                    "id": "V2"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              "right": {
+                                "op": "constant",
+                                "value": 1e-30
+                              }
+                            },
+                            "denominator": {
+                              "op": "individual",
+                              "id": "EC502_i"
+                            }
+                          },
+                          "exponent": {
+                            "op": "fixed",
+                            "id": "GAM2"
+                          }
+                        },
+                        {
+                          "op": "constant",
+                          "value": 1.0
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "op": "pow",
+                  "base": {
+                    "op": "divide",
+                    "numerator": {
+                      "op": "individual",
+                      "id": "BASE_i"
+                    },
+                    "denominator": {
+                      "op": "state",
+                      "id": "CIRC"
+                    }
+                  },
+                  "exponent": {
+                    "op": "individual",
+                    "id": "GAMP_i"
+                  }
+                }
+              ]
+            },
+            "right": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "divide",
+                  "numerator": {
+                    "op": "constant",
+                    "value": 4.0
+                  },
+                  "denominator": {
+                    "op": "fixed",
+                    "id": "MTT"
+                  }
+                },
+                {
+                  "op": "state",
+                  "id": "PP2"
+                }
+              ]
+            }
+          },
+          {
+            "op": "subtract",
+            "left": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "divide",
+                  "numerator": {
+                    "op": "constant",
+                    "value": 4.0
+                  },
+                  "denominator": {
+                    "op": "fixed",
+                    "id": "MTT"
+                  }
+                },
+                {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "state",
+                      "id": "PP1"
+                    },
+                    {
+                      "op": "state",
+                      "id": "PP2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "right": {
+              "op": "multiply",
+              "args": [
+                {
+                  "op": "divide",
+                  "numerator": {
+                    "op": "constant",
+                    "value": 4.0
+                  },
+                  "denominator": {
+                    "op": "fixed",
+                    "id": "MTT"
+                  }
+                },
+                {
+                  "op": "state",
+                  "id": "T1"
+                }
+              ]
+            }
+          },
+          {
+            "op": "multiply",
+            "args": [
+              {
+                "op": "divide",
+                "numerator": {
+                  "op": "constant",
+                  "value": 4.0
+                },
+                "denominator": {
+                  "op": "fixed",
+                  "id": "MTT"
+                }
+              },
+              {
+                "op": "subtract",
+                "left": {
+                  "op": "state",
+                  "id": "T1"
+                },
+                "right": {
+                  "op": "state",
+                  "id": "T2"
+                }
+              }
+            ]
+          },
+          {
+            "op": "multiply",
+            "args": [
+              {
+                "op": "divide",
+                "numerator": {
+                  "op": "constant",
+                  "value": 4.0
+                },
+                "denominator": {
+                  "op": "fixed",
+                  "id": "MTT"
+                }
+              },
+              {
+                "op": "subtract",
+                "left": {
+                  "op": "state",
+                  "id": "T2"
+                },
+                "right": {
+                  "op": "state",
+                  "id": "T3"
+                }
+              }
+            ]
+          },
+          {
+            "op": "multiply",
+            "args": [
+              {
+                "op": "divide",
+                "numerator": {
+                  "op": "constant",
+                  "value": 0.6931471805599453
+                },
+                "denominator": {
+                  "op": "fixed",
+                  "id": "THALF"
+                }
+              },
+              {
+                "op": "subtract",
+                "left": {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "multiply",
+                      "args": [
+                        {
+                          "op": "constant",
+                          "value": 0.5
+                        },
+                        {
+                          "op": "subtract",
+                          "left": {
+                            "op": "subtract",
+                            "left": {
+                              "op": "divide",
+                              "numerator": {
+                                "op": "state",
+                                "id": "CENT"
+                              },
+                              "denominator": {
+                                "op": "fixed",
+                                "id": "V2"
+                              }
+                            },
+                            "right": {
+                              "op": "individual",
+                              "id": "RMAX_i"
+                            }
+                          },
+                          "right": {
+                            "op": "fixed",
+                            "id": "KSS"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "op": "multiply",
+                      "args": [
+                        {
+                          "op": "constant",
+                          "value": 0.5
+                        },
+                        {
+                          "op": "sqrt",
+                          "arg": {
+                            "op": "add",
+                            "args": [
+                              {
+                                "op": "multiply",
+                                "args": [
+                                  {
+                                    "op": "subtract",
+                                    "left": {
+                                      "op": "subtract",
+                                      "left": {
+                                        "op": "divide",
+                                        "numerator": {
+                                          "op": "state",
+                                          "id": "CENT"
+                                        },
+                                        "denominator": {
+                                          "op": "fixed",
+                                          "id": "V2"
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "individual",
+                                        "id": "RMAX_i"
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "fixed",
+                                      "id": "KSS"
+                                    }
+                                  },
+                                  {
+                                    "op": "subtract",
+                                    "left": {
+                                      "op": "subtract",
+                                      "left": {
+                                        "op": "divide",
+                                        "numerator": {
+                                          "op": "state",
+                                          "id": "CENT"
+                                        },
+                                        "denominator": {
+                                          "op": "fixed",
+                                          "id": "V2"
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "individual",
+                                        "id": "RMAX_i"
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "fixed",
+                                      "id": "KSS"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "op": "multiply",
+                                "args": [
+                                  {
+                                    "op": "constant",
+                                    "value": 4.0
+                                  },
+                                  {
+                                    "op": "fixed",
+                                    "id": "KSS"
+                                  },
+                                  {
+                                    "op": "divide",
+                                    "numerator": {
+                                      "op": "state",
+                                      "id": "CENT"
+                                    },
+                                    "denominator": {
+                                      "op": "fixed",
+                                      "id": "V2"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "right": {
+                  "op": "state",
+                  "id": "CE"
+                }
+              }
+            ]
+          }
+        ],
+        "dosing": {
+          "mode": "direct",
+          "dose_compartment": "DEPOT"
+        },
+        "initial_state": {
+          "CIRC": {
+            "source": "individual",
+            "id": "BASE_i"
+          },
+          "PP1": {
+            "source": "individual",
+            "id": "PP1_0"
+          },
+          "PP2": {
+            "source": "individual",
+            "id": "PP2_0"
+          },
+          "T1": {
+            "source": "individual",
+            "id": "BASE_i"
+          },
+          "T2": {
+            "source": "individual",
+            "id": "BASE_i"
+          },
+          "T3": {
+            "source": "individual",
+            "id": "BASE_i"
+          }
+        },
+        "state_units": {
+          "DEPOT": {
+            "symbol": "mg"
+          },
+          "CENT": {
+            "symbol": "mg"
+          },
+          "PERIPH": {
+            "symbol": "mg"
+          },
+          "PERIPH2": {
+            "symbol": "mg"
+          },
+          "CIRC": {
+            "symbol": "10*9/L"
+          },
+          "PP1": {
+            "symbol": "10*9/L"
+          },
+          "PP2": {
+            "symbol": "10*9/L"
+          },
+          "T1": {
+            "symbol": "10*9/L"
+          },
+          "T2": {
+            "symbol": "10*9/L"
+          },
+          "T3": {
+            "symbol": "10*9/L"
+          },
+          "CE": {
+            "symbol": "mg/L"
+          }
+        }
+      }
+    ],
+    "endpoints": [
+      {
+        "id": "PLT",
+        "component": "PKPD",
+        "prediction": {
+          "compartment": {
+            "id": "CIRC"
+          }
+        },
+        "likelihood": {
+          "kind": "proportional_normal",
+          "sigma_prop": "SIGMA_PROP"
+        }
+      }
+    ],
+    "dose_values": {
+      "amount": {
+        "source": "individual",
+        "id": "DOSE_i"
+      },
+      "bioavailability": {
+        "source": "individual",
+        "id": "GIVEN_i"
+      },
+      "duration": {
+        "source": "individual",
+        "id": "D1_i"
+      }
+    },
+    "model_event_registers": [
+      {
+        "id": "hold",
+        "initial": 0.0
+      },
+      {
+        "id": "count",
+        "initial": 0.0
+      },
+      {
+        "id": "epoch",
+        "initial": 1.0
+      },
+      {
+        "id": "term",
+        "initial": 0.0
+      }
+    ],
+    "model_events": [
+      {
+        "id": "hold",
+        "priority": 0,
+        "trigger": {
+          "kind": "record",
+          "anchor": {
+            "kind": "marker",
+            "series": "VISIT"
+          },
+          "select": "each"
+        },
+        "guard": {
+          "any": [
+            {
+              "all": [
+                {
+                  "cmp": "gt",
+                  "lhs": {
+                    "op": "constant",
+                    "value": 25.0
+                  },
+                  "rhs": {
+                    "op": "assessed",
+                    "endpoint": "PLT"
+                  }
+                },
+                {
+                  "cmp": "eq",
+                  "lhs": {
+                    "op": "register",
+                    "id": "hold"
+                  },
+                  "rhs": {
+                    "op": "constant",
+                    "value": 0.0
+                  }
+                },
+                {
+                  "cmp": "eq",
+                  "lhs": {
+                    "op": "register",
+                    "id": "term"
+                  },
+                  "rhs": {
+                    "op": "constant",
+                    "value": 0.0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "events": [
+          {
+            "delay": {
+              "source": "literal",
+              "value": 0.0
+            },
+            "unit": {
+              "symbol": "h"
+            },
+            "action": {
+              "kind": "set",
+              "register": "count",
+              "value": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "register",
+                    "id": "count"
+                  },
+                  {
+                    "op": "constant",
+                    "value": 1.0
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "delay": {
+              "source": "literal",
+              "value": 0.0
+            },
+            "unit": {
+              "symbol": "h"
+            },
+            "action": {
+              "kind": "set",
+              "register": "term",
+              "value": {
+                "op": "select",
+                "cmp": "ge",
+                "lhs": {
+                  "op": "register",
+                  "id": "count"
+                },
+                "rhs": {
+                  "op": "constant",
+                  "value": 4.0
+                },
+                "then": {
+                  "op": "constant",
+                  "value": 1.0
+                },
+                "otherwise": {
+                  "op": "constant",
+                  "value": 0.0
+                }
+              }
+            }
+          },
+          {
+            "delay": {
+              "source": "literal",
+              "value": 0.0
+            },
+            "unit": {
+              "symbol": "h"
+            },
+            "action": {
+              "kind": "set",
+              "register": "hold",
+              "value": {
+                "op": "constant",
+                "value": 1.0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "restart",
+        "priority": 1,
+        "trigger": {
+          "kind": "record",
+          "anchor": {
+            "kind": "marker",
+            "series": "VISIT"
+          },
+          "select": "each"
+        },
+        "guard": {
+          "any": [
+            {
+              "all": [
+                {
+                  "cmp": "eq",
+                  "lhs": {
+                    "op": "register",
+                    "id": "hold"
+                  },
+                  "rhs": {
+                    "op": "constant",
+                    "value": 1.0
+                  }
+                },
+                {
+                  "cmp": "eq",
+                  "lhs": {
+                    "op": "register",
+                    "id": "term"
+                  },
+                  "rhs": {
+                    "op": "constant",
+                    "value": 0.0
+                  }
+                },
+                {
+                  "cmp": "ge",
+                  "lhs": {
+                    "op": "assessed",
+                    "endpoint": "PLT"
+                  },
+                  "rhs": {
+                    "op": "constant",
+                    "value": 50.0
+                  }
+                }
+              ]
+            },
+            {
+              "all": [
+                {
+                  "cmp": "eq",
+                  "lhs": {
+                    "op": "register",
+                    "id": "hold"
+                  },
+                  "rhs": {
+                    "op": "constant",
+                    "value": 1.0
+                  }
+                },
+                {
+                  "cmp": "eq",
+                  "lhs": {
+                    "op": "register",
+                    "id": "term"
+                  },
+                  "rhs": {
+                    "op": "constant",
+                    "value": 0.0
+                  }
+                },
+                {
+                  "cmp": "gt",
+                  "lhs": {
+                    "op": "constant",
+                    "value": 0.01
+                  },
+                  "rhs": {
+                    "op": "abs",
+                    "arg": {
+                      "op": "subtract",
+                      "left": {
+                        "op": "assessed",
+                        "endpoint": "PLT"
+                      },
+                      "right": {
+                        "op": "individual",
+                        "id": "BASE_i"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "events": [
+          {
+            "delay": {
+              "source": "literal",
+              "value": 0.0
+            },
+            "unit": {
+              "symbol": "h"
+            },
+            "action": {
+              "kind": "set",
+              "register": "hold",
+              "value": {
+                "op": "constant",
+                "value": 0.0
+              }
+            }
+          },
+          {
+            "delay": {
+              "source": "literal",
+              "value": 0.0
+            },
+            "unit": {
+              "symbol": "h"
+            },
+            "action": {
+              "kind": "set",
+              "register": "epoch",
+              "value": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "register",
+                    "id": "epoch"
+                  },
+                  {
+                    "op": "constant",
+                    "value": 1.0
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "data_bindings": [],
+  "capability_requirements": [
+    "pk.generic_ode",
+    "iiv.lognormal"
+  ],
+  "extensions": {}
+}

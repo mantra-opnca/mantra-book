@@ -24,7 +24,7 @@ TOPICS = {
     'Uncertainty and Monte Carlo estimation':
         'd-ofv sir saem complete-data-louis importance-sampling importance-em',
     'Model evaluation':
-        'shrinkage npde vpc pcvpc reference-corrected-vpc kernel-quantile binless-quantile-regression '
+        'geometric-distance minimum-distance-curve shrinkage npde vpc pcvpc reference-corrected-vpc kernel-quantile binless-quantile-regression '
         'categorical-vpc event-process-vpc kernel-proportion penalized-multinomial-logit sample-quantiles derived-metric-comparison nca-check',
     'Covariate models and selection':
         'cossac samba covsamba scm scm-plus full-model frem restricted-cubic-spline group-lasso '

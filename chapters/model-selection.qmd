@@ -28,6 +28,10 @@ When the procedure includes a choice of initial values or a stopping rule, those
 
 A MANTRA tuning request identifies the candidate models and analyses, the scoring procedure and the selection rule. Each trial is recorded as a project attempt. If an analysis fails on profiles with a slowly declining terminal phase, comparing scores only where that analysis succeeds can systematically omit the profiles most relevant to the choice of disposition model.
 
+### The unit of a tuning trial {#sec-tuning-trials}
+
+Suppose two penalties are each evaluated on four folds. Eight fold analyses contribute to the comparison. Fitting the selected penalty to all participants adds a distinct analysis whose in-sample score cannot replace any of the eight. Inspect the plan from `mantra project tune` with `--dry-run` before committing the folds. [Chapter 28](https://book.mantra.tools/projects.html#sec-sweep) follows the same candidates through an interrupted sweep and export.
+
 ## Held-out predictive density {#sec-model-selection-4}
 
 For prediction in new participants we can reserve entire participants before fitting either model. With population parameters fixed at the training estimate $\hat\theta$, the log predictive density for a new participant is
@@ -96,6 +100,19 @@ Suppose we elect to introduce a peripheral compartment only if $F_A-F_B>2$. A sm
 We can estimate how often the rule favors B by simulating studies from A, fitting both models to each study and repeating the exercise with B as the generator. A fixed threshold can be assessed directly. To calibrate an empirical threshold, `mantra discriminate study` uses separate random streams for the calibration and evaluation samples. Using the same simulations to set a cutoff and then demonstrate the intended rejection rate would be rather reassuring even for a poor estimate of the cutoff.
 
 Two calculations can reduce the number of repeated fits under appropriate assumptions. Monte Carlo mapped power ([Vong et al., 2012](https://doi.org/10.1208/s12248-012-9327-8)) resamples individual contributions to the objective difference. Parametric power estimation ([Ueckert et al., 2016](https://doi.org/10.1007/s10928-016-9468-y)) estimates the noncentrality parameter of a reference distribution for the test statistic. Neither calculation by itself establishes that a noncentral chi-square law is suitable for adding a compartment at a boundary.
+
+### Separation after estimating the nuisance parameters {#sec-direction-information}
+
+A weight effect on clearance can be hard to distinguish from a change in typical clearance when the weights are similar. In the [nested example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked) examine the direction of a change of 0.75 in the weight coefficient.
+
+~~~sh
+mantra discriminate geometry nested_restricted.model.json nested_full.model.json \
+  pk_weight.events.json nested_smoke.request.json --output direction.json
+~~~
+
+For 12 participants and 84 informative records the population separation is 181.69 under the generator and 24.67 under the candidate. These quadratic forms use different weighting. Typical predictions alone omit between-subject variability. The calculation uses the reduced, block-diagonal first-order Gaussian information at zero random effects in the model charts.
+
+Read `tested_direction`. Information along the shift is 3.64671 with nuisance parameters known. Projecting out the directions available to those parameters leaves efficient information 3.60820. The ratio is $\sin^2(84.10^\circ)=0.9894$. Little of the tested direction can be reproduced by adjusting nuisance parameters. A small angle would suggest reconsidering the weight range or sampling schedule. No simulated trial has been fitted. Estimating power still requires a decision rule, a threshold and the frequency of crossing it under the alternative.
 
 ## A one- versus two-compartment analysis {#sec-model-selection-6}
 

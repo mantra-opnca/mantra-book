@@ -1,0 +1,37 @@
+{
+  "schema_version": "mantra.geometric-residual-request/v1alpha1",
+  "endpoint": "DV",
+  "geometry": {
+    "kind": "declared",
+    "time_scale": {
+      "value": 0.1,
+      "unit": {
+        "symbol": "h"
+      }
+    },
+    "response_scale": {
+      "value": 0.1,
+      "unit": {
+        "symbol": "mg/L"
+      }
+    },
+    "interval": {
+      "start": 0.0,
+      "end": 24.0,
+      "unit": {
+        "symbol": "h"
+      }
+    },
+    "dispersion": 0.5
+  },
+  "random_effects": "zero",
+  "minimum_distance_fit": {
+    "estimate": [
+      "CL",
+      "V",
+      "Ka"
+    ],
+    "max_iterations": 60,
+    "gradient_tolerance": 1e-06
+  }
+}

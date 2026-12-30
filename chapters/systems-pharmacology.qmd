@@ -54,6 +54,31 @@ Suppose the binding measurements have a declared probability law. A posterior fo
 
 For a cost based on discrepancies, it can be more informative to retain separate costs for the equilibrium and pulse experiments. In `mantra qsp pareto` each scored record must belong to exactly one objective. The corresponding experiment and endpoint selections therefore partition the ordinary weighted cost. Give a finite box for the estimated coordinates and specify the cost to minimize while bounding the others. For two solutions with costs $(1,9)$ and $(6,4)$ the summed cost is identical. A requirement that the pulse cost be at most 5 distinguishes them immediately. An archive of such compromises concerns disagreement between experiments. It gives no probability that a rate lies between the two solutions.
 
+### Sensitivity at one time and at the peak {#sec-binding-indices}
+
+In the [binding experiment](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked), a dose of 3 nmol at 0.5 h perturbs a system at equilibrium. The complex concentration at 1.5 h measures binding one hour after the dose. The largest concentration over 0 to 6 h can occur at a different time for every set of parameters.
+
+Vary log association and log dissociation rates by ±1 and log volume by ±0.5 around the model values. Sample the three chart coordinates independently and uniformly over those ranges. This gives equal probability to equal *ratios* of rate constants. A weighted virtual population generally assigns different probabilities to the same regions.
+
+~~~sh
+mantra qsp sensitivity binding.model.json protocol.json morris.json \
+  --experiment dosed --endpoint COMPLEX --time 1.5 \
+  --points changes.ndjson --output changes.json
+mantra qsp sensitivity binding.model.json protocol.json sobol-peak.json \
+  --experiment dosed --metric cmax --metrics metric.json \
+  --points maxima.ndjson --output maxima.json
+~~~
+
+For the other two comparisons substitute `sobol.json` in the first command and `morris-peak.json` in the second, with fresh output names. The quantity in each request must match the target. The peak uses a continuous prediction with the value after an event. Taking the largest of four scheduled samples would give a different metric.
+
+The [Morris calculation](https://doi.org/10.1080/00401706.1991.10484804) uses 24 trajectories of four points each. The mean absolute effects per full axis range are 0.617, 0.525 and 0.135 for the scheduled value and 0.537, 0.531 and 0.140 for the peak. No effect fails. The first two rates appear almost equally influential at the peak.
+
+![First-order and total Sobol indices of the two binding responses under the same independent distributions of the three inputs.](assets/binding-sensitivity.svg){#fig-binding-sensitivity fig-alt="Association has the largest total index for the scheduled value. The two rates have nearly equal total indices for the maximum."}
+
+The analysis uses the [Saltelli et al. first-order estimator](https://doi.org/10.1016/j.cpc.2009.09.018) and the [Jansen total estimator](https://doi.org/10.1016/S0010-4655%2898%2900154-4). Four replicates of 256 rows give 1,024 complete rows and 5,120 evaluations per target. The total index includes interactions. For the scheduled value the total indices for association and dissociation are 0.590 and 0.430. At the peak they are 0.510 and 0.516. Inspect replicate variation before ranking such close estimates. A failed point can invalidate a complete row. Compare `rows_complete` with `rows_total` and inspect the failure indicator separately.
+
+For calibration, `mantra qsp fit` with `--no-uncertainty` deliberately leaves `uncertainty` null. Keep the command with the report to distinguish an omitted calculation from a failed one. For a bounded `WeightedResidualCost` calibration inspect `declared_bounds` and the availability of covariance as well as residuals. The [conventional step](https://book.mantra.tools/optimization.html#sec-bounded-steps) is selected in the calibration request.
+
 ## Virtual patients and population weighting {#sec-systems-pharmacology-3}
 
 Following the virtual population approach of [Allen et al. (2016)](https://doi.org/10.1002/psp4.12063), we represent a virtual patient by a set of mechanistic parameter values. The bounds and sampling distribution used to generate the cohort matter. A uniform distribution on the log rate gives equal probability to equal fold changes, so the interval from 0.1 to 1 receives the same weight as the interval from 1 to 10.

@@ -129,6 +129,23 @@ The two columns agree with $4\exp(-0.2t)$ and $12\exp(-0.2t)$. The ratio of amou
 
 Read `declared_by_import` in `certificate.json`. The two additive normal error models and the destination for doses are listed separately from the translated reaction. The numerical SD of 1 has a different meaning for each endpoint. If the amount were obtained by multiplying a measured concentration by 3 L, the SD in mol would be three times the SD in mol/L and the errors would be perfectly correlated. Treating the two columns as independent measurements of the same sample would count the same experimental information twice.
 
+### An oral model through SBML {#sec-oral-exchange}
+
+Start from [the lowered oral model](https://book.mantra.tools/structural-models.html#sec-lower-oral). Run `mantra exchange sbml-export ode.json --output oral.xml --certificate conversion.json`. Export stops at the loss check. For a study of the structural equations alone, accept the losses explicitly in both directions.
+
+~~~sh
+mantra exchange sbml-export ode.json --output oral.xml \
+  --certificate conversion.json --allow-lossy
+mantra exchange sbml-import oral.xml --observe central_concentration \
+  --output back.json --certificate import.json --allow-lossy
+~~~
+
+The export certificate lists exact derivatives. The depot and central amounts are species and the concentration is an assignment. Endpoints, dosing, random effects and parameter domains are listed as lossy. The import also records a unit limitation. Compare the certificate entries in both directions before reintroducing a dose. A successful round trip of the equations gives no basis for fitting the returned package as the original population model.
+
+For an imported [SBML event](https://sbml.org/documents/specifications/level-3/version-2/core/), check the initial truth of the trigger and whether a pending delayed event persists when the trigger becomes false. With a delay, `useValuesFromTriggerTime` determines whether an assignment reads the state at triggering or execution. A dose between those times makes the difference observable. Assignments within one event take effect together.
+
+For a [PEtab](https://petab.readthedocs.io/) experiment with a period change at 2 h, a constant assignment of a species can be a reset. A later period changing a parameter or compartment, or reading the state in an assignment, requires a model event. A sample exactly at 2 h follows the assignment. Inspect that sample before comparing the rest of the profile.
+
 ## Event rebinding and loss policies {#sec-interchange-3}
 
 For a repeated-dose study, compare the ordered times, amounts, routes and infusion intervals after rebinding. Report the number of events that fail to map. Repeat the prediction check at the times immediately surrounding a dose and near the end of the final interval.

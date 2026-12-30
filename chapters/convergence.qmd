@@ -75,6 +75,18 @@ There is a qualification to this calculation. Suppose the second curvature is 2,
 
 Consider the consequences for recovery. If the retained modes lower the population objective, the fit needs an opportunity to continue from those modes within the remaining budget. If there is no budget, a successful conditional search alone cannot establish population convergence. Record the named blocks with start-dependent modes and compare the final point with a fit from a different population start. A favorable result from a single start cannot establish that both searches located the dominant region of the integral.
 
+### What changes in a conditional search {#sec-inner-search}
+
+At the [three points for P01](https://book.mantra.tools/marginal-likelihood.html#sec-conditional-point), the derivative changes sign between zero and 0.05. Hold the population optimizer fixed and repeat the fit with `--eta-optimizer trust-region`. Damped Newton and the trust-region search use observed conditional curvature. Fisher scoring substitutes expected information where available. Compare the final scores and `start_dependent_modes` before comparing iteration counts.
+
+For a participant whose samples contain no information about one effect, `--unidentifiable-eta-policy ignore` searches all effects. With `shrink-to-prior-mean`, the effect below `--identifiability-threshold` takes the conditional prior mean $\Omega_{UA}\Omega_{AA}^{-1}\eta_A$ given the informed effects. This can be nonzero. Use `strict-error` to identify the affected evaluations and keep the failures in the denominator.
+
+Three controls apply at different points of a fit.
+
+* With `rtr`, `--rtr-curvature adaptive` initially omits the curvature of the log determinant from the step model. Three successive accepted steps with gradient-change errors above 10% trigger exact curvature. Compare the accepted steps and gradient norms against `exact`. The adaptive option excludes the implicit adjoint and population mixtures. Reported uncertainty uses exact curvature.
+* The research option `--eta-predictor accepted-step` uses implicit differentiation for a warm start under `full-implicit-closure`. Compare conditional iterations. The joint simultaneous optimizer carries the effects directly and refuses this predictor.
+* With an occasion block, `--inner-treatment` controls the joint search for subject and occasion effects. Compare `cold-start` with `warm-start-with-predictor` before capping the search with `inexact-inner`. Inspect `block_evaluations` for stopped searches. Separately, `--occasion-logdet exact` requests a fourth-order derivative calculation for eligible small occasion problems. Compare the gradient against `linearized-finite-difference` at a common start.
+
 ## Conditional Hessian audits and failed blocks {#sec-convergence-3}
 
 For a single random effect with prior variance $\omega^2$, the curvature of the prior negative log density is $1/\omega^2$. Comparing the conditional curvature $H$ with the prior curvature therefore amounts to examining $\omega^2H$. For P01 at the starting values in Chapter 7 this is approximately $0.09(661.22)=59.51$.
@@ -146,6 +158,12 @@ For a scalar covariance the reason for the warning is particularly simple. If th
 Where the expected block lacks information about a coordinate, MANTRA checks whether the empirical outer product of participant scores supplies any. A replacement that restores information goes into `fit_metric_provenance`. In the scoring example both calculations were uninformative for the variance. The metric used the information the deviations would carry if observed, and `boundary_diagnostics` records the loss. Using 60 to scale a search direction does not give the investigator 30 measured clearance deviations.
 
 The independent calculation of uncertainty at the scoring solution found rank four in five coordinates. The outcome was `regularized_rank_deficient` and the report was unqualified. [Chapter 12](https://book.mantra.tools/uncertainty.html#sec-uncertainty-2) gives a different route to this finding. There, a symmetry preserves the concentration at every point on a curve. Here, movement away from the boundary readily changes the likelihood.
+
+### Counting participants before estimating a covariance {#sec-covariance-count}
+
+Three random effects with a free symmetric covariance require $3(3+1)/2=6$ coordinates. Six samples from one participant provide a profile of one individual. The study still contains just one draw of a three-dimensional effect.
+
+Run `mantra fit oral_distance.model.json one.json` in the [paired study](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked). MANTRA refuses the comparison of six free log-Cholesky coordinates with one participant. For a numerical investigation repeat with `--allow-fewer-subjects-than-omega-coordinates --max-iterations 1`. Read `fewer_subjects_than_omega_coordinates` under `boundary_diagnostics`. This single iteration demonstrates the safeguard. The override leaves uncertainty unqualified. Passing the count check alone cannot establish identifiability.
 
 ## Saddle audits and recovery from failed fits {#sec-convergence-5}
 

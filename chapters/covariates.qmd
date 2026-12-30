@@ -170,6 +170,25 @@ In the validation model the generating values for weight alone and age alone wer
 
 These summaries are calculations in the validation study. The production report supplies the coefficients, remaining covariance, fractions explained and covariate contrasts. There is a practical reason to distinguish calculation of the association from inference about it. In the sparse design with complete covariates, the nominal 95% identity-scale intervals for the increment from weight after age covered the true value in 200 of 200 planned repetitions. The prespecified coverage range was 90% to 99%. The corresponding intervals constructed on the log scale covered in 193 of 200 repetitions. Agreement with an independent calculation of a determinant ratio gives little indication of the coverage of an interval for that ratio.
 
+### Weight measured during follow-up {#sec-forecast-window}
+
+A weight measurement at 7 h can help reconstruct a response at 6 h. An analysis made at 4 h has no access to that measurement. The distinction matters even when the prediction of interest lies beyond both times.
+
+For a baseline [full random-effects model](https://doi.org/10.1002/psp4.12741), run `mantra frem simulate base.model.json base.events.json --experiment joint --seed 7` in the [paired study directory](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked). Inspect the generated covariates. Repeat with `--experiment conditional`. The first experiment draws the covariates and response effects together. The second draws response effects given the covariates recorded for each participant. Only the latter experiment preserves the observed covariate mix by construction.
+
+Repeated weights raise another problem. Measurement error in one weight should not produce an instantaneous change in the underlying growth rate. In `linear_trajectory.model.json` a random intercept and slope describe weight. A separate measurement endpoint describes the error. To construct this form, `mantra model add-trajectory` takes `--form linear` with intercept and slope in that order, a clock, observation window, random effects and `--error`. Use `--structural` to identify a coefficient acting on the curve and `--replace-covariate-reads` to replace direct reads. Check that the declared measurement times fall inside the window.
+
+~~~sh
+mantra frem predict linear_trajectory.model.json linear_trajectory.events.json \
+  --request linear_trajectory.prediction-request.json --output prospective.json
+~~~
+
+For s1 the prospective calculation reads four records through 4 h. Three later records remain identifiable as excluded after the cutoff. The missing weight at 3 h supplies no measurement. At each of 200 draws the calculation propagates effects from the local Gaussian approximation at the conditional mode. There is no added residual noise, so the interval describes the underlying response.
+
+![Response predictions with the 6 h value set to 2.6 or 3.6. The prospective analysis uses only observations through 4 h.](assets/forecast-cutoff.svg){#fig-forecast-cutoff fig-alt="The prospective median stays at 2.602. With all measurements the median increases from 2.637 to 2.936."}
+
+Replace the events with `perturbed.json`. The 9 h median remains 2.602 and both outer quantiles agree exactly. Repeat both runs with `retrospective.json`. The median changes from 2.637 to 2.936. The later observation informs the retrospective reconstruction. The prospective comparison checks for inadvertent use of later measurements.
+
 ## Conditional prediction and explained variability {#sec-covariates-5}
 
 With one covariate, the fraction of the variance in log clearance explained by conditioning on weight is $c^2/(\omega^2\sigma_z^2)$, the squared correlation. With several covariates, `mantra frem report` gives coefficients and remaining variability for a specified subset. The reduction attributable to weight alone can be quite different from the additional reduction obtained after conditioning on another measure of body size.

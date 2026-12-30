@@ -47,3 +47,4 @@ population-mixture	Two typical clearances describe the metabolizer classes. The 
 model-events-rescue-dosing	A fall through 10 mg/L schedules a 500 mg rescue dose one hour later. The dosing time depends on the individual concentration trajectory.
 pkpd-composition	The concentration output of the oral PK package supplies the input to a model of inhibited production. Compare the component checks after composition.
 neural-covariate-effect	A network with four hidden units maps weight and age to a multiplier on clearance. The generating weights come from a seeded initialization.
+iov-lumped	Three weekly doses use three independent occasion effects on clearance. The shared variance describes changes within participants. Compare the occasion-level representation on the same records.

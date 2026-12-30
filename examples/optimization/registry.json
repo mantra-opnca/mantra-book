@@ -5,7 +5,11 @@
     "marginal-integral",
     [
       "single_level",
-      "occasion"
+      "occasion",
+      "group",
+      "group_chain",
+      "group_occasion",
+      "segmented_occasion"
     ],
     true
   ],
@@ -14,7 +18,12 @@
     "production",
     "marginal-integral",
     [
-      "single_level"
+      "single_level",
+      "occasion",
+      "group",
+      "group_chain",
+      "group_occasion",
+      "segmented_occasion"
     ],
     true
   ],
@@ -23,7 +32,12 @@
     "production",
     "marginal-integral",
     [
-      "single_level"
+      "single_level",
+      "occasion",
+      "group",
+      "group_chain",
+      "group_occasion",
+      "segmented_occasion"
     ],
     true
   ],
@@ -61,8 +75,11 @@
     "marginal-integral",
     [
       "single_level",
+      "occasion",
       "group",
-      "group_chain"
+      "group_chain",
+      "group_occasion",
+      "segmented_occasion"
     ],
     true
   ],
@@ -195,7 +212,8 @@
     "opt-in",
     "bayesian-joint-continuous",
     [
-      "single_level"
+      "single_level",
+      "occasion"
     ],
     false
   ],
@@ -204,7 +222,8 @@
     "opt-in",
     "bayesian-joint-continuous",
     [
-      "single_level"
+      "single_level",
+      "occasion"
     ],
     false
   ],

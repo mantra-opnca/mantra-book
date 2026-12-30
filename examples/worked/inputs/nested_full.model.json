@@ -1,0 +1,167 @@
+{
+ "schema_version": "mantra.model-package/v1alpha5",
+ "scientific_model": {
+  "id": "discrimination-nested-full",
+  "parameters": [
+   {
+    "id": "CL",
+    "value": 3.0,
+    "unit": {
+     "symbol": "L/h"
+    },
+    "domain": "positive",
+    "role": "structural"
+   },
+   {
+    "id": "V",
+    "value": 25.0,
+    "unit": {
+     "symbol": "L"
+    },
+    "domain": "positive",
+    "role": "structural"
+   },
+   {
+    "id": "BETA_WT",
+    "value": 0.0,
+    "unit": {
+     "symbol": "1"
+    },
+    "domain": "real",
+    "role": "structural"
+   },
+   {
+    "id": "SIGMA_PROP",
+    "value": 0.15,
+    "unit": {
+     "symbol": "1"
+    },
+    "domain": "positive",
+    "role": "residual"
+   }
+  ],
+  "random_effects": [
+   {
+    "id": "IIV",
+    "effects": [
+     "ETA_CL",
+     "ETA_V"
+    ],
+    "covariance": [
+     [
+      0.09,
+      0.0
+     ],
+     [
+      0.0,
+      0.04
+     ]
+    ]
+   }
+  ],
+  "individual_parameters": [
+   {
+    "id": "CL_i",
+    "unit": {
+     "symbol": "L/h"
+    },
+    "expression": {
+     "op": "multiply",
+     "args": [
+      {
+       "op": "multiply",
+       "args": [
+        {
+         "op": "fixed",
+         "id": "CL"
+        },
+        {
+         "op": "exp",
+         "arg": {
+          "op": "random_effect",
+          "id": "ETA_CL"
+         }
+        }
+       ]
+      },
+      {
+       "op": "exp",
+       "arg": {
+        "op": "multiply",
+        "args": [
+         {
+          "op": "fixed",
+          "id": "BETA_WT"
+         },
+         {
+          "op": "log",
+          "arg": {
+           "op": "divide",
+           "numerator": {
+            "op": "covariate",
+            "id": "WT"
+           },
+           "denominator": {
+            "op": "constant",
+            "value": 70.0
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "V_i",
+    "unit": {
+     "symbol": "L"
+    },
+    "expression": {
+     "op": "multiply",
+     "args": [
+      {
+       "op": "fixed",
+       "id": "V"
+      },
+      {
+       "op": "exp",
+       "arg": {
+        "op": "random_effect",
+        "id": "ETA_V"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "components": [
+   {
+    "kind": "one_compartment_linear",
+    "id": "PK",
+    "administration": "iv_bolus",
+    "clearance": "CL_i",
+    "volume": "V_i"
+   }
+  ],
+  "endpoints": [
+   {
+    "id": "DV",
+    "component": "PK",
+    "prediction": "central_concentration",
+    "likelihood": {
+     "kind": "proportional_normal",
+     "sigma_prop": "SIGMA_PROP"
+    }
+   }
+  ]
+ },
+ "data_bindings": [],
+ "capability_requirements": [
+  "pk.one_compartment",
+  "route.iv_bolus",
+  "iiv.lognormal"
+ ],
+ "extensions": {}
+}

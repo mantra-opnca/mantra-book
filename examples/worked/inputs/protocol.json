@@ -1,0 +1,78 @@
+{
+  "schema_version": "mantra.qsp-protocol/v1alpha1",
+  "id": "binding-cohort",
+  "context_of_use": {
+    "question": "How does a ligand dose move the bound complex across a VPop?",
+    "intended_outputs": [
+      "complex concentration"
+    ]
+  },
+  "units": {
+    "time": "h",
+    "amount": "nmol",
+    "concentration": "nmol/L"
+  },
+  "conditions": [
+    {
+      "id": "baseline",
+      "values": {}
+    }
+  ],
+  "experiments": [
+    {
+      "id": "equilibrium",
+      "condition": "baseline",
+      "split": "calibration",
+      "initial_state": {
+        "policy": "equilibrated",
+        "method": "newton",
+        "residual_tolerance": 1e-13,
+        "absolute_floor": 1e-12,
+        "max_iterations": 100
+      },
+      "interventions": [],
+      "outputs": [
+        {
+          "endpoint": "COMPLEX",
+          "times": [
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dosed",
+      "condition": "baseline",
+      "split": "calibration",
+      "initial_state": {
+        "policy": "equilibrated",
+        "method": "newton",
+        "residual_tolerance": 1e-13,
+        "absolute_floor": 1e-12,
+        "max_iterations": 100
+      },
+      "interventions": [
+        {
+          "time": 0.5,
+          "order": 1,
+          "action": {
+            "kind": "dose",
+            "administration": "iv",
+            "amount": 3.0
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "endpoint": "COMPLEX",
+          "times": [
+            0.75,
+            1.5,
+            3.0,
+            6.0
+          ]
+        }
+      ]
+    }
+  ]
+}

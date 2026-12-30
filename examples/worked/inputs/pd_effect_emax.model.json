@@ -1,0 +1,204 @@
+{
+  "schema_version": "mantra.model-package/v1alpha5",
+  "scientific_model": {
+    "id": "pd-effect-emax",
+    "parameters": [
+      {
+        "id": "KE0",
+        "value": 0.35,
+        "unit": {
+          "symbol": "1/h"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "E0",
+        "value": 5.0,
+        "unit": {
+          "symbol": "1"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "EMAX",
+        "value": 40.0,
+        "unit": {
+          "symbol": "1"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "EC50",
+        "value": 1.2,
+        "unit": {
+          "symbol": "mg/L"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "SIGMA_EFFECT",
+        "value": 1.5,
+        "unit": {
+          "symbol": "1"
+        },
+        "domain": "positive",
+        "role": "residual"
+      }
+    ],
+    "random_effects": [
+      {
+        "id": "IIV",
+        "effects": [
+          "ETA_EC50"
+        ],
+        "covariance": [
+          [
+            0.08
+          ]
+        ]
+      }
+    ],
+    "individual_parameters": [
+      {
+        "id": "EC50_i",
+        "unit": {
+          "symbol": "mg/L"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "fixed",
+              "id": "EC50"
+            },
+            {
+              "op": "exp",
+              "arg": {
+                "op": "random_effect",
+                "id": "ETA_EC50"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "components": [
+      {
+        "kind": "generic_ode",
+        "id": "PD",
+        "compartments": [
+          "Ce"
+        ],
+        "derivatives": [
+          {
+            "op": "multiply",
+            "args": [
+              {
+                "op": "fixed",
+                "id": "KE0"
+              },
+              {
+                "op": "subtract",
+                "left": {
+                  "op": "covariate",
+                  "id": "CP"
+                },
+                "right": {
+                  "op": "state",
+                  "id": "Ce"
+                }
+              }
+            ]
+          }
+        ],
+        "dosing": {
+          "mode": "routes",
+          "iv": {
+            "compartment": "Ce"
+          }
+        }
+      }
+    ],
+    "endpoints": [
+      {
+        "id": "EFFECT",
+        "component": "PD",
+        "prediction": {
+          "output": {
+            "id": "EFFECT"
+          }
+        },
+        "likelihood": {
+          "kind": "additive_normal",
+          "sigma_add": "SIGMA_EFFECT"
+        }
+      }
+    ],
+    "interface": {
+      "inputs": [
+        {
+          "id": "CP_IN",
+          "covariate": "CP",
+          "unit": {
+            "symbol": "mg/L"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "id": "EFFECT",
+          "unit": {
+            "symbol": "1"
+          },
+          "expression": {
+            "op": "add",
+            "args": [
+              {
+                "op": "fixed",
+                "id": "E0"
+              },
+              {
+                "op": "divide",
+                "numerator": {
+                  "op": "multiply",
+                  "args": [
+                    {
+                      "op": "fixed",
+                      "id": "EMAX"
+                    },
+                    {
+                      "op": "state",
+                      "id": "Ce"
+                    }
+                  ]
+                },
+                "denominator": {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "individual",
+                      "id": "EC50_i"
+                    },
+                    {
+                      "op": "state",
+                      "id": "Ce"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "data_bindings": [],
+  "capability_requirements": [
+    "pk.generic_ode"
+  ],
+  "extensions": {}
+}

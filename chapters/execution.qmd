@@ -182,6 +182,23 @@ If the terminal closes during a long fit, locate the original job before startin
 
 In a remote execution there is an additional distinction between the last status received locally and the status at the site. A submission may have reached the manager even though the acknowledgment was lost. Looking up the original job before repeating a submission protects against two executions of an expensive study and two plausible copies of the result.
 
+### Repeating the last part of an interrupted calculation {#sec-recovery}
+
+In the [checkpoint exercise](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked), two chains each have 100 warm-up and 100 retained transitions. Run in the generated study directory with unused checkpoint paths.
+
+~~~sh
+mantra fit model.json events.json --optimizer nuts \
+  --population-objective bayesian-joint-continuous \
+  --population-prior prior.json --sampling-request sampling.json \
+  --resume chains-store --checkpoint-every 25 --threads 1 --output chains.json
+mantra fit-pipeline model.json events.json stages.json \
+  --resume sequence-store --checkpoint-every 25 --threads 1 --output sequence.json
+~~~
+
+Repeat each command with two threads. In the pipeline the first stage estimates `FirstOrderGaussianContinuous`. The sample starts from the transferred estimate. A finished stage is read back whole. An interrupted `nuts`, `metropolis-gibbs` or `importance-em` stage can resume within the stage. Compare `draws_artifact.sha256` between thread counts within each analysis. Both pairs agree. The two analyses have different starts, so comparing the sampler to the pipeline is a different test.
+
+Replace `events.json` by `one.json` on the standalone command. The checkpoint directory acquires a second analysis key. The old draws cannot enter this analysis. A changed population invalidates reuse, whereas the number of threads leaves the key unchanged. An optimizer without checkpoint support refuses a standalone resume request. These short chains demonstrate recovery only.
+
 ## Parallel computation and thread invariance {#sec-execution-5}
 
 The 30 participants in the oral study need 30 conditional mode searches at each population parameter vector. Given that vector, a search for participant 8 can begin without knowing the mode for participant 7. The next population step, however, requires the contributions from all 30 participants. A slow search for one participant can leave several workers waiting at the end of the step.
@@ -277,6 +294,22 @@ A slow start followed by three inexpensive iterations can look quite different f
 
 For repeated analyses under automation, distinguish verification of a saved bundle from reproduction in a fresh directory. An integrity check can succeed even if a changed analysis gives a different scientific result. Preserve the reviewed baseline separately from the outputs of the run being checked, select the same analysis identifiers, and retain the comparison report even when reproduction fails.
 
+### One integration method for a fit {#sec-solver-choice}
+
+A solver that takes few steps at the starting values may become expensive as clearance changes. With `--ode-solver declared` the fit follows the declared solver policy. For a comparison on the [lowered oral model](https://book.mantra.tools/structural-models.html#sec-lower-oral), force integration so that an exact matrix exponential does not bypass the calculation.
+
+~~~sh
+mantra fit ode.json events.json --generic-ode-backend integrator \
+  --ode-solver per_fit --solver-telemetry cost.json \
+  --max-iterations 2 --output probe.json
+~~~
+
+The probe at the prior mean covers all 30 participants. It records 8,010 declared steps and 1,230 for `vern7_jet` with no explicit failures. The choice uses steps and failures. A stopwatch comparison could change with the load on the computer. The two-iteration limit makes this a solver experiment.
+
+An eligible explicit method must retain the advantage at accepted points. A failed stepper, loss of that advantage or a fit error discards the attempt and restarts the whole fit from the original point with the declared solver. Check `ode_solver.reason`, the probe and restart costs. Include the discarded work when comparing runtimes. `mantra fit-pipeline` also accepts this policy. An explicitly named solver method conflicts with `per_fit`.
+
+For a controlled comparison return to `declared`. In `cost.json` compare steps, error-test failures, Newton iterations and linear solver setups by derivative order. On an implicit solve try `--generic-ode-linear-solver sparse` against dense factorization. The two-state oral example leaves little room for savings. Set a separate absolute tolerance for a small depot amount with `--generic-ode-state-atol depot=1e-10` if the state is named `depot`. The derivative tolerance factor `--generic-ode-deriv-atol-factor` affects derivative error tests. With `--generic-ode-sensitivity-error-control excluded` eligible first-order methods choose steps on states alone. Compare the gradient as well as predictions against tighter tolerances before accepting any reduction in cost.
+
 ## GPU acceleration of ODE calculations {#sec-execution-gpu}
 
 At each step of a simulation the next amount depends on the amount at the preceding step. There is much more scope for parallel work across people. For a given participant, several draws of the parameters also give trajectories that can be calculated independently. MANTRA groups these calculations into batches. A GPU can be busy with thousands of trajectories even when there are only a few dozen participants.
@@ -338,7 +371,29 @@ The explicit methods `tsit45_jet` and `vern7_jet` have a batched implementation.
 | Variational inference | Forward and backward passes with `checkpointed_adjoint`, an explicit first-order method and a joint schedule or the amortized encoder. |
 | SIR, PostRe surface construction and population search | Conditional mode searches across points and subjects for eligible single-level `LaplaceContinuous` calculations. Local polishing remains on the host. |
 
-For example, specifying a GPU for the ordinary trust-region fit in Chapter 20 is refused. Changing to variational inference to use a GPU changes the statistical calculation. In contrast, choosing a device for the same variational request changes where the calculations run. [Global options](https://book.mantra.tools/commands.html#cmd-global--device) list the eligible commands, including the systems pharmacology analyses.
+For a single-level `LaplaceContinuous` fit, first identify the optimizer and gradient. The [device option](https://book.mantra.tools/commands.html#cmd-global--device) requires a CUDA build, device, driver and runtime compiler. The model must also admit the required batched operations.
+
+| Calculation | Device work and limits |
+|:---|:---|
+| `rtr` or `rbfgs` with forward derivatives | Conditional mode searches. The metric and trust-region curvature stay on the host. |
+| `bfgs`, `lbfgs`, `rbfgs` or `rtr` with `--ode-gradient contracted_adjoint` | Eligible mode searches and contracted gradient passes. The host evaluates the intervening score. The forward option for BFGS and L-BFGS is refused on the device. |
+| `natural-gradient`, `fisher`, `euclidean` | Mode searches on the device and forward gradients on the host. |
+| `nuts` | Eligible gradients by `checkpointed_adjoint`. |
+| Closed-form kernels | Eligible whole evaluations except transit absorption. |
+| QSP sensitivity | Protocol endpoints can use batches. A derived metric stays on the host. |
+
+With the same 32 participants, the [exchange model calculation](https://github.com/mantra-opnca/mantra-book/blob/main/examples/neural/check.py) also permits a comparison under a fixed marginal objective. From the training directory run
+
+~~~sh
+mantra fit estimate.json data.json --optimizer rtr \
+  --ode-gradient contracted_adjoint --generic-ode-solver-value-only vern7_jet \
+  --generic-ode-solver-first-order vern7_jet \
+  --generic-ode-solver-second-order vern7_jet \
+  --generic-ode-solver-higher-order vern7_jet \
+  --max-iterations 100 --device off --output host-fit.json
+~~~
+
+The host calculation converges at 204.98484 under `LaplaceContinuous` with 32 evaluated participants and no failed participants. For a device comparison repeat with `--device cuda` and a fresh output path on an eligible machine. Compare the objective, gradient implementation and diagnostics. Time the entire fit, including host curvature and transfers.
 
 A model with delays, algebraic states, transit dosing or model events is outside the batched solver. A step change in a covariate can be placed on the integration schedule. Smooth interpolation between covariate values sends the affected participant to the host. These distinctions matter when estimating the likely benefit for a study with complex dosing histories.
 

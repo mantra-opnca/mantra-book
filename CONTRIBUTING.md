@@ -92,3 +92,15 @@ The structural view uses `mantra model show --view map --format json` and the na
 Check the primary fit table against the package parameter order, workflow starting values and recorded results. Held labels come from the request, including the nested QSP request. Only named standard errors can be joined to a parameter. Check the lower triangle of each random effect block separately. Each model has a stable `#parameters-<slug>` link in HTML and the PDF. The library tests require a complete table that opens with the model and a separate variance table for each block.
 
 The book example suite excludes this separate replay. Appendix K identifies recorded results without granting a chapter-wide reproduction or human-review label. Recheck the specific limitations in `scripts/library_page.py` when refreshing the evidence.
+## Checking feature coverage
+
+Run `python3 scripts/test_coverage.py` from the book root. The render and the source checks in the pre-push hook run this test. Use `python3 scripts/catalog.py --source ../mantra` to compare with a local executable. The offline check compares the committed catalog, optimizer registry and method credits against `reference/coverage.tsv`. Each command has an atlas destination and a record of whether the CLI spelling or R call appears in chapter source. A reference entry can be appropriate for a routine operation. A mention alone says little about how well a method is explained.
+
+When a command, argument, allowed value, document, method or optimizer changes, review the affected chapters before updating the coverage record. A catalog refresh alone leaves the check failing. A new scientific choice needs an explanation of what is calculated, a worked interpretation, and a citation where applicable. Record the chapter, stable section anchor and distinguishing terms in `reference/lessons.tsv`. Keep the example or figure with the lesson. Include a result or failure condition that separates the calculation from a passing reference. Entries are checked inside the named section, independently of generated navigation and command help.
+
+~~~sh
+python3 scripts/coverage.py --propose > /tmp/mantra-book-coverage.tsv
+diff -u reference/coverage.tsv /tmp/mantra-book-coverage.tsv
+~~~
+
+After checking each difference, copy the reviewed rows into `reference/coverage.tsv` and rerun the tests. For changes to paired analyses, follow [the reproduction notes](examples/worked/README.md). Run `python3 scripts/check_examples.py --record` after checking the results. These checks make no judgment about scientific approval.

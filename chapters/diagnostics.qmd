@@ -53,6 +53,36 @@ The normalized prediction distribution error (NPDE) of [Brendel et al. (2006)](h
 
 For $K$ simulated values with $r$ strictly below the observation and $e$ tied, MANTRA uses $(r+e/2+0.5)/(K+1)$ before applying the standard normal quantile function. With 99 simulations and an observation above all 99, the probability is 0.995 and the error is about 2.58. The half unit keeps the result finite at either extreme. Increasing the number of simulations also improves the estimate of the covariance. With six continuous observations, six simulated vectors can span at most five directions after centering.
 
+### Shrinkage within a site and within an individual {#sec-level-shrinkage}
+
+Pooling effects across records gives extra weight to participants with intensive sampling. The error is larger for a site effect. A single site estimate may recur on hundreds of records. Count the distinct units to which an effect belongs before interpreting [shrinkage](https://doi.org/10.1208/s12248-009-9133-0).
+
+Use `mantra diagnostics` on `one_compartment_iv_bolus_group_iov.events.json` with each [model](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked) below. The models supply the parameters. For the posterior variance calculation each unit contributes a conditional variance divided by the corresponding population variance. A large ratio means little information about the effect.
+
+| Model suffix | Effect | Units in the mean | Mean shrinkage |
+|:--|:--|:--|--:|
+| `group_only.model.json` | Site | 2 sites | 76.50% |
+| `group_iov.model.json` | Site | 2 sites | 71.92% |
+| `group_iov.model.json` | Clearance by occasion | 8 occasions | 31.46% |
+
+In `kappa_group_shrinkage` read `group_count`. In `kappa_shrinkage` read `estimated_count` alongside the counts pinned or marginalized, both zero here. For an occasion-only fit the corresponding [three-dose study](https://book.mantra.tools/random-effects.html#sec-lumped-occasions) has 150 estimated units. Pooling, stratifying by occasion index and averaging posterior variances answer different questions. A site has no occasion index.
+
+### Residuals on the rising limb {#sec-nearest-point}
+
+P01 has a concentration of 1.959672 mg/L at 0.5 h. At the oral starting values and zero individual effect the prediction is 1.265294. Subtraction gives 0.694378 mg/L. If timing differences matter, measure time in units of 0.1 h and concentration in units of 0.1 mg/L. Search the curve from 0 to 24 h.
+
+~~~sh
+mantra geometric-residuals model.json one.json distance.json --output table.json
+~~~
+
+![The vertical discrepancy and the shortest segment to the same curve for P01. Equal lengths on the two axes represent equal numbers of scale units.](assets/nearest-point.svg){#fig-nearest-point fig-alt="The nearest point is later and higher than the prediction at half an hour. The diagonal to the curve is shorter than the vertical segment."}
+
+In the first row `feet` gives 0.79751 h and 1.72567 mg/L. The scaled vector from this point to the sample is $(-2.9751,2.3400)$, of length 3.7851. The vertical distance in the same units is 6.9438. Increasing the time scale makes horizontal movement cheaper. The location of the nearest point is a consequence of that choice. The record time remains 0.5 h. Check for a boundary solution, competing nearest points or a failed search before interpreting the signed distance.
+
+Repeat with `train.json` in the [exercise directory](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked). Varying clearance, volume and the absorption rate reduces `MinimumDistanceLoss` from 91.9251 to 0.2236. The criterion resembles [orthogonal distance regression](https://docs.scipy.org/doc/external/odrpack_guide.pdf). A sum of squared distances supplies neither a likelihood ratio nor a standard error.
+
+Finally run `mantra geometric-residuals oral_distance.model.json one.json model_geometry.request.json`. This separate model declares the [normalized response law](https://book.mantra.tools/observation-models.html#sec-geometric-law). The first row has negative log density −0.9723. Inspect the normalizer and quadrature error. Near a switch between two nearest points, conditional curvature can change sharply. Check the conditional Hessian audit. For a steep curve compare the marginal calculation with `AdaptiveGaussHermiteContinuous` using three nodes per dimension and a prior-floored grid.
+
 ## Visual predictive checks {#sec-diagnostics-3}
 
 In the visual predictive check described by [Holford (2005)](https://www.page-meeting.org/?abstract=738), repetitions of the study are simulated under the fitted model. The comparison is particularly straightforward here because the samples were scheduled at the same times for everyone.

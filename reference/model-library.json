@@ -95,6 +95,7 @@
       "description": "Inter-occasion and between-site variability, subpopulations, full random-effect covariate modelling, size and maturation, and time-varying covariates.",
       "examples": [
         "iov-occasions",
+        "iov-lumped",
         "population-mixture",
         "site-level-effects",
         "frem-covariates",
@@ -16989,6 +16990,424 @@
       },
       "semantic_hash": "c33d6d1476f4be908206443a3de43bc7dfc140da9d55091fe8e331a0e94bdb7d"
     },
+    "iov-lumped": {
+      "slug": "iov-lumped",
+      "title": "Inter-occasion variability with lumped effects",
+      "section": "variability-covariates",
+      "tags": [
+        "pk",
+        "oral",
+        "closed-form",
+        "iov",
+        "occasions"
+      ],
+      "capabilities": [
+        "one_compartment_linear",
+        "extravascular_first_order",
+        "iov_lumped",
+        "combined_normal",
+        "laplace_continuous"
+      ],
+      "provenance": "inspired",
+      "references": [
+        {
+          "citation": "Karlsson MO, Sheiner LB. The importance of modeling interoccasion variability in population pharmacokinetic analyses. J Pharmacokinet Biopharm. 1993;21:735-750.",
+          "doi": "10.1007/BF01113502",
+          "pmid": "8138894",
+          "role": "the IOV model: a random effect redrawn at every occasion, added to the subject's IIV"
+        }
+      ],
+      "data": {
+        "kind": "synthetic",
+        "license": "Same terms as the repository (see LICENSE)",
+        "generator": "simulate",
+        "seed": 5061229,
+        "description": "16 subjects, 300 mg oral once a week for three weeks (each dose an occasion), seven samples to 24 h after each dose, simulated from the model's own values."
+      },
+      "validation_evidence": [
+        "validation/iov_lumped_eta/README.md",
+        "validation/covariance_replication/README.md"
+      ],
+      "extra_files": [
+        "design.py",
+        "vpc-request.json"
+      ],
+      "effects": [
+        {
+          "block": "IIV",
+          "names": [
+            "ETA_CL",
+            "ETA_V",
+            "ETA_KA",
+            "CL_IOV_OCC1",
+            "CL_IOV_OCC2",
+            "CL_IOV_OCC3"
+          ],
+          "covariance": [
+            [
+              0.09,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.04,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.16,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.04,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.04,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.04
+            ]
+          ],
+          "level": "subject"
+        }
+      ],
+      "authoring": {
+        "script": "build.sh"
+      },
+      "subjects": 16,
+      "records": {
+        "dose": 48,
+        "observation": 336
+      },
+      "components": {
+        "PK": "one_compartment_linear"
+      },
+      "endpoints": {
+        "DV": [
+          "combined_normal",
+          "mg/L"
+        ]
+      },
+      "parameter_order": [
+        "CL",
+        "V",
+        "Ka",
+        "SIGMA_ADD",
+        "SIGMA_PROP"
+      ],
+      "parameters": {
+        "CL": [
+          2.8,
+          "L/h"
+        ],
+        "V": [
+          32.0,
+          "L"
+        ],
+        "Ka": [
+          1.5,
+          "1/h"
+        ],
+        "SIGMA_ADD": [
+          0.05,
+          "mg/L"
+        ],
+        "SIGMA_PROP": [
+          0.1,
+          "1"
+        ]
+      },
+      "workflows": [
+        {
+          "name": "model-check",
+          "tier": "quick",
+          "args": [
+            "model",
+            "check",
+            "{model}"
+          ],
+          "rtol": 0.0,
+          "atol": 0.0
+        },
+        {
+          "name": "simulate",
+          "tier": "quick",
+          "args": [
+            "simulate",
+            "{model}",
+            "{events}",
+            "--seed",
+            "11",
+            "--replicates",
+            "2",
+            "--threads",
+            "1",
+            "--output",
+            "{out}"
+          ],
+          "rtol": 1e-09,
+          "atol": 1e-12
+        },
+        {
+          "name": "evaluate",
+          "tier": "quick",
+          "args": [
+            "evaluate-population",
+            "{model}",
+            "{events}",
+            "--output",
+            "{out}"
+          ],
+          "rtol": 1e-08,
+          "atol": 1e-10
+        },
+        {
+          "name": "fit",
+          "tier": "quick",
+          "args": [
+            "fit",
+            "{model}",
+            "{events}",
+            "--threads",
+            "1",
+            "--max-iterations",
+            "300",
+            "--output",
+            "{out}"
+          ],
+          "start": {
+            "CL": 4.0,
+            "V": 25.0,
+            "Ka": 1.0
+          },
+          "rtol": 0.0001,
+          "atol": 1e-07,
+          "result": {
+            "converged": true,
+            "estimates": {
+              "parameters": {
+                "CL": 3.3025590208478866,
+                "Ka": 1.3828723294296177,
+                "SIGMA_ADD": 0.03986892922168565,
+                "SIGMA_PROP": 0.09905784759476255,
+                "V": 27.86173419216632
+              },
+              "random_effects": {
+                "IIV": [
+                  [
+                    0.09224459913216082,
+                    -0.018499939153288857,
+                    0.04668074528428461,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    -0.018499939153288857,
+                    0.02487960259512975,
+                    -0.03958318056009904,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.04668074528428461,
+                    -0.03958318056009904,
+                    0.14557075371749306,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.027197981680269875,
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.027197981680269875,
+                    0.0
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.027197981680269875
+                  ]
+                ]
+              }
+            },
+            "latent_structure": "single_level",
+            "objective": 311.4493135740265,
+            "optimizer": "riemannian_trust_region_product_manifold",
+            "uncertainty": {
+              "metric_operator": "full_observed_laplace_hessian",
+              "qualified": true,
+              "standard_errors": {
+                "CL": 0.26372569511365557,
+                "Ka": 0.13671127700831645,
+                "SIGMA_ADD": 0.012919892530894447,
+                "SIGMA_PROP": 0.004678709360797165,
+                "V": 1.1399432252421524,
+                "omega_covariance[CL_IOV_OCC1,ETA_CL]": 0.0,
+                "omega_covariance[CL_IOV_OCC1,ETA_KA]": 0.0,
+                "omega_covariance[CL_IOV_OCC1,ETA_V]": 0.0,
+                "omega_covariance[CL_IOV_OCC2,CL_IOV_OCC1]": 0.0,
+                "omega_covariance[CL_IOV_OCC2,ETA_CL]": 0.0,
+                "omega_covariance[CL_IOV_OCC2,ETA_KA]": 0.0,
+                "omega_covariance[CL_IOV_OCC2,ETA_V]": 0.0,
+                "omega_covariance[CL_IOV_OCC3,CL_IOV_OCC1]": 0.0,
+                "omega_covariance[CL_IOV_OCC3,CL_IOV_OCC2]": 0.0,
+                "omega_covariance[CL_IOV_OCC3,ETA_CL]": 0.0,
+                "omega_covariance[CL_IOV_OCC3,ETA_KA]": 0.0,
+                "omega_covariance[CL_IOV_OCC3,ETA_V]": 0.0,
+                "omega_covariance[ETA_KA,ETA_CL]": 0.03403792002014079,
+                "omega_covariance[ETA_KA,ETA_V]": 0.01857808670314761,
+                "omega_covariance[ETA_V,ETA_CL]": 0.013887533934502629,
+                "omega_variance[CL_IOV_OCC1]": 0.007313589296198303,
+                "omega_variance[CL_IOV_OCC2]": 0.007313589296198303,
+                "omega_variance[CL_IOV_OCC3]": 0.007313589296198303,
+                "omega_variance[ETA_CL]": 0.03616407520115717,
+                "omega_variance[ETA_KA]": 0.055716678526748505,
+                "omega_variance[ETA_V]": 0.009466447853581222
+              },
+              "status": "ok"
+            }
+          }
+        },
+        {
+          "name": "vpc-simulation",
+          "tier": "quick",
+          "args": [
+            "simulate",
+            "{model}",
+            "{events}",
+            "--fit",
+            "{fit.out}",
+            "--replicates",
+            "200",
+            "--seed",
+            "5061291",
+            "--threads",
+            "1",
+            "--output",
+            "{out}"
+          ],
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "vpc",
+          "tier": "quick",
+          "args": [
+            "vpc",
+            "{model}",
+            "{events}",
+            "--fit",
+            "{fit.out}",
+            "--simulation",
+            "{vpc-simulation.out}",
+            "--request",
+            "{dir}/vpc-request.json",
+            "--output",
+            "{out}"
+          ],
+          "rtol": 1e-06,
+          "atol": 1e-09
+        },
+        {
+          "name": "vpc-plot",
+          "tier": "quick",
+          "args": [
+            "plot",
+            "vpc",
+            "{vpc.out}",
+            "--unit",
+            "mg/L",
+            "--output",
+            "{out}"
+          ],
+          "rtol": 0.0,
+          "atol": 0.0
+        },
+        {
+          "name": "vpc-figure",
+          "tier": "quick",
+          "args": [
+            "plot",
+            "render",
+            "{vpc-plot.out}",
+            "--format",
+            "svg",
+            "--output",
+            "{out}"
+          ],
+          "figure": "figures/vpc.svg",
+          "image": {
+            "sha256": "db79ab2f1282a1e9ea56580acd4847d149305ff75ec73781a7e6ef9f2439ea92",
+            "title": "VPC · DV",
+            "alt": "VPC · DV. analysis vpc. x: Time (h); y: DV (mg/L). layers: simulated 5th and 95th percentiles (simulated statistic, ribbon, 21 rows); simulated median (simulated statistic, ribbon, 21 rows); simulated 5th and 95th percentiles (simulated statistic, ribbon, 21 rows); simulated 5th and 95th percentiles (simulated statistic, line, 21 rows); simulated median (simulated statistic, line, 21 rows); simulated 5th and 95th percentiles (simulated statistic, line, 21 rows); observed percentiles (observed statistic, line, 21 rows); observed percentiles (observed statistic, point, 21 rows); observed percentiles (observed statistic, line, 21 rows); observed percentiles (observed statistic, point, 21 rows); observed percentiles (observed statistic, line, 21 rows); observed percentiles (observed statistic, point, 21 rows). notes: design assumptions: dosing and sampling as recorded; no dropout; an occasion per dose; fixed-estimate check: every replicate simulates the fitted estimates; simulated 5th and 95th percentiles: 90% interval of each percentile over 200 replicates, their median dashed (qualified); simulated median: 90% interval of each percentile over 200 replicates, their median dashed (qualified)",
+            "replicates": 200,
+            "label": "observed percentiles",
+            "counts": {
+              "total": 63
+            },
+            "failures": []
+          }
+        }
+      ],
+      "inputs": {
+        "README.md": "b4600822ebe809a7249958b24ec3ef4ac2012eed374b4283e9ca2b5bd8ec9450",
+        "build.sh": "09ff3f5e17ba2fe75e48f71dd55e0dbb8c4427101715c368a83c96b37561bdda",
+        "design.py": "9ab4dc99d1c26475351b49abf93c536b15f686b907359aa88cb62419d73542b4",
+        "events.json": "a2bb1196066dfbbeda58649a9182129b70720c202e7511f8f20da32f124dbbc8",
+        "example.toml": "8a2013a40e2952f58bcd1ee246435df07ecdef16757066d06386b5e387bf52c4",
+        "expected/evaluate.json": "9f403da6a90e284dd69f333b1207d8cd7f9c5e044e4ba7483b49ce67edce2927",
+        "expected/fit.json": "0c1068254c6fd8952d54e77a0d40fcf2e4d1bd5984a3f5ec4d769211dace5755",
+        "expected/model-check.json": "eff7d4df29513487c459761d82a50a810b62270322a6fe895a14a21718286b19",
+        "expected/simulate.json": "334682047809a35ad8e7da6eb042cc9d2df2997c4f9c85d2d75623132300daea",
+        "expected/vpc-plot.json": "d5e9d449f86f422a37f48c625236838ef8aab50f06cffb31857d7e6e03e924c7",
+        "expected/vpc-simulation.json": "7e4e36b3717aa395cafcf48280947b2c09463d16ef01e8cb4b74e8a42281cda2",
+        "expected/vpc.json": "d9240c071835575b6d0df1ae2294cf63c9efa1660d24063448fe0b0f6f6c3dcb",
+        "figures/vpc.svg": "db79ab2f1282a1e9ea56580acd4847d149305ff75ec73781a7e6ef9f2439ea92",
+        "model.json": "1102d387d5e579325d648b5f1bdf937d995479d62bbd7d9223e8a464485f2aec",
+        "vpc-request.json": "0de1ed7a9f8cea3f708a6e284a8cb16f64a9a39809b8155394b52563f2f5a434"
+      },
+      "semantic_hash": "921b53fbab12e8551c9c3e1873745847de1686c24d2362b455889ae452451020"
+    },
     "population-mixture": {
       "slug": "population-mixture",
       "title": "Two-subpopulation mixture: extensive and poor metabolizers",
@@ -20538,9 +20957,9 @@
     "validation/qsp_calibration/generate_demonstrator.py": "890ccfa166d23aa2ffdb47b39122702980824de67a147be225c6504abb1a2356",
     "fixtures/one_compartment_oral.model.json": "ab7ec2e111bb95a647de3333ed6d823407e40b00811280ceb1391dd2caa30a1f",
     "validation/global_start/fixtures/tcl_viral_censored.model.json": "dfe32359c422035bd968223d28130ace2ba26ab777caa4fad70cdffc32a95f97",
-    "examples/models/catalog.toml": "e5a65798823f6e05c964a3efba577e3803a0ae8f1947f3d2acf8bba796505d82",
+    "examples/models/catalog.toml": "0cc0b46f87bdc141649cb3bf1291c8283a316cd4a5473a0c217c48f22db2fda5",
     "examples/tools/examples.py": "7cb883251f70db76f90e44465b5cf326f1b0b42ba1d14ca6e71740c8ad6cd469",
-    "examples/README.md": "0ed3d6b3a88759b167ae87fb25a75cc0bb64fd073fcabe2555ca646cedd12b9e",
+    "examples/README.md": "5583f7b1f91d386665957a8f82310ae4ed9ddc88b3ff0b48d429fa666b04860d",
     "LICENSE": "799c67b96eb0efd14b71496eedccf8d72c5fb6625e0d178096c61998c2e4f3d9",
     "NOTICE": "00959f30ebc1b7e2e6354893cb396ca790fc37fa2db4af2d5f4748b49ba455e8"
   }

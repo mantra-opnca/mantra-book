@@ -147,6 +147,26 @@ With `process_noise` a declared diffusion matrix multiplies independent Wiener i
 
 For affine drift, state- and time-independent diffusion and eligible linear observations with additive normal errors, the continuous-discrete Kalman filter evaluates the joint Gaussian observation law. The prediction error at a visit is conditional on earlier measurements. A product of densities centered on the uncorrected deterministic means gives a different likelihood. Censored or aggregate records are outside this scoring route. Euler–Maruyama simulation with keyed Brownian increments has broader scope than the innovation likelihood. Successful simulation does not establish eligibility for fitting. For a spatial process, [Chapter 23](https://book.mantra.tools/systems-pharmacology.html#sec-systems-pharmacology-6) describes a check over a sequence of meshes.
 
+### Refinement of a simulated path {#sec-noise-grid}
+
+In the [oral process-noise exercise](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked), run
+
+~~~sh
+mantra simulate oral_process_noise.model.json oral_process_noise.events.json \
+  --sde-step 0.125 --sde-refinement 0 --seed 17
+~~~
+
+Repeat at levels 1 and 2 with the same seed and base step. The step is $0.125/2^L$. The two child Brownian increments sum to the parent increment. The first prediction changes from 45.776 to 44.179 to 43.430. Independent noise paths would mix discretization error with a changed realization. One path cannot establish an order of convergence. See [Higham](https://doi.org/10.1137/S0036144500378302) on strong and weak error.
+
+For an eligible linear Gaussian innovation law, `--sde-information-route sensitivity-filter` propagates the moments of the innovation derivatives. The `joint-covariance` route uses the joint mean $m$ and covariance $S$ of a participant's records. For coordinates $a,b$ the conditional expected information at fixed effects and a specified individual effect is
+
+$$
+(\partial_a m)^\mathsf{T} S^{-1}(\partial_b m)
++\tfrac12\operatorname{tr}(S^{-1}\partial_a S\, S^{-1}\partial_b S).
+$$
+
+Both routes compute the same expectation under that conditional law. The off-diagonal entries of $S$ carry the dependence across times. For sparse sampling inspect `process_noise_confounding` at the fitted modes. A large correlation between process and measurement noise parameters can persist after the discretization check passes.
+
 ## Reproducing and adapting figures {#sec-reproduce}
 
 Each online figure has a *Reproduce this figure* entry. The link in a printed caption opens the same instructions. Start in a fresh copy of the [book repository](https://github.com/mantra-opnca/mantra-book). A command beginning with `cd examples/` assumes that the working directory is the root of that copy. Use Python 3.10 or later and put the MANTRA executable on the search path for a new analysis. The analytical diagrams and plots of recorded results can be redrawn with Python alone.

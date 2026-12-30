@@ -1,0 +1,270 @@
+{
+ "schema_version": "mantra.model-package/v1alpha5",
+ "scientific_model": {
+  "id": "linear-trajectory-frem",
+  "parameters": [
+   {
+    "id": "A0",
+    "value": 3.2,
+    "unit": {
+     "symbol": "kg"
+    },
+    "domain": "positive",
+    "role": "structural"
+   },
+   {
+    "id": "A1",
+    "value": 0.05,
+    "unit": {
+     "symbol": "kg/h"
+    },
+    "domain": "real",
+    "role": "structural"
+   },
+   {
+    "id": "MU",
+    "value": 1.0,
+    "unit": {
+     "symbol": "1"
+    },
+    "domain": "real",
+    "role": "structural"
+   },
+   {
+    "id": "G",
+    "value": 0.4,
+    "unit": {
+     "symbol": "1/kg"
+    },
+    "domain": "real",
+    "role": "structural"
+   },
+   {
+    "id": "SIGMA_W",
+    "value": 0.1,
+    "unit": {
+     "symbol": "kg"
+    },
+    "domain": "positive",
+    "role": "residual"
+   },
+   {
+    "id": "SIGMA_Y",
+    "value": 0.2,
+    "unit": {
+     "symbol": "1"
+    },
+    "domain": "positive",
+    "role": "residual"
+   }
+  ],
+  "random_effects": [
+   {
+    "id": "IIV",
+    "effects": [
+     "ETA_Y",
+     "ETA_B0",
+     "ETA_B1"
+    ],
+    "covariance": [
+     [
+      0.09,
+      0.03,
+      0.002
+     ],
+     [
+      0.03,
+      0.16,
+      -0.004
+     ],
+     [
+      0.002,
+      -0.004,
+      0.0009
+     ]
+    ]
+   }
+  ],
+  "individual_parameters": [
+   {
+    "id": "MU_i",
+    "unit": {
+     "symbol": "1"
+    },
+    "expression": {
+     "op": "add",
+     "args": [
+      {
+       "op": "fixed",
+       "id": "MU"
+      },
+      {
+       "op": "random_effect",
+       "id": "ETA_Y"
+      }
+     ]
+    }
+   },
+   {
+    "id": "W0_i",
+    "unit": {
+     "symbol": "kg"
+    },
+    "expression": {
+     "op": "add",
+     "args": [
+      {
+       "op": "fixed",
+       "id": "A0"
+      },
+      {
+       "op": "random_effect",
+       "id": "ETA_B0"
+      }
+     ]
+    }
+   },
+   {
+    "id": "S_i",
+    "unit": {
+     "symbol": "kg/h"
+    },
+    "expression": {
+     "op": "add",
+     "args": [
+      {
+       "op": "fixed",
+       "id": "A1"
+      },
+      {
+       "op": "random_effect",
+       "id": "ETA_B1"
+      }
+     ]
+    }
+   }
+  ],
+  "components": [
+   {
+    "kind": "generic_ode",
+    "id": "TRAJ",
+    "compartments": [
+     "W",
+     "R"
+    ],
+    "derivatives": [
+     {
+      "op": "individual",
+      "id": "S_i"
+     },
+     {
+      "op": "constant",
+      "value": 0.0
+     }
+    ],
+    "dosing": {
+     "mode": "routes",
+     "iv": {
+      "compartment": "R"
+     }
+    },
+    "initial_state": {
+     "W": {
+      "source": "individual",
+      "id": "W0_i"
+     }
+    }
+   }
+  ],
+  "endpoints": [
+   {
+    "id": "WT_OBS",
+    "component": "TRAJ",
+    "prediction": {
+     "compartment": {
+      "id": "W"
+     }
+    },
+    "likelihood": {
+     "kind": "additive_normal",
+     "sigma_add": "SIGMA_W"
+    }
+   },
+   {
+    "id": "Y",
+    "component": "TRAJ",
+    "prediction": {
+     "output": {
+      "id": "Y_OUT"
+     }
+    },
+    "likelihood": {
+     "kind": "additive_normal",
+     "sigma_add": "SIGMA_Y"
+    }
+   }
+  ],
+  "interface": {
+   "inputs": [],
+   "outputs": [
+    {
+     "id": "Y_OUT",
+     "expression": {
+      "op": "add",
+      "args": [
+       {
+        "op": "individual",
+        "id": "MU_i"
+       },
+       {
+        "op": "multiply",
+        "args": [
+         {
+          "op": "fixed",
+          "id": "G"
+         },
+         {
+          "op": "state",
+          "id": "W"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "frem": {
+   "trajectories": [
+    {
+     "covariate": "WT",
+     "state": "W",
+     "endpoint": "WT_OBS",
+     "scale": "identity",
+     "domain": "positive",
+     "effects": [
+      "ETA_B0",
+      "ETA_B1"
+     ],
+     "associated_effects": [
+      "ETA_Y"
+     ],
+     "structural": true,
+     "structural_parameters": [
+      "G"
+     ],
+     "time_origin": 0.0,
+     "window": {
+      "start": 0.0,
+      "end": 100.0
+     }
+    }
+   ]
+  }
+ },
+ "data_bindings": [],
+ "capability_requirements": [
+  "pk.generic_ode"
+ ],
+ "extensions": {}
+}

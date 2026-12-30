@@ -151,6 +151,23 @@ A proposed function can be examined by replaying the calculations on the source 
 
 The research option `teacher_discrepancy_at_design` also checks a proposed expression at design points inside the supported region. The coefficients are fitted on the observed rows. The extra tolerance concerns discrepancy from the teacher at those design points, scaled by the mean teacher variance there. Agreement with the teacher away from observations is only as informative as the teacher in that region. Check the selected expression by refitting and evaluating a withheld design.
 
+### Estimating a function from draws or from a fitted teacher {#sec-bank-functions}
+
+Suppose the candidate functions of weight include a linear term and a saturating term. With a fixed half-saturation constant, both columns can be evaluated for every participant before fitting the coefficients. A change of half-saturation constant requires another column. The support of a selected column says little about how well the data determine that constant.
+
+For the draw calculation, start with `mantra postre bank` under `importance_draws`. The Sobol surface request above cannot supply these draws. In the `library` section of the request specify the clearance slot and chart, the corresponding bank axis, the absorbed constant, the inputs and columns, the column scales and the penalty path. Run
+
+~~~sh
+mantra postre library model.json events.json --fit-result base-fit.json \
+  --bank draws.json --request library.json --output functions.json
+~~~
+
+The research search uses `ImportanceRecycledMarginalContinuous`. Check support along the path. Read `functions.json` with `mantra propose-effect lower` to inspect a package or with `mantra propose-effect refit` to estimate the proposal on the original responses. For an ordinary PostRe selection report, `mantra postre refit` takes the bank, base fit, request and `--selection`. A decision about an effect from posterior draws is a separate calculation. In `mantra postre decide` declare the interval and contrasts before inspecting the probabilities.
+
+For a fitted teacher, use `mantra propose-effect folds events.json --folds 5 --seed 1 --output-dir folds --output folds.json`. Fit each training set and give `mantra propose-effect sample` the corresponding `--fold-fit` arguments. For participant $i$, use predictions from the teacher trained without the fold containing $i$. Pass the samples to `mantra propose-effect propose`. Lower the selected expression with `--proposal 0 --shape held` to examine the held shape and fit the coefficients to the responses. Check the fitted function at low and high weights as well as near the median.
+
+In the [comparison of the two routes](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked#evidence-by-analysis), recovery of the correct classes in the well-specified replicates is 49% on the bank and 64% using the teacher. Eight of ten sparse replicates lack a qualified base fit for the bank. Excluding those eight would answer a different question about recovery.
+
 ## Neural networks in structural models {#sec-high-dimensional-5}
 
 Consider two explanations for a gradual decline in the amount of drug in plasma after an intravenous bolus. Distribution into tissue may slow as the amount in plasma increases. Elimination may also slow relative to the amount available. A network can describe either process. The choice of where to put the network determines which of these explanations the model can entertain.
@@ -270,6 +287,8 @@ For a baseline covariate effect such as $CL_i=CL\,g(WT_i,AGE_i)\exp(\eta_i)$, th
 The distinction matters in computation. A call depending only on participant characteristics can be differentiated through the small set of outputs with `network_reverse`. For a rate evaluated at a changing state, changing a weight also changes the state supplied to every subsequent call. The forward route propagates these sensitivities with the solution. The contracted adjoint works back through the steps and accounts for the change in conditional modes in the marginal calculation. Inspect `gradient_realization` in the fit. The example requests `contracted_adjoint` explicitly and uses the same explicit method at all four derivative orders for this nonstiff system.
 
 In the [neural inference study](https://github.com/mantra-opnca/mantra-book/blob/main/examples/neural/README.md) a 337-weight model was fitted to four simulated data sets by BFGS under `LaplaceContinuous`. The median processor times were 257 seconds with forward differentiation and 97 with the contracted adjoint. Median peak memory was 705 and 224 MiB. Neither route failed on any of the four data sets. Both reached the 100-iteration limit. The comparison concerns the cost and predictive performance at that budget. The agreement in held-out scores to the reported precision cannot establish convergence.
+
+For a CUDA calculation with BFGS on an eligible network, specify `--ode-gradient contracted_adjoint`. A forward BFGS fit is refused on that device. Keep the optimizer and derivative method fixed in a timing comparison.
 
 For `bfgs` or `lbfgs`, [`--block-schedule`](https://book.mantra.tools/commands.html#cmd-fit--block-schedule) with the value `5,5` gives the network weights five steps and the other population coordinates five steps in turn. Every trial still requires a new conditional mode search and the stopping test considers the whole gradient. Alternation alone provides no reduction in the number of participants or measurements contributing to each trial. [Chapter 19](https://book.mantra.tools/variational.html#sec-variational-3) describes a different use of a network to infer individual effects. [Chapter 29](https://book.mantra.tools/execution.html#sec-execution-gpu) uses the exchange model to examine which calculations can run on a GPU.
 

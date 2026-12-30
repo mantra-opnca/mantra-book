@@ -13,6 +13,8 @@ epigraphs.verify()
 
 root=Path(__file__).resolve().parents[1]
 os.chdir(root)
+subprocess.run([sys.executable,'scripts/test_coverage.py'],check=True)
+subprocess.run([sys.executable,'examples/worked/figures.py'],check=True)
 items=json.loads(Path("contents.json").read_text())
 recipes.check(items)
 reviews=json.loads(Path("reviews.json").read_text())

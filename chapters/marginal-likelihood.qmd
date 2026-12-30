@@ -57,6 +57,18 @@ $$
 
 At a specified deviation the conditional expectation over new measurements removes the term multiplying the residual. Evaluating an observed curvature at a fitted mode and replacing the residual by zero are distinct operations. The size and sign of the omitted term depend both on the discrepancy and on the local bending of the curve.
 
+### Evaluating one participant at three points {#sec-conditional-point}
+
+In the [oral study](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked), hold the population parameters at the starting values. Run `mantra evaluate-point model.json events.json --point zero.json --chart fit`. Repeat with `given.json` and `mode.json`. The map in `given.json` assigns a vector to every participant, in the declared order of the random effects. Here each vector contains just 0.05.
+
+| Effect for P01 | Conditional negative log density $Q$ | $Q'$ | $Q''$ |
+|---:|---:|---:|---:|
+| 0 | 105.89318 | −19.80564 | 656.794 |
+| 0.05 | 105.72704 | 13.21527 | 663.422 |
+| 0.030049 (mode) | 105.59528 | 0.00000071 | 661.224 |
+
+One Newton step from zero gives $19.80564/656.794=0.03016$. The change in sign at 0.05 is consistent with passing the minimum. A small `eta_score` at the mode provides evidence about one conditional search. The population objective is 2862.57645 in all three reports. MANTRA evaluates `LaplaceContinuous` at the conditional modes for the population calculation. The gradient and observed Hessian under `population` refer to the named population chart, which contains five coordinates here.
+
 ## The Laplace approximation {#sec-marginal-likelihood-3}
 
 For a vector of $q$ random effects, approximating $Q_i$ by a quadratic function about the conditional mode gives a Gaussian integral. The negative log of that integral is
@@ -181,6 +193,26 @@ With [`--expected-curvature`](https://book.mantra.tools/commands.html#cmd-evalua
 | `LaplaceExpectedCurvatureContinuous` | 2,860.6096 |
 
 Selecting the smallest entry would be a rather odd means of choosing the most accurate integration procedure. All three calculations concern the same model and the same parameter values. The comparison with the midpoint calculation was made for P01 alone.
+
+### A Gaussian law from the first two moments {#sec-prior-moments}
+
+For nonlinear clearance, averaging predicted concentrations over participants and predicting at the mean random effect give different answers. The first-order Gaussian law expands at zero. The research law `PriorMomentGaussianContinuous` evaluates the curve away from zero. With $\eta=Bw$, $BB^\mathsf{T}=\Omega$, prediction vector $f_k=f(Bw_k)$ and additive observation covariance $R$, the Gaussian mean and covariance are
+
+$$
+m=\sum_k a_k f_k,\qquad
+V=R+\sum_k a_k(f_k-m)(f_k-m)^\mathsf{T}.
+$$
+
+Each node supplies a complete profile. Taking an outer product before averaging preserves the association between early and late observations. With three nodes the standard normal abscissae are $0,\pm\sqrt{3}$ with weights $2/3,1/6,1/6$. The product rule in $q$ dimensions costs $3^q$ profiles, or $5^q$ with the larger rule. See [Särkkä and Svensson on Gaussian integration](https://users.aalto.fi/~ssarkka/pub/bfs_book_2023_online.pdf).
+
+~~~sh
+mantra evaluate-population model.json events.json \
+  --population-objective prior-moment-gaussian-continuous --prior-moment-nodes 3
+~~~
+
+At the oral starting point the negative log density is 2710.832 with three nodes and 2698.225 with five. Selecting `first-order-gaussian-continuous` and omitting the node count gives 2788.236. These are three calculations at one point. Choosing the smaller value would say little about the reliability of a tail probability. Repeat the comparison on withheld responses.
+
+MANTRA accepts a single level with at most three random effects and additive normal errors. A failed node fails the participant and prevents a partial objective. The rule stays fixed during fitting. [Chapter 9](https://book.mantra.tools/staged-estimation.html#sec-moment-stage) describes the resulting estimate.
 
 ## Endpoint contributions and shared terms {#sec-marginal-likelihood-6}
 

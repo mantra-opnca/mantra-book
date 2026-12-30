@@ -110,8 +110,13 @@ def check_binary(exe,source=None):
     print('Command and document catalogs match the executable.')
 
 
+# Confirm these exceptions against the committed R package on every source check.
+# A new wrapper or a missing one stops the check until the atlas is reviewed.
+CLI_ONLY = {'schema', 'global', 'geometric-residuals', 'model add-iov-lumped'}
+
+
 def has_r(name,cmd):
-    return name not in ('schema','global') and not cmd['interactive']
+    return name not in CLI_ONLY and not cmd['interactive']
 
 
 def r_name(name):

@@ -102,7 +102,7 @@ Start with the quantity to be estimated. For example, a conditional linearizatio
 | [Variational bound](https://book.mantra.tools/variational.html) | Experimental `variational` |
 | [Penalized estimation](https://book.mantra.tools/high-dimensional.html#sec-high-dimensional-1) | `group-lasso` |
 
-The model can narrow the choice considerably. For example, in a standalone fit with both group and occasion effects, `bfgs`, `lbfgs` and `rtr` can each fit the marginal model. The availability of `rbfgs` for group effects alone does not imply that the same method accepts the combination. Check the declared structure before preparing a series of fits.
+For a standalone group and occasion model the [optimizer study](https://github.com/mantra-opnca/mantra-book/tree/main/examples/optimization) runs `bfgs`, `lbfgs`, `rtr`, `rbfgs`, `natural-gradient`, `fisher`, `euclidean`, `gage`, `cma-es` and `multistart`. A successful dispatch says nothing about convergence. Read `mantra optimizers` alongside the objective and structure of each stage. The first-order law at zero admits occasions in a pipeline but refuses shared groups. Even when the structure is eligible a [missing prior on an occasion variance](https://book.mantra.tools/bayesian-inference.html#sec-omega-prior) can prevent sampling.
 
 ### Curvature from successive gradients
 
@@ -178,6 +178,19 @@ Both fits began at a negative log likelihood of 2862.576 and a reported gradient
 All three fits evaluated all 30 participants at the reported point. The trial count is the sum of `evaluations.trial`. A trial can require several conditional searches, and constructing the Hessian for a trust region entails work that the trial count misses. A timing study would need to include this cost.
 
 The trust-region fit made the least progress on the first iteration and reached the lowest objective. Fisher scoring stopped at a substantially higher value. The estimated clearance was 5.019 L/h, quite close to 5.054 L/h from the trust-region calculation. The discrepancy becomes apparent when comparing the two estimates of variability. [Chapter 10](https://book.mantra.tools/convergence.html#sec-boundary-slice) follows the scoring fit along the variance coordinate.
+
+### A bound on clearance {#sec-bounded-steps}
+
+In the [paired analysis](https://github.com/mantra-opnca/mantra-book/tree/main/examples/worked), the oral fit gives clearance 5.05418 L/h. Suppose the protocol imposes an upper limit of $\exp(1.5)=4.48169$ L/h. This deliberately restrictive choice illustrates how a bound changes the interpretation of convergence. In `bounds.json` the entry `{"label":"log_CL","range":{"absolute":[0,1.5]}}` bounds the logged coordinate. Putting 4.48169 in that field would permit nearly 88.4 L/h.
+
+~~~sh
+mantra fit model.json events.json --trust-region-step conventional \
+  --trust-region-bounds bounds.json --output constrained.json
+~~~
+
+The conventional step uses the distance to the side in the direction of descent to scale the step. Near the upper side a further increase in clearance becomes expensive. MANTRA considers alternatives when the step encounters a side. See [Coleman and Li](https://doi.org/10.1137/0806023) and the comparison of trust-region implementations by [Fröhlich and Sorger](https://doi.org/10.1371/journal.pcbi.1010322). Use `scales` to supply a unit for an identity coordinate without an intrinsic scale. An `offset` interval is relative to the anchor.
+
+Both fits converge. The constrained estimate reaches 4.48169 and the `LaplaceContinuous` negative log likelihood increases from −197.329 to −192.930. Read `estimate_at_declared_bound` before quoting precision. The ordinary covariance describes variation across the very boundary the analysis excludes. The uncertainty is unqualified. A global search box limits proposed starts. Specify the conventional step and bounds for the local `rtr` polish when that restriction must persist.
 
 ## Joint simultaneous optimization {#sec-joint-simultaneous}
 
@@ -379,7 +392,7 @@ For the final comparison take `objective` and `converged` from the result and ch
 
 ### Eligibility of a search method
 
-Check `mantra optimizers` against the required objective and model structure before timing a search. The MANTRA capability study exercises 22 methods against 29 model features. Of 638 combinations, 493 ran and 145 produced a named refusal before a step. For example, a Poisson endpoint does not supply the Gaussian observation law required by the first-order Gaussian stage. Running the method on a related continuous endpoint establishes neither eligibility nor accuracy on the count model.
+Check `mantra optimizers` against the required objective and model structure before timing a search. The MANTRA capability study exercises 22 methods against 30 model features. Of 660 combinations, 554 ran and 106 produced a named refusal before a step. For example, a Poisson endpoint does not supply the Gaussian observation law required by the first-order Gaussian stage. Running the method on a related continuous endpoint establishes neither eligibility nor accuracy on the count model.
 
 In experimental enhanced scatter search the `cooperation` request allows workers to exchange promising solutions at specified iteration counts. A fast worker finishing a local search does not determine the exchange order. Local endpoints are scored again from cold starts. The final local polish supplies the convergence test. A best objective in the archive alone says little about stationarity.
 

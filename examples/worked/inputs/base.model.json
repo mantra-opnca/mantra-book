@@ -1,0 +1,299 @@
+{
+  "capability_requirements": [
+    "iiv.lognormal",
+    "pk.one_compartment",
+    "route.extravascular_first_order"
+  ],
+  "data_bindings": [],
+  "extensions": {},
+  "schema_version": "mantra.model-package/v1alpha5",
+  "scientific_model": {
+    "components": [
+      {
+        "absorption_rate": "Ka_i",
+        "administration": "extravascular_first_order",
+        "clearance": "CL_i",
+        "id": "PK",
+        "kind": "one_compartment_linear",
+        "volume": "V_i"
+      }
+    ],
+    "endpoints": [
+      {
+        "component": "PK",
+        "id": "DV",
+        "likelihood": {
+          "kind": "combined_normal",
+          "sigma_add": "SIGMA_ADD",
+          "sigma_prop": "SIGMA_PROP"
+        },
+        "prediction": "central_concentration",
+        "unit": {
+          "symbol": "mg/L"
+        }
+      }
+    ],
+    "frem": {
+      "covariates": [
+        {
+          "covariate": "WT",
+          "effect": "Z_WT",
+          "mean": "MU_WT",
+          "transform": {
+            "kind": "log",
+            "reference": 70.0
+          },
+          "unit": {
+            "symbol": "kg"
+          }
+        },
+        {
+          "covariate": "AGE",
+          "effect": "Z_AGE",
+          "mean": "MU_AGE",
+          "transform": {
+            "kind": "identity",
+            "reference": 40.0
+          },
+          "unit": {
+            "symbol": "a"
+          }
+        }
+      ]
+    },
+    "id": "frem-covariates-one-compartment-oral",
+    "individual_parameters": [
+      {
+        "expression": {
+          "args": [
+            {
+              "id": "CL",
+              "op": "fixed"
+            },
+            {
+              "arg": {
+                "id": "ETA_CL",
+                "op": "random_effect"
+              },
+              "op": "exp"
+            }
+          ],
+          "op": "multiply"
+        },
+        "id": "CL_i",
+        "unit": {
+          "symbol": "L/h"
+        }
+      },
+      {
+        "expression": {
+          "args": [
+            {
+              "id": "V",
+              "op": "fixed"
+            },
+            {
+              "arg": {
+                "id": "ETA_V",
+                "op": "random_effect"
+              },
+              "op": "exp"
+            }
+          ],
+          "op": "multiply"
+        },
+        "id": "V_i",
+        "unit": {
+          "symbol": "L"
+        }
+      },
+      {
+        "expression": {
+          "args": [
+            {
+              "id": "Ka",
+              "op": "fixed"
+            },
+            {
+              "arg": {
+                "id": "ETA_KA",
+                "op": "random_effect"
+              },
+              "op": "exp"
+            }
+          ],
+          "op": "multiply"
+        },
+        "id": "Ka_i",
+        "unit": {
+          "symbol": "1/h"
+        }
+      }
+    ],
+    "parameters": [
+      {
+        "domain": "positive",
+        "id": "CL",
+        "role": "structural",
+        "unit": {
+          "symbol": "L/h"
+        },
+        "value": 4.0
+      },
+      {
+        "domain": "positive",
+        "id": "V",
+        "role": "structural",
+        "unit": {
+          "symbol": "L"
+        },
+        "value": 20.0
+      },
+      {
+        "domain": "positive",
+        "id": "Ka",
+        "role": "structural",
+        "unit": {
+          "symbol": "1/h"
+        },
+        "value": 1.2
+      },
+      {
+        "domain": "nonnegative",
+        "id": "SIGMA_ADD",
+        "role": "residual",
+        "unit": {
+          "symbol": "mg/L"
+        },
+        "value": 0.05
+      },
+      {
+        "domain": "nonnegative",
+        "id": "SIGMA_PROP",
+        "role": "residual",
+        "unit": {
+          "symbol": "1"
+        },
+        "value": 0.1
+      },
+      {
+        "domain": "real",
+        "id": "MU_WT",
+        "role": "covariate_mean",
+        "unit": {
+          "symbol": "1"
+        },
+        "value": -0.012428308404136746
+      },
+      {
+        "domain": "real",
+        "id": "MU_AGE",
+        "role": "covariate_mean",
+        "unit": {
+          "symbol": "a"
+        },
+        "value": 0.92
+      }
+    ],
+    "random_effects": [
+      {
+        "covariance": [
+          [
+            0.09,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.04,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.16,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.1446281657511401,
+            -0.3475819362341815
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            -0.3475819362341815,
+            151.99333333333328
+          ]
+        ],
+        "covariance_cholesky": [
+          [
+            0.3,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.2,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.4,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.3803000995939129,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            -0.9139675130386027,
+            12.29463284195357
+          ]
+        ],
+        "effects": [
+          "ETA_CL",
+          "ETA_V",
+          "ETA_KA",
+          "Z_WT",
+          "Z_AGE"
+        ],
+        "id": "IIV",
+        "structure": {
+          "blocks": [
+            [
+              "ETA_KA"
+            ],
+            [
+              "ETA_CL",
+              "ETA_V",
+              "Z_WT",
+              "Z_AGE"
+            ]
+          ],
+          "kind": "block_diagonal"
+        }
+      }
+    ]
+  }
+}

@@ -19,6 +19,14 @@ The name `base` refers to the original model revision. A second revision, `alter
 
 The data artifact contains the events. A view specifies which data an analysis reads. A view can include the entire artifact, omit a participant for a stated reason or mark a particular observation as excluded. An excluded observation retains the measured value and the reason for exclusion. Correcting a dose requires a corrected record.
 
+### Resampling a study and keeping a run {#sec-project-views}
+
+Two analyses can use the same event artifact and different participants. To draw a bootstrap sample use `mantra project add-view --project P --from V --bootstrap-seed 42`, substituting the project and the original view. Inspect the selected participants and multiplicities. A participant drawn twice contributes two histories. If the selection also excludes records, check the ordered operations before attributing differences to resampling.
+
+For a fit performed outside the project, `mantra project record-attempt --project P --bundle run` verifies the bundle and records the imported revision, data, view, analysis and completed attempt. Check the view against the intended analysis. A shared source file alone cannot establish that the fit used the bootstrap sample. Use `mantra project materialize --project P --bundle copy RUN` followed by `mantra verify-bundle copy` to examine the recorded calculation in a fresh directory.
+
+Preview `mantra project gc --project P`. Pin the run with `mantra project set-ref` and repeat the read-only preview. A named run remains reachable. Removing that name with `mantra project remove-ref` can change the preview only when no other reference, comparison, decision, dependent initialization or lease keeps the run. The preview leaves the stored results intact.
+
 ## Lineage, stale results and estimate transfer {#sec-projects-2}
 
 The example registers the erroneous data under `received` and runs the first fit on that view. Registration of the corrected events identifies the view being superseded and gives the reason for correction. At this point `mantra project stale --project trial` reports one analysis requiring recomputation.
@@ -110,6 +118,19 @@ The decision includes a list of four candidate identifiers. For each one, retrie
 ### Checking the source of a reported number
 
 In the imported project, start with `selected.json`. Follow `manifest.outcome.attempt_id` to a row in `rows.json`. Check the view and revision before retrieving the estimates for that attempt. Two attempts can have the same input fingerprint and distinct identifiers. The fingerprint alone would identify the inputs but would leave the choice of run unresolved. This distinction matters when the companion report includes a figure exported from one attempt and a table extracted from another.
+
+### Recovering a tuning study {#sec-sweep}
+
+For the [four-fold comparison](https://book.mantra.tools/model-selection.html#sec-tuning-trials), use the project path in place of P. Inspect the plan and then freeze the candidate and fold inventory.
+
+~~~sh
+mantra project tune --project P --request sweep.json --dry-run
+mantra project tune --project P --request sweep.json --wait
+~~~
+
+Save the inventory identifier I. If execution stops after six of eight folds, inspect `mantra project tune-show --project P I`. Use `mantra project tune-resume --project P --inventory I --wait` to continue under the same inventory. Distinguish an outstanding trial from a completed failure. Review all eight outcomes, the selection rule and the full-data run in the report T.
+
+To examine another full-data attempt for candidate C, run `mantra project tune-rerun --project P --report T --candidate C`. This creates another attempt. The frozen comparison retains the original record. For the selected run in T use `mantra project tune-export --project P --report T --bundle selected`. Verify which attempt the export contains before using the fitted model.
 
 ## Interoperation with R {#sec-projects-4}
 

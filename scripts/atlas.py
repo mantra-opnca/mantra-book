@@ -28,11 +28,11 @@ BY_CHAPTER={
  4:'inspect-occasions',6:'generate-events simulate outputs metrics',7:'evaluate-population evaluate-point objective-decomposition',
  8:'fit optimizers benchmark-fit',9:'inspect-segmentation fit-pipeline',10:'laplace-adequacy',
  11:'explore explore-sensitivity information geometry identifiability structural-identifiability',
- 12:'uncertainty sir',13:'vpc nca-check diagnostics',14:'screen-covariates search-covariates frem',
+ 12:'uncertainty sir',13:'vpc nca-check diagnostics geometric-residuals',14:'screen-covariates search-covariates frem',
  15:'average-models held-out-density screen-models discriminate',16:'prior',18:'imm',20:'postre propose-effect',
  21:'compose compose-stage compose-rebind-events decode score classify',22:'aggregate',
  23:'spatial-refinement qsp reduce pbpk',24:'design-sampling',25:'design',26:'causal-er',27:'mie-be design-mie-be',
- 28:'project verify-bundle',29:'global job site status',30:'plot mmf',31:'schema document',37:'exchange',39:'ui'}
+ 28:'project verify-bundle',29:'global job site status',30:'plot mmf',32:'schema document',38:'exchange',39:'ui'}
 PARENTS={c:n for n,cmds in BY_CHAPTER.items() for c in cmds.split()}
 
 
@@ -44,7 +44,7 @@ def chapter(name):
     if name in ('model add-network','model apply-network'):
         return 20
     if name.startswith('model '):
-        return 4 if 'effect' in name or 'covariance' in name else 5 if 'residual' in name else 3
+        return 4 if 'effect' in name or 'covariance' in name or 'iov-lumped' in name else 5 if 'residual' in name else 3
     if name.startswith('project ') and any(t in name for t in ('figure','theme','plotset','starter')):
         return 30
     return PARENTS[name.split()[0]]
