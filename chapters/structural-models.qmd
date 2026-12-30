@@ -299,7 +299,7 @@ The two rates in the oral equations are $k_a$ and $k=CL/V=4/30$ per hour at the 
 
 An implicit method incurs the cost of solving equations within a step. For the backward Euler formula the multiplier is $1/(1+k_a h)$. Even a long step damps the perturbation, although a long step through the absorption phase can still give a poor approximation to the amount absorbed. This simple example explains the attraction of implicit methods when a rapid process and a slow process occur together.
 
-![Steps to calculate six concentrations for P01. Both axes are logarithmic. The dots show separate runs of the integrator. The numbers at the ends give step counts at 1 and 1,000 per hour.](assets/solver-steps.svg){#fig-solver-steps}
+![Steps to calculate six concentrations for P01. Both axes are logarithmic. The dots show separate runs of the integrator. The numbers at the ends give step counts at 1 and 1,000 per hour.](assets/solver-steps.svg){#fig-solver-steps fig-alt="As the absorption rate increases from 1 to 1,000 per hour, step counts rise from 110 to 3,550 for Tsitouras and from 41 to 2,627 for Verner. BDF and ESDIRK stay below 650 steps."}
 
 For the comparison, use the [oral model and event records](https://github.com/mantra-opnca/mantra-book/tree/main/examples/oral) from the book. The following commands start in `examples/oral`. Select the dose and all six samples for P01. Change the absorption rate constant by identifier and suppress both sources of random variation.
 

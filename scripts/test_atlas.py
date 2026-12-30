@@ -3,7 +3,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import unittest, hashlib
-from atlas import CMD, DOC, DATA, anchor, option, chapter, validate_examples, MAIN
+from atlas import method_guide, CMD, DOC, DATA, anchor, option, chapter, validate_examples, MAIN
 from catalog import drift, validate
 from atlas import link_terms, link_shell, ROOT
 
@@ -11,6 +11,17 @@ items=json.loads(Path('contents.json').read_text())
 
 
 class AtlasTest(unittest.TestCase):
+    def test_method_guides(self):
+        for name,flag in [('global','generic-ode-solver-value-only'),
+                          ('global','generic-ode-solver-higher-order'),
+                          ('fit','optimizer'),('fit','population-objective'),
+                          ('fit','ode-solver'),('evaluate-population','agq-nodes')]:
+            self.assertIn(flag,[a.get('long') for a in CMD[name]['arguments']])
+            path,label=method_guide(name,flag)
+            page,section=path.split('.html#')
+            self.assertIn('{#'+section+'}',Path('chapters',page+'.qmd').read_text())
+            self.assertTrue(label)
+
     def test_in_text(self):
         sentence="`mantra fit` then `fit`, `job sync`, `mantra_fit()` and [`fit`](other.qmd)."
         shell="~~~sh\nmantra fit model.json data.json\n~~~"
