@@ -1,0 +1,40 @@
+Model three-compartment-iv-infusion
+
+Structural parameters
+    CL = 1.89  [L/min] positive
+    V1 = 4.27  [L]     positive
+    Q2 = 1.29  [L/min] positive
+    V2 = 18.9  [L]     positive
+    Q3 = 0.836 [L/min] positive
+    V3 = 238   [L]     positive
+
+Residual parameters
+    SIGMA_PROP = 0.1 [1] nonnegative
+
+Subject variability IIV
+    Structure = blocks (ETA_CL), (ETA_V1), (ETA_V2)
+    variance ETA_CL = 0.04
+    variance ETA_V1 = 0.09
+    variance ETA_V2 = 0.09
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/min]
+    V1_i = V1 * exp(ETA_V1) [L]
+    Q2_i = Q2 [L/min]
+    V2_i = V2 * exp(ETA_V2) [L]
+    Q3_i = Q3 [L/min]
+    V3_i = V3 [L]
+
+Component PK
+    Type = mammillary linear
+    Dosing = infusion
+    Peripheral = clearance Q2_i, volume V2_i
+    Peripheral = clearance Q3_i, volume V3_i
+    Central clearance = CL_i
+    Central volume = V1_i
+
+Observe DV from PK
+    Prediction = central concentration
+    Unit = mg/L
+    Likelihood = proportional normal
+    sigma_prop = SIGMA_PROP

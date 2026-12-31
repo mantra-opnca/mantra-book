@@ -163,6 +163,9 @@ def terms(e,note):
              *(a.split('=')[0] for step in e['steps'] for a in step if a.startswith('--')), e['provenance'], 'synthetic',
              *e['tags'], *e['capabilities'], *e['components'].values(), *e['parameters'],
              *e['build_commands'], *[p for b in e['effects'] for p in b['names']]]
+    words.extend(['DSL','model language','mantra dsl build'])
+    for rec in e['dsl'].values():
+        words.extend([rec.get('file',''),rec.get('text',rec.get('reason',''))])
     words += ['model view','model map','endpoint and error models',
               *(node['label'] for node in e['view']['map']['nodes']),
               *(model_views.KINDS[r['kind']] for r in e['view']['map']['relations'])]
@@ -307,6 +310,40 @@ def listing(text):
     return '<pre><code>'+'\n'.join(lines)+'</code></pre>'
 
 
+def dsl_commands(name,record):
+    src=record['file']
+    return (f'mantra dsl check {src}\n'
+            f'mantra dsl build {src} -o {name}\n'
+            f'mantra model check {name}')
+
+
+def dsl_panel(e):
+    slug=e['slug']
+    panel=[f'<details class="lib-commands lib-dsl" id="dsl-{slug}"><summary>Model language (.mantra)</summary>',
+           '<p>Save the source in an empty directory and run the commands below. '
+           'Compare the two hashes with the output from <code>mantra model check</code>. '
+           '<a href="model-language.html#sec-language-export">Reading an export</a></p>']
+    for name,rec in e['dsl'].items():
+        panel.append(f'<h5>{h(name)}</h5>')
+        if 'reason' in rec:
+            panel.append('<p>DSL export unavailable. '+h(rec['reason'])+'</p>')
+            continue
+        src=rec['file']
+        lines=[]
+        for line in rec['text'].splitlines():
+            escaped=h(line)
+            if line and not line[0].isspace():
+                escaped='<strong>'+escaped+'</strong>'
+            lines.append(escaped)
+        panel.extend([f'<a href="library/{src}" download>Download {src}</a>',
+                      '<pre><code>'+'\n'.join(lines)+'</code></pre>',listing(dsl_commands(name,rec)),
+                      '<dl><dt>Semantic hash</dt><dd><code>'+rec['semantic_hash']+
+                      '</code></dd><dt>Canonical package hash</dt><dd><code>'+rec['package_hash']+
+                      '</code></dd></dl>'])
+    panel.append('</details>')
+    return ''.join(panel)
+
+
 def entry_html(e,note):
     slug = e['slug']
     images = figures(e)
@@ -318,6 +355,9 @@ def entry_html(e,note):
         'hmm-fev1-pro-bivariate':'The recorded convergence flag is false. Interpret the plots as simulations at the reported point.'
     }.get(slug)
     warning = warning or bool(caveat)
+    if any('reason' in rec for rec in e['dsl'].values()):
+        flags.append('dsl-limited')
+        warning=True
     if warning:
         flags.append('warning')
     if any('expect_exit' in w for w in e['workflows']):
@@ -330,16 +370,18 @@ def entry_html(e,note):
     label = f'{e["subjects"]} '+('experiments and replicates' if slug=='qsp-ligand-receptor-signal' else 'subjects')+' · '+label
     if warning:
         label += ' · See limitations'
+    if 'dsl-limited' in flags:
+        label += ' · DSL export limitation'
     body = [f'<details class="lib-entry" id="{tag(e)}" data-flags="{" ".join(flags)}" '
             f'data-search="{h(terms(e,note))}"><summary><span>{h(e["title"])}</span>'
             f'<small>{label}</small></summary><div class="lib-body">',
             f'<p>{h(note)}</p><p><a href="#{tag(e)}">Link to this model</a> · '
             f'<a href="library/{slug}.sh" download>Download full analysis</a></p>',
-            f'<p><a href="#build-{slug}">Build from scratch</a> · '
+            f'<p><a href="#dsl-{slug}">Model language (.mantra)</a> · <a href="#build-{slug}">Build from scratch</a> · '
             f'<a href="#run-{slug}">Run the analysis</a> · <a href="#results-{slug}">Results</a></p>',
             model_views.panel(e,listing),endpoint_laws.endpoint_panel(e),params(e),
             f'<p><code>examples/models/{slug}/</code></p>',
-            walkthrough(e), '<h4>Model and data</h4>',
+            dsl_panel(e), walkthrough(e), '<h4>Model and data</h4>',
             '<p>'+('Adapted from the cited work.' if e['provenance']=='adapted' else
                     'The cited work inspired the example.')+'</p><ul>']
     for r in e['references']:
@@ -419,6 +461,8 @@ def insert(base,data):
                 ('censored','Censored records'),('refusal','Expected refusals'),
                 ('warning','Fit or simulation limitations'),('figures','Native figures')]:
         body.append(f'<option value="{k}">{v}</option>')
+    if any('reason' in r for e in data['entries'].values() for r in e['dsl'].values()):
+        body.append('<option value="dsl-limited">DSL export limitations</option>')
     body += ['</select></label><button type="button" id="lib-reset">Clear filters</button></div>',
              '<p id="lib-count" role="status"></p>']
     for section in data['sections']:
@@ -426,6 +470,9 @@ def insert(base,data):
         for slug in section['examples']:
             e = data['entries'][slug]
             model_views.publish(output_dir,e)
+            for rec in e['dsl'].values():
+                if 'file' in rec:
+                    (output_dir/rec['file']).write_text(rec['text'])
             (output_dir/(slug+'.build.sh')).write_text(construction.script(e))
             (output_dir/(slug+'.sh')).write_text(recipe(e))
             body.append(entry_html(e,guide[slug]))
@@ -481,6 +528,8 @@ def printed(pdf,data):
                        else 'Read the supplied synthetic data.'),
                       DECISION[slug],
                       status(primary)]
+            lines.extend('DSL export unavailable for '+name+'. '+r['reason']
+                         for name,r in e['dsl'].items() if 'reason' in r)
             if slug in ('population-mixture','transform-both-sides-box-cox'):
                 lines.append('The SVG byte comparison failed. The figure is the library original.')
             if figures_here:
@@ -489,6 +538,7 @@ def printed(pdf,data):
                           w['image']['title']+'. '+caption(w['image'])]
             lines += ['~~~sh\n'+check(e)+'\n~~~',
                       '[Model view]('+BOOK+'#view-'+slug+') · [Endpoint models]('+BOOK+'#errors-'+slug+') · '+
+                      '[Model language]('+BOOK+'#dsl-'+slug+') · '+
                       '[Parameter table]('+BOOK+'#parameters-'+slug+') · [Build from scratch]('+BOOK+'#build-'+slug+') · [Full analysis]('+BOOK+'#run-'+slug+') · '+
                       ' · '.join(f'[{w["image"]["title"]}]({atlas.ROOT}library/{art(e,w)})' for w in figures_here)]
     return '\n\n'.join(lines)

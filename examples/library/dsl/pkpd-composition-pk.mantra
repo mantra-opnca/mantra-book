@@ -1,0 +1,36 @@
+Model pk-oral
+    Requires = pk.one_compartment_linear
+
+Structural parameters
+    CL = 4   [L/h] positive
+    V  = 30  [L]   positive
+    KA = 1.1 [1/h] positive
+
+Residual parameters
+    SIGMA_CONC = 0.1 [1] positive
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CL          = 0.09
+    variance ETA_V           = 0.06
+    covariance ETA_CL, ETA_V = 0.03
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/h]
+    V_i  = V * exp(ETA_V) [L]
+    KA_i = KA [1/h]
+
+Component PK
+    Type = one compartment linear
+    Clearance = CL_i
+    Volume = V_i
+    Absorption rate = KA_i
+    Administration = extravascular first order
+
+Outputs
+    CP = central / V_i [mg/L]
+
+Observe CONC from PK
+    Prediction = central concentration
+    Likelihood = proportional normal
+    sigma_prop = SIGMA_CONC

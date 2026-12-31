@@ -133,6 +133,72 @@ For supported closed-form calculations MANTRA can repeat the calculation with a 
 
 For an integrated trajectory, examine the absolute tolerance relative to the smallest prediction used in a logarithm. Repeat the calculation at a tighter `--generic-ode-atol` and compare the objective and derivatives as well as concentrations. A positive value near the absolute tolerance can have substantial relative error. A numerical failure gives no information about whether a measurement was below the assay limit.
 
+### Transforming both sides of the observation equation {#sec-tbs}
+
+In the [Box–Cox example](https://book.mantra.tools/model-library.html#dsl-transform-both-sides-box-cox), a concentration of 0.25 mg/L and one of 3 mg/L are measured with the same assay. An additive model assigns the same residual variance to both predictions. A lognormal model assigns the same variance to the logarithms. We can estimate the scale on which an approximately constant variance is reasonable.
+
+Let $F$ denote the individual prediction and $Y$ a positive observed concentration, both expressed numerically in mg/L. In a transform-both-sides (TBS) model we compare $g(Y)$ with $g(F)$. For the [Box–Cox transformation](https://doi.org/10.1111/j.2517-6161.1964.tb00553.x),
+
+$$
+g_\lambda(x)=
+\begin{cases}
+(x^\lambda-1)/\lambda & \lambda\ne 0,\\
+\log x & \lambda=0.
+\end{cases}
+$$
+
+With $\lambda=1$, subtracting 1 from each side cancels in the residual. With $\lambda=0$, the residual is $\log(Y/F)$. The [dynamic transform-both-sides approach of Dosne, Bergstrand and Karlsson (2016)](https://doi.org/10.1007/s10928-015-9460-y) also allows the variance to change with prediction. The MANTRA library example estimates the shape with a constant SD on the transformed scale. This isolates the effect of changing the scale.
+
+For a measured value $y$ let $u=g_\lambda(F)$ and $V(u)$ be the variance on the transformed scale. The contribution to the negative log likelihood in MANTRA is
+
+$$
+\frac{1}{2}\left[\log\{2\pi V(u)\}+
+\frac{\{g_\lambda(y)-u\}^2}{V(u)}\right]
+-(\lambda-1)\log y.
+$$
+
+The final term comes from the Jacobian of the change of variables. It changes with $\lambda$ even when the data remain fixed. Comparing only sums of squared transformed residuals would therefore give an inappropriate criterion for choosing the power. For a left-censored value with a positive limit $L$, the contribution is $-\log\Phi\{(g_\lambda(L)-u)/\sqrt{V(u)}\}$. The probability accounts for the whole interval below the limit.
+
+#### Fitting the shape parameter
+
+The [analysis document](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/tbs.mantra) uses the library fitting starts and includes a build to hold `LAMBDA` at 1. Both shape and residual SD are residual parameters. The following rows specify the endpoint.
+
+~~~text
+Observe DV from PK
+    Prediction = central concentration
+    Unit = mg/L
+    Likelihood = transform both sides
+    Error = additive_normal(sigma_add = SIGMA_TBS)
+    Transform = box_cox(lambda = LAMBDA)
+~~~
+
+Run these commands in `examples/shape`. Keep the observations in the original units. In a package, the corresponding likelihood kind is `transform_both_sides`. The declarations for the transformation and the residual law are separate fields, `transform` and `error`.
+
+~~~sh
+mantra dsl build tbs.mantra --out-dir free
+mantra dsl build tbs.mantra --build additive --out-dir additive
+mantra fit free/model.json tbs.events.json --threads 1 \
+  --output free-fit.json
+mantra fit additive/model.json tbs.events.json --threads 1 \
+  --held-request additive/held.json --output additive-fit.json
+~~~
+
+Both `LaplaceContinuous` fits converged with all 24 participants and 192 measurements. Estimating $\lambda$ reduced the negative log likelihood from 128.32 to 101.82. Clearance changed from 4.001 to 3.988 L/h. The residual SD changed from 0.349 to 0.187, but the second number has a different unit. A comparison on the measurement scale is more informative.
+
+![Observed concentrations and fitted individual predictions. Shading shows the result of mapping the 5th and 95th normal percentiles on the fitted scale back to concentration. The dashed line indicates equality.](assets/tbs-scatter.svg){#fig-tbs-scatter fig-alt="Two plots of the same measurements. The additive range has constant width and extends below zero at low concentrations. The fitted Box–Cox range widens as concentration increases."}
+
+For the fitted $\lambda=0.286$, apply $g^{-1}(v)=(1+\lambda v)^{1/\lambda}$ to $g(F)\pm1.645\sigma$ with the unrounded estimates. At 0.25 mg/L the two limits are 0.153 and 0.384 mg/L. At 3 mg/L they are 2.38 and 3.73 mg/L. The intervals are asymmetric. The points use predictions conditional on the observations, so the fraction within the shading provides no independent test of predictive coverage.
+
+#### Choosing a variance and checking the support
+
+Under `proportional_normal` the variance is $(b u)^2$. Under `combined_normal` it is $a^2+(b u)^2$. The transformation matters here. At $F=1$ the Box–Cox prediction is zero for every power, so a purely proportional model gives zero variance. MANTRA also accepts `power_normal` with variance $(b|u|^p)^2$ and `combined_sd_normal` with variance $(a+b|u|)^2$. The [likelihood guide](https://github.com/mantra-opnca/mantra/blob/main/docs/likelihood-library.md#transform-both-sides-dtbs) describes the other forward transformations, `tukey_gh` and `heavy_tail_t_dist`, and the parameter domains.
+
+For positive $\lambda$ the transformed observation must exceed $-1/\lambda$. A normal distribution on the transformed scale can put probability below that bound. The fitted likelihood includes the Jacobian and makes no renormalization for this missing probability. The problem becomes appreciable when the prediction is small relative to the residual SD. For example, at $\lambda=1$ the lower limit calculated at 0.25 mg/L is −0.324 mg/L. The additive residual formula agrees with ordinary additive error, but the Box–Cox input still requires positive concentrations.
+
+A simulation can consequently fail the check that the density integrates to one over the observation support. The [library predictive check](https://book.mantra.tools/model-library.html#results-transform-both-sides-box-cox) retains a failed draw in the count. Inspect that count before interpreting a predictive interval. Also take care with the word *prediction*. For this likelihood MANTRA reports the structural prediction when a closed-form conditional mean is unavailable. Inverting a mean on the transformed scale generally gives a different result from averaging concentrations.
+
+Here the transformation applies to each observation. A [transformation of a clearance effect](https://book.mantra.tools/random-effects.html#sec-effect-shape) changes the concentration profile for the whole participant. A single unusually large measurement and a participant with persistently large concentrations provide quite different evidence for those two changes.
+
 ## Discrete responses and custom likelihoods {#sec-observation-models-4}
 
 For a binary response with conditional probability $p$ of success, a success contributes $-\log p$ and a failure contributes $-\log(1-p)$. An outcome coded zero is informative, particularly for a prediction near one. A missing assessment contributes neither term.

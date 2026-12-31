@@ -1,0 +1,37 @@
+Model zero-inflated-counts
+
+Structural parameters
+    BASE = 2 [1/d]  positive
+    IC50 = 2 [mg/L] positive
+
+Residual parameters
+    LOGIT_ZERO = -0.5 [1] real
+
+Subject variability IIV
+    variance ETA_BASE = 0.3
+
+Individual parameters
+    CL_i   = covariate(CLI) [L/d]
+    V_i    = covariate(VI) [L]
+    KA_i   = covariate(KAI) [1/d]
+    BASE_i = BASE * exp(ETA_BASE) [1/d]
+
+Differential equations PK
+    State depot, central [mg]
+    State EXPECTED [1]
+    Extravascular dose = into depot
+    Extravascular dose shape = bolus
+
+    d(depot)/dt    = -KA_i * depot
+    d(central)/dt  = KA_i * depot - (CL_i / V_i) * central
+    d(EXPECTED)/dt = BASE_i * IC50 * V_i / (IC50 * V_i + central)
+
+Outputs
+    MEAN_COUNT = EXPECTED [1]
+
+Observe SEIZURES from PK
+    Prediction = output(MEAN_COUNT)
+    Unit = 1
+    Likelihood = mixed likelihood
+    Component = poisson(lambda = prediction), reference
+    Component = point mass at 0, logit weight LOGIT_ZERO

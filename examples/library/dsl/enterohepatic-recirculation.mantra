@@ -1,0 +1,53 @@
+Model enterohepatic-recirculation
+
+Structural parameters
+    KA   = 1    [1/h] positive
+    CL   = 64   [L/h] positive
+    VC   = 69   [L]   positive
+    CLD  = 22.4 [L/h] positive
+    VP   = 393  [L]   positive
+    CLB  = 6.3  [L/h] positive
+    KB   = 5    [1/h] positive
+    TREC = 7.9  [h]   positive
+
+Residual parameters
+    SIGMA_ADD  = 0.01 [mg/L] nonnegative
+    SIGMA_PROP = 0.1  [1]    nonnegative
+
+Subject variability IIV
+    Structure = blocks (ETA_CL), (ETA_VC), (ETA_CLB)
+    variance ETA_CL  = 0.09
+    variance ETA_VC  = 0.09
+    variance ETA_CLB = 0.09
+
+Individual parameters
+    KA_i   = KA [1/h]
+    CL_i   = CL * exp(ETA_CL) [L/h]
+    VC_i   = VC * exp(ETA_VC) [L]
+    CLD_i  = CLD [L/h]
+    VP_i   = VP [L]
+    CLB_i  = CLB * exp(ETA_CLB) [L/h]
+    KB_i   = KB [1/h]
+    TREC_i = TREC [h]
+
+Differential equations PK
+    State GUT, CENT, PERI, REC
+    Extravascular dose = into GUT
+
+    d(GUT)/dt  = select(cmp = ge, lhs = time(h), rhs = TREC_i, then = KB_i * REC,
+        otherwise = 0) - KA_i * GUT
+    d(CENT)/dt = (KA_i * GUT - ((CL_i + CLB_i + CLD_i) / VC_i) * CENT) +
+        (CLD_i / VP_i) * PERI
+    d(PERI)/dt = (CLD_i / VC_i) * CENT - (CLD_i / VP_i) * PERI
+    d(REC)/dt  = (CLB_i / VC_i) * CENT -
+        select(cmp = ge, lhs = time(h), rhs = TREC_i, then = KB_i * REC, otherwise = 0)
+
+Outputs
+    CP = CENT / VC_i
+
+Observe DV from PK
+    Prediction = output(CP)
+    Unit = mg/L
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP

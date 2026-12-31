@@ -1,0 +1,33 @@
+Model michaelis-menten-elimination
+
+Structural parameters
+    VMAX = 20 [mg/h] positive
+    V    = 20 [L]    positive
+    KM   = 2  [mg/L] positive
+
+Residual parameters
+    SIGMA_ADD  = 0.05 [mg/L] nonnegative
+    SIGMA_PROP = 0.1  [1]    nonnegative
+
+Subject variability IIV
+    Structure = blocks (ETA_VMAX), (ETA_V)
+    variance ETA_VMAX = 0.09
+    variance ETA_V    = 0.04
+
+Individual parameters
+    VMAX_i = VMAX * exp(ETA_VMAX) [mg/h]
+    V_i    = V * exp(ETA_V) [L]
+    KMA_i  = KM * V_i [mg]
+
+Component PK
+    Type = one compartment michaelis menten
+    Km = KMA_i
+    Vmax = VMAX_i
+    Volume = V_i
+
+Observe DV from PK
+    Prediction = central concentration
+    Unit = mg/L
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP

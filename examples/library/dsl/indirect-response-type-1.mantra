@@ -1,0 +1,52 @@
+Model indirect-response-type-1
+
+Structural parameters
+    CL   = 24.94 [L/h]  positive
+    V    = 86    [L]    positive
+    KIN  = 6.1   [1/h]  positive
+    KOUT = 0.24  [1/h]  positive
+    IC50 = 8.06  [ug/L] positive
+
+Residual parameters
+    PROP_CP = 0.1  [1] nonnegative
+    PROP_R  = 0.08 [1] nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CL             = 0.09
+    variance ETA_KIN            = 0.04
+    variance ETA_D50            = 0.09
+    covariance ETA_CL, ETA_KIN  = 0
+    covariance ETA_CL, ETA_D50  = 0
+    covariance ETA_KIN, ETA_D50 = 0
+
+Individual parameters
+    CL_i   = CL * exp(ETA_CL) [L/h]
+    KIN_i  = KIN * exp(ETA_KIN) [1/h]
+    IC50_i = IC50 * exp(ETA_D50) [ug/L]
+    R0_i   = KIN_i / KOUT [1]
+
+Differential equations IDR
+    State A [ug]
+    State R [1]
+    Dose into A
+    Initial R = R0_i
+
+    d(A)/dt = -(CL_i / V) * A
+    d(R)/dt = KIN_i * (1 - A / V / (IC50_i + A / V)) - KOUT * R
+
+Outputs
+    CP   = A / V [ug/L]
+    RESP = R [1]
+
+Observe CONC from IDR
+    Prediction = output(CP)
+    Unit = ug/L
+    Likelihood = proportional normal
+    sigma_prop = PROP_CP
+
+Observe RESPONSE from IDR
+    Prediction = output(RESP)
+    Unit = 1
+    Likelihood = proportional normal
+    sigma_prop = PROP_R

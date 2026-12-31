@@ -1,0 +1,29 @@
+Model binary-logistic-exposure-response
+
+Structural parameters
+    P0    = 0.08 [1]    between 0 and 1
+    SLOPE = 0.8  [L/mg] real
+
+Subject variability IIV
+    variance ETA_B0 = 1
+
+Individual parameters
+    CL_i = covariate(CLI) [L/h]
+    V_i  = covariate(VI) [L]
+    KA_i = covariate(KAI) [1/h]
+    B0_i = logit(P0) + ETA_B0 [1]
+
+Component PK
+    Type = one compartment linear
+    Clearance = CL_i
+    Volume = V_i
+    Absorption rate = KA_i
+    Administration = extravascular first order
+
+Outputs
+    LOGIT_P = B0_i + SLOPE * (central / V_i) [1]
+
+Observe AE from PK
+    Prediction = output(LOGIT_P)
+    Unit = 1
+    Likelihood = bernoulli(theta = expit(prediction))

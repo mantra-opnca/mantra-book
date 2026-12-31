@@ -116,6 +116,13 @@ for slug,entry in library['entries'].items():
     url='model-library.html#'+fragment
     assert fragment in library_html.ids and slug in entries[url]['text'],slug
     assert 'run-'+slug in library_html.ids
+    assert 'dsl-'+slug in library_html.ids and library_page.BOOK+'#dsl-'+slug in pdf_targets,slug
+    assert library_html.source.count(library_page.dsl_panel(entry))==1,slug
+    for record in entry['dsl'].values():
+        if 'file' in record:
+            src='library/'+record['file']
+            assert src in library_html.targets and model_library.digest(base/src)==record['sha256'],src
+            assert record['file'] in entries[url]['text'],src
     for prefix in ('view-','errors-'):
         assert prefix+slug in library_html.ids and library_page.BOOK+'#'+prefix+slug in pdf_targets,slug
     for ext in ('json','svg'):

@@ -1,0 +1,57 @@
+Model tmdd-full-two-compartment
+
+Structural parameters
+    V    = 3    [L]          positive
+    KEL  = 0.1  [1/d]        positive
+    K12  = 0.2  [1/d]        positive
+    K21  = 0.15 [1/d]        positive
+    KON  = 80   [L/(nmol.d)] positive
+    KOFF = 8    [1/d]        positive
+    KINT = 0.5  [1/d]        positive
+    KDEG = 1.5  [1/d]        positive
+    KSYN = 1.5  [nmol/(L.d)] positive
+
+Residual parameters
+    PROP_C    = 0.15 [1] nonnegative
+    PROP_RTOT = 0.1  [1] nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_V               = 0.04
+    variance ETA_KEL             = 0.09
+    variance ETA_KSYN            = 0.09
+    covariance ETA_V, ETA_KEL    = 0
+    covariance ETA_V, ETA_KSYN   = 0
+    covariance ETA_KEL, ETA_KSYN = 0
+
+Individual parameters
+    V_i    = V * exp(ETA_V) [L]
+    KEL_i  = KEL * exp(ETA_KEL) [1/d]
+    KSYN_i = KSYN * exp(ETA_KSYN) [nmol/(L.d)]
+    R0_i   = (KSYN_i / KDEG) * V_i [nmol]
+
+Differential equations TMDD
+    State A, AP, R, RC
+    Dose into A
+    Initial R = R0_i
+
+    d(A)/dt  = ((-KEL_i * A - K12 * A) + K21 * AP - KON * A * R / V_i) + KOFF * RC
+    d(AP)/dt = K12 * A - K21 * AP
+    d(R)/dt  = (KSYN_i * V_i - KDEG * R - KON * A * R / V_i) + KOFF * RC
+    d(RC)/dt = KON * A * R / V_i - (KOFF + KINT) * RC
+
+Outputs
+    CFREE = A / V_i
+    RTOT  = (R + RC) / V_i
+
+Observe FREE_DRUG from TMDD
+    Prediction = output(CFREE)
+    Unit = nmol/L
+    Likelihood = proportional normal
+    sigma_prop = PROP_C
+
+Observe TOTAL_TARGET from TMDD
+    Prediction = output(RTOT)
+    Unit = nmol/L
+    Likelihood = proportional normal
+    sigma_prop = PROP_RTOT

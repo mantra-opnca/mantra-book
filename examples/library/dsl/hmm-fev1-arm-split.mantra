@@ -1,0 +1,93 @@
+Model hmm-fev1-arm-split
+
+Structural parameters
+    FEV1R = 2 [L] positive
+
+Residual parameters
+    SHIFT_E_PBO = -0.25     [L] real
+    SIGMA_PBO   = 0.1225    [L] positive
+    PI_E_PBO    = -2.197225 [1] real
+    T_RE_PBO    = -2.197225 [1] real
+    T_ER_PBO    = -0.847298 [1] real
+    SHIFT_E_TRT = -0.25     [L] real
+    SIGMA_TRT   = 0.1225    [L] positive
+    PI_E_TRT    = -2.197225 [1] real
+    T_RE_TRT    = -3.197225 [1] real
+    T_ER_TRT    = -0.847298 [1] real
+
+Parameter relation TIE_SHIFT_E
+    Dependent = SHIFT_E_TRT
+    Kind = same
+    Source = SHIFT_E_PBO
+
+Parameter relation TIE_SIGMA
+    Dependent = SIGMA_TRT
+    Kind = same
+    Source = SIGMA_PBO
+
+Parameter relation TIE_PI_E
+    Dependent = PI_E_TRT
+    Kind = same
+    Source = PI_E_PBO
+
+Parameter relation TIE_T_ER
+    Dependent = T_ER_TRT
+    Kind = same
+    Source = T_ER_PBO
+
+Subject variability IIV
+    variance ETA_FEV1R = 0.03
+
+Individual parameters
+    FEV1R_i = FEV1R * exp(ETA_FEV1R) [L]
+
+Differential equations DISEASE
+    State T
+    Dose into T
+
+    d(T)/dt = 1
+
+Outputs
+    FEV1R = FEV1R_i
+
+Observe FEV1_PBO from DISEASE
+    Prediction = output(FEV1R)
+    Unit = L
+    Likelihood = hidden markov likelihood
+
+    Initial logits
+        remission    = reference
+        exacerbation = PI_E_PBO
+
+    Transition logits from remission
+        remission    = reference
+        exacerbation = T_RE_PBO
+
+    Transition logits from exacerbation
+        remission    = T_ER_PBO
+        exacerbation = reference
+
+    Emissions
+        remission    = normal(mu = prediction + 0, sigma = SIGMA_PBO)
+        exacerbation = normal(mu = prediction + SHIFT_E_PBO, sigma = SIGMA_PBO)
+
+Observe FEV1_TRT from DISEASE
+    Prediction = output(FEV1R)
+    Unit = L
+    Likelihood = hidden markov likelihood
+
+    Initial logits
+        remission    = reference
+        exacerbation = PI_E_TRT
+
+    Transition logits from remission
+        remission    = reference
+        exacerbation = T_RE_TRT
+
+    Transition logits from exacerbation
+        remission    = T_ER_TRT
+        exacerbation = reference
+
+    Emissions
+        remission    = normal(mu = prediction + 0, sigma = SIGMA_TRT)
+        exacerbation = normal(mu = prediction + SHIFT_E_TRT, sigma = SIGMA_TRT)

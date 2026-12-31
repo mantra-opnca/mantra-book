@@ -146,7 +146,10 @@ if __name__=='__main__':
     import os
     from catalog import local_binary
     binary=local_binary(args.source)
+    subprocess.run([sys.executable,ROOT/'examples/shape/figures.py'],check=True)
     if binary:
+        subprocess.run([sys.executable,ROOT/'examples/shape/check.py','--source',args.source],
+                       env={**os.environ,'MANTRA_BIN':binary},check=True)
         subprocess.run([sys.executable,ROOT/'examples/language/check.py'],
                        env={**os.environ,'MANTRA_BIN':binary},check=True)
     subprocess.run([sys.executable, 'examples/evidence/check.py', '--source', str(args.source)], check=True)

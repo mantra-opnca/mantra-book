@@ -2,6 +2,7 @@
 from copy import deepcopy
 from html import unescape
 import re
+import json
 import subprocess
 import unittest
 
@@ -32,9 +33,16 @@ class LibraryTests(unittest.TestCase):
                     if not ('expect_exit' in w or 'figure' in w):
                         self.assertIn('expected/'+output(w), e['inputs'])
                 body = page.entry_html(e,self.notes[e['slug']])
+                dsl=[]
+                for name,r in e['dsl'].items():
+                    if 'reason' in r:
+                        self.assertIn('DSL export unavailable',body)
+                    else:
+                        dsl.extend([r['text'].rstrip(),page.dsl_commands(name,r)])
+                        self.assertIn(r['file'],page.terms(e,self.notes[e['slug']]))
                 blocks = re.findall(r'<pre><code>(.*?)</code></pre>',body,re.S)
                 self.assertEqual([unescape(re.sub('<[^>]+>','',s)) for s in blocks],
-                                 [model_views.commands(e).rstrip(),construction.script(e).rstrip(),recipe(e).rstrip(),page.check(e)])
+                                 [model_views.commands(e).rstrip(),*dsl,construction.script(e).rstrip(),recipe(e).rstrip(),page.check(e)])
                 build = construction.script(e)
                 self.assertIn('mantra model new ',build)
                 self.assertIn(e['semantic_hash'],build)
@@ -48,6 +56,26 @@ class LibraryTests(unittest.TestCase):
                     self.assertIn(page.art(e,w),body)
                 for r in e['references']:
                     self.assertIn(page.citation(r),page.terms(e,self.notes[e['slug']]))
+
+    def test_dsl_drift(self):
+        from unittest.mock import patch
+        slug=construction.ORAL
+        records=json.loads(construction.INDEX.read_text())
+        for field in ['input','sha256','semantic_hash']:
+            altered=deepcopy(records)
+            altered[slug]['dsl']['model.json'][field]='0'*64
+            with patch.object(construction,'INDEX') as index:
+                index.read_text.return_value=json.dumps(altered)
+                with self.assertRaises(AssertionError):
+                    construction.attach(deepcopy(self.models))
+
+    def test_dsl_limitation(self):
+        e=deepcopy(self.models[construction.ORAL])
+        e['dsl']['model.json']={'reason':'Example restriction <test>'}
+        panel=page.dsl_panel(e)
+        self.assertIn('DSL export unavailable',panel)
+        self.assertIn('&lt;test&gt;',panel)
+        self.assertNotIn(' download',panel)
 
     def test_structures_and_laws(self):
         for slug,e in self.models.items():

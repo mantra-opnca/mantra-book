@@ -1,0 +1,36 @@
+Model alzheimer-disease-progression
+
+Structural parameters
+    S0    = 28.7    [1]   positive
+    ALPHA = 0.01689 [1/d] positive
+    KEQ   = 0.03316 [1/d] positive
+    EOFF  = 2.99    [1]   positive
+    EPROT = 0.5     [1]   positive
+
+Residual parameters
+    SIGMA_ADAS = 3.14 [1] nonnegative
+
+Subject variability IIV
+    Structure = blocks (ETA_S0), (ETA_ALPHA)
+    variance ETA_S0    = 0.1
+    variance ETA_ALPHA = 0.09
+
+Individual parameters
+    S0_i    = S0 * exp(ETA_S0) [1]
+    ALPHA_i = ALPHA * exp(ETA_ALPHA) [1/d]
+
+Differential equations DISEASE
+    State A, P
+    Dose into A
+
+    d(A)/dt = -KEQ * A
+    d(P)/dt = ALPHA_i * (1 - EPROT * KEQ * A / 80)
+
+Outputs
+    ADAS = S0_i + P + -(EOFF * KEQ * A * 0.0125)
+
+Observe ADAS_COG from DISEASE
+    Prediction = output(ADAS)
+    Unit = 1
+    Likelihood = additive normal
+    sigma_add = SIGMA_ADAS

@@ -39,6 +39,24 @@ mantra model check model.json
 
 The scripts save the edit reports in `authoring.log` and compare the semantic hash in `rebuilt-check.json` with the reference in `expected/model-check.json`. A mismatch stops the analysis before fitting. A match concerns the model definition. Convergence and agreement with the recorded results require separate checks.
 
+### Building the same model from a language document {#sec-library-dsl}
+
+Open **Model language (.mantra)** in an entry to read, copy or download the model. A search for `transform both sides` finds the [Box–Cox observation model](https://book.mantra.tools/model-library.html#dsl-transform-both-sides-box-cox). A search for `Absorption rate` finds components with that field. The source represents the package before the fitting script changes the initial values. Data, analysis requests and recorded results remain separate.
+
+For example, download [one-compartment-iv-bolus.mantra](https://book.mantra.tools/library/one-compartment-iv-bolus.mantra) to an empty directory and run
+
+~~~sh
+mantra dsl check one-compartment-iv-bolus.mantra
+mantra dsl build one-compartment-iv-bolus.mantra -o model.json
+mantra model check model.json
+~~~
+
+Compare `semantic_hash` and `package_hash` with the values in the [entry](https://book.mantra.tools/model-library.html#dsl-one-compartment-iv-bolus). The first identifies the scientific model. The second also checks the canonical package, including capability requirements and extension metadata. Both must agree. The JSON spelling can differ. For example, the [viral kinetics package](https://book.mantra.tools/model-library.html#dsl-viral-kinetics-target-cell-limited) has an empty `interface.inputs` list which the writer omits when building the document. Both forms give the same canonical package.
+
+The book checks three routes in separate directories. It compiles the supplied JSON, repeats the command sequence from a blank model, then builds the downloadable language document. The command-built package must also match the supplied JSON after parsing. The comparison includes the [two component packages of the PK–PD example](https://book.mantra.tools/model-library.html#dsl-pkpd-composition) and the [comparison model for site effects](https://book.mantra.tools/model-library.html#dsl-site-level-effects). Each package has a separate download. The composed model document gives the result of composition. The command sequence shows how the child models were connected.
+
+For an explanation of named builds, held parameters and the difference between a model export and an analysis, see [Chapter 6](https://book.mantra.tools/model-language.html#sec-language-export).
+
 ## Reproducing an example {#sec-library-reproduce}
 
 The full analysis script prints the directory containing the rebuilt model and results. It reads the supplied event file. For examples that use different starting values, the script modifies a copy of the reconstructed model. The simulation seed for a predictive check and the seed for generating the observations have different purposes.

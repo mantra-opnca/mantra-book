@@ -491,5 +491,40 @@
       "mantra plot observations ../oral/events.json --subject P01 --diagnostics held-run --output held-plot.json",
       "mantra plot render held-plot.json --format svg --output held.svg"
     ]
+  },
+  "clearance-quantiles": {
+    "source": "examples/shape/figures.py",
+    "guide": "MANTRA plots individual estimates against the latent distribution. The book evaluates the fitted population law at three probabilities using the fitted clearance, latent SD and shape coefficients. The generating values come from the simulated study.",
+    "commands": [
+      "python3 examples/shape/check.py --output study",
+      "mantra plot random-effects study/skew/diagnostics.json --view distribution --output skew.json",
+      "mantra plot render skew.json --format svg --output skew.svg"
+    ]
+  },
+  "tbs-scatter": {
+    "source": "examples/shape/figures.py",
+    "guide": "The two native plots use the individual predictions and all 192 observed values per fit. The book adds transformed normal ranges on a common scale.",
+    "commands": [
+      "python3 examples/shape/check.py --output study",
+      "mantra plot goodness-of-fit study/free/diagnostics.json --against ipred --output free.json",
+      "mantra plot render free.json --format svg --output free.svg",
+      "mantra plot goodness-of-fit study/additive/diagnostics.json --against ipred --output additive.json",
+      "mantra plot render additive.json --format svg --output additive.svg"
+    ]
+  },
+  "shape-qq": {
+    "source": "examples/shape/figures.py",
+    "guide": "The native QQ display uses standardized individual estimates. The book aligns the four panels on common axes and uses normal quantiles at the midpoints of 150 equal probability intervals.",
+    "commands": [
+      "python3 examples/shape/check.py --output study",
+      "mantra plot random-effects study/skew-plain/diagnostics.json --view qq --output skew-plain.json",
+      "mantra plot render skew-plain.json --format svg --output skew-plain.svg",
+      "mantra plot random-effects study/skew/diagnostics.json --view qq --output skew.json",
+      "mantra plot render skew.json --format svg --output skew.svg",
+      "mantra plot random-effects study/tail-plain/diagnostics.json --view qq --output tail-plain.json",
+      "mantra plot render tail-plain.json --format svg --output tail-plain.svg",
+      "mantra plot random-effects study/tail/diagnostics.json --view qq --output tail.json",
+      "mantra plot render tail.json --format svg --output tail.svg"
+    ]
   }
 }

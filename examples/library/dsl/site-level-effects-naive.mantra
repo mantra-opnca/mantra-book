@@ -1,0 +1,32 @@
+Model site-level-effects-naive-no-site-tier
+
+Structural parameters
+    CL = 5  [L/h] positive
+    V  = 20 [L]   positive
+
+Residual parameters
+    SIGMA_ADD  = 0.05 [mg/L] nonnegative
+    SIGMA_PROP = 0.1  [1]    nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CL          = 0.04
+    variance ETA_V           = 0.04
+    covariance ETA_CL, ETA_V = 0
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/h]
+    V_i  = V * exp(ETA_V) [L]
+
+Component PK
+    Type = one compartment linear
+    Clearance = CL_i
+    Volume = V_i
+    Administration = IV bolus
+
+Observe DV from PK
+    Prediction = central concentration
+    Unit = mg/L
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP

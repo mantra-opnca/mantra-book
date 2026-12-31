@@ -1,0 +1,41 @@
+Model two-compartment-oral
+
+Structural parameters
+    CL = 5   [L/h] positive
+    V1 = 30  [L]   positive
+    Q  = 8   [L/h] positive
+    V2 = 100 [L]   positive
+    KA = 1.5 [1/h] positive
+
+Residual parameters
+    SIGMA_ADD  = 0.02 [mg/L] nonnegative
+    SIGMA_PROP = 0.1  [1]    nonnegative
+
+Subject variability IIV
+    Structure = blocks (ETA_CL, ETA_V1), (ETA_KA)
+    variance ETA_CL           = 0.09
+    variance ETA_V1           = 0.04
+    variance ETA_KA           = 0.09
+    covariance ETA_CL, ETA_V1 = 0
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/h]
+    V1_i = V1 * exp(ETA_V1) [L]
+    Q_i  = Q [L/h]
+    V2_i = V2 [L]
+    KA_i = KA * exp(ETA_KA) [1/h]
+
+Component PK
+    Type = mammillary linear
+    Dosing = depots
+    Depot = rate KA_i, bolus doses
+    Peripheral = clearance Q_i, volume V2_i
+    Central clearance = CL_i
+    Central volume = V1_i
+
+Observe DV from PK
+    Prediction = central concentration
+    Unit = mg/L
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP

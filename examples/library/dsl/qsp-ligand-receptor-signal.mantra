@@ -1,0 +1,48 @@
+Model qsp-ligand-receptor-signal
+
+Structural parameters
+    V    = 1   [L]          positive
+    KON  = 0.5 [L/(nmol.h)] positive
+    KOFF = 0.5 [1/h]        positive
+    KINT = 0.1 [1/h]        positive
+    KSYN = 0.2 [nmol/(L.h)] positive
+    KDEG = 0.1 [1/h]        positive
+    KACT = 1   [L/(nmol.h)] positive
+    KS   = 0.3 [1/h]        positive
+    FI   = 0.8 [1]          between 0 and 1
+
+Residual parameters
+    PROP_C = 0.1 [1] nonnegative
+    PROP_S = 0.1 [1] nonnegative
+
+Individual parameters
+    L0_i   = covariate(L0) * V [nmol]
+    R0_i   = (KSYN / KDEG) * V [nmol]
+    KACT_i = KACT * (1 - covariate(INHIB) * FI) [L/(nmol.h)]
+
+Differential equations LRS
+    State L, R, C, S
+    Dose into L
+    Initial L = L0_i
+    Initial R = R0_i
+
+    d(L)/dt = -KON * L * R / V + KOFF * C
+    d(R)/dt = (KSYN * V - KDEG * R - KON * L * R / V) + KOFF * C
+    d(C)/dt = KON * L * R / V - (KOFF + KINT) * C
+    d(S)/dt = KACT_i * C / V - KS * S
+
+Outputs
+    COMPLEX = C / V
+    SIGNAL  = S
+
+Observe COMPLEX from LRS
+    Prediction = output(COMPLEX)
+    Unit = nmol/L
+    Likelihood = proportional normal
+    sigma_prop = PROP_C
+
+Observe SIGNAL from LRS
+    Prediction = output(SIGNAL)
+    Unit = 1
+    Likelihood = proportional normal
+    sigma_prop = PROP_S

@@ -1,0 +1,46 @@
+Model glucose-minimal-model-ivgtt
+
+Structural parameters
+    SG  = 0.0192    [1/min]        positive
+    VOL = 1.7       [dL/kg]        positive
+    SI  = 0.0000583 [L/(pmol.min)] positive
+    P2  = 0.0254    [1/min]        positive
+
+Residual parameters
+    SIGMA_ADD  = 4.28   [mg/dL] nonnegative
+    SIGMA_PROP = 0.0227 [1]     nonnegative
+
+Subject variability IIV
+    Structure = blocks (ETA_SG, ETA_VOL), (ETA_SI)
+    variance ETA_SG            = 0.0441
+    variance ETA_VOL           = 0.0108
+    variance ETA_SI            = 0.2256
+    covariance ETA_SG, ETA_VOL = -0.01701
+
+Covariates
+    INS imputation = smooth()
+
+Individual parameters
+    SG_i  = SG * exp(ETA_SG) [1/min]
+    VOL_i = VOL * exp(ETA_VOL) [dL/kg]
+    SI_i  = SI * exp(ETA_SI) [L/(pmol.min)]
+    P2_i  = P2 [1/min]
+    GB_i  = covariate(FPG) * VOL_i [mg/kg]
+
+Differential equations MINMOD
+    State G, X
+    Dose into G
+    Initial G = GB_i
+
+    d(G)/dt = SG_i * covariate(FPG) * VOL_i - (SG_i + X) * G
+    d(X)/dt = -P2_i * X + P2_i * SI_i * (INS - covariate(INS_BL))
+
+Outputs
+    GLUCOSE = G / VOL_i
+
+Observe PLASMA_GLUCOSE from MINMOD
+    Prediction = output(GLUCOSE)
+    Unit = mg/dL
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP

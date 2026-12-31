@@ -1,0 +1,48 @@
+Model shash_kurtosis_only-declared-heavy_tail_t_dist
+    Requires = pk.one_compartment, route.extravascular_first_order, iiv.lognormal
+
+Structural parameters
+    CL = 4.3  [L/h] positive
+    V  = 18.5 [L]   positive
+    Ka = 1.35 [1/h] positive
+
+Residual parameters
+    SIGMA_ADD  = 0.045 [mg/L] nonnegative
+    SIGMA_PROP = 0.045 [1]    nonnegative
+
+Structural parameters
+    ETA_CL_DF = 30 [1] greater than 0.25
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CL           = 0.06
+    variance ETA_V            = 0.055
+    variance ETA_KA           = 0.08
+    covariance ETA_CL, ETA_V  = 0
+    covariance ETA_CL, ETA_KA = 0
+    covariance ETA_V, ETA_KA  = 0
+
+Random effect transform ETA_CL_TRANSFORM
+    Effect = ETA_CL
+    Transform = heavy_tail_t_dist(df = ETA_CL_DF)
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/h]
+    V_i  = V * exp(ETA_V) [L]
+    Ka_i = Ka * exp(ETA_KA) [1/h]
+
+Component PK
+    Type = one compartment linear
+    Clearance = CL_i
+    Volume = V_i
+    Absorption rate = Ka_i
+    Administration = extravascular first order
+
+Observe DV from PK
+    Prediction = central concentration
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP
+
+Package metadata
+    validation_role = "shash_kurtosis_only-declared-heavy_tail_t_dist"

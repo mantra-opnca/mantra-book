@@ -1,0 +1,60 @@
+Model pkpd-irm
+    Requires = pk.generic_ode
+
+Structural parameters
+    pk.CL = 4   [L/h] positive
+    pk.V  = 30  [L]   positive
+    pk.KA = 1.1 [1/h] positive
+
+Residual parameters
+    pk.SIGMA_CONC = 0.1 [1] positive
+
+Structural parameters
+    pd.KIN  = 12  [1/h]  positive
+    pd.KOUT = 0.4 [1/h]  positive
+    pd.IMAX = 0.8 [1]    positive
+    pd.IC50 = 0.9 [mg/L] positive
+
+Residual parameters
+    pd.SIGMA_RESP = 1 [1] positive
+
+Subject variability IIV
+    Structure = blocks (pk.ETA_CL, pk.ETA_V), (pd.ETA_IC50)
+    variance pk.ETA_CL             = 0.09
+    variance pk.ETA_V              = 0.06
+    variance pd.ETA_IC50           = 0.08
+    covariance pk.ETA_CL, pk.ETA_V = 0.03
+
+Individual parameters
+    pk.CL_i   = pk.CL * exp(pk.ETA_CL) [L/h]
+    pk.V_i    = pk.V * exp(pk.ETA_V) [L]
+    pk.KA_i   = pk.KA [1/h]
+    pd.IC50_i = pd.IC50 * exp(pd.ETA_IC50) [mg/L]
+    pd.R0_i   = pd.KIN / pd.KOUT [1]
+
+Differential equations "pkpd-irm"
+    State pk.central, pk.depot, pd.R
+    Initial pd.R = pd.R0_i
+    Extravascular dose = into pk.depot
+    Extravascular dose shape = bolus
+
+    d(pk.central)/dt = pk.KA_i * pk.depot - (pk.CL_i / pk.V_i) * pk.central
+    d(pk.depot)/dt   = -(pk.KA_i * pk.depot)
+    d(pd.R)/dt       = pd.KIN *
+        (1 - pd.IMAX * (pk.central / (pk.V * exp(pk.ETA_V))) /
+        (pd.IC50_i + pk.central / (pk.V * exp(pk.ETA_V)))) - pd.KOUT * pd.R
+
+Outputs
+    pk.CP                    = pk.central / pk.V_i [mg/L]
+    pk.central_concentration = pk.central / pk.V_i
+    pd.RESPONSE              = pd.R [1]
+
+Observe pk.CONC from "pkpd-irm"
+    Prediction = output(pk.central_concentration)
+    Likelihood = proportional normal
+    sigma_prop = pk.SIGMA_CONC
+
+Observe pd.RESP from "pkpd-irm"
+    Prediction = compartment(pd.R)
+    Likelihood = additive normal
+    sigma_add = pd.SIGMA_RESP

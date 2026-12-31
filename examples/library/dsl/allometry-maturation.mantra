@@ -1,0 +1,47 @@
+Model allometry-maturation-paracetamol-iv
+
+Structural parameters
+    CL     = 16.2 [L/h] positive
+    V1     = 35.4 [L]   positive
+    Q      = 21.1 [L/h] positive
+    V2     = 27.8 [L]   positive
+    TM50   = 52.2 [wk]  positive
+    HILL   = 3.43 [1]   positive
+    WT_REF = 70   [kg]  positive
+
+Residual parameters
+    SIGMA_ADD  = 0.53  [mg/L] nonnegative
+    SIGMA_PROP = 0.105 [1]    nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CL           = 0.185
+    variance ETA_V1           = 0.315
+    covariance ETA_CL, ETA_V1 = 0
+
+Inputs
+    WT_IN  = covariate(WT) [kg]
+    PMA_IN = covariate(PMA) [wk]
+
+Individual parameters
+    CL_i     = CL * FSIZE_CL * MF * exp(ETA_CL) [L/h]
+    V1_i     = V1 * FSIZE_V * exp(ETA_V1) [L]
+    FSIZE_CL = (WT / WT_REF) ^ 0.75 [1]
+    FSIZE_V  = WT / WT_REF [1]
+    MF       = (PMA / TM50) ^ HILL / (1 + (PMA / TM50) ^ HILL) [1]
+    Q_i      = Q * FSIZE_CL [L/h]
+    V2_i     = V2 * FSIZE_V [L]
+
+Component PK
+    Type = mammillary linear
+    Dosing = infusion
+    Peripheral = clearance Q_i, volume V2_i
+    Central clearance = CL_i
+    Central volume = V1_i
+
+Observe DV from PK
+    Prediction = central concentration
+    Unit = mg/L
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP

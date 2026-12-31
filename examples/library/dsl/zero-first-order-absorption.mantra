@@ -1,0 +1,40 @@
+Model zero-first-order-absorption
+
+Structural parameters
+    CL   = 16   [L/h] positive
+    V    = 53.4 [L]   positive
+    FK0  = 0.73 [1]   between 0 and 1
+    TK0  = 3    [h]   positive
+    TLAG = 0.9  [h]   positive
+
+Residual parameters
+    SIGMA_ADD  = 0.1 [mg/L] nonnegative
+    SIGMA_PROP = 0.1 [1]    nonnegative
+
+Subject variability IIV
+    Structure = blocks (ETA_CL), (ETA_V), (ETA_TK0)
+    variance ETA_CL  = 0.04
+    variance ETA_V   = 0.04
+    variance ETA_TK0 = 0.04
+
+Individual parameters
+    CL_i   = CL * exp(ETA_CL) [L/h]
+    V_i    = V * exp(ETA_V) [L]
+    FK0_i  = FK0 [1]
+    TK0_i  = TK0 * exp(ETA_TK0) [h]
+    TLAG_i = TLAG [h]
+
+Component PK
+    Type = mammillary linear
+    Dosing = absorption by k0ka_star(amount = event, bioavailability = 1,
+        duration = TK0_i, lag = TLAG_i, zero_order_fraction = FK0_i)
+    Central clearance = CL_i
+    Central volume = V_i
+    Peripherals = []
+
+Observe DV from PK
+    Prediction = central concentration
+    Unit = mg/L
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP

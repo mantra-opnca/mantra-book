@@ -222,7 +222,7 @@ Recipes run in the order given in a build. For example, `Create network` can rep
 
 ## Starting from a package {#sec-language-export}
 
-For a model in the [example library](https://book.mantra.tools/model-library.html), a convenient way to find the syntax for a particular observation model is to export a package that uses it. Try the same operation on the held analysis.
+The [example library](https://book.mantra.tools/model-library.html#sec-library-dsl) includes downloadable language documents alongside the command sequences. Compare the [transformed observation](https://book.mantra.tools/model-library.html#dsl-transform-both-sides-box-cox) with the [transformed clearance effect](https://book.mantra.tools/random-effects.html#sec-effect-shape). The position of the transformation determines whether the calculation changes an observation or the individual parameter. Try the same operation on the held analysis.
 
 ~~~sh
 mantra dsl export fixed/model.json -o recovered.mantra

@@ -1,0 +1,33 @@
+Model ordinal-proportional-odds
+
+Structural parameters
+    EMAX = 4 [1]    positive
+    EC50 = 1 [mg/L] positive
+
+Residual parameters
+    C1 = 1   [1] real
+    D2 = 1.5 [1] positive
+    D3 = 1.5 [1] positive
+
+Subject variability IIV
+    variance ETA_U = 1
+
+Individual parameters
+    CL_i = covariate(CLI) [L/h]
+    V_i  = covariate(VI) [L]
+    KA_i = covariate(KAI) [1/h]
+
+Component PK
+    Type = one compartment linear
+    Clearance = CL_i
+    Volume = V_i
+    Absorption rate = KA_i
+    Administration = extravascular first order
+
+Outputs
+    LOCATION = ETA_U + EMAX * central / (EC50 * V_i + central) [1]
+
+Observe RELIEF from PK
+    Prediction = output(LOCATION)
+    Unit = 1
+    Likelihood = ordered_logistic(c1 = C1, d2 = D2, d3 = D3, eta = prediction)

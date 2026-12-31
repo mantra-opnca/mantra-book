@@ -29,7 +29,56 @@ For clearance the empirical SD was 0.2059 and the fitted population SD was 0.204
 
 For the [population CV of clearance](https://book.mantra.tools/random-effects.html#sec-cv), use the distribution specified by the fitted model. The sample CV of the 30 individual clearance estimates describes the spread of the estimates given this sampling schedule. Adding observations to each participant can change that spread even if the distribution of clearance in the population is unchanged.
 
-A distributional check on the individual estimates also has a different purpose from a change in the model. With `mantra diagnostics --enable-shash`, the sinh–arcsinh diagnostic assesses the shape of the distribution of the estimated deviations. Look for `shash_classification` under `eta_shrinkage`. Running the check leaves the model and the population CV unchanged. A transformation declared under `random_effect_transforms` enters the calculation of the individual parameter, as in the [Box–Cox example](https://book.mantra.tools/random-effects.html#sec-cv-transform).
+### Skewness and excess kurtosis of the individual estimates {#sec-shape-diagnostic}
+
+Suppose a few participants appear to have unusually high clearance. Plotting the individual clearances can be misleading. Exponentiating a symmetric Gaussian deviation already gives a long upper tail on the clearance scale. To examine the Gaussian assumption, start with the estimated deviations on the scale on which the model assumes normality.
+
+In [Chapter 4](https://book.mantra.tools/random-effects.html#sec-effect-shape), study A had both asymmetry and heavy tails in the distribution of log clearance. In study B the generating transformation was symmetric, with $\epsilon=0$ and $\delta=0.2$. Each study has 150 participants with eight observations per participant. The [MANTRA validation study](https://github.com/mantra-opnca/mantra/tree/main/validation/random_effect_transforms) deliberately uses a strong tail departure in B to illustrate detection. These two data sets give examples of the diagnostic and provide little information on power in a sparse study.
+
+Fit the lognormal model in each study. Repeat A with a sinh–arcsinh transformation and B with the `heavy_tail_t_dist` polynomial. From the book root the [reproduction script](https://github.com/mantra-opnca/mantra-book/tree/main/examples/shape) builds the packages, runs the fits and writes each fitted model to a separate directory. Choose a fresh output directory.
+
+~~~sh
+python3 examples/shape/check.py --output study
+mantra diagnostics study/skew-plain/fitted.json \
+  examples/shape/skew.events.json --enable-shash --output before.json
+mantra diagnostics study/skew/fitted.json \
+  examples/shape/skew.events.json --enable-shash --output after.json
+mantra plot random-effects before.json --view distribution --output density.json
+mantra plot render density.json --format svg --output density.svg
+mantra plot random-effects after.json --view qq --output qq.json
+mantra plot render qq.json --format svg --output qq.svg
+~~~
+
+Use the **fitted** package. A diagnostic run on the starting package estimates the individual effects conditional on those starts. The distribution view overlays the Gaussian population law and, when fitted by the diagnostic, a sinh–arcsinh density. For a quantile plot, divide each empirical Bayes estimate by the fitted population SD of that effect, order the ratios and compare them with standard normal quantiles.
+
+![Ordered clearance effects in studies A and B. Each dot represents one participant. The horizontal positions use the normal quantiles at the midpoints of 150 equal probability intervals. Each panel uses the population SD from the corresponding fit.](assets/shape-qq.svg){#fig-shape-qq fig-alt="In A the lognormal fit bends upward. In B the central observations bunch together. The two right panels show the Gaussian deviations estimated when the models transform the clearance effect."}
+
+All four `LaplaceContinuous` fits converged with 150 of 150 participants. Read the entry with `name` equal to `ETA_CL` in `eta_shrinkage`. The third standardized moment measures skewness. The fourth standardized moment less 3 measures excess kurtosis. MANTRA averages each centered power over the $n$ participants and divides by the corresponding power of the sample SD calculated with denominator $n-1$.
+
+| Study and fit | Skewness | Excess kurtosis | Score $p$ | Likelihood ratio $p$ |
+|:---|---:|---:|---:|---:|
+| A, lognormal | 0.820 | 0.437 | 0.000010 | 0.000012 |
+| A, sinh–arcsinh | 0.106 | −0.107 | 0.625 | — |
+| B, lognormal | 0.416 | 0.730 | 0.00125 | 0.00163 |
+| B, polynomial | 0.042 | −0.615 | 0.488 | — |
+
+Study B provides a useful caution about interpreting a sample moment in isolation. The sample skewness is positive even though the generating transformation is symmetric. The fitted polynomial gave `df` of 4.13 and reduced the negative log likelihood from −208.24 to −218.55. We could account for much of the departure without introducing a parameter for asymmetry.
+
+#### Reading the two tests
+
+The sinh–arcsinh (SHASH) diagnostic uses the [Jones and Pewsey family](https://doi.org/10.1093/biomet/asp053). MANTRA estimates the Gaussian location and scale of the individual estimates and calculates a Rao score statistic for the two shape parameters, accounting for estimation of location and scale. Read `shash_score_p_value` and `shash_decision_test` together.
+
+With `rao_score` the score test did not reject the Gaussian model at 5%. The reported shape values of zero and one are the null values. The `shash_p_value` of 1 in these rows comes from a zero deviance. The dashes in the table indicate that MANTRA did not fit the four-parameter alternative.
+
+With `likelihood_ratio_after_score_gate` the score test rejected the Gaussian model. MANTRA fits the alternative and compares twice the decrease in negative log likelihood with a chi-square distribution on two degrees of freedom. Read `shash_p_value` for this comparison. The observations in this calculation are individual estimates. The change in the population objective after refitting the concentration data answers a separate question.
+
+For A, `shash_classification` identifies positive skewness in the lognormal fit. The diagnostic estimates $\epsilon=0.410$ and $\delta=0.819$. For B, the corresponding values of 0.013 and 0.603 lead to a heavy-tail classification. MANTRA enables the assessment by default at ten subjects. The switches `--enable-shash` and `--disable-shash` control the assessment. At least three estimates with nonzero variation are required. Inspect the optimization status and any diagnostic failure before interpreting a missing result.
+
+#### The effect used for prediction
+
+In `after.json` inspect `subjects[0].transformed_etas`. For the first participant in A, `raw_z` is 0.421 and `transformed_value` is 1.861. The individual clearance is $2.778\exp(1.861)=17.87$ L/h using the unrounded estimates. The upper right panel shows the raw value divided by 0.324, about 1.30. Substituting 1.861 in that plot would test a distribution we deliberately made asymmetric.
+
+Inspect the amount of shrinkage, the sampling histories of the extreme participants and the association with recorded covariates before changing a population distribution. An omitted covariate can put an identifiable subgroup in one tail. Substantial shrinkage can remove apparent extremes. The SHASH calculation treats estimated effects as a sample and a failure to reject gives no assurance of a Gaussian population.
 
 ### Residuals after estimating the individual effect
 

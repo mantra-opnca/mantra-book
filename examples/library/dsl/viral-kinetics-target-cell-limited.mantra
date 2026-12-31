@@ -1,0 +1,43 @@
+Model viral_kinetics_target_cell_limited
+    Requires = pk.generic_ode
+
+Structural parameters
+    BETA  = 0.000027 [1/d] positive
+    DELTA = 4        [1/d] positive
+    PT0   = 4800000  [1/d] positive
+    CLEAR = 3        [1/d] positive
+    V0    = 0.093    [1]   positive
+
+Residual parameters
+    SIGMA_LOG10V = 0.25 [1] nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_BETA              = 0.09
+    variance ETA_DELTA             = 0.09
+    covariance ETA_BETA, ETA_DELTA = 0
+
+Individual parameters
+    BETA_i  = BETA * exp(ETA_BETA) [1/d]
+    DELTA_i = DELTA * exp(ETA_DELTA) [1/d]
+    PT0_i   = PT0 [1/d]
+    CLEAR_i = CLEAR [1/d]
+    W0_i    = log(V0 / 1e-6) [1]
+
+Differential equations TCL
+    State TAU, IOTA, W
+    Initial TAU = 1
+    Initial W = W0_i
+    IV dose = into IOTA
+
+    d(TAU)/dt  = -(BETA_i * TAU * 1e-6 * exp(W))
+    d(IOTA)/dt = 1000000 * (BETA_i * TAU * 1e-6 * exp(W)) + -(DELTA_i * IOTA)
+    d(W)/dt    = (PT0_i / 1) * IOTA * exp(-W) + -CLEAR_i
+
+Outputs
+    LOG10V = (W + -13.815510557964274) / 2.302585092994046
+
+Observe LOG10_VIRAL_LOAD from TCL
+    Prediction = output(LOG10V)
+    Likelihood = additive normal
+    sigma_add = SIGMA_LOG10V

@@ -1,0 +1,35 @@
+Model two-compartment-iv
+
+Structural parameters
+    CL = 10 [L/h] positive
+    V1 = 20 [L]   positive
+    Q  = 15 [L/h] positive
+    V2 = 60 [L]   positive
+
+Residual parameters
+    SIGMA_PROP = 0.1 [1] nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CL           = 0.09
+    variance ETA_V1           = 0.04
+    covariance ETA_CL, ETA_V1 = 0
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/h]
+    V1_i = V1 * exp(ETA_V1) [L]
+    Q_i  = Q [L/h]
+    V2_i = V2 [L]
+
+Component PK
+    Type = mammillary linear
+    Dosing = IV bolus
+    Peripheral = clearance Q_i, volume V2_i
+    Central clearance = CL_i
+    Central volume = V1_i
+
+Observe DV from PK
+    Prediction = central concentration
+    Unit = mg/L
+    Likelihood = proportional normal
+    sigma_prop = SIGMA_PROP

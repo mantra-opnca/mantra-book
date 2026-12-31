@@ -182,6 +182,80 @@ At $\lambda=-2$ the derivative of $T$ at zero is 1. The delta CV therefore remai
 
 The diagnostic describes one random effect at a time. Check the parameter and effect identifiers against the model before using a row. A `bounded_variability` declaration supplies the association explicitly. For an expression that combines several fixed parameters and deviations, the association inferred from the expression need not describe the quantity of interest. For example, a CV for the elimination rate requires the joint distribution of clearance and volume. [Appendix F](https://book.mantra.tools/notation.html#sec-cv-report) describes the fallback for an unmatched effect and the checks to make before reporting a zero.
 
+## Skewness and tail weight in individual parameters {#sec-effect-shape}
+
+In a simulated study of 150 participants, the population clearance parameter was 4 L/h. Half the population had clearances above 7.31 L/h. Both values describe the same population. The difference arises in the equation relating the Gaussian random effect to clearance.
+
+Let $z$ be a Gaussian random effect with mean zero and standard deviation $\omega$. For an individual clearance of $CL_i=CL\exp\{T(z_i)\}$, the $p$th quantile for a strictly increasing $T$ is
+
+$$
+Q_{CL}(p)=CL\exp\{T(\omega\Phi^{-1}(p))\}.
+$$
+
+For the lognormal model, $T(z)=z$. Increasing $\omega$ spreads out both ends of the log clearance distribution equally. If the upper tail of log clearance is longer than the lower tail, increasing $\omega$ to accommodate large clearances also predicts more participants with small clearances.
+
+### The sinh–arcsinh transformation
+
+The [sinh–arcsinh family of Jones and Pewsey (2009)](https://doi.org/10.1093/biomet/asp053) provides a way to change the shape of that distribution. In MANTRA the `shash` declaration applies the transformation
+
+$$
+T(z)=\mu+\sigma\sinh\left\{\frac{\operatorname{asinh}(z)+\epsilon}{\delta}\right\}.
+$$
+
+Take the defaults $\mu=0$ and $\sigma=1$. With $\epsilon=0$ and $\delta=1$ we recover the original random effect. Positive $\epsilon$ lengthens the upper tail relative to the lower tail. Decreasing $\delta$ below 1 increases tail weight. The two shape parameters are distinct from the third and fourth standardized moments of a sample.
+
+In study A, $\omega=0.3$, $\epsilon=0.4$ and $\delta=0.7$. The participant at the median has $z=0$ and $T(0)=\sinh(0.4/0.7)=0.603$. Substituting into the clearance equation gives $4\exp(0.603)=7.31$ L/h. Setting the random effect to zero and deleting the transformation would give quite different predictions.
+
+Compare the [lognormal model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/skew-plain.mantra) with the [model with a shape declaration](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/skew.mantra). The following rows give the additional structural parameters, the effect they modify and the individual expression for clearance. The other individual expressions are unchanged.
+
+~~~text
+Structural parameters
+    ETA_CL_EPSILON = 0.2  [1] real
+    ETA_CL_DELTA   = 0.85 [1] positive
+
+Random effect transform ETA_CL_TRANSFORM
+    Effect = ETA_CL
+    Transform = shash(delta = ETA_CL_DELTA, epsilon = ETA_CL_EPSILON)
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/h]
+~~~
+
+The declaration identifies the effect by `Effect = ETA_CL`. MANTRA applies the transformation wherever the individual expression reads that effect. Entering a second sinh–arcsinh calculation in the equation for `CL_i` would transform the deviation twice. The Gaussian variance remains in the subject variability block. In a JSON package the same declaration appears under `scientific_model.random_effect_transforms`.
+
+[Chapter 6](https://book.mantra.tools/model-language.html#sec-language-start) describes how to read and build a model document. From `examples/shape` in the book, run the two fits on the same 1,200 simulated concentrations.
+
+~~~sh
+mantra dsl build skew-plain.mantra -o plain.json
+mantra dsl build skew.mantra -o shaped.json
+mantra fit plain.json skew.events.json --threads 4 \
+  --max-iterations 150 --output plain-fit.json
+mantra fit shaped.json skew.events.json --threads 4 \
+  --max-iterations 150 --output shaped-fit.json
+~~~
+
+Both fits converged with all 150 participants. The `LaplaceContinuous` negative log likelihood decreased from −618.42 to −628.19. In the second fit, `model.parameters` gives $CL=2.778$, $\epsilon=0.600$ and $\delta=0.732$. The variance of the underlying clearance effect was 0.1053. The population median was 6.94 L/h. The estimate of $CL$ alone was about 31% below the generating value, whereas the median was about 5% below the generating median.
+
+![Population clearance in study A. The dots are quantiles of the specified or fitted population distribution.](assets/clearance-quantiles.svg){#fig-clearance-quantiles fig-alt="The sinh–arcsinh model puts the median nearer the generating median than the lognormal model does, but places the 95th percentile farther above the generating value."}
+
+The fitted sinh–arcsinh distribution puts the 95th percentile at 24.45 L/h, compared with 19.87 L/h in the generating population. Better agreement at the median need not extend to a tail. This example also illustrates a difficulty in estimating the parameters separately. Decreasing $CL$ while increasing $\epsilon/\delta$ can leave the median unchanged. Estimating a free location $\mu$ as well would allow an exact trade between $\mu$ and $\log CL$ in this equation.
+
+### Other ways to change the distribution
+
+The choice of transformation depends on which features of the distribution we want to vary. The following alternatives all give $T(0)=0$.
+
+| Declaration | Interpretation |
+|:---|:---|
+| `box_cox` | The [exponential transformation above](#sec-cv-transform) changes asymmetry with one parameter. At $\lambda=0$ the deviation is unchanged. |
+| `tukey_gh` | $T(z)=s\{\exp(gz)-1\}\exp(hz^2/2)/g$. The factor involving $g$ tends to $z$ at $g=0$. Increasing $h$ above zero stretches both tails. |
+| `heavy_tail_t_dist` | A symmetric polynomial in the Gaussian deviation approximates a normal-to-Student quantile transformation. A large value of `df` approaches the identity. |
+
+[Wang et al. (2021)](https://doi.org/10.1055/a-1381-6579) applied the Tukey family to fevipiprant clearance. In MANTRA, $g$ is unrestricted, $h$ is nonnegative and the optional positive scale $s$ defaults to 1. At $h=0$ and $s=1$ we obtain the random-effect Box–Cox transformation. A `nonnegative` domain for $h$ includes this special case.
+
+The polynomial in `heavy_tail_t_dist` retains terms through $1/df^3$ in the expansion in [Shaw, Luu and Brickman, equation 36](https://arxiv.org/abs/0901.0638). The approximation is less accurate at small degrees of freedom. MANTRA requires a domain above 0.25 to preserve monotonicity. The Gaussian random effect remains the variable of integration. Calling the fitted effect Student distributed would overlook both the approximation and the scale of the input.
+
+For a second example, the [study B model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/tail.mantra) declares `ETA_CL_DF = 30 [1] greater than 0.25` and `Transform = heavy_tail_t_dist(df = ETA_CL_DF)`. The [diagnostic plots in Chapter 14](https://book.mantra.tools/diagnostics.html#sec-shape-diagnostic) compare the fitted effects for both studies. For the Box–Cox transformation applied to **observations**, see [Chapter 5](https://book.mantra.tools/observation-models.html#sec-tbs).
+
 ## Covariance factors, block structures and shared parameters {#sec-random-effects-4}
 
 Allowing volume to vary as well introduces a choice regarding the relationship between clearance and volume. For example, let the random effects on log clearance and log volume have SDs of 0.30 and 0.20 and a correlation of 0.50. In that order the covariance matrix $\Omega$ and a lower triangular factor $B$ satisfying $BB^\mathsf{T}=\Omega$ are

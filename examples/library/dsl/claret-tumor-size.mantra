@@ -1,0 +1,41 @@
+Model claret-tumor-size-dynamics
+
+Structural parameters
+    Y0     = 100   [mm]   positive
+    KL     = 0.021 [1/wk] positive
+    KD0    = 0.1   [1/wk] positive
+    LAMBDA = 0.053 [1/wk] positive
+
+Residual parameters
+    SIGMA_ADD  = 2    [mm] nonnegative
+    SIGMA_PROP = 0.08 [1]  nonnegative
+
+Subject variability IIV
+    Structure = blocks (ETA_Y0), (ETA_KL), (ETA_KD0)
+    variance ETA_Y0  = 0.09
+    variance ETA_KL  = 0.16
+    variance ETA_KD0 = 0.16
+
+Covariates
+    EXPO imputation = step forward
+
+Individual parameters
+    Y0_i  = Y0 * exp(ETA_Y0) [mm]
+    KL_i  = KL * exp(ETA_KL) [1/wk]
+    KD0_i = KD0 * exp(ETA_KD0) [1/wk]
+
+Differential equations TSD
+    State Y, R
+    Dose into Y
+    Initial Y = Y0_i
+    Initial R = 1
+
+    d(Y)/dt = KL_i * Y - KD0_i * R * EXPO * Y
+    d(R)/dt = -LAMBDA * R
+
+Observe TUMOR_SIZE from TSD
+    Prediction = compartment(Y)
+    Unit = mm
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP

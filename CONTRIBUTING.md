@@ -104,3 +104,11 @@ diff -u reference/coverage.tsv /tmp/mantra-book-coverage.tsv
 ~~~
 
 After checking each difference, copy the reviewed rows into `reference/coverage.tsv` and rerun the tests. For changes to paired analyses, follow [the reproduction notes](examples/worked/README.md). Run `python3 scripts/check_examples.py --record` after checking the results. These checks make no judgment about scientific approval.
+
+## Checking the library language documents
+
+Run `python3 scripts/construction.py --source ../mantra` from the book root with the release binary available. Every entry and each package in `construction.EXTRA` goes through the independent CLI reconstruction and a DSL build. The check repeats the export, compiles the checked-in text in isolation, and compares both the model and canonical package hashes with those of the JSON and command-built packages. The source check also compares the command-built and supplied JSON after parsing. An omitted empty list can be equivalent under the canonical grammar.
+
+Use `python3 scripts/model_library.py --refresh --source ../mantra` to refresh the sources and evidence after reviewing changes. Check the diff under `examples/library/dsl` and `reference/construction.json`. Remove obsolete listings only after accounting for the corresponding packages. An unrecognized export error stops the check. When MANTRA explicitly refuses a representation, record the exact diagnostic fragment and a short explanation under the pair of library slug and package filename in `construction.UNAVAILABLE`. A successful export or a different error then requires review. The site and PDF name any such limitation. Never grant an exception for a successful build with a different hash.
+
+The source checks use temporary working directories. Public CI validates the inventory, file digests, rendered sources, search records, PDF links and downloads without needing a MANTRA checkout.

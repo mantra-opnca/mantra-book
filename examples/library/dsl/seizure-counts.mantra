@@ -1,0 +1,35 @@
+Model seizure-counts
+
+Structural parameters
+    BASE = 1.5 [1/d]  positive
+    IC50 = 2   [mg/L] positive
+
+Residual parameters
+    PHI = 4 [1] positive
+
+Subject variability IIV
+    variance ETA_BASE = 0.5
+
+Individual parameters
+    CL_i   = covariate(CLI) [L/d]
+    V_i    = covariate(VI) [L]
+    KA_i   = covariate(KAI) [1/d]
+    BASE_i = BASE * exp(ETA_BASE) [1/d]
+
+Differential equations PK
+    State depot, central [mg]
+    State EXPECTED [1]
+    Extravascular dose = into depot
+    Extravascular dose shape = bolus
+
+    d(depot)/dt    = -KA_i * depot
+    d(central)/dt  = KA_i * depot - (CL_i / V_i) * central
+    d(EXPECTED)/dt = BASE_i * IC50 * V_i / (IC50 * V_i + central)
+
+Outputs
+    MEAN_COUNT = EXPECTED [1]
+
+Observe SEIZURES from PK
+    Prediction = output(MEAN_COUNT)
+    Unit = 1
+    Likelihood = neg_binomial_2(mu = prediction, phi = PHI)

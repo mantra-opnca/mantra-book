@@ -1,0 +1,37 @@
+Model transit-absorption
+
+Structural parameters
+    CL  = 10  [L/h] positive
+    V   = 50  [L]   positive
+    MTT = 1.5 [h]   positive
+    NN  = 4   [1]   positive
+
+Residual parameters
+    SIGMA_ADD  = 0.02 [mg/L] nonnegative
+    SIGMA_PROP = 0.1  [1]    nonnegative
+
+Subject variability IIV
+    Structure = blocks (ETA_CL), (ETA_V), (ETA_MTT)
+    variance ETA_CL  = 0.09
+    variance ETA_V   = 0.04
+    variance ETA_MTT = 0.09
+
+Individual parameters
+    CL_i  = CL * exp(ETA_CL) [L/h]
+    V_i   = V * exp(ETA_V) [L]
+    MTT_i = MTT * exp(ETA_MTT) [h]
+    NN_i  = NN [1]
+    KTR_i = NN_i / MTT_i [1/h]
+
+Component PK
+    Type = transit absorption linear
+    Absorption = transit(n = NN_i, rate = KTR_i)
+    Central clearance = CL_i
+    Central volume = V_i
+
+Observe DV from PK
+    Prediction = central concentration
+    Unit = mg/L
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP

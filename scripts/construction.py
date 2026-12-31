@@ -13,6 +13,10 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 BOOK = ROOT/'examples/library'
 INDEX = ROOT/'reference/construction.json'
+DSL = BOOK/'dsl'
+# An export refusal needs a reviewed diagnostic fragment and a reader-facing explanation.
+# Key by (library slug, package filename). Any new or resolved refusal fails the check.
+UNAVAILABLE = {}
 ORAL = 'one-compartment-oral'
 NEURAL = 'neural-covariate-effect'
 COMPOSE = 'pkpd-composition'
@@ -82,7 +86,15 @@ def refresh(models,source):
             records[slug] = dict(steps=steps)
         e['steps'] = steps
         records[slug]['listing'] = sha256(script(e).encode()).hexdigest()
-    verify(models,source)
+    verify(models,source,refresh=True)
+    DSL.mkdir(exist_ok=True)
+    for slug,e in models.items():
+        records[slug]['dsl']={}
+        for name,rec in e['dsl'].items():
+            text=rec.pop('text',None)
+            if text is not None:
+                (DSL/rec['file']).write_text(text)
+            records[slug]['dsl'][name]=rec
     INDEX.write_text(json.dumps(records,indent=1,ensure_ascii=False)+'\n')
 
 
@@ -90,8 +102,25 @@ def attach(models):
     from atlas import CMD, COMMAND
     records = json.loads(INDEX.read_text())
     assert set(models)==set(records), 'Review added or removed models and refresh book construction recipes'
+    files=set()
     for slug,e in models.items():
         record = records[slug]
+        e['dsl']=record['dsl']
+        assert list(e['dsl'])==['model.json',*EXTRA.get(slug,())],slug
+        for name,rec in e['dsl'].items():
+            assert rec['input']==e['inputs'][name],(slug,name)
+            reason=UNAVAILABLE.get((slug,name))
+            if reason:
+                assert rec==dict(input=e['inputs'][name],reason=reason[1]),slug
+                continue
+            assert rec['file']==filename(slug,name) and rec['file'] not in files
+            files.add(rec['file'])
+            text=(DSL/rec['file']).read_text()
+            assert sha256(text.encode()).hexdigest()==rec['sha256'],rec['file']
+            assert all(re.fullmatch('[0-9a-f]{64}',rec[k]) for k in ('semantic_hash','package_hash'))
+            if name=='model.json':
+                assert rec['semantic_hash']==e['semantic_hash'],slug
+            rec['text']=text
         steps = record['steps']
         if e['authoring']:
             assert record['script']==e['inputs']['build.sh'], slug
@@ -115,6 +144,12 @@ def attach(models):
         e['steps'] = steps
         assert record['listing']==sha256(script(e).encode()).hexdigest(), f'Recheck build for {slug}'
         e['build_commands'] = list(dict.fromkeys(names+['model check']))
+    assert files=={p.name for p in DSL.glob('*.mantra')},'Missing or stale model sources'
+
+
+def filename(slug,name):
+    suffix=name.removesuffix('model.json').rstrip('.')
+    return slug+('-'+suffix if suffix else '')+'.mantra'
 
 
 def command(args):
@@ -218,10 +253,45 @@ def identity(binary,path,cwd):
     report = json.loads(check.stdout)
     if not report['compiles']:
         raise ValueError(f'{path} did not compile')
-    return report['semantic_hash']
+    return {key:report[key] for key in ('semantic_hash','package_hash')}
 
 
-def verify_one(e,source,binary):
+def check_dsl(binary,source,work,slug,name,expected,record):
+    """Execute the published source in isolation. Compare canonical packages as well as model meaning."""
+    basename=filename(slug,name)
+    here=work/(basename+'.test')
+    here.mkdir()
+    result=subprocess.run([binary,'dsl','export',source],cwd=here,text=True,capture_output=True,timeout=30)
+    refusal=UNAVAILABLE.get((slug,name))
+    evidence=dict(input=sha256(source.read_bytes()).hexdigest())
+    if refusal:
+        if result.returncode!=1 or refusal[0] not in result.stderr:
+            raise ValueError(f'Revisit the export limitation for {basename}')
+        return dict(evidence,reason=refusal[1])
+    if result.returncode:
+        raise ValueError(f'{basename} export failed. Review the diagnostic before recording a limitation. {result.stderr}')
+    text=result.stdout
+    if record is not None:
+        if text!=record['text']:
+            raise ValueError(f'{basename} differs from the installed exporter')
+        text=record['text']
+    (here/basename).write_text(text)
+    def run(*args):
+        return subprocess.run([binary,'dsl',*args],cwd=here,text=True,capture_output=True,
+                              check=True,timeout=30).stdout
+    check=json.loads(run('check',basename,'--format','json'))
+    assert check['status']=='compiles' and check['canonical_digest']==expected['package_hash'],basename
+    assert check['semantic_hash']==expected['semantic_hash'],basename
+    run('build',basename,'-o','rebuilt.json')
+    if identity(binary,here/'rebuilt.json',here)!=expected:
+        raise ValueError(f'{basename} builds a different package')
+    evidence.update(expected,file=basename,text=text,sha256=sha256(text.encode()).hexdigest())
+    if record is not None and evidence!=record:
+        raise ValueError(f'Refresh the evidence for {basename}')
+    return evidence
+
+
+def verify_one(e,source,binary,refresh):
     """Expose only non-package inputs to the listing, then independently compile both packages."""
     slug = e['slug']
     directory = source/'examples/models'/slug
@@ -239,25 +309,32 @@ def verify_one(e,source,binary):
         if result.returncode:
             raise ValueError(f'{slug} failed to build: {result.stderr[-1200:]}')
         built, = work.glob('*/rebuilt-check.json')
+        if refresh:
+            e['dsl']={}
         for name in ('model.json',*EXTRA.get(slug,())):
             original = identity(binary,directory/name,work)
             rebuilt = identity(binary,built.parent/name,work)
-            if original!=rebuilt or (name=='model.json' and original!=e['semantic_hash']):
+            if original!=rebuilt or (name=='model.json' and original['semantic_hash']!=e['semantic_hash']):
                 raise ValueError(f'{slug}/{name} differs: {original} vs {rebuilt}')
             expected = json.loads((directory/name).read_text())
             actual = json.loads((built.parent/name).read_text())
             if actual!=expected:
                 fields = [k for k in actual.keys()|expected.keys() if actual.get(k)!=expected.get(k)]
                 raise ValueError(f'{slug}/{name} package differs in {fields}')
+            e['dsl'][name]=check_dsl(binary,directory/name,work,slug,name,original,
+                                     None if refresh else e['dsl'][name])
 
 
-def verify(models,source):
+def verify(models,source,refresh=False):
     from catalog import local_binary
     binary = local_binary(source)
     if not binary:
         raise SystemExit('Build mantra or set MANTRA_BIN to check the example reconstructions.')
     for e in models.values():
-        verify_one(e,source.resolve(),Path(binary).resolve())
+        verify_one(e,source.resolve(),Path(binary).resolve(),refresh)
+    total=sum(len(e['dsl']) for e in models.values())
+    refused=sum('reason' in r for e in models.values() for r in e['dsl'].values())
+    print(f'{total-refused} DSL packages matched JSON and CLI. {refused} documented refusals.')
     print(f'Compiled and matched {len(models)} example models and '
           f'{sum(len(EXTRA.get(s,())) for s in models)} related packages.')
 
