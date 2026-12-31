@@ -10,9 +10,9 @@ FILE = ROOT/'reference/methods.json'
 INDEX = 'notation'
 TOPICS = {
     'Structural models and observations':
-        'matrix-exponential transit-absorption censored-likelihood composite-score',
+        'matrix-exponential transit-absorption censored-likelihood composite-score competing-cause-specific structural-identifiability',
     'Numerical integration and differentiation':
-        'bdf tsit45 esdirk34 rodas4 vern7-jet factored-joint-pass',
+        'bdf tsit45 esdirk34 rodas4 vern7-jet factored-joint-pass tsit45-jet sparse-lu contracted-adjoint',
     'Population likelihood and estimation':
         'marginal-integral agq-nodes expected-curvature first-order-gaussian-continuous '
         'laplace-adequacy iterative-two-stage classify compose-stage aggregate-moments',
@@ -20,11 +20,11 @@ TOPICS = {
         'natural-gradient fisher bfgs lbfgs rbfgs rtr full-fisher-rao-trust-region '
         'damped-newton fisher-scoring trust-region coleman-li-trust-region armijo-line-search saddle-audit',
     'Global searches and sampling sequences':
-        'gage cma-es multistart ess scrambled-sobol',
+        'gage cma-es multistart ess scrambled-sobol sobol-indices gp-surrogate-screen',
     'Uncertainty and Monte Carlo estimation':
         'd-ofv sir saem complete-data-louis importance-sampling importance-em',
     'Model evaluation':
-        'geometric-distance minimum-distance-curve shrinkage npde vpc pcvpc reference-corrected-vpc kernel-quantile binless-quantile-regression '
+        'geometric-distance randomized-quantile-residuals decode minimum-distance-curve shrinkage npde vpc pcvpc reference-corrected-vpc kernel-quantile binless-quantile-regression '
         'categorical-vpc event-process-vpc kernel-proportion penalized-multinomial-logit sample-quantiles derived-metric-comparison nca-check',
     'Covariate models and selection':
         'cossac samba covsamba scm scm-plus full-model frem restricted-cubic-spline group-lasso '
@@ -33,13 +33,13 @@ TOPICS = {
         'held-out-density vuong bic discriminate-mapped discriminate-parametric projpred postre-decide',
     'Bayesian inference':
         'population-prior regularized-horseshoe bayesian-group-lasso nuts metropolis-gibbs '
-        'chain-diagnostics posterior-predictive',
+        'chain-diagnostics posterior-predictive abc-smc',
     'Nonparametric, variational and neural models':
-        'npag imm variational glorot-uniform glorot-normal',
+        'npag imm variational glorot-uniform glorot-normal programmed-network',
     'Systems pharmacology':
-        'deterministic-mechanistic-likelihood qsp-virtual-population gradient-activity mbam',
+        'deterministic-mechanistic-likelihood qsp-virtual-population gradient-activity mbam spatial-refinement',
     'Design, causal inference and bioequivalence':
-        'first-order-fisher-rao robust-cvar causal-er mie-be aic-model-averaging bootstrap-model-selection',
+        'first-order-fisher-rao robust-cvar causal-er longitudinal-aipw longitudinal-tmle pareto-epsilon-constraint mie-be aic-model-averaging bootstrap-model-selection',
 }
 ROLES = {
     'origin':'General method',
@@ -79,7 +79,9 @@ def project(source):
                     flag=surface['flag'].removeprefix('--')
                     bound.update(cmd for cmd,meta in commands.items()
                                  if any(a.get('long')==flag and
-                                        surface['value'] in a.get('possible_values',[])
+                                        (surface['value'] in a.get('possible_values',[]) or
+                                         (cmd=='global' and flag=='generic-ode-linear-solver'
+                                          and surface['value'] in ('sparse','auto')))
                                         for a in meta['arguments']))
                 else:
                     bound.add('global' if name=='mantra' else name)
@@ -143,7 +145,8 @@ def markdown(data):
         lines.append('### '+topic+' {#sources-'+group.split()[0]+'}')
         for method in group.split():
             entry=data['methods'][method]
-            lines.append(f"#### {entry['title']} {{#method-{method} .unnumbered .unlisted}}")
+            heading = 'Scripted replay of programmed networks' if method=='programmed-network' else entry['title']
+            lines.append(f"#### {heading} {{#method-{method} .unnumbered .unlisted}}")
             citations=[]
             for key,roles in entry['credits'].items():
                 w=data['works'][key]

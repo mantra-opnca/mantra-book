@@ -15,11 +15,14 @@ root=Path(__file__).resolve().parents[1]
 os.chdir(root)
 subprocess.run([sys.executable,'scripts/test_coverage.py'],check=True)
 subprocess.run([sys.executable,'examples/worked/figures.py'],check=True)
+subprocess.run([sys.executable,'examples/language/check.py','--offline'],check=True)
 items=json.loads(Path("contents.json").read_text())
 recipes.check(items)
 subprocess.run([sys.executable,'examples/methods/figure.py'],check=True)
 reviews=json.loads(Path("reviews.json").read_text())
-assert len(items)==len({x['key'] for x in items})==41
+assert len(items)==len({x['key'] for x in items})
+count=len(atlas.MAIN)
+assert all((i<count)==(x['part']!='Appendices') for i,x in enumerate(items))
 assert set(reviews['comments']).issubset(x['key'] for x in items)
 subprocess.run([sys.executable,'examples/events/check.py','--offline'],check=True)
 assert plot()==Path('assets/oral.svg').read_text()
@@ -134,11 +137,11 @@ for i,item in enumerate(items):
     chapter=item['title']
     stage=item['stage']
     part=item['part']
-    code=str(i+1) if i<30 else chr(65+i-30)
+    code=str(i+1) if i<count else chr(65+i-count)
     if last!=part:
         index.append(f"## {part} {{.unnumbered}}")
         print_toc.append(('{{< pagebreak >}}\n\n' if part.startswith('IV.') else '')+'**'+part+'**')
-        if i==30:
+        if i==count:
             contents.append("  appendices:")
         else:
             chapters=[(n,c) for n,c in enumerate(items,1) if c['part']==part]
@@ -148,7 +151,7 @@ for i,item in enumerate(items):
             print_chapters.append(epigraphs.opening(part_index,part,chapters,False))
             part_index+=1
         last=part
-    contents.append(('        ' if i<30 else '    ')+'- '+key+'.qmd')
+    contents.append(('        ' if i<count else '    ')+'- '+key+'.qmd')
     human=review(item,reviews)
     checks="Library indexed, see individual results" if key==model_library.KEY else "No example checked"
     record=reviews['examples'].get(key)
@@ -164,11 +167,11 @@ for i,item in enumerate(items):
     index.append(f"[{code}. {chapter}]({key}.qmd) · [Issue {item['issue']}]({issue})  \n{note}")
     printed=atlas.link_terms(recipes.chapter(key,False),False)
     body=atlas.link_terms(recipes.chapter(key))
-    if i<30:
+    if i<count:
         body+=atlas.related(i,body,items,True)
         printed+=atlas.related(i,printed,items,False)
     else:
-        nav=' · '.join(f"[{chr(65+j)}. {x['title']}]({x['key']}.qmd)" for j,x in enumerate(items[30:]) if x!=item)
+        nav=' · '.join(f"[{chr(65+j)}. {x['title']}]({x['key']}.qmd)" for j,x in enumerate(items[count:]) if x!=item)
         body='::: {.appendix-links}\n'+nav+'\n:::\n\n'+body
         if key in ('commands','artifacts'):
             body=body.replace(':::\n\n',':::\n\n<!-- INSERT ATLAS -->\n\n',1)
@@ -186,7 +189,7 @@ for i,item in enumerate(items):
     if stage=='Outline':
         body=f"[Scope and review criteria]({issue}).\n\n"+body
     elif stage in ['Draft','In review','Complete']:
-        if i==30:
+        if i==count:
             print_chapters.append('~~~{=typst}\n#counter(heading).update(0)\n#set heading(numbering: "A.1")\n~~~\n\n'+f"# {chapter}\n\n> {note}\n\n{printed}")
         else:
             print_chapters.append(f"# {chapter}\n\n> {note}\n\n{printed}")

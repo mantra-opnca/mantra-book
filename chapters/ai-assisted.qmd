@@ -72,7 +72,7 @@ cl, = (p["natural"] for p in report["parameter_summaries"]
 print(cl["estimate"], cl["standard_deviation"])
 ~~~
 
-The estimate is 5.0542 L/h and the standard error is 0.1901 L/h. The word `natural` matters here. A standard deviation on the log scale cannot be entered directly in a column headed L/h. The fit already uses the same curvature calculation. Repeating the calculation establishes which request produced the reported precision. [Chapter 12](https://book.mantra.tools/uncertainty.html#sec-uncertainty-1) considers how much confidence to place in a local approximation.
+The estimate is 5.0542 L/h and the standard error is 0.1901 L/h. The word `natural` matters here. A standard deviation on the log scale cannot be entered directly in a column headed L/h. The fit already uses the same curvature calculation. Repeating the calculation establishes which request produced the reported precision. [Chapter 13](https://book.mantra.tools/uncertainty.html#sec-uncertainty-1) considers how much confidence to place in a local approximation.
 
 ## Reviewing a proposal in the terminal {#sec-ai-assisted-3}
 

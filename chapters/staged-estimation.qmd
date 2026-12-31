@@ -41,7 +41,7 @@ If the boundary between occasions is unknown, a likelihood for a proposed bounda
 
 Suppose there are two admissible segmentations with prior probabilities 0.75 and 0.25 and likelihoods proportional to 1 and 6. The weighted contributions are 0.75 and 1.50, so the posterior probability of the second is $1.50/2.25=2/3$. Retaining only the larger term reduces the log likelihood by $\log(2.25/1.50)=0.405$. The difference can change with the population parameters.
 
-Run `mantra inspect-segmentation` with `--segmentation-request` and check the support of record cuts, the probabilities for the number of breaks and the individual cut probabilities. `SegmentedIovMixtureLaplace` sums over the admissible configurations. With `--analysis profile_map`, `SegmentedIovProfileMap` selects a configuration and reports ties and the gap to the sum. The latter is useful for initialization. It cannot supply the uncertainty report for the mixture. A continuous breakpoint between two measurements is a different unknown from a choice among record cuts. Chapter 18 treats the sequential calculation using only information available through each visit.
+Run `mantra inspect-segmentation` with `--segmentation-request` and check the support of record cuts, the probabilities for the number of breaks and the individual cut probabilities. `SegmentedIovMixtureLaplace` sums over the admissible configurations. With `--analysis profile_map`, `SegmentedIovProfileMap` selects a configuration and reports ties and the gap to the sum. The latter is useful for initialization. It cannot supply the uncertainty report for the mixture. A continuous breakpoint between two measurements is a different unknown from a choice among record cuts. Chapter 19 treats the sequential calculation using only information available through each visit.
 
 ### An unknown time of change {#sec-ordered-cuts}
 
@@ -135,7 +135,7 @@ In the EM formulation of [Dempster et al. (1977)](https://doi.org/10.1111/j.2517
 
 ### One population update from the oral profiles
 
-The study in Chapter 7 has an individual clearance $CL_i=CL\exp(\eta_i)$. Write $b_i=\log CL_i$ and $\mu=\log CL$. Conditional on $b_i$, the concentration model needs no separate value of $\mu$. We can therefore hold the distribution of $b_i$ fixed while changing the population mean. This separation is the purpose of a *mu reference* in this calculation.
+The study in Chapter 8 has an individual clearance $CL_i=CL\exp(\eta_i)$. Write $b_i=\log CL_i$ and $\mu=\log CL$. Conditional on $b_i$, the concentration model needs no separate value of $\mu$. We can therefore hold the distribution of $b_i$ fixed while changing the population mean. This separation is the purpose of a *mu reference* in this calculation.
 
 At the package values, approximate the distribution of $\eta_i$ conditional on the concentrations by a Gaussian with mean $m_i$ equal to the conditional mode and variance $C_i=1/H_i$, where $H_i$ is the observed conditional curvature. For P01, $m_i=0.03005$ and $H_i=661.22$. The approximate mean of $b_i$ is $\log 4+0.03005$ and the variance is 0.00151. The distribution on the log scale is the convenient one for this update. Exponentiating the mean would give a median on the clearance scale.
 
@@ -170,7 +170,7 @@ The first entry in `payload.result.iterations` gives a starting `laplace_objecti
 
 After seven iterations the maximum scaled change was 0.0000387, below the specified 0.0001. The stage stopped at `fixed_point` with typical clearance 5.05325 L/h and a `LaplaceContinuous` evaluation of −197.329306. The direct marginal fit gave 5.05418 L/h and −197.329445. Even in a case with this much agreement the two stopping tests concern different derivatives. A fixed point of the approximate update is sufficient to complete the recovery stage. A marginal estimate requires the convergence assessment of the marginal fit.
 
-[Chapter 17](https://book.mantra.tools/monte-carlo.html#sec-monte-carlo-5) changes the calculation of the conditional moments by using weighted draws. The first clearance update there is close enough to compare digit by digit.
+[Chapter 18](https://book.mantra.tools/monte-carlo.html#sec-monte-carlo-5) changes the calculation of the conditional moments by using weighted draws. The first clearance update there is close enough to compare digit by digit.
 
 ## Estimate transfer and the final stage of a fitting pipeline {#sec-staged-estimation-5}
 
@@ -217,7 +217,7 @@ This comparison tells us what was gained by continuing estimation. To decide whe
 
 ## A joint step followed by marginal optimization {#sec-joint-pipeline}
 
-For the oral study, the sixth joint step in [Chapter 8](https://book.mantra.tools/optimization.html#sec-joint-simultaneous) left a merit of 109.956. The joint fit reported a marginal negative log likelihood of 103.737. Suppose we want to use that point to start a marginal trust-region fit. A decrease from 109.956 to 103.737 would be an encouraging start for a single iteration. In fact, the second optimizer has taken no step at all.
+For the oral study, the sixth joint step in [Chapter 9](https://book.mantra.tools/optimization.html#sec-joint-simultaneous) left a merit of 109.956. The joint fit reported a marginal negative log likelihood of 103.737. Suppose we want to use that point to start a marginal trust-region fit. A decrease from 109.956 to 103.737 would be an encouraging start for a single iteration. In fact, the second optimizer has taken no step at all.
 
 The [request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/optimization/pipeline.json) gives the first stage a budget of six iterations. The first stage supplies a finite starting point even though the joint stopping criterion is unmet. An explicit continuation rule permits this use of the estimates.
 

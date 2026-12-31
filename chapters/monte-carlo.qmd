@@ -1,8 +1,8 @@
-At the starting values of the oral model the negative log marginal likelihood for P01 was 107.922954 by numerical integration in Chapter 7. With 1,024 random draws we obtained 107.925292. Whether the difference of 0.00234 is of interest is rather difficult to judge without some idea of how much the second result varies from one set of draws to another.
+At the starting values of the oral model the negative log marginal likelihood for P01 was 107.922954 by numerical integration in Chapter 8. With 1,024 random draws we obtained 107.925292. Whether the difference of 0.00234 is of interest is rather difficult to judge without some idea of how much the second result varies from one set of draws to another.
 
 ## Conditional simulation {#sec-monte-carlo-1}
 
-At a given set of population parameters, the conditional density for the random effect of P01 is proportional to the product of the six observation densities and the density of the random effect. In this example the normalization constant is precisely the integral we evaluated in Chapter 7. Fortunately the constant cancels in a ratio of conditional densities.
+At a given set of population parameters, the conditional density for the random effect of P01 is proportional to the product of the six observation densities and the density of the random effect. In this example the normalization constant is precisely the integral we evaluated in Chapter 8. Fortunately the constant cancels in a ratio of conditional densities.
 
 For example, consider a symmetric proposal from the present value $\eta$ to $\eta'$. With $Q$ denoting the negative log joint density, the probability of accepting the move is
 
@@ -47,7 +47,7 @@ This case separates errors in a conditional simulation from errors in numerical 
 
 For participant `s002`, four chains each adapted for 200 sweeps and retained 1,000. Acceptance of a proposal from the prior rounded to zero. The random walk and coordinate proposals had acceptance fractions of 0.40 and 0.36. The reported split $\hat R$ was 1.005, the effective size was 839 and the mean error was 1.05 Monte Carlo standard errors. A proposal that rarely succeeds can coexist with a useful chain when other moves reach the region supported by the measurements. An overall acceptance fraction would obscure which move kept the chain moving.
 
-For an EM update the expected sum of squares requires both $m_i m_i^\mathsf{T}$ and $V_i$. This is the matrix version of the [variance update in Chapter 9](https://book.mantra.tools/staged-estimation.html#sec-staged-estimation-4). In the linear example these conditional moments can be evaluated exactly at every iteration. SAEM estimates them with simulation. The resulting error in the population estimates reflects a sequence of updates at different parameter values.
+For an EM update the expected sum of squares requires both $m_i m_i^\mathsf{T}$ and $V_i$. This is the matrix version of the [variance update in Chapter 10](https://book.mantra.tools/staged-estimation.html#sec-staged-estimation-4). In the linear example these conditional moments can be evaluated exactly at every iteration. SAEM estimates them with simulation. The resulting error in the population estimates reflects a sequence of updates at different parameter values.
 
 ### A completed schedule
 
@@ -103,7 +103,7 @@ $$
 w_s=\frac{p(y\mid\eta_s)p(\eta_s)}{q(\eta_s)}.
 $$
 
-The mean weight estimates the integral. Taking the negative logarithm after averaging gives the contribution to `ImportanceSamplingContinuous`. In the following calculation the parameters are held at the original starting values so that we can compare the result directly with Chapter 7.
+The mean weight estimates the integral. Taking the negative logarithm after averaging gives the contribution to `ImportanceSamplingContinuous`. In the following calculation the parameters are held at the original starting values so that we can compare the result directly with Chapter 8.
 
 Start in the root of the book.
 
@@ -115,7 +115,7 @@ mantra fit ../oral/model.json ../oral/events.json \
   --importance-request is.json --output integral.json
 ~~~
 
-The Student proposal had four degrees of freedom and was centered at the conditional mode. The estimated Monte Carlo standard error for P01 was 0.00768, somewhat larger than the discrepancy at the beginning of the chapter. The effective sample size $(\sum_s w_s)^2/\sum_s w_s^2$ was 966. This measure concerns variability in weights. The effective sample size used for a chain in Chapter 16 concerns dependence between draws.
+The Student proposal had four degrees of freedom and was centered at the conditional mode. The estimated Monte Carlo standard error for P01 was 0.00768, somewhat larger than the discrepancy at the beginning of the chapter. The effective sample size $(\sum_s w_s)^2/\sum_s w_s^2$ was 966. This measure concerns variability in weights. The effective sample size used for a chain in Chapter 17 concerns dependence between draws.
 
 Across all 30 participants the estimate was 2,862.573 with a standard error of 0.042. There were no failed or zero-weight draws. The estimated bias introduced by taking logarithms was 0.00088 on the negative log likelihood scale. The evaluation changes no parameter.
 
@@ -177,7 +177,7 @@ mantra fit ../oral/model.json ../oral/events.json \
   --threads 4 --output weighted.json
 ~~~
 
-The initial proposals are Student distributions with four degrees of freedom, centered at the conditional modes. Each participant contributes 300 draws. For a participant with normalized weights $p_j$ the weighted mean is $\sum_j p_j\eta_j$. In the first update of log clearance the mean of these 30 weighted means takes the place of the mean of the 30 modes in Chapter 9. The first estimate was 4.70232 L/h, compared with 4.70052 L/h using the Gaussian approximation. Agreement at this point makes sense in light of the quadrature comparison for P01. It gives little assurance about a participant whose conditional density has two peaks.
+The initial proposals are Student distributions with four degrees of freedom, centered at the conditional modes. Each participant contributes 300 draws. For a participant with normalized weights $p_j$ the weighted mean is $\sum_j p_j\eta_j$. In the first update of log clearance the mean of these 30 weighted means takes the place of the mean of the 30 modes in Chapter 10. The first estimate was 4.70232 L/h, compared with 4.70052 L/h using the Gaussian approximation. Agreement at this point makes sense in light of the quadrature comparison for P01. It gives little assurance about a participant whose conditional density has two peaks.
 
 The default `hybrid` policy uses the weighted moments to place the next proposal between scheduled recalculations of all the modes. A participant with effective size below 50 or an unusable weighted covariance requires a fresh calculation. Inspect `mode_placed_subjects` in `payload.result.iterations`. The seven counts in this run were 30, 0, 1, 0, 0, 30 and 0. The second count of 30 comes from the scheduled refresh at iteration 5, counting from zero. It would be misleading to report 30 low effective sizes at that iteration.
 

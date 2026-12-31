@@ -30,7 +30,7 @@ A MANTRA tuning request identifies the candidate models and analyses, the scorin
 
 ### The unit of a tuning trial {#sec-tuning-trials}
 
-Suppose two penalties are each evaluated on four folds. Eight fold analyses contribute to the comparison. Fitting the selected penalty to all participants adds a distinct analysis whose in-sample score cannot replace any of the eight. Inspect the plan from `mantra project tune` with `--dry-run` before committing the folds. [Chapter 28](https://book.mantra.tools/projects.html#sec-sweep) follows the same candidates through an interrupted sweep and export.
+Suppose two penalties are each evaluated on four folds. Eight fold analyses contribute to the comparison. Fitting the selected penalty to all participants adds a distinct analysis whose in-sample score cannot replace any of the eight. Inspect the plan from `mantra project tune` with `--dry-run` before committing the folds. [Chapter 29](https://book.mantra.tools/projects.html#sec-sweep) follows the same candidates through an interrupted sweep and export.
 
 ## Held-out predictive density {#sec-model-selection-4}
 
@@ -46,7 +46,7 @@ The `mantra held-out-density` command estimates the integral by importance sampl
 
 ### Scoring one sample or a whole participant
 
-For a model with shared individual clearance, let $y_a$ denote the first four concentrations and $y_b$ the 8-hour concentration. The conditional density for the prediction in Chapter 13 is
+For a model with shared individual clearance, let $y_a$ denote the first four concentrations and $y_b$ the 8-hour concentration. The conditional density for the prediction in Chapter 14 is
 
 $$
 p(y_b\mid y_a,\theta)
@@ -60,7 +60,7 @@ If the intended use is prediction before any sample has been collected, the appr
 
 An instructive consequence is that a model can improve the forecast of a later concentration without improving the fit to early samples. A scoring rule that includes all six concentrations and one that conditions on four of them need not choose the same model. State the prediction time before constructing the validation set.
 
-### Scoring the six participants reserved in Chapter 14
+### Scoring the six participants reserved in Chapter 15
 
 For the weight study we can compare a model with a weight effect on clearance and one without it. Fit both to the first 24 participants. For each of the remaining six we know the body weight and dose before observing any concentrations. The intended prediction is the joint distribution of all six concentrations for that person.
 

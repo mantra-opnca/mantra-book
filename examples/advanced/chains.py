@@ -11,12 +11,15 @@ from draw import Canvas, scale, SEA, BLUE, CLAY, MUTED
 
 def series(report, coordinate, natural=False):
     result = report['payload']['result']
-    names = [s['name'] for s in result['coordinates']]
-    if coordinate not in names:
-        raise ValueError('Choose a coordinate from '+', '.join(names))
-    if natural and not coordinate.startswith('log_'):
+    # The oral example has scalar parameters followed by one variance.
+    indices = [i for i,s in enumerate(result['natural'])
+               if s['kind'] in ('fixed_positive','residual_scale')
+               and s['summary']['name']==coordinate]
+    if len(indices)!=1:
+        raise ValueError("Choose a positive scalar parameter by id")
+    index, = indices
+    if natural and result['natural'][index]['chart']!='log_positive':
         raise ValueError('Exponentiation here requires a log-positive scalar')
-    index = names.index(coordinate)
     rows = {}
     for draw in result['draws']:
         chain, step = draw['chain'], draw['draw']
@@ -38,7 +41,7 @@ def series(report, coordinate, natural=False):
 
 def plot(report, coord, natural, output):
     rows = series(report, coord, natural)
-    name = f'exp({coord})' if natural else coord
+    name = coord if natural else f'chart({coord})'
     result = report['payload']['result']
     state = 'qualified' if result['qualification']['qualified'] else 'unqualified'
     title = f"{result['optimizer']}  ·  {name}  ·  {state}"

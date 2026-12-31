@@ -1,4 +1,4 @@
-"""Write the amount models and simulation designs for Chapters 20 and 29."""
+"""Write the amount models and simulation designs for Chapters 21 and 30."""
 import json
 import sys
 from pathlib import Path

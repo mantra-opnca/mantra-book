@@ -122,7 +122,7 @@ Before accepting the correction, compare records by participant, source row and 
 
 In this example there should be exactly one numerical change to a dose, from 1,000 to 100 mg. The five observed values, the exclusion reason and the converted limit should agree. Two conversions with twelve output records apiece can still differ in any of these details. The checks in [the binding exercise](https://github.com/mantra-opnca/mantra-book/blob/main/examples/records/check.py) also include an ambiguous input so that a successful conversion of every file would itself be a failed test.
 
-Chapter 28 applies the same tenfold error to the complete study. Only one person has the incorrect dose there. The invariance under rescaling every dose is lost, and parameter estimates for the entire population can change.
+Chapter 29 applies the same tenfold error to the complete study. Only one person has the incorrect dose there. The invariance under rescaling every dose is lost, and parameter estimates for the entire population can change.
 
 ### An error that passes the data checks
 

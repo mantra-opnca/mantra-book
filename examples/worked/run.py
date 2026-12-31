@@ -88,20 +88,21 @@ def run(work):
             report = fit['uncertainty']
             cl, = [p for p in report['parameters'] if p['parameter']=='CL']
             assert cl['chart']=='log_positive'
-            assert report['metric']['parameters'].count('log_CL')==1
         if key == 'bounded':
             assert not fit['uncertainty']['qualification']['qualified']
-            assert any(s.startswith('estimate_at_declared_bound: log_CL ')
+            assert any(s.startswith('estimate_at_declared_bound: CL (log scale)')
                        for s in fit['boundary_diagnostics'])
         if key == 'occasion':
             results['occasions'] = fit['diagnostics']['kappa_shrinkage']['kappa_shrinkage'][0]['estimated_count']
-    # The bounds resolver matches a chart label exactly. A prefix in a
-    # parameter identifier neither selects a chart nor suppresses a transform.
+    # Equivalent requests on the natural and fitting scales.
     box = read('bounds')
-    box['bounds'][0]['label']='CL'
-    write('natural-name',box)
     bounds_args=' events.json --trust-region-step conventional --trust-region-bounds '
-    call('fit model.json'+bounds_args+'natural-name.json', refusal='no coordinate CL')
+    for name,lower in [('wider-box',-1),('chart-box',0)]:
+        box['bounds'][0]['range']={'chart':[lower,1.5]}
+        write(name,box)
+        repeat=call('fit model.json'+bounds_args+name+'.json',name+'-fit')
+        assert repeat['converged']
+        compare(results['bounded'], [repeat['model']['parameters'][0]['value'],repeat['objective']])
     renamed = read('model')
     model = renamed['scientific_model']
     cl, = [p for p in model['parameters'] if p['id']=='CL']
@@ -111,8 +112,7 @@ def run(work):
     ref, = [p for p in clearance['expression']['args'] if p.get('id')=='CL']
     ref['id']='log_CL'
     write('renamed',renamed)
-    call('fit renamed.json'+bounds_args+'bounds.json', refusal='no coordinate log_CL')
-    box['bounds'][0]['label']='log_log_CL'
+    box['bounds'][0]['target']['id']='log_CL'
     write('renamed-bounds',box)
     repeat=call('fit renamed.json'+bounds_args+'renamed-bounds.json','renamed-fit')
     assert repeat['converged']

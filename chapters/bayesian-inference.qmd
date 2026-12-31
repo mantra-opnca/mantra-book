@@ -127,7 +127,7 @@ The local posterior covariance uses curvature including the contribution from th
 
 ### A one-dimensional approximation to the update
 
-Suppose the likelihood as a function of log clearance is locally normal with center $\log 5.054$ and standard error 0.03762, as estimated in Chapter 12. For this calculation ignore changes in the remaining parameters. On the log scale the posterior precision is the sum of the two precisions. The weight on the prior mean in the posterior mean is
+Suppose the likelihood as a function of log clearance is locally normal with center $\log 5.054$ and standard error 0.03762, as estimated in Chapter 13. For this calculation ignore changes in the remaining parameters. On the log scale the posterior precision is the sum of the two precisions. The weight on the prior mean in the posterior mean is
 
 $$
 \frac{0.03762^2}{0.03762^2+\log(1.2)^2}=0.0408.
@@ -232,29 +232,29 @@ For a plot of typical clearance against the retained draw number, use `mantra pl
 Run the following in the directory containing the two samples. The first command for each sample writes a figure specification. The second renders the specification as SVG.
 
 ~~~sh
-mantra plot posterior-trace sample.json --coordinate log_CL \
+mantra plot posterior-trace sample.json --coordinate CL \
   --transform exp --label "Typical clearance (L/h)" \
   --y-min 4.2 --y-max 5.8 --output nuts-trace.json
 mantra plot render nuts-trace.json --format svg --output nuts.svg
-mantra plot posterior-trace centered.json --coordinate log_CL \
+mantra plot posterior-trace centered.json --coordinate CL \
   --transform exp --label "Typical clearance (L/h)" \
   --y-min 4.2 --y-max 5.8 --output gibbs-trace.json
 mantra plot render gibbs-trace.json --format svg --output gibbs.svg
 ~~~
 
-The coordinate `log_CL` is the logarithm of typical clearance. Exponentiating each draw gives L/h. The reported split $\hat R$ and effective sample sizes refer to `log_CL` even when the vertical axis reads L/h. The common limits make the extent of movement comparable. MANTRA counts draws outside the limits. Check this count before interpreting a flat stretch at the edge of a plot.
+Select the parameter with `--coordinate CL`. The report displays `log_CL` for the logarithm of typical clearance. Exponentiating each draw gives L/h. The reported split $\hat R$ and effective sample sizes refer to `log_CL` even when the vertical axis reads L/h. The common limits make the extent of movement comparable. MANTRA counts draws outside the limits. Check this count before interpreting a flat stretch at the edge of a plot.
 
 For volume on the log scale, omit the transformation. Separate panels can help when one chain obscures another.
 
 ~~~sh
-mantra plot posterior-trace sample.json --coordinate log_V \
+mantra plot posterior-trace sample.json --coordinate V \
   --layout panels --output volume.json
 mantra plot render volume.json --format svg --output volume.svg
 ~~~
 
 The plot numbers the retained draws from one within each chain. The stored draw index starts at zero. Joining two chains would introduce a transition the sampler never made. Warm-up is absent. A sample that fails qualification still produces a figure with the reasons for the warning. When the draws are stored beside the stage result, keep both files together. MANTRA verifies the digest before plotting.
 
-The [Python example](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/chains.py) illustrates the calculation for inline draws. In `payload.result.coordinates` locate the parameter by name, read that position in `population` for each draw and group by `chain`. Sort each group by `draw`. The book draws the two samples on the same scale with the [figure generator](https://github.com/mantra-opnca/mantra-book/blob/main/examples/investigations/figures.py). For a log Cholesky diagonal in this single-effect example, exponentiation gives an SD. A variance requires the square of that SD. For several effects reconstruct the covariance from the full factor.
+The [Python example](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/chains.py) illustrates the calculation for inline draws. For the scalar parameters in this example, locate the parameter by `summary.name` in `payload.result.natural`, check the declared chart, read that position in `population` for each draw and group by `chain`. Sort each group by `draw`. The book draws the two samples on the same scale with the [figure generator](https://github.com/mantra-opnca/mantra-book/blob/main/examples/investigations/figures.py). For a log Cholesky diagonal in this single-effect example, exponentiation gives an SD. A variance requires the square of that SD. For several effects reconstruct the covariance from the full factor.
 
 ### Following the disagreement across parameters
 

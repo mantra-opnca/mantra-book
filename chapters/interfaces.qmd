@@ -50,7 +50,7 @@ mantra ui work/interfaces/short.json
 
 Press **Ctrl+P**, type `details` and press **Enter**. Read the execution state and then locate the line with `LaplaceContinuous`. The workspace shows *completed* for the run and *not converged* for the fit. Check the count of participants evaluated. A failure to evaluate a participant would require a different investigation from the one suggested by the iteration limit.
 
-Use the palette again to enter `open work/interfaces/fit.json`. Under **runs**, select the second result and inspect `details`. **Tab** changes panels, **?** displays help and **q** quits. Opening the two results requires no new fit. For analyses stored together, open the project directory and use `runs` to locate the attempts. [Chapter 29](https://book.mantra.tools/execution.html#sec-execution-1) describes monitoring a job while the analysis runs.
+Use the palette again to enter `open work/interfaces/fit.json`. Under **runs**, select the second result and inspect `details`. **Tab** changes panels, **?** displays help and **q** quits. Opening the two results requires no new fit. For analyses stored together, open the project directory and use `runs` to locate the attempts. [Chapter 30](https://book.mantra.tools/execution.html#sec-execution-1) describes monitoring a job while the analysis runs.
 
 ## Fitting from R {#sec-interfaces-3}
 

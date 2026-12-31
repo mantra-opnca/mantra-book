@@ -101,13 +101,13 @@ with TemporaryDirectory() as tmp:
         assert 'NOT QUALIFIED' in (directory/(key+'.svg')).read_text()
         columns={c['name']:c['values'] for c in spec['tables'][0]['columns']}
         rows=read(stage+'.json')['payload']['result']
-        index=[c['name'] for c in rows['coordinates']].index('log_CL')
+        index,=[i for i,c in enumerate(rows['natural']) if c['summary']['name']=='CL' and c['chart']=='log_positive']
         assert len(rows['draws'])==200 and not rows['qualification']['qualified']
         for draw,chain,number,value in zip(rows['draws'],columns['chain']['codes'],
                                            columns['draw']['data'],columns['value']['data'],strict=True):
             assert chain==draw['chain'] and number==draw['draw']+1
             assert abs(value-math.exp(draw['population'][index]))<1e-12
-    run(directory,'mantra plot posterior-trace sample.json --coordinate log_V --layout panels --output volume.json')
+    run(directory,'mantra plot posterior-trace sample.json --coordinate V --layout panels --output volume.json')
     run(directory,'mantra plot render volume.json --format svg --output volume.svg')
     directory=example('nonparametric','--output mobile.json')
     assert not read('mobile.json')['failed_subjects'] and len(read('mobile.json')['subjects'])==30

@@ -54,7 +54,7 @@ $$
 
 or 3.30 to 7.70 L/h. This calculation describes variation between individuals at fixed population parameters. A confidence interval for the typical clearance answers a different question.
 
-Given a series of results, some deviations in this distribution receive much less weight. With the four observations through 4 hours, the conditional mean clearance in P25 was 4.371 L/h and the conditional SD was 0.160 L/h. Before observing any concentrations the corresponding mean and SD were 5.158 and 1.128 L/h. Chapter 7 gives the integration used here. An individual prediction made by setting the random effect to zero would ignore all four measurements.
+Given a series of results, some deviations in this distribution receive much less weight. With the four observations through 4 hours, the conditional mean clearance in P25 was 4.371 L/h and the conditional SD was 0.160 L/h. Before observing any concentrations the corresponding mean and SD were 5.158 and 1.128 L/h. Chapter 8 gives the integration used here. An individual prediction made by setting the random effect to zero would ignore all four measurements.
 
 ![Clearance before and after the first four measurements for P25. Both densities use the population estimates from the training study.](assets/individual.svg){#fig-individual fig-alt="The broad population distribution narrows around 4.37 L/h after four measurements."}
 
@@ -97,7 +97,7 @@ Differentiating the log density with respect to $\log x$ gives a maximum at $CL\
 
 For this one-effect model MANTRA reports enough information to check the size of the distinction without fitting three models. Find P01 in `population_evaluation.subjects` of the [oral fit](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons). The single value in `eta` gives $m$. The `hessian_log_determinant` is 7.4432. With just one effect the exponential of this number is the conditional curvature, giving $s^2=\exp(-7.4432)=0.000585$ by local normal approximation. The mode on the clearance scale is about 0.003 L/h below the transformed mode. With a conditional SD of 0.30 the ratio of the two would be $\exp(-0.09)=0.914$.
 
-The conditional distribution in the oral model need not be normal. Also, with several effects the determinant is a product of eigenvalues. Taking the reciprocal cannot give the variance of any particular effect. Chapter 7 uses integration when the quantity required is a conditional expectation.
+The conditional distribution in the oral model need not be normal. Also, with several effects the determinant is a product of eigenvalues. Taking the reciprocal cannot give the variance of any particular effect. Chapter 8 uses integration when the quantity required is a conditional expectation.
 
 ## Reporting the coefficient of variation {#sec-cv}
 
@@ -261,4 +261,4 @@ mantra fit initial_iov_lumped.model.json population.events.json --output a.json
 mantra fit initial_occasion.model.json population.events.json --output b.json
 ~~~
 
-Both fits converge. Population clearance is 4.96326 L/h in each. The `LaplaceContinuous` negative log likelihoods are 213.252780 and 213.252777. Agreement depends on the common variance, independence and matching boundaries. With lumped effects, read `iov_lumped_groups` to find the three rows of subject shrinkage. With an occasion block the report counts 150 occasions under `kappa_shrinkage`. [Chapter 13](https://book.mantra.tools/diagnostics.html#sec-level-shrinkage) explains the denominators.
+Both fits converge. Population clearance is 4.96326 L/h in each. The `LaplaceContinuous` negative log likelihoods are 213.252780 and 213.252777. Agreement depends on the common variance, independence and matching boundaries. With lumped effects, read `iov_lumped_groups` to find the three rows of subject shrinkage. With an occasion block the report counts 150 occasions under `kappa_shrinkage`. [Chapter 14](https://book.mantra.tools/diagnostics.html#sec-level-shrinkage) explains the denominators.

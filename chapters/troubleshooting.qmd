@@ -4,7 +4,7 @@ Begin with the smallest input that still exhibits the problem. Keep the original
 
 In Chapter 2 the tied source records specify duplicate event order. The binding report names the conflict and no event document is produced. Locate the two rows in the source, determine the intended sequence from the study record, repeat the binding and reconcile all nine rows. Removing one of the samples to obtain a successful conversion would change the study.
 
-A request rejected before a fit begins needs a different investigation. Compare the objective and optimizer against [the fit entry](https://book.mantra.tools/commands.html#cmd-fit). The failed attempt in Chapter 28 requests a posterior sampler as a marginal estimator. If the scientific aim is posterior inference the request needs a posterior target, a population prior and sampling settings. Increasing the iteration limit cannot resolve this refusal.
+A request rejected before a fit begins needs a different investigation. Compare the objective and optimizer against [the fit entry](https://book.mantra.tools/commands.html#cmd-fit). The failed attempt in Chapter 29 requests a posterior sampler as a marginal estimator. If the scientific aim is posterior inference the request needs a posterior target, a population prior and sampling settings. Increasing the iteration limit cannot resolve this refusal.
 
 ### Reconciling the rows after a correction
 
@@ -58,7 +58,7 @@ A script that retains the first field labeled “converged” without checking t
 
 ## Unqualified reports and recovery {#sec-troubleshooting-3}
 
-A covariance returned after regularization may be finite in a direction for which the data supply little information. Inspect the reported spectrum before regularization, the named diagnostic and the associated parameter combinations. Chapter 12 gives an example of a variance determined almost entirely by the chosen ridge.
+A covariance returned after regularization may be finite in a direction for which the data supply little information. Inspect the reported spectrum before regularization, the named diagnostic and the associated parameter combinations. Chapter 13 gives an example of a variance determined almost entirely by the chosen ridge.
 
 For a Monte Carlo calculation, distinguish numerical failures from a valid draw assigned zero weight. Both remain in the count attempted. For a posterior sample inspect the chains separately, including the warm-up boundary and persistent departures between chains. A longer chain is an informative comparison only if the target and retained sampling rule remain clear.
 

@@ -27,8 +27,9 @@ for group, plots in [
     for plot in plots:
         getattr(group, plot)()
 
-for name,number in drawn.items():
-    entry=items[number-1]
+by_key={i['key']:i for i in items}
+for name,key in drawn.items():
+    entry=by_key[key]
     filename='assets/'+name+'.svg'
     source=(ROOT/'chapters'/(entry['key']+'.qmd')).read_text()
     image=ElementTree.parse(ROOT/filename).getroot()

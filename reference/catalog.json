@@ -15,7 +15,7 @@
           "required": false,
           "value_name": "PATH",
           "value_type": "path",
-          "help": "Write `generic_ode` solver and conditional-mode loop telemetry to this path. A cost diagnostic, not runtime policy: it changes no numerical result and is deliberately a process-level flag rather than a `RuntimePolicy` field, so it never travels in a run bundle. Applies to whichever subcommand is run"
+          "help": "Write `generic_ode` solver and conditional-mode loop telemetry to this path. The file is a cost diagnostic. Asking for it changes no numerical result, and a run bundle does not record it. Applies to whichever subcommand is run"
         },
         {
           "action": "set",
@@ -33,7 +33,7 @@
           "required": false,
           "value_name": "DEVICE",
           "value_type": "string",
-          "help": "Where a run's batches of model solves are computed: `off` (the default), on this machine's threads, or `cuda`, on its first CUDA device. Runtime policy like `--threads`: no result changes by a bit. Taken by `simulate`, by `sir` of a single-level fit, by `fit` with `importance-sampling`, `importance-em`, `npag`, `saem`, `variational`, `metropolis-gibbs`, `nuts`, `lbfgs`, `bfgs`, `rbfgs`, `rtr` (a `LaplaceContinuous` fit's mode searches and its gradients; a metric or Hessian stays on the threads), `natural-gradient`, `fisher`, `euclidean` (its mode searches), `gage`, `cma-es`, `multistart` or `ess` (a search's candidates), by `information --kind complete_data_louis`, by `qsp cohort`, `qsp surrogate-cohort`, `qsp abc`, `qsp simulate --vpop`, `qsp sensitivity` of an output and `qsp fit` with a search under `weighted_residual_cost` (its candidates' scores), by `held-out-density`, and by `postre bank` and the `postre` methods on a draw bank (its draws and redraws), for a model whose value-only `generic_ode` solves step by `tsit45_jet` or `vern7_jet`, or a closed form other than transit absorption (where the items are observation terms, and a simulation's records); any other run, and a program built without a device back end (the R package), refuses it by name. `saem`, `complete_data_louis`, `sir`, a population search and a subject-surface bank need such a second-order method too, `variational` and `nuts` the checkpointed adjoint (`--ode-gradient`) under such a first-order one, and `lbfgs` and `bfgs` the contracted adjoint (`--ode-gradient contracted_adjoint`) under such a higher-order one; `rbfgs` and `rtr` take it too, and without it only their mode searches run there. What a device does not finish is computed here and counted on stderr"
+          "help": "The hardware that solves a run's batches of models. `off` (the default) uses this machine's threads, and `cuda` uses its first CUDA device. The choice is runtime policy, like `--threads`, and changes no result by a bit. `fit` accepts `cuda` with `importance-sampling`, `importance-em`, `npag`, `saem`, `variational`, `metropolis-gibbs`, `nuts`, `lbfgs`, `bfgs`, `rbfgs`, `rtr`, `natural-gradient`, `fisher`, `euclidean`, `gage`, `cma-es`, `multistart` and `ess`. With `euclidean` the mode searches run on the device. With `gage`, `cma-es`, `multistart` and `ess` a search's candidates do. With `rtr`, the mode searches and gradients of a `LaplaceContinuous` fit run on the device, and a metric or Hessian stays on the threads. The other commands that accept it are `simulate`, `sir` of a single-level fit, `information --kind complete_data_louis`, `held-out-density`, `postre bank` and the `postre` methods on a draw bank (the draws and redraws), `qsp cohort`, `qsp surrogate-cohort`, `qsp abc`, `qsp simulate --vpop`, `qsp sensitivity` of an output, and `qsp fit` with a search under `weighted_residual_cost` (the candidates' scores). The model must qualify as well. Its value-only `generic_ode` solves step by `tsit45_jet` or `vern7_jet`, or it is a closed form other than transit absorption (the items are then observation terms, and a simulation's records). `saem`, `complete_data_louis`, `sir`, a population search and a subject-surface bank need such a second-order method too. `variational` and `nuts` need the checkpointed adjoint (`--ode-gradient`) under such a first-order method. `lbfgs` and `bfgs` need the contracted adjoint (`--ode-gradient contracted_adjoint`) under such a higher-order method. `rbfgs` and `rtr` take the contracted adjoint too, and without it only their mode searches run on the device. Any other run, and a program built without a device back end (the R package), refuses it by name. Work the device does not finish is computed on this machine and counted on stderr."
         },
         {
           "action": "set",
@@ -88,7 +88,7 @@
           "required": false,
           "value_name": "RTOL",
           "value_type": "number",
-          "help": "Relative error tolerance of every `generic_ode` solve. Default `1e-8`, bit for bit what results were computed at before this flag existed. Loosening it is an explicit accuracy trade: faster, with a measured shift in the optimum. Must be in (0, 1e-2]"
+          "help": "Relative error tolerance of every `generic_ode` solve. Default `1e-8`. A looser tolerance is faster and shifts the optimum by a measured amount. Must be in (0, 1e-2]"
         },
         {
           "action": "set",
@@ -110,7 +110,7 @@
           "required": false,
           "value_name": "SOLVER",
           "value_type": "string",
-          "help": "The linear solver of a `generic_ode`'s implicit (`bdf`, `esdirk34`, `rodas4`) value-only and first-order solves and of the checkpointed adjoint: `dense` (the default, every result's bits as before), `sparse` (sparse LU over the Jacobian's detected pattern: the same solve to the solver's tolerance, not the same bits), or `auto` (sparse where the component has at least 40 states and its derivatives' structural pattern fills at most 15% of the square, dense otherwise; decided from the structure, never from a solve). Second- and higher-order solves keep their own solvers"
+          "help": "The linear solver of a `generic_ode`'s implicit (`bdf`, `esdirk34`, `rodas4`) value-only and first-order solves and of the checkpointed adjoint: `dense` (the default), `sparse` (sparse LU over the Jacobian's detected pattern: the same solve to the solver's tolerance, not the same bits), or `auto` (sparse where the component has at least 40 states and its derivatives' structural pattern fills at most 15% of the square, dense otherwise; decided from the structure, never from a solve). Second- and higher-order solves keep their own solvers"
         },
         {
           "action": "set",
@@ -154,7 +154,7 @@
           "required": false,
           "value_name": "FACTOR",
           "value_type": "number",
-          "help": "Factor applied to `--generic-ode-atol` for the derivative slots of the second- and higher-order `generic_ode` solves; value slots keep the plain `atol`. Default `1e2` (derivative atol `1e-8` at the default `atol`). `1` reproduces the earlier behaviour bit for bit. Must be at least 1"
+          "help": "Factor applied to `--generic-ode-atol` for the derivative slots of the second- and higher-order `generic_ode` solves; value slots keep the plain `atol`. Default `1e2` (derivative atol `1e-8` at the default `atol`). `1` gives the derivative slots the same `atol` as the value slots. Must be at least 1"
         },
         {
           "action": "append",
@@ -2019,7 +2019,7 @@
       ]
     },
     "design-sampling": {
-      "about": "Experimental design over observation times and subject allocation: a versioned request (`mantra.experimental-design-request/v1alpha2`) declaring the information operator, criterion, worlds, design space and search, against the template EVENTS. It is a design artifact distinct from a `design` decision request. With `--bundle` the request, report, the event document of every exact design the report evaluates (baseline, rounded, selected, references) and any `--certificate` are written as a hash-verified run bundle",
+      "about": "Experimental design over observation times and subject allocation: a versioned request (`mantra.experimental-design-request/v1alpha3`) declaring the information operator, criterion, worlds, design space and search, against the template EVENTS. It is a design artifact distinct from a `design` decision request. With `--bundle` the request, report, the event document of every exact design the report evaluates (baseline, rounded, selected, references) and any `--certificate` are written as a hash-verified run bundle",
       "result": "report",
       "interactive": false,
       "arguments": [
@@ -2307,7 +2307,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -2457,7 +2457,7 @@
       ]
     },
     "explore": {
-      "about": "Parameter-space surface exploration: 1D/2D endpoint-inclusive slices, scrambled-Sobol' designs over up to 10 axes, and nuisance profiles of the observed-data `LaplaceContinuous` objective, from a versioned `mantra.surface-exploration-request/v1alpha1`. A request with `anchor.kind = fit_report` needs `--fit-report`. With `--bundle` the request, report and NDJSON point table are written as a hash-verified run bundle",
+      "about": "Parameter-space surface exploration: 1D/2D endpoint-inclusive slices, scrambled-Sobol' designs over up to 10 axes, and nuisance profiles of the observed-data `LaplaceContinuous` objective, from a versioned `mantra.surface-exploration-request/v1alpha2`. A request with `anchor.kind = fit_report` needs `--fit-report`. With `--bundle` the request, report and NDJSON point table are written as a hash-verified run bundle",
       "result": "report",
       "interactive": false,
       "arguments": [
@@ -4170,7 +4170,7 @@
       ]
     },
     "identifiability": {
-      "about": "Local identifiability assessment of a model and event design: classifies the directions of a *named* information operator as null, weak or informed from a versioned `mantra.identifiability-request/v1alpha1`, and never states an unqualified \"identifiable\". `mode = post_fit` anchors at the fitted point of `--fit-report`",
+      "about": "Local identifiability assessment of a model and event design: classifies the directions of a *named* information operator as null, weak or informed from a versioned `mantra.identifiability-request/v1alpha2`, and never states an unqualified \"identifiable\". `mode = post_fit` anchors at the fitted point of `--fit-report`",
       "result": "report",
       "interactive": false,
       "arguments": [
@@ -4445,7 +4445,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -4765,7 +4765,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -5124,7 +5124,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -5446,7 +5446,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -5780,7 +5780,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -6433,7 +6433,7 @@
           "required": false,
           "value_name": "C1",
           "value_type": "number",
-          "help": "Armijo sufficient-decrease constant of the line-search optimizers: a step is taken when it delivers at least this fraction of the decrease its gradient predicts"
+          "help": "Armijo sufficient-decrease constant of the line-search optimizers: a step is taken when it delivers at least this fraction of the decrease its gradient predicts (default 1e-2). A value as small as 1e-4 accepts much longer steps"
         },
         {
           "action": "set",
@@ -6882,7 +6882,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -7115,7 +7115,7 @@
           "required": false,
           "value_name": "SEARCH_REQUEST",
           "value_type": "path",
-          "help": "a `mantra.global-search-request/v1alpha1` document, required by the global searches (`--optimizer gage`, `cma-es` or `multistart`) and refused for every other optimizer: the searched chart coordinates and their boxes, the algorithm and its operators, the budget, seed and stop tests, and an optional basin inventory and local polish (multistart's local fits). Every candidate is scored by the fit's own objective, and `gage` and `cma-es` test no gradient;. The bundle carries the request and every candidate (`search-archive.ndjson`)"
+          "help": "a `mantra.global-search-request/v1alpha2` document, required by the global searches (`--optimizer gage`, `cma-es` or `multistart`) and refused for every other optimizer: the searched chart coordinates and their boxes, the algorithm and its operators, the budget, seed and stop tests, and an optional basin inventory and local polish (multistart's local fits). Every candidate is scored by the fit's own objective, and `gage` and `cma-es` test no gradient;. The bundle carries the request and every candidate (`search-archive.ndjson`)"
         },
         {
           "action": "set",
@@ -7159,7 +7159,7 @@
           "required": false,
           "value_name": "TRUST_REGION_BOUNDS",
           "value_type": "path",
-          "help": "the box and units of `--trust-region-step conventional`, a JSON document `{\"bounds\": [...], \"scales\": [...]}`: each bound a chart coordinate's label with an `absolute` or `offset` range (a population search's coordinate box), each scale the unit of an unbounded coordinate with none of its own. A coordinate not named is unbounded; absent, every coordinate is. A start not strictly inside is refused, never clipped"
+          "help": "the box and units of `--trust-region-step conventional`, a JSON document `{\"bounds\": [...], \"scales\": [...]}`: each bound a target (`{\"kind\": \"parameter\", \"id\": \"CL\"}`) with a `natural`, `natural_offset`, `chart` or `chart_offset` range, each scale the unit of an unbounded coordinate with none of its own (`mantra model coordinates` lists the targets and previews the limits). A coordinate not named is unbounded; absent, every coordinate is. A start not strictly inside is refused, never clipped"
         },
         {
           "action": "set",
@@ -7778,7 +7778,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -8191,7 +8191,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -8571,7 +8571,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -8928,7 +8928,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -9336,7 +9336,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -9547,6 +9547,31 @@
           "value_name": "FORMAT",
           "value_type": "string",
           "help": "`text` (the default), `json` (`mantra.references/v1alpha1`), `bibtex`, or `markdown`"
+        }
+      ]
+    },
+    "update-check": {
+      "about": "Asks GitHub once whether a newer MANTRA release than this one is published, and prints the installed version, the newest one and its page. Offline, a timeout, a rate limit or no release are reported as such, with exit status 0. No other command checks. `MANTRA_UPDATE_URL` names another address to ask",
+      "result": "text",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "default_values": [
+            "text"
+          ],
+          "id": "format",
+          "long": "format",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "text",
+            "json"
+          ],
+          "required": false,
+          "value_name": "FORMAT",
+          "value_type": "string",
+          "help": "`text` (the default) or `json` (`mantra.update-check/v1alpha1`)"
         }
       ]
     },
@@ -12412,6 +12437,85 @@
         }
       ]
     },
+    "model coordinates": {
+      "about": "Lists what a fit of the model would step: each coordinate by the parameter or random effect it moves, its scale, its start on both scales and its unit, and the parameters it would not estimate with why. With a trust region's box or a search request, also the limits that request resolves to, in the model's units and on the coordinate's scale, and whether the start is inside them. Evaluates nothing; a request a fit would refuse is refused here in the same words",
+      "result": "report",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "documents": [
+            "model-package"
+          ],
+          "id": "model",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 1,
+          "required": true,
+          "value_name": "MODEL",
+          "value_type": "path"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "held-parameter-request"
+          ],
+          "id": "held_request",
+          "long": "held-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "HELD_REQUEST",
+          "value_type": "path",
+          "help": "The held-parameter request the fit would take"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "conventional-trust-region"
+          ],
+          "id": "trust_region_bounds",
+          "long": "trust-region-bounds",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "TRUST_REGION_BOUNDS",
+          "value_type": "path",
+          "help": "The box `mantra fit --trust-region-bounds` would take"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "global-search-request"
+          ],
+          "id": "search_request",
+          "long": "search-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SEARCH_REQUEST",
+          "value_type": "path",
+          "help": "The population search `mantra fit --search-request` would run"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "json"
+          ],
+          "id": "format",
+          "long": "format",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "json",
+            "text"
+          ],
+          "required": false,
+          "value_name": "FORMAT",
+          "value_type": "string"
+        }
+      ]
+    },
     "model kinds": {
       "about": "Lists the structural component kinds with the fields each requires and may take",
       "result": "report",
@@ -13523,8 +13627,9 @@
           "max_values": 1,
           "min_values": 1,
           "required": true,
-          "value_name": "PARAM=V1,V2,...",
-          "value_type": "string"
+          "value_name": "PARAM=[ID:]V1,[ID:]V2,...",
+          "value_type": "string",
+          "help": "A parameter and its value in each class, in class order. `CL=CL_SLOW:2,CL_FAST:6` also names the class parameters, which are `<PARAM>_<CLASS>` otherwise"
         }
       ]
     },
@@ -15725,7 +15830,7 @@
       ]
     },
     "model add-component": {
-      "about": "Sets the model's single structural component of KIND (see `kinds`): its fields by `--set KEY=VALUE` (a word, a number, or JSON), a `generic_ode`'s states by `--state` and their derivatives by `--derivative STATE=TEXT`, its dosing by `--dosing`, or the whole component by `--json`. `--scaffold` declares a slot's population parameter and its `ID_i = ID` individual parameter in the same edit",
+      "about": "Sets the model's single structural component of KIND (see `kinds`): its fields by `--set KEY=VALUE` (a word, a number, or JSON), a `generic_ode`'s states by `--state` and their derivatives by `--derivative STATE=TEXT`, its dosing by `--dosing`, or the whole component by `--json`. `--scaffold` declares a slot's population parameter and, in the same edit, the individual parameter equal to it: `INDIVIDUAL`, or `ID_i` where none is named",
       "result": "model",
       "interactive": false,
       "arguments": [
@@ -15913,7 +16018,7 @@
           "max_values": 1,
           "min_values": 1,
           "required": false,
-          "value_name": "ID=VALUE:UNIT[:DOMAIN]",
+          "value_name": "ID[,INDIVIDUAL]=VALUE:UNIT[:DOMAIN]",
           "value_type": "string"
         }
       ]
@@ -18682,7 +18787,7 @@
       ]
     },
     "model add-iov-lumped": {
-      "about": "Adds lumped inter-occasion variability to the individual parameter INDIVIDUAL: one subject-level effect per occasion, `ID_OCC1` to `ID_OCC<N>` for `--max-groups N`, in the subject-level `--block`, all with the one `--variance` and none covarying with any other effect. Each record reads its own occasion's effect alone. Use it where the occasions are few and known; `add-occasion-effect` has no such limit",
+      "about": "Adds lumped inter-occasion variability to the individual parameter INDIVIDUAL: one subject-level effect per occasion, named by `--effects`, in the subject-level `--block`, all with the one `--variance` and none covarying with any other effect. Each record reads its own occasion's effect alone. Use it where the occasions are few and known; `add-occasion-effect` has no such limit",
       "result": "model",
       "interactive": false,
       "arguments": [
@@ -18841,6 +18946,17 @@
           "value_name": "MAX_GROUPS",
           "value_type": "integer",
           "help": "The most occasions any subject has; a subject with more is refused when data are bound"
+        },
+        {
+          "action": "append",
+          "id": "effects",
+          "long": "effects",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "EFFECTS",
+          "value_type": "string",
+          "help": "The effects' ids, one per occasion in order, comma separated; `ID_OCC1` to `ID_OCC<N>` where left out"
         },
         {
           "action": "set",
@@ -19455,6 +19571,17 @@
         },
         {
           "action": "set",
+          "id": "block",
+          "long": "block",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "BLOCK",
+          "value_type": "string",
+          "help": "The block the effects start in a model with no subject-level one; `CURVE_IIV` where left out"
+        },
+        {
+          "action": "set",
           "id": "structural",
           "long": "structural",
           "max_values": 1,
@@ -19632,6 +19759,290 @@
           "value_type": "string"
         }
       ]
+    },
+    "dsl check": {
+      "about": "Reads a document and says everything that is wrong with it, each finding at its line, and whether the compiler takes the model. It writes no file and runs no recipe. The exit code is 1 where anything in the document is an error",
+      "result": "text",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "id": "file",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "model_text",
+          "positional": 1,
+          "required": true,
+          "value_name": "FILE",
+          "value_type": "path",
+          "help": "The `.mantra` document, or `-` for standard input"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "human"
+          ],
+          "id": "format",
+          "long": "format",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "human",
+            "json"
+          ],
+          "required": false,
+          "value_name": "FORMAT",
+          "value_type": "string",
+          "help": "`human`, or `json`: codes that do not change, severities, and each place in bytes and in lines and columns"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "watch",
+          "long": "watch",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "WATCH",
+          "value_type": "logical",
+          "help": "Keeps reading the file and reports each time its text changes, until interrupted"
+        }
+      ]
+    },
+    "dsl build": {
+      "about": "Makes one of a document's builds: the model with the requests and recipes a `Build` section names, or the model as written. With `--out-dir` everything a fit takes is written, and the `mantra fit` command is printed. Without a destination the package goes to standard output. Nothing is written where the build has an error",
+      "result": "text",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "id": "file",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "model_text",
+          "positional": 1,
+          "required": true,
+          "value_name": "FILE",
+          "value_type": "path",
+          "help": "The `.mantra` document, or `-` for standard input"
+        },
+        {
+          "action": "set",
+          "id": "build",
+          "long": "build",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "NAME",
+          "value_type": "string",
+          "help": "The build to make: a `Build` section's name, or `base` for the model as written. Without it, the one `Default build` names, and `base` where the document names none"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "events"
+          ],
+          "id": "events",
+          "long": "events",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "EVENTS.json",
+          "value_type": "path",
+          "help": "The events a `Construct FREM` recipe reads. No other build needs them"
+        },
+        {
+          "action": "set",
+          "id": "output",
+          "long": "output",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": false,
+          "value_name": "MODEL.json",
+          "value_type": "path",
+          "help": "Where the package goes, alone"
+        },
+        {
+          "action": "set",
+          "id": "out_dir",
+          "long": "out-dir",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "directory",
+          "required": false,
+          "value_name": "DIR",
+          "value_type": "path",
+          "help": "The directory the whole build goes to: the package, the held parameters and the prior it has, what its recipes report, and `manifest.json`, which says what each file is"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "overwrite",
+          "long": "overwrite",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "OVERWRITE",
+          "value_type": "logical",
+          "help": "Replace an existing file, or a directory this command wrote"
+        }
+      ]
+    },
+    "dsl builds": {
+      "about": "Lists the builds of a document: what each is made of, what its recipes read, and which is made where none is named. It runs nothing",
+      "result": "text",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "id": "file",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "model_text",
+          "positional": 1,
+          "required": true,
+          "value_name": "FILE",
+          "value_type": "path",
+          "help": "The `.mantra` document, or `-` for standard input"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "human"
+          ],
+          "id": "format",
+          "long": "format",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "human",
+            "json"
+          ],
+          "required": false,
+          "value_name": "FORMAT",
+          "value_type": "string",
+          "help": "`human`, or `json`"
+        }
+      ]
+    },
+    "dsl fmt": {
+      "about": "Lays a document out again: space moves, and nothing else. A row that cannot be read is left as written. Without a flag the new text goes to standard output",
+      "result": "text",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "id": "file",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "model_text",
+          "positional": 1,
+          "required": true,
+          "value_name": "FILE",
+          "value_type": "path",
+          "help": "The `.mantra` document, or `-` for standard input"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "check",
+          "long": "check",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "CHECK",
+          "value_type": "logical",
+          "help": "Writes nothing; the exit code is 1 where the layout would change"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "write",
+          "long": "write",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "WRITE",
+          "value_type": "logical",
+          "help": "Rewrites the file"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "diff",
+          "long": "diff",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "DIFF",
+          "value_type": "logical",
+          "help": "Shows the lines that would change, and writes nothing"
+        }
+      ]
+    },
+    "dsl export": {
+      "about": "Writes a model package as a document. The text is read back and compared before it is given, and a package the language cannot say whole is refused by the path of what it cannot say",
+      "result": "text",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "documents": [
+            "model-package"
+          ],
+          "id": "model",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 1,
+          "required": true,
+          "value_name": "MODEL",
+          "value_type": "path",
+          "help": "The model package, or `-` for standard input"
+        },
+        {
+          "action": "set",
+          "id": "output",
+          "long": "output",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": false,
+          "value_name": "MODEL.mantra",
+          "value_type": "path",
+          "help": "Where the document goes; without it, standard output"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "overwrite",
+          "long": "overwrite",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "OVERWRITE",
+          "value_type": "logical",
+          "help": "Replace an existing file"
+        }
+      ]
+    },
+    "dsl reference": {
+      "about": "Prints the reference page: every heading, every readable row and every diagnostic code",
+      "result": "text",
+      "interactive": false,
+      "arguments": []
     },
     "frem construct": {
       "about": "Construct a FREM package from a base model and declared baseline covariates (`mantra.frem-construction-request/v1alpha1`): the base model's subject block becomes the joint block over its response effects and one Gaussian coordinate per covariate, and each covariate gets a `covariate_mean` parameter. Writes the package at `--package`, a held request at `--held-output` where the request holds anything, and the construction report at `--output` (stdout without): the record of what the data held (counts, missing states, patterns, pairwise co-observation, initial values, diagnostics) with the package's diff. Fit the package with `mantra fit`",
@@ -20209,7 +20620,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -20595,7 +21006,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -20961,7 +21372,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -21330,7 +21741,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -21699,7 +22110,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -22053,7 +22464,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -22407,7 +22818,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -22776,7 +23187,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -23130,7 +23541,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -23459,7 +23870,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -24190,7 +24601,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -24686,7 +25097,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -25039,7 +25450,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -25400,7 +25811,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -25724,7 +26135,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -26048,7 +26459,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -26372,7 +26783,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -26696,7 +27107,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -27108,7 +27519,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -27582,7 +27993,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -27904,7 +28315,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -28226,7 +28637,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -28550,7 +28961,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -28886,7 +29297,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -29041,7 +29452,7 @@
       ]
     },
     "qsp sensitivity": {
-      "about": "Global sensitivity of one protocol output over the model's chart coordinates (`mantra.qsp-sensitivity-result/v1alpha1`): a `mantra.surface-exploration-request/v1alpha1` with a `morris` or `saltelli_sobol` design over a box of chart coordinates and one `supplied_quantity` evaluand named by the target (`protocol_output:EXPERIMENT/ENDPOINT@TIME` or `derived_metric:EXPERIMENT/METRIC`, `@time` for a metric's time). The measure is independent and uniform on the box: a VPop's weights or a correlated measure are never assumed. Each point, failed ones with their reasons, in `--points`",
+      "about": "Global sensitivity of one protocol output over the model's chart coordinates (`mantra.qsp-sensitivity-result/v1alpha1`): a `mantra.surface-exploration-request/v1alpha2` with a `morris` or `saltelli_sobol` design over a box of chart coordinates and one `supplied_quantity` evaluand named by the target (`protocol_output:EXPERIMENT/ENDPOINT@TIME` or `derived_metric:EXPERIMENT/METRIC`, `@time` for a metric's time). The measure is independent and uniform on the box: a VPop's weights or a correlated measure are never assumed. Each point, failed ones with their reasons, in `--points`",
       "result": "report",
       "interactive": false,
       "arguments": [
@@ -29210,7 +29621,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -29335,7 +29746,7 @@
           "required": true,
           "value_name": "EXPLORATION",
           "value_type": "path",
-          "help": "The `mantra.surface-exploration-request/v1alpha1`"
+          "help": "The `mantra.surface-exploration-request/v1alpha2`"
         },
         {
           "action": "set",
@@ -29647,7 +30058,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -29985,7 +30396,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -30138,7 +30549,7 @@
           "required": true,
           "value_name": "EXPLORATION",
           "value_type": "path",
-          "help": "The `mantra.surface-exploration-request/v1alpha1`: axes, nuisance treatment, design and summaries; anchored at `model` (the package's values) or `fit_report` (`--fit`)"
+          "help": "The `mantra.surface-exploration-request/v1alpha2`: axes, nuisance treatment, design and summaries; anchored at `model` (the package's values) or `fit_report` (`--fit`)"
         },
         {
           "action": "set",
@@ -30420,7 +30831,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -30759,7 +31170,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -31096,7 +31507,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -31448,7 +31859,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -31801,7 +32212,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -32140,7 +32551,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -32450,7 +32861,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -33358,7 +33769,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -33682,7 +34093,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -34029,7 +34440,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -34365,7 +34776,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -34712,7 +35123,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -35069,7 +35480,7 @@
           "required": false,
           "value_name": "JOINT_PASS",
           "value_type": "string",
-          "help": "How a subject's joint conditional derivative of third or fourth order is taken: `auto` takes `factored` where the fit reads such a derivative and the model is covered and `direct` elsewhere, decided before the fit from the model, the data and the request; `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)"
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
         },
         {
           "action": "set",
@@ -38408,10 +38819,21 @@
           "long": "coordinate",
           "max_values": 1,
           "min_values": 1,
-          "required": true,
-          "value_name": "COORDINATE",
+          "required": false,
+          "value_name": "TARGET",
           "value_type": "string",
-          "help": "The population coordinate, by the name the sampler reports it under, or a hyperparameter of a hierarchical prior factor. A name the sample lacks lists its names"
+          "help": "What is drawn: a parameter by its declared id (`CL`), or `variance(EFFECT)`, `factor(EFFECT, EFFECT)`, `weight(CLASS)`. One the sample lacks lists what it has"
+        },
+        {
+          "action": "set",
+          "id": "hyperparameter",
+          "long": "hyperparameter",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "NAME",
+          "value_type": "string",
+          "help": "A hyperparameter of a hierarchical prior factor, by the name the result lists, in place of a coordinate"
         },
         {
           "action": "set",
@@ -38424,12 +38846,13 @@
           "min_values": 1,
           "possible_values": [
             "identity",
+            "natural",
             "exp"
           ],
           "required": false,
           "value_name": "TRANSFORM",
           "value_type": "string",
-          "help": "Draw each draw as it is, or its exponential (a clearance from its logarithm). The diagnostics stay the coordinate's own"
+          "help": "Draw each draw as the sampler stepped in it, on the model's own scale (a clearance from its logarithm), or as its exponential. The diagnostics stay the coordinate's own"
         },
         {
           "action": "set",
@@ -39756,7 +40179,7 @@
           "required": false,
           "value_name": "AXES",
           "value_type": "string",
-          "help": "The two coordinates to plot, `A,B` (default: the source's only two)"
+          "help": "The two coordinates to plot, `A,B` (default: the source's only two): each a parameter by its declared id (`CL`), or `variance(EFFECT)`, `factor(EFFECT, EFFECT)`, `weight(CLASS)`"
         },
         {
           "action": "set",
@@ -42876,12 +43299,15 @@
       }
     },
     "identifiability-request": {
-      "schema_id": "mantra.identifiability-request/v1alpha1",
+      "schema_id": "mantra.identifiability-request/v1alpha2",
       "title": "MANTRA identifiability request",
       "role": "input",
       "authoring": {
         "kind": "generic"
-      }
+      },
+      "legacy_versions": [
+        "mantra.identifiability-request/v1alpha1"
+      ]
     },
     "identifiability-report": {
       "schema_id": "mantra.identifiability-report/v1alpha1",
@@ -43598,7 +44024,7 @@
       }
     },
     "conventional-trust-region": {
-      "schema_id": "mantra.conventional-trust-region/v1alpha1",
+      "schema_id": "mantra.conventional-trust-region/v1alpha2",
       "title": "MANTRA box and units of rtr's conventional trust-region step",
       "role": "input",
       "authoring": {
@@ -43892,12 +44318,15 @@
       }
     },
     "surface-exploration-request": {
-      "schema_id": "mantra.surface-exploration-request/v1alpha1",
+      "schema_id": "mantra.surface-exploration-request/v1alpha2",
       "title": "MANTRA surface-exploration request: slices and profiles",
       "role": "input",
       "authoring": {
         "kind": "generic"
-      }
+      },
+      "legacy_versions": [
+        "mantra.surface-exploration-request/v1alpha1"
+      ]
     },
     "surface-exploration-report": {
       "schema_id": "mantra.surface-exploration-report/v1alpha1",
@@ -43978,12 +44407,15 @@
       }
     },
     "global-search-request": {
-      "schema_id": "mantra.global-search-request/v1alpha1",
+      "schema_id": "mantra.global-search-request/v1alpha2",
       "title": "MANTRA global search request: gage, cma-es or multistart over a declared box of chart coordinates",
       "role": "input",
       "authoring": {
         "kind": "generic"
-      }
+      },
+      "legacy_versions": [
+        "mantra.global-search-request/v1alpha1"
+      ]
     },
     "global-search-candidate": {
       "schema_id": "mantra.global-search-candidate/v1alpha1",
@@ -44030,12 +44462,15 @@
       }
     },
     "experimental-design-request": {
-      "schema_id": "mantra.experimental-design-request/v1alpha2",
+      "schema_id": "mantra.experimental-design-request/v1alpha3",
       "title": "MANTRA experimental-design request: D-optimal observation times",
       "role": "input",
       "authoring": {
         "kind": "generic"
-      }
+      },
+      "legacy_versions": [
+        "mantra.experimental-design-request/v1alpha2"
+      ]
     },
     "experimental-design-report": {
       "schema_id": "mantra.experimental-design-report/v1alpha2",
@@ -45121,6 +45556,15 @@
     "model-review": {
       "schema_id": "mantra.model-review/v1alpha2",
       "title": "MANTRA model intent review",
+      "role": "output",
+      "authoring": {
+        "kind": "read_only",
+        "reason": "a command writes it"
+      }
+    },
+    "model-coordinates": {
+      "schema_id": "mantra.model-coordinates/v1alpha1",
+      "title": "MANTRA model fit coordinates",
       "role": "output",
       "authoring": {
         "kind": "read_only",

@@ -68,7 +68,7 @@ Consider six observations of which five agree exactly with the predictions and o
 
 In the [oral study comparison](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) we added 0.50 mg/L to the 8-hour observation for P01 and refitted all five parameters under `LaplaceContinuous`. The residual SD increased from 0.0569 to 0.0633 mg/L and the conditional clearance estimate for P01 fell from 4.426 to 3.887 L/h. The fitted curve itself moved toward the observation.
 
-With `mantra evaluate-population` we can change the residual parameter at specified structural and variability parameters and repeat the individual integrations. With `mantra fit` we can also let the population estimates move. Neither calculation holds the individual predictions fixed as in the six-observation exercise. Chapter 13 examines the changes in the residuals at the visits where the measurements were left alone.
+With `mantra evaluate-population` we can change the residual parameter at specified structural and variability parameters and repeat the individual integrations. With `mantra fit` we can also let the population estimates move. Neither calculation holds the individual predictions fixed as in the six-observation exercise. Chapter 14 examines the changes in the residuals at the visits where the measurements were left alone.
 
 ### Examining residuals on the scale of the observation
 
@@ -139,7 +139,7 @@ For a binary response with conditional probability $p$ of success, a success con
 
 A built-in distribution specifies which parameters must be supplied by the model. A custom likelihood requires more work since a density for observed values alone may be insufficient for other analyses. For example, a censored observation requires a probability over a set of possible outcomes. The custom likelihood specification distinguishes the observed and censored negative log likelihoods, expected observation and information weight. Specifying a density does not by itself provide a procedure for generating observations.
 
-With a random intercept, the distinction between a missing observation and a zero matters even when the main interest is variability. Two observed responses on one person contribute information about association. One observed response and a missed visit give only a marginal probability. [Chapter 11](https://book.mantra.tools/identifiability.html#sec-discrete-geometry) develops this example for two treatment arms. For a clinical event discovered at a visit, the information can instead refer to an [interval between assessments](https://book.mantra.tools/joint-models.html#sec-interval-causes).
+With a random intercept, the distinction between a missing observation and a zero matters even when the main interest is variability. Two observed responses on one person contribute information about association. One observed response and a missed visit give only a marginal probability. [Chapter 12](https://book.mantra.tools/identifiability.html#sec-discrete-geometry) develops this example for two treatment arms. For a clinical event discovered at a visit, the information can instead refer to an [interval between assessments](https://book.mantra.tools/joint-models.html#sec-interval-causes).
 
 ## Multiple endpoints and mixed observation laws {#sec-observation-models-5}
 
@@ -161,4 +161,4 @@ The `LaplaceContinuous` objective decreased from 2,862.58 to 657.68 at these two
 
 Consider a concentration and a binary response recorded during the same visit. At two equally common latent states the relative concentration densities are 9 and 1. The probabilities of a response are 0.8 and 0.2. Given the concentration alone the state probabilities are 0.9 and 0.1. The probability of response conditional on that measurement is therefore $0.9(0.8)+0.1(0.2)=0.74$.
 
-Under conditional independence of the endpoints given the state, the joint density for the concentration and a response is $(9\times0.8+1\times0.2)/2=3.7$ in the chosen units. Multiplying the two marginal quantities gives $5\times0.5=2.5$. Conditional independence has not removed dependence induced by the shared state. Chapter 21 applies the same argument to a concentration profile and an event history.
+Under conditional independence of the endpoints given the state, the joint density for the concentration and a response is $(9\times0.8+1\times0.2)/2=3.7$ in the chosen units. Multiplying the two marginal quantities gives $5\times0.5=2.5$. Conditional independence has not removed dependence induced by the shared state. Chapter 22 applies the same argument to a concentration profile and an event history.

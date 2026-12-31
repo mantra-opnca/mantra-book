@@ -144,9 +144,9 @@ $$
 \ell_i(b,c)=\int f(y_i\mid W_i,D,\eta,b,c)\,p(\eta)\,d\eta.
 $$
 
-The weight in this integral is the measured weight of participant $i$. We multiply the eight contributions to obtain the conditional arm likelihood. The integration over individual effects uses adaptive Gauss-Hermite quadrature as described in Chapter 7.
+The weight in this integral is the measured weight of participant $i$. We multiply the eight contributions to obtain the conditional arm likelihood. The integration over individual effects uses adaptive Gauss-Hermite quadrature as described in Chapter 8.
 
-For the corresponding arm in S1 we know the mean response and the distribution assumed for weight. We integrate over weight and the individual effects to obtain the moments from Section 22.2. A Gaussian approximation to the sampling distribution of the mean gives the conditional negative log likelihood
+For the corresponding arm in S1 we know the mean response and the distribution assumed for weight. We integrate over weight and the individual effects to obtain the moments from [the population integral](https://book.mantra.tools/aggregate-data.html#sec-aggregate-data-2). A Gaussian approximation to the sampling distribution of the mean gives the conditional negative log likelihood
 
 $$
 -\log g_a(b,c)=\frac12\left\{

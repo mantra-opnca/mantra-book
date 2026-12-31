@@ -138,7 +138,7 @@ For the amortized calculation, the residual SD has a particular role early in tr
 
 ## Comparison by independent importance-sampling evaluation {#sec-variational-5}
 
-The [comparison script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/check.py) substitutes the population model from each stage into a separate copy of the input package. It then evaluates `ImportanceSamplingContinuous` with the proposal construction and 1,024 draws per participant from Chapter 17. Neither approximation to the conditional distribution is needed for this evaluation.
+The [comparison script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/advanced/check.py) substitutes the population model from each stage into a separate copy of the input package. It then evaluates `ImportanceSamplingContinuous` with the proposal construction and 1,024 draws per participant from Chapter 18. Neither approximation to the conditional distribution is needed for this evaluation.
 
 | Source of parameters | Clearance (L/h) | Negative log likelihood estimate | Monte Carlo SE |
 |:--|--:|--:|--:|

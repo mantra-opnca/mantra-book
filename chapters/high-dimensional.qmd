@@ -1,4 +1,4 @@
-A simple way to make the weight analysis in Chapter 14 more troublesome is to give the analyst a second measure of body size. We made one by adding an offset of a few kilograms to the recorded weight. The two measures had a correlation of 0.982 among the first 24 participants. The last six participants were set aside before estimation.
+A simple way to make the weight analysis in Chapter 15 more troublesome is to give the analyst a second measure of body size. We made one by adding an offset of a few kilograms to the recorded weight. The two measures had a correlation of 0.982 among the first 24 participants. The last six participants were set aside before estimation.
 
 Suppose both measurements enter the equation for clearance as powers with separate exponents. If the measurements were identical the data could tell us something about the sum of the exponents and nothing about how to divide it between them. A large set of laboratory measurements may contain several such groups of closely related variables.
 
@@ -278,7 +278,7 @@ mantra fit estimate.json data.json --optimizer rtr --max-iterations 100 \
   --uncertainty-request ../../examples/neural/joint.json --output joint-fit.json
 ~~~
 
-At the same objective of 204.985 the joint observed curvature gave standard errors of 0.003915 per hour for $K$ and 0.009377 for $W$. The correlation of the estimates was −0.154. Both elimination and outward transfer can account for an early decline in central amount, so some compensation is plausible. The joint report qualified. [Chapter 12](https://book.mantra.tools/uncertainty.html) explains the rank and curvature checks. Qualification of this local covariance gives no coverage result for an entire learned function.
+At the same objective of 204.985 the joint observed curvature gave standard errors of 0.003915 per hour for $K$ and 0.009377 for $W$. The correlation of the estimates was −0.154. Both elimination and outward transfer can account for an early decline in central amount, so some compensation is plausible. The joint report qualified. [Chapter 13](https://book.mantra.tools/uncertainty.html) explains the rank and curvature checks. Qualification of this local covariance gives no coverage result for an entire learned function.
 
 ### Networks evaluated once and networks evaluated along a trajectory
 
@@ -290,7 +290,7 @@ In the [neural inference study](https://github.com/mantra-opnca/mantra-book/blob
 
 For a CUDA calculation with BFGS on an eligible network, specify `--ode-gradient contracted_adjoint`. A forward BFGS fit is refused on that device. Keep the optimizer and derivative method fixed in a timing comparison.
 
-For `bfgs` or `lbfgs`, [`--block-schedule`](https://book.mantra.tools/commands.html#cmd-fit--block-schedule) with the value `5,5` gives the network weights five steps and the other population coordinates five steps in turn. Every trial still requires a new conditional mode search and the stopping test considers the whole gradient. Alternation alone provides no reduction in the number of participants or measurements contributing to each trial. [Chapter 19](https://book.mantra.tools/variational.html#sec-variational-3) describes a different use of a network to infer individual effects. [Chapter 29](https://book.mantra.tools/execution.html#sec-execution-gpu) uses the exchange model to examine which calculations can run on a GPU.
+For `bfgs` or `lbfgs`, [`--block-schedule`](https://book.mantra.tools/commands.html#cmd-fit--block-schedule) with the value `5,5` gives the network weights five steps and the other population coordinates five steps in turn. Every trial still requires a new conditional mode search and the stopping test considers the whole gradient. Alternation alone provides no reduction in the number of participants or measurements contributing to each trial. [Chapter 20](https://book.mantra.tools/variational.html#sec-variational-3) describes a different use of a network to infer individual effects. [Chapter 30](https://book.mantra.tools/execution.html#sec-execution-gpu) uses the exchange model to examine which calculations can run on a GPU.
 
 ## Selection bias and independent evaluation {#sec-high-dimensional-6}
 

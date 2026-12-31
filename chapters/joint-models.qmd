@@ -181,7 +181,7 @@ An endpoint can name `suspend` and `resume` marker series in `risk_gaps`. MANTRA
 
 ![Mean cumulative counts for the same four participants under two recurrence clocks. Each vertical bar spans the 5th to 95th percentiles across 200 simulated studies at the indicated hour. The observed steps are repeated in both panels.](assets/joint-clocks.svg){#fig-joint-clocks fig-alt="Both panels show five events among four participants through hour 18. The simulated median reaches 3.375 events per participant under total time and 2.5 under gap time."}
 
-The first event occurs before either clock has been reset. By 18 hours, the median simulated count was 3.375 per participant on the total clock and 2.5 on the gap clock. The observed count of 1.25 lies at the lower limit of the pointwise interval for total time. Both sets of intervals are wide. Four histories give little reason to select a clock from this comparison alone. All 200 replicates under each clock completed. The [predictive check in Chapter 13](https://book.mantra.tools/diagnostics.html#sec-event-vpc) uses the same inputs with 20 replicates.
+The first event occurs before either clock has been reset. By 18 hours, the median simulated count was 3.375 per participant on the total clock and 2.5 on the gap clock. The observed count of 1.25 lies at the lower limit of the pointwise interval for total time. Both sets of intervals are wide. Four histories give little reason to select a clock from this comparison alone. All 200 replicates under each clock completed. The [predictive check in Chapter 14](https://book.mantra.tools/diagnostics.html#sec-event-vpc) uses the same inputs with 20 replicates.
 
 ### Assessment intervals and competing causes {#sec-interval-causes}
 
@@ -203,7 +203,7 @@ $$
 
 At zero random effect the integrand is $0.008u\exp[-0.08(u+0.05u^2)]$. Integrating gives a cumulative incidence of 0.201. Increasing the hazard of cause 1 reduces the probability of observing cause 2 even if $h_2$ is unchanged.
 
-MANTRA simulates the cause using the hazards at the event time. For assessments it simulates the event and reports the enclosing visit interval. The two observation schemes are separate. The competing-cause calculation requires an exact time and a known cause. Neither causes nor assessment intervals can be attached to the recurrent process above. [Chapter 13](https://book.mantra.tools/diagnostics.html#sec-event-vpc) compares the resulting curves.
+MANTRA simulates the cause using the hazards at the event time. For assessments it simulates the event and reports the enclosing visit interval. The two observation schemes are separate. The competing-cause calculation requires an exact time and a known cause. Neither causes nor assessment intervals can be attached to the recurrent process above. [Chapter 14](https://book.mantra.tools/diagnostics.html#sec-event-vpc) compares the resulting curves.
 
 In a joint simulation, a terminal event may also end collection of another endpoint. With `mantra simulate`, `--follow-up-ends-at EVENT` marks subsequent records for the other endpoints as excluded and records the reason. A derived-metric request must name the same endpoint. A missed sample before the terminal event remains a separate observation state.
 
@@ -290,7 +290,7 @@ Change from baseline requires pairing the scores by participant. In `vpc-total.j
 
 ## Classification of latent subpopulations {#sec-joint-models-5}
 
-A population mixture can describe a class that remains fixed for the participant throughout follow-up. The command `mantra classify` gives the class probabilities conditional on the observations under a fitted mixture. In the clearance example of Chapter 9 the class probability of 0.75 concerns the participant as a whole.
+A population mixture can describe a class that remains fixed for the participant throughout follow-up. The command `mantra classify` gives the class probabilities conditional on the observations under a fitted mixture. In the clearance example of Chapter 10 the class probability of 0.75 concerns the participant as a whole.
 
 For a persistent class, later observations may revise our assessment of which class a participant belongs to. For a changing disease state, the state at the later visit may itself differ. Distinguishing a change of opinion about a participant from a change in the participant is particularly important when the purpose of the analysis is to estimate a transition rate.
 

@@ -167,6 +167,9 @@
         ],
         "baaz2026": [
           "variant_implemented"
+        ],
+        "goyal2026": [
+          "pharmacometric_introduction"
         ]
       }
     },
@@ -226,7 +229,8 @@
     "classify": {
       "title": "Posterior class membership of a mixture",
       "commands": [
-        "classify"
+        "classify",
+        "diagnostics"
       ],
       "credits": {
         "krzyzanski2026": [
@@ -301,6 +305,9 @@
         "fit-pipeline"
       ],
       "credits": {
+        "gabay1982": [
+          "origin"
+        ],
         "ringwirth2012": [
           "variant_implemented"
         ],
@@ -336,6 +343,9 @@
         "fit"
       ],
       "credits": {
+        "yang2008": [
+          "variant_implemented"
+        ],
         "pillai2017": [
           "pharmacometric_introduction"
         ],
@@ -384,6 +394,9 @@
         "fit"
       ],
       "credits": {
+        "egea2010": [
+          "origin"
+        ],
         "pyscat": [
           "software_precedent"
         ],
@@ -905,6 +918,18 @@
         ]
       }
     },
+    "sobol-indices": {
+      "title": "Sobol' sensitivity indices",
+      "commands": [
+        "explore",
+        "qsp sensitivity"
+      ],
+      "credits": {
+        "saltelli2010": [
+          "variant_implemented"
+        ]
+      }
+    },
     "qsp-virtual-population": {
       "title": "Virtual patients and prevalence-weighted virtual populations",
       "commands": [
@@ -932,6 +957,18 @@
         ]
       }
     },
+    "pareto-epsilon-constraint": {
+      "title": "Nondominated archive by epsilon-constraint solves",
+      "commands": [
+        "design",
+        "qsp pareto"
+      ],
+      "credits": {
+        "tandar2026": [
+          "pharmacometric_introduction"
+        ]
+      }
+    },
     "vpc": {
       "title": "Visual predictive check",
       "commands": [
@@ -954,6 +991,10 @@
         "vpc"
       ],
       "credits": {
+        "bergstrand2011": [
+          "origin",
+          "variant_implemented"
+        ],
         "karlsson2008": [
           "advocacy"
         ]
@@ -1110,6 +1151,30 @@
       "credits": {
         "savic2009": [
           "origin"
+        ]
+      }
+    },
+    "randomized-quantile-residuals": {
+      "title": "Randomized quantile (PIT) residuals",
+      "commands": [
+        "decode",
+        "diagnostics"
+      ],
+      "credits": {
+        "dunn1996": [
+          "origin"
+        ]
+      }
+    },
+    "decode": {
+      "title": "Hidden-Markov state decoding",
+      "commands": [
+        "decode",
+        "diagnostics"
+      ],
+      "credits": {
+        "dunn1996": [
+          "variant_implemented"
         ]
       }
     },
@@ -1400,6 +1465,9 @@
         "global"
       ],
       "credits": {
+        "tsitouras2011": [
+          "origin"
+        ],
         "robinson2026": [
           "software_precedent"
         ]
@@ -1427,6 +1495,17 @@
       "credits": {
         "sciml_ordinarydiffeq": [
           "software_precedent"
+        ]
+      }
+    },
+    "tsit45-jet": {
+      "title": "Tsitouras 5(4) on the derivative jets",
+      "commands": [
+        "global"
+      ],
+      "credits": {
+        "tsitouras2011": [
+          "origin"
         ]
       }
     },
@@ -1541,6 +1620,18 @@
         ]
       }
     },
+    "programmed-network": {
+      "title": "Programmed networks and their scripted replay",
+      "commands": [
+        "model apply-network",
+        "propose-effect replay"
+      ],
+      "credits": {
+        "mehta2026": [
+          "origin"
+        ]
+      }
+    },
     "factored-joint-pass": {
       "title": "Factored joint derivative pass (Faa di Bruno)",
       "commands": [
@@ -1603,6 +1694,101 @@
         ]
       }
     },
+    "contracted-adjoint": {
+      "title": "Contracted adjoint gradient of the Laplace objective of an ODE model",
+      "commands": [
+        "aggregate check",
+        "aggregate evaluate",
+        "aggregate fit",
+        "aggregate moments",
+        "aggregate simulate",
+        "average-models",
+        "benchmark-fit",
+        "causal-er",
+        "design-mie-be",
+        "discriminate apply",
+        "discriminate check",
+        "discriminate geometry",
+        "discriminate mapped",
+        "discriminate parametric",
+        "discriminate study",
+        "fit",
+        "fit-pipeline",
+        "geometric-residuals",
+        "held-out-density",
+        "mie-be",
+        "pbpk audit",
+        "pbpk calibrate",
+        "pbpk credibility",
+        "pbpk population",
+        "pbpk trial",
+        "postre bank",
+        "postre frem",
+        "postre full-model",
+        "postre lasso",
+        "postre library",
+        "postre projpred",
+        "postre refit",
+        "postre search",
+        "postre select",
+        "postre stepwise",
+        "propose-effect refit",
+        "propose-effect replay",
+        "propose-effect sample",
+        "qsp abc",
+        "qsp cohort",
+        "qsp fit",
+        "qsp pareto",
+        "qsp posterior",
+        "qsp profile",
+        "qsp sensitivity",
+        "qsp simulate",
+        "qsp surrogate-cohort",
+        "reduce limit",
+        "reduce trace",
+        "screen-covariates",
+        "screen-models",
+        "search-covariates"
+      ],
+      "credits": {
+        "vandebeek2026": [
+          "origin"
+        ]
+      }
+    },
+    "sparse-lu": {
+      "title": "Sparse LU of an implicit ODE solve's Jacobian",
+      "commands": [
+        "global"
+      ],
+      "credits": {
+        "demmel1999": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "structural-identifiability": {
+      "title": "Structural identifiability by an exact rank test over a prime field",
+      "commands": [
+        "structural-identifiability"
+      ],
+      "credits": {
+        "sedoglavic2002": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "abc-smc": {
+      "title": "Approximate Bayesian computation by sequential Monte Carlo for one QSP patient",
+      "commands": [
+        "qsp abc"
+      ],
+      "credits": {
+        "beaumont2009": [
+          "variant_implemented"
+        ]
+      }
+    },
     "mbam": {
       "title": "Model reduction by manifold boundaries for a deterministic model's predictions",
       "commands": [
@@ -1614,6 +1800,17 @@
           "origin"
         ],
         "transtrum2016": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "gp-surrogate-screen": {
+      "title": "Gaussian-process surrogates of plausibility margins screening a QSP cohort",
+      "commands": [
+        "qsp surrogate-cohort"
+      ],
+      "credits": {
+        "rasmussen2005": [
           "variant_implemented"
         ]
       }
@@ -1636,6 +1833,50 @@
         ]
       }
     },
+    "spatial-refinement": {
+      "title": "Mesh-refinement error bound by Richardson extrapolation",
+      "commands": [
+        "spatial-refinement"
+      ],
+      "credits": {
+        "richardson1911": [
+          "origin"
+        ]
+      }
+    },
+    "longitudinal-tmle": {
+      "title": "Longitudinal targeted minimum loss estimation of a regular regime",
+      "commands": [
+        "causal-er"
+      ],
+      "credits": {
+        "diaz2023": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "longitudinal-aipw": {
+      "title": "Longitudinal augmented inverse-probability weighting of a regular regime",
+      "commands": [
+        "causal-er"
+      ],
+      "credits": {
+        "diaz2023": [
+          "variant_implemented"
+        ]
+      }
+    },
+    "competing-cause-specific": {
+      "title": "Competing events by cause-specific discrete-time hazards",
+      "commands": [
+        "causal-er"
+      ],
+      "credits": {
+        "young2020": [
+          "origin"
+        ]
+      }
+    },
     "minimum-distance-curve": {
       "title": "Curve of least summed squared distance to the records",
       "commands": [
@@ -1650,6 +1891,7 @@
     "geometric-distance": {
       "title": "Normalized law of the shortest distance to the predicted curve",
       "commands": [
+        "diagnostics",
         "geometric-residuals"
       ],
       "credits": {
@@ -1811,6 +2053,17 @@
       "title": "The Empirical Bayes Variational Autoencoder—A Neural ODE Approach for Population Modeling in Pharmacology",
       "url": "https://doi.org/10.1002/psp4.70280"
     },
+    "goyal2026": {
+      "authors": [
+        "Goyal",
+        "Mensing",
+        "Fröhlich",
+        "Stodtmann"
+      ],
+      "year": 2026,
+      "title": "Parallax: Population-Boosted Neural Amortized Inference for NLME Models",
+      "url": "https://doi.org/10.1002/psp4.70382"
+    },
     "lindsay1983": {
       "authors": [
         "Lindsay"
@@ -1954,6 +2207,14 @@
       "title": "Updating quasi-Newton matrices with limited storage",
       "url": "https://doi.org/10.1090/S0025-5718-1980-0572855-7"
     },
+    "gabay1982": {
+      "authors": [
+        "Gabay"
+      ],
+      "year": 1982,
+      "title": "Minimizing a differentiable function over a differential manifold",
+      "url": "https://doi.org/10.1007/BF00934767"
+    },
     "ringwirth2012": {
       "authors": [
         "Ring",
@@ -2010,6 +2271,14 @@
       "year": 1983,
       "title": "The Conjugate Gradient Method and Trust Regions in Large Scale Optimization",
       "url": "https://doi.org/10.1137/0720042"
+    },
+    "yang2008": {
+      "authors": [
+        "Yang"
+      ],
+      "year": 2008,
+      "title": "Genetic Algorithms with Memory- and Elitism-Based Immigrants in Dynamic Environments",
+      "url": "https://doi.org/10.1162/evco.2008.16.3.385"
     },
     "pillai2017": {
       "authors": [
@@ -2092,6 +2361,16 @@
       "year": 2008,
       "title": "Constructing Sobol Sequences with Better Two-Dimensional Projections",
       "url": "https://doi.org/10.1137/070709359"
+    },
+    "egea2010": {
+      "authors": [
+        "Egea",
+        "Martí",
+        "Banga"
+      ],
+      "year": 2010,
+      "title": "An evolutionary method for complex-process optimization",
+      "url": "https://doi.org/10.1016/j.cor.2009.05.003"
     },
     "pyscat": {
       "authors": [
@@ -2476,6 +2755,19 @@
       "title": "Practical quasi-Monte Carlo integration",
       "url": "https://artowen.su.domains/mc/practicalqmc.pdf"
     },
+    "saltelli2010": {
+      "authors": [
+        "Saltelli",
+        "Annoni",
+        "Azzini",
+        "Campolongo",
+        "Ratto",
+        "Tarantola"
+      ],
+      "year": 2010,
+      "title": "Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity index",
+      "url": "https://doi.org/10.1016/j.cpc.2009.09.018"
+    },
     "allen2016": {
       "authors": [
         "Allen",
@@ -2503,6 +2795,20 @@
       "title": "Derivative-Based Global Sensitivity Measures",
       "url": "https://doi.org/10.1007/978-3-319-12385-1_36"
     },
+    "tandar2026": {
+      "authors": [
+        "Tandar",
+        "Beldjenna",
+        "Nicholl-Morris",
+        "van Wijk",
+        "Guo",
+        "Aulin",
+        "van Hasselt"
+      ],
+      "year": 2026,
+      "title": "Multi-Objective Optimization of Population-Level Dosing Regimens",
+      "url": "https://doi.org/10.1007/s40262-026-01714-5"
+    },
     "holford2005": {
       "authors": [
         "Holford"
@@ -2519,6 +2825,17 @@
       "year": 2008,
       "title": "A Tutorial on Visual Predictive Checks",
       "url": "https://www.page-meeting.org/?abstract=1434"
+    },
+    "bergstrand2011": {
+      "authors": [
+        "Bergstrand",
+        "Hooker",
+        "Wallin",
+        "Karlsson"
+      ],
+      "year": 2011,
+      "title": "Prediction-Corrected Visual Predictive Checks for Diagnosing Nonlinear Mixed-Effects Models",
+      "url": "https://doi.org/10.1208/s12248-011-9255-z"
     },
     "ibrahim2024": {
       "authors": [
@@ -2664,6 +2981,15 @@
       "year": 2009,
       "title": "Importance of Shrinkage in Empirical Bayes Estimates for Diagnostics: Problems and Solutions",
       "url": "https://doi.org/10.1208/s12248-009-9133-0"
+    },
+    "dunn1996": {
+      "authors": [
+        "Dunn",
+        "Smyth"
+      ],
+      "year": 1996,
+      "title": "Randomized Quantile Residuals",
+      "url": "https://doi.org/10.1080/10618600.1996.10474708"
     },
     "ayral2021": {
       "authors": [
@@ -2934,6 +3260,14 @@
       "title": "diffsol: Rust crate for solving differential equations",
       "url": "https://doi.org/10.21105/joss.09384"
     },
+    "tsitouras2011": {
+      "authors": [
+        "Tsitouras"
+      ],
+      "year": 2011,
+      "title": "Runge-Kutta pairs of order 5(4) satisfying only the first column simplifying assumption",
+      "url": "https://doi.org/10.1016/j.camwa.2011.06.002"
+    },
     "jorgensen2018": {
       "authors": [
         "Jørgensen",
@@ -3036,6 +3370,22 @@
       "title": "Understanding the difficulty of training deep feedforward neural networks",
       "url": "https://proceedings.mlr.press/v9/glorot10a.html"
     },
+    "mehta2026": {
+      "authors": [
+        "Mehta",
+        "Singh",
+        "Xu",
+        "Antonello",
+        "Flinker",
+        "Mesgarani",
+        "Bonner",
+        "Jojic",
+        "Gao"
+      ],
+      "year": 2026,
+      "title": "Interpretable weight-space programming builds transparent transformers and brain encoding models",
+      "url": "https://arxiv.org/abs/2611.18114v1"
+    },
     "hardy2006": {
       "authors": [
         "Hardy"
@@ -3043,6 +3393,51 @@
       "year": 2006,
       "title": "Combinatorics of Partial Derivatives",
       "url": "https://doi.org/10.37236/1027"
+    },
+    "vandebeek2026": {
+      "authors": [
+        "van de Beek",
+        "Beldjenna",
+        "Almquist",
+        "Fidler",
+        "van Hasselt",
+        "Välitalo",
+        "Zwep"
+      ],
+      "year": 2026,
+      "title": "Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family",
+      "url": "https://doi.org/10.64898/2026.12.17.774778"
+    },
+    "demmel1999": {
+      "authors": [
+        "Demmel",
+        "Eisenstat",
+        "Gilbert",
+        "Li",
+        "Liu"
+      ],
+      "year": 1999,
+      "title": "A Supernodal Approach to Sparse Partial Pivoting",
+      "url": "https://doi.org/10.1137/S0895479895291765"
+    },
+    "sedoglavic2002": {
+      "authors": [
+        "Sedoglavic"
+      ],
+      "year": 2002,
+      "title": "A Probabilistic Algorithm to Test Local Algebraic Observability in Polynomial Time",
+      "url": "https://doi.org/10.1006/jsco.2002.0532"
+    },
+    "beaumont2009": {
+      "authors": [
+        "Beaumont",
+        "Cornuet",
+        "Marin",
+        "Robert"
+      ],
+      "year": 2009,
+      "title": "Adaptive approximate Bayesian computation",
+      "url": "https://doi.org/10.1093/biomet/asp052"
     },
     "transtrum2014": {
       "authors": [
@@ -3061,6 +3456,15 @@
       "year": 2016,
       "title": "Bridging Mechanistic and Phenomenological Models of Complex Biological Systems",
       "url": "https://doi.org/10.1371/journal.pcbi.1004915"
+    },
+    "rasmussen2005": {
+      "authors": [
+        "Rasmussen",
+        "Williams"
+      ],
+      "year": 2005,
+      "title": "Gaussian Processes for Machine Learning",
+      "url": "https://doi.org/10.7551/mitpress/3206.001.0001"
     },
     "ueckert2014": {
       "authors": [
@@ -3082,6 +3486,36 @@
       "year": 2018,
       "title": "Modeling Composite Assessment Data Using Item Response Theory",
       "url": "https://doi.org/10.1002/psp4.12280"
+    },
+    "richardson1911": {
+      "authors": [
+        "Richardson"
+      ],
+      "year": 1911,
+      "title": "The approximate arithmetical solution by finite differences of physical problems involving differential equations, with an application to the stresses in a masonry dam",
+      "url": "https://doi.org/10.1098/rsta.1911.0009"
+    },
+    "diaz2023": {
+      "authors": [
+        "Díaz",
+        "Williams",
+        "Hoffman",
+        "Schenck"
+      ],
+      "year": 2023,
+      "title": "Nonparametric Causal Effects Based on Longitudinal Modified Treatment Policies",
+      "url": "https://doi.org/10.1080/01621459.2021.1955691"
+    },
+    "young2020": {
+      "authors": [
+        "Young",
+        "Stensrud",
+        "Tchetgen Tchetgen",
+        "Hernán"
+      ],
+      "year": 2020,
+      "title": "A causal framework for classical statistical estimands in failure-time settings with competing events",
+      "url": "https://doi.org/10.1002/sim.8471"
     },
     "boggs1992": {
       "authors": [

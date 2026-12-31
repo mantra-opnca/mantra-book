@@ -1,4 +1,4 @@
-"""Reproduce the examples in Chapters 11–13. Arithmetic checks use Python alone."""
+"""Reproduce the examples in Chapters 12–14. Arithmetic checks use Python alone."""
 import json
 import math
 from pathlib import Path

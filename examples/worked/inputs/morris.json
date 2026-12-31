@@ -5,27 +5,36 @@
   },
   "axes": [
     {
-      "coordinate": "log_KON",
       "range": {
         "kind": "chart_offset_from_anchor",
         "min": -1.0,
         "max": 1.0
+      },
+      "target": {
+        "kind": "parameter",
+        "id": "KON"
       }
     },
     {
-      "coordinate": "log_KOFF",
       "range": {
         "kind": "chart_offset_from_anchor",
         "min": -1.0,
         "max": 1.0
+      },
+      "target": {
+        "kind": "parameter",
+        "id": "KOFF"
       }
     },
     {
-      "coordinate": "log_V",
       "range": {
         "kind": "chart_offset_from_anchor",
         "min": -0.5,
         "max": 0.5
+      },
+      "target": {
+        "kind": "parameter",
+        "id": "V"
       }
     }
   ],

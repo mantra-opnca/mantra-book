@@ -28,7 +28,7 @@ def states():
     c.box(51,164,172,45,PAPER)
     c.text(137,181,'Same state,',17,MUTED)
     c.text(137,203,'more evidence',17,MUTED)
-    c.save('two-assessments',21)
+    c.save('two-assessments','joint-models')
 
 
 def studies():
@@ -61,7 +61,7 @@ def studies():
     c.line(360,15,360,265)
     c.dot(360,288,5,GOLD,INK)
     c.node(360,344,448,'Combined likelihood','Common dose-response parameters',INK)
-    c.save('study-contributions',22)
+    c.save('study-contributions','aggregate-data')
 
 
 def pairing():
@@ -95,7 +95,7 @@ def pairing():
     c.text(360,301,'Weight (kg)',18)
     for x in (341,689):
         c.text(x,33,'Response',16,MUTED,'end')
-    c.save('exchange-pairs',22)
+    c.save('exchange-pairs','aggregate-data')
 
 
 def intervention():
@@ -117,7 +117,7 @@ def intervention():
         c.arrow([(590,y+54),(546,y+54)],INK,2)
         c.text(461,y+60,'Week 2 event',17,INK,bold=True)
     c.line(24,162,695,162)
-    c.save('exposure-paths',26)
+    c.save('exposure-paths','causal-inference')
 
 
 def decisions():
@@ -153,7 +153,7 @@ def decisions():
     for y,denom,label_ in [(255,500,'All studies'),(293,500-unqualified,'After exclusions')]:
         c.text(377,y,label_,17,INK,'start')
         c.text(684,y,f'{positive}/{denom} = {positive/denom:.3f}',18,SEA,'end',True)
-    c.save('decision-counts',27)
+    c.save('decision-counts','bioequivalence')
 
 
 def project():
@@ -177,7 +177,7 @@ def project():
     c.arrow([(450,157),(487,157)],SEA,3)
     for y,title in [(218,'Alternate start'),(279,'Stopped early'),(340,'No estimate')]:
         c.text(592,y+6,title,17,MUTED)
-    c.save('project-lineage',28)
+    c.save('project-lineage','projects')
 
 
 def remote():
@@ -199,4 +199,4 @@ def remote():
             c.arrow([(a,y),(b,y)],color)
         c.dot(a,y,4,color,color)
         c.text(359,y-11,title,17,color,bold=True)
-    c.save('remote-job',29)
+    c.save('remote-job','execution')

@@ -112,7 +112,7 @@ def check_binary(exe,source=None):
 
 # Confirm these exceptions against the committed R package on every source check.
 # A new wrapper or a missing one stops the check until the atlas is reviewed.
-CLI_ONLY = {'schema', 'global', 'geometric-residuals', 'model add-iov-lumped'}
+CLI_ONLY = {'schema', 'global', 'dsl check', 'dsl build', 'dsl builds', 'dsl fmt', 'dsl export', 'dsl reference'}
 
 
 def has_r(name,cmd):

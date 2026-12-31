@@ -19,28 +19,49 @@
     "local_point": {
       "coordinates": [
         {
-          "label": "log_CL",
-          "natural_value": 4.0
+          "natural_value": 4.0,
+          "target": {
+            "kind": "parameter",
+            "id": "CL"
+          }
         },
         {
-          "label": "log_V",
-          "natural_value": 20.0
+          "natural_value": 20.0,
+          "target": {
+            "kind": "parameter",
+            "id": "V"
+          }
         },
         {
-          "label": "log_SIGMA_PROP",
-          "natural_value": 0.15
+          "natural_value": 0.15,
+          "target": {
+            "kind": "parameter",
+            "id": "SIGMA_PROP"
+          }
         },
         {
-          "label": "omega_log_cholesky_0_0",
-          "natural_value": 0.09
+          "natural_value": 0.09,
+          "target": {
+            "kind": "variance",
+            "effect": "ETA_CL"
+          }
         },
         {
-          "label": "omega_log_cholesky_1_0",
-          "natural_value": 0.0
+          "natural_value": 0.0,
+          "target": {
+            "kind": "covariance",
+            "effects": [
+              "ETA_V",
+              "ETA_CL"
+            ]
+          }
         },
         {
-          "label": "omega_log_cholesky_1_1",
-          "natural_value": 0.04
+          "natural_value": 0.04,
+          "target": {
+            "kind": "variance",
+            "effect": "ETA_V"
+          }
         }
       ]
     }

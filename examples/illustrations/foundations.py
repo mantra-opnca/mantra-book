@@ -45,7 +45,7 @@ def history():
                   (557,'Excluded','damaged'),(662,'Censored','below limit')]:
         c.text(x,235,t,16,INK,bold=True)
         c.text(x,257,b,16,MUTED)
-    c.save('event-order',2)
+    c.save('event-order','study-data')
 
 
 def censoring():
@@ -66,7 +66,7 @@ def censoring():
     for t in [-.2,-.1,0,.1,.2,.3,.4,.5]:
         c.text(x(t),255,label(t),16)
     c.text(360,285,'Assay result (mg/L)',18,INK)
-    c.save('censoring-area',5)
+    c.save('censoring-area','observation-models')
 
 
 def laplace():
@@ -110,7 +110,7 @@ def laplace():
     c.heading(24,201,'Joint minus quadratic',BLUE)
     c.path([(x(u),255-25000*(actual(u)-exp(-u*u/2))) for u in U],BLUE,3)
     c.text(380,344,'Distance from the mode (local SDs)')
-    c.save('laplace-density',7)
+    c.save('laplace-density','marginal-likelihood')
 
 
 def steps():
@@ -145,7 +145,7 @@ def steps():
         c.arrow([(458,yy),(490,yy)],col,3)
         c.text(503,yy+6,name,18,col,'start',True)
         c.text(502,yy+32,value,17,INK,'start')
-    c.save('metric-step',8)
+    c.save('metric-step','optimization')
 
 
 def shared():
@@ -159,7 +159,7 @@ def shared():
                  (x+(-1 if i==2 else 1)*70,182)])
     c.dot(358,161,5,GOLD,INK)
     c.text(360,225,'Same participant',17,MUTED)
-    c.save('occasion-effects',9)
+    c.save('occasion-effects','staged-estimation')
 
 
 def nuisance():
@@ -187,4 +187,4 @@ def nuisance():
     c.text(422,218,'Follow v = −0.9u to the',18,INK,'start')
     c.text(422,242,'rightmost point on the',18,INK,'start')
     c.text(422,266,'same contour.',18,INK,'start')
-    c.save('profile-contour',12)
+    c.save('profile-contour','uncertainty')

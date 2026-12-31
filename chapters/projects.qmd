@@ -4,7 +4,7 @@ We introduced the transcription error from Chapter 2 into the study of Chapter 1
 
 ## Project discovery, revisions and data views {#sec-projects-1}
 
-A MANTRA project stores the data, model revisions and records of the analyses in a directory. The [worked example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/workflow) creates a project, fits the models in this chapter and prepares the report in Chapter 30. From the book directory, choose an unused name for the exercise.
+A MANTRA project stores the data, model revisions and records of the analyses in a directory. The [worked example](https://github.com/mantra-opnca/mantra-book/tree/main/examples/workflow) creates a project, fits the models in this chapter and prepares the report in Chapter 31. From the book directory, choose an unused name for the exercise.
 
 ~~~sh
 mkdir -p .build
@@ -84,7 +84,7 @@ The comparison counted three results and one failure. Of the three results, only
 
 ![Selection of the reported clearance after correcting the amount for P01. Both starting values and estimates are in L/h. The four candidates on the corrected view make up the comparison.](assets/project-lineage.svg){#fig-project-lineage fig-alt="The received dose leads to an estimate outside the ranking. Two corrected fits agree at 5.054 L/h. The fit started at 4 L/h supplies the report. Two other attempts remain recorded."}
 
-The decision named `selected` records the chosen attempt, the comparison, the criterion and the reason. The additional run on four threads in Chapter 29 checks reproducibility and lies outside this comparison.
+The decision named `selected` records the chosen attempt, the comparison, the criterion and the reason. The additional run on four threads in Chapter 30 checks reproducibility and lies outside this comparison.
 
 ### Retrieving the analysis behind a decision
 

@@ -167,7 +167,7 @@ A simulation that fails to supply an expected value poses a different problem. N
 
 An event can be known to have occurred by hour 8 without being known to have occurred by hour 6. Suppose one of four participants has an event in $(4,8]$ and the other three remain event-free through hour 8. At hour 6 the event-free proportion could be 0.75 or 1. At hour 8 it is 0.75. Plotting a step down at the first positive visit would suggest more precision than the observations provide.
 
-From the book root, prepare the [four histories](https://github.com/mantra-opnca/mantra-book/tree/main/examples/events) in a fresh directory. The model specifies an increasing hazard and log-normal variation between participants. The assessment times are four hours apart. [Chapter 21](https://book.mantra.tools/joint-models.html#sec-interval-causes) develops the likelihood.
+From the book root, prepare the [four histories](https://github.com/mantra-opnca/mantra-book/tree/main/examples/events) in a fresh directory. The model specifies an increasing hazard and log-normal variation between participants. The assessment times are four hours apart. [Chapter 22](https://book.mantra.tools/joint-models.html#sec-interval-causes) develops the likelihood.
 
 ~~~sh
 mkdir visit-check
@@ -271,7 +271,7 @@ Here every participant exceeds 2.5 mg/L by the 1-hour visit. A comparison of fir
 
 For each metric, 30 of 30 observed profiles and 6,000 of 6,000 simulated profiles supplied a value. All 200 studies contributed to each interval. A measured profile entirely below the threshold gives a duration of zero. A profile for which the duration cannot be determined contributes to the status counts and supplies no numerical duration. Check the metric counts in `metrics` and the `defined_replicates` for each percentile. A study can still supply a percentile when some participants lack a value. In the noncompartmental request the minimum is five estimable profiles per study. A study below that minimum remains among the attempts.
 
-All these comparisons use fixed population estimates. The variability among the simulated studies comes from sampling new individual effects and residual errors. For a posterior predictive check ([Gelman et al., 1996](https://www3.stat.sinica.edu.tw/statistica/j6n4/j6n41/j6n41.htm)), each repetition also uses a draw from the posterior distribution of the population parameters. [Posterior prediction in Chapter 16](https://book.mantra.tools/bayesian-inference.html#sec-bayesian-inference-6) illustrates `mantra simulate` with `--posterior-sample`. The choice of a peak, a duration or a visit percentile is independent of that choice of parameter values.
+All these comparisons use fixed population estimates. The variability among the simulated studies comes from sampling new individual effects and residual errors. For a posterior predictive check ([Gelman et al., 1996](https://www3.stat.sinica.edu.tw/statistica/j6n4/j6n41/j6n41.htm)), each repetition also uses a draw from the posterior distribution of the population parameters. [Posterior prediction in Chapter 17](https://book.mantra.tools/bayesian-inference.html#sec-bayesian-inference-6) illustrates `mantra simulate` with `--posterior-sample`. The choice of a peak, a duration or a visit percentile is independent of that choice of parameter values.
 
 ## Interpretation of systematic discrepancies {#sec-diagnostics-5}
 

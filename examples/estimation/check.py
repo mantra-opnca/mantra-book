@@ -1,4 +1,4 @@
-"""Reproduce the numerical comparisons in Chapters 7–10 with MANTRA."""
+"""Reproduce the numerical comparisons in Chapters 8–11 with MANTRA."""
 import json
 import math
 from pathlib import Path

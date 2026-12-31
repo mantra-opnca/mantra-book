@@ -1,4 +1,4 @@
-"""Extract Chapter 13 evidence from the same simulation, summaries and plot tables."""
+"""Extract Chapter 14 evidence from the same simulation, summaries and plot tables."""
 import json
 from math import isclose
 from pathlib import Path

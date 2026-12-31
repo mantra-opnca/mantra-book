@@ -4,7 +4,7 @@ For this example we retained all 30 participants and allowed three visits in the
 
 ## Design variables and information criteria {#sec-experimental-design-1}
 
-For the three log structural parameters, let $G$ denote the sum of the expected information contributions derived in Chapter 11. The expectation is over independent normal observations conditional on zero random effect. The additive residual SD is 0.08 mg/L. This local approximation uses neither the measured concentrations nor integration over individual clearance.
+For the three log structural parameters, let $G$ denote the sum of the expected information contributions derived in Chapter 12. The expectation is over independent normal observations conditional on zero random effect. The additive residual SD is 0.08 mg/L. This local approximation uses neither the measured concentrations nor integration over individual clearance.
 
 If the design is also meant to estimate between-participant variation, the covariance of the measurements matters. [Strömberg et al. (2016)](https://doi.org/10.1007/s10928-016-9499-4) compare full and block-diagonal forms of the expected information for a first-order population approximation. In MANTRA the first-order population calculation linearizes at zero individual deviation and integrates the resulting Gaussian law. The full calculation retains changes in the observation covariance with the fixed effects. The block-diagonal approximation drops these derivatives from the fixed-effect block and sets the cross block between fixed effects and variance parameters to zero.
 
@@ -26,7 +26,7 @@ $$
 (G^{-1})_{cc}=\frac{1}{G_{cc}-G_{cb}G_{bb}^{-1}G_{bc}}.
 $$
 
-The second term in the denominator measures how much of the clearance sensitivity can be reproduced by changing the other two parameters. This is the projection calculation in Chapter 11 with two competing columns. A design with a large $G_{cc}$ may fare poorly after this subtraction.
+The second term in the denominator measures how much of the clearance sensitivity can be reproduced by changing the other two parameters. This is the projection calculation in Chapter 12 with two competing columns. A design with a large $G_{cc}$ may fare poorly after this subtraction.
 
 For any scalar quantity with local gradient $a$, the c criterion maximizes $-a^\mathsf{T}G^{-1}a$. At a fixed, completely available dose, log total area has gradient $(-1,0,0)$ in the present chart. A design for this quantity is also a design for log clearance. An area truncated at 4 hours would require all three derivatives, since the amount absorbed and the amount remaining in the body both matter. A change in the scientific target changes the design problem even when the sampling budget stays fixed.
 
@@ -122,7 +122,7 @@ mantra geometry examples/oral/model.json work/visits/omit-12.json \
 
 The matrix is in `information.values`. The same information calculation can be applied to the schedule the clinic can accommodate after `mantra design-sampling` has supplied a set of candidate times. There is no need to optimize again to evaluate a particular compromise.
 
-Here we have reduced the *planned* numbers of observations. If the six missing late samples belong to participants who left because of an adverse reaction, a smaller count can be the least of our concerns. The relation between exposure and withdrawal then matters for estimation as well as for planning (Chapter 21).
+Here we have reduced the *planned* numbers of observations. If the six missing late samples belong to participants who left because of an adverse reaction, a smaller count can be the least of our concerns. The relation between exposure and withdrawal then matters for estimation as well as for planning (Chapter 22).
 
 ## Robust and Bayesian designs {#sec-experimental-design-4}
 

@@ -1,4 +1,4 @@
-"""Chapters 8 and 9. Coupling, merit at each budget and a two-stage fit."""
+"""Chapters 9 and 10. Coupling, merit at each budget and a two-stage fit."""
 from draw import *
 
 def structure():
@@ -27,7 +27,7 @@ def structure():
         for j,line in enumerate(lines):
             c.text(369,top+39+j*21,line,17,MUTED,'start')
     c.text(342,337,'Blank cells are structural zeros.',17,INK,'start')
-    c.save('joint-blocks',8)
+    c.save('joint-blocks','optimization')
 
 
 def gap():
@@ -60,7 +60,7 @@ def gap():
             c.text((x(6)+x(7))/2,y(differences[5])-13,'6.218',17,INK,bold=True)
             c.box(x(13)-10,y(0)-11,x(15)-x(13)+20,22,'none',CLAY,1.5,5)
     c.text(360,332,'Maximum number of joint iterations',18,INK,bold=True)
-    c.save('joint-gap',8)
+    c.save('joint-gap','optimization')
 
 
 def handover():
@@ -87,4 +87,4 @@ def handover():
         c.text(x+151,253,line,17,INK,bold=True)
         c.text(x+151,276,f'LaplaceContinuous = {marginal:.3f}',17,BLUE)
     c.text(360,269,'=',26,INK,bold=True)
-    c.save('joint-transfer',9)
+    c.save('joint-transfer','staged-estimation')

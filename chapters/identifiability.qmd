@@ -59,7 +59,7 @@ For very small $t$, the oral concentration is approximately $D k_a t/V$. A 1% in
 
 In `early-fit.json` the names in `uncertainty.coordinate_matrix_summary.parameters` give the order of the rows of the covariance matrix. Divide the entry for log volume and log absorption rate by the geometric mean of the two diagonal entries. Repeating this calculation in `spread-fit.json` gives 0.829. This is a correlation of **estimates**. The individual model contains no random effect on either of those two parameters.
 
-The comparison uses one realization of the measurement errors. Deciding when to collect samples in a new study requires an expectation over possible observations or a repeated simulation, as in Chapter 24.
+The comparison uses one realization of the measurement errors. Deciding when to collect samples in a new study requires an expectation over possible observations or a repeated simulation, as in Chapter 25.
 
 ### Sensitivity over a range of values
 
@@ -79,7 +79,7 @@ $$
 
 The expectation is over the measured concentrations. This calculation uses the analytical concentration model directly and holds the residual SD at 0.08 mg/L. The measured concentrations enter neither the sensitivities nor the weights. We can therefore compare schedules before collecting samples.
 
-For comparison, the observed Hessian of `LaplaceContinuous` at the fitted point uses the actual measurements. It includes the dependence of the conditional modes and the integration correction on the parameters. The full Hessian in Chapter 12 also includes coordinates for the two sources of variation. Inverting $I_0$ would answer a different question about precision.
+For comparison, the observed Hessian of `LaplaceContinuous` at the fitted point uses the actual measurements. It includes the dependence of the conditional modes and the integration correction on the parameters. The full Hessian in Chapter 13 also includes coordinates for the two sources of variation. Inverting $I_0$ would answer a different question about precision.
 
 ### Checking the coordinates in a numerical report
 
@@ -92,7 +92,7 @@ mantra information model.json events.json --output local.json
 
 The report identifies `individual_expected_fim_at_eta_zero`. The expectation is over continuous observations conditional on zero individual deviations, with no marginalization. The three entries in `parameters` are `log_CL`, `log_V` and `log_KA`, in that order. The first row of `values` is approximately 17191.68, 9587.61 and −330.99. The last number describes a cross term for log clearance and log absorption rate. It is neither a correlation nor a negative variance.
 
-The positive Cholesky result in `factorization_status` applies to that three-coordinate matrix. To investigate precision after estimating residual SD and between-participant variance, use the fitted-model uncertainty calculation in [Chapter 12](https://book.mantra.tools/uncertainty.html). Inverting the three by three matrix would leave both sources of variation fixed.
+The positive Cholesky result in `factorization_status` applies to that three-coordinate matrix. To investigate precision after estimating residual SD and between-participant variance, use the fitted-model uncertainty calculation in [Chapter 13](https://book.mantra.tools/uncertainty.html). Inverting the three by three matrix would leave both sources of variation fixed.
 
 ## Rank and weak directions {#sec-identifiability-4}
 
@@ -167,7 +167,7 @@ $$
 \frac{dx^i}{dt}\frac{dx^j}{dt}.
 $$
 
-Here $t$ measures distance along a path in parameter space. The sampling times in the study remain fixed. The coefficients $\Gamma^k_{ij}$ depend on first derivatives of the metric. [Chapter 12](https://book.mantra.tools/uncertainty.html#sec-uncertainty-4) uses the acceleration at the initial point to correct an individual draw. In `geodesic_probes` MANTRA integrates the equation, recalculating the acceleration on the way.
+Here $t$ measures distance along a path in parameter space. The sampling times in the study remain fixed. The coefficients $\Gamma^k_{ij}$ depend on first derivatives of the metric. [Chapter 13](https://book.mantra.tools/uncertainty.html#sec-uncertainty-4) uses the acceleration at the initial point to correct an individual draw. In `geodesic_probes` MANTRA integrates the equation, recalculating the acceleration on the way.
 
 The table gives the end points in the direction of increasing absorption rate and in the reverse direction. For each end point we calculated the distance $r$ between the initial and final prediction vectors using the actual concentrations predicted at zero deviation,
 
@@ -208,7 +208,7 @@ The full calculation required 2,191 metric evaluations including refinement and 
 
 ### Choosing an operator for a path
 
-An observed Hessian transforms with an extra term involving the score away from a stationary point, as in [Chapter 8](https://book.mantra.tools/optimization.html#sec-optimization-1). A path that starts at a stationary point immediately encounters other points. MANTRA therefore refuses an observed Hessian as the field for intrinsic curvature. The chart-specific draw correction using observed curvature in Chapter 12 makes a more limited calculation.
+An observed Hessian transforms with an extra term involving the score away from a stationary point, as in [Chapter 9](https://book.mantra.tools/optimization.html#sec-optimization-1). A path that starts at a stationary point immediately encounters other points. MANTRA therefore refuses an observed Hessian as the field for intrinsic curvature. The chart-specific draw correction using observed curvature in Chapter 13 makes a more limited calculation.
 
 An expected information estimated by Monte Carlo presents a different problem. Reusing the same random numbers at nearby points can give smooth numerical derivatives. In the curvature validation study, refining the differentiation step with a common seed gave stable results even when changing the seed or the number of replicates changed the curvature appreciably. MANTRA reports this curvature request as unsupported. In the nonlinear pharmacokinetic and pharmacodynamic comparison, curvature also failed to show a reliable predictive advantage over simpler spectral measures for detecting poor approximations. Evaluating the approximation directly is especially useful when the interpretation depends on a small difference between fits.
 
@@ -307,6 +307,6 @@ For a recurrent process on a total-time clock, an event leaves the participant a
 
 The study compares operators under a common distribution of outcomes. For each regular design the reference averages over the possible responses or event times and integrates over one random effect. A directional factor of two means that one quadratic form gives twice the information of the other in the direction of greatest disagreement, allowing either matrix to be larger.
 
-With eight binary records per participant and random-intercept variance 4, the largest factor for the conditional calculation at zero was 10.13 over the fixed effects. For the expected outer product of the `LaplaceContinuous` scores, the corresponding factor over the same two fixed effects was 1.02. The expected score product and the observed Hessian at a fitted point are different calculations. [Chapter 12](https://book.mantra.tools/uncertainty.html#sec-discrete-coverage) examines how often intervals from the latter covered the generating value.
+With eight binary records per participant and random-intercept variance 4, the largest factor for the conditional calculation at zero was 10.13 over the fixed effects. For the expected outer product of the `LaplaceContinuous` scores, the corresponding factor over the same two fixed effects was 1.02. The expected score product and the observed Hessian at a fitted point are different calculations. [Chapter 13](https://book.mantra.tools/uncertainty.html#sec-discrete-coverage) examines how often intervals from the latter covered the generating value.
 
 The [study](https://github.com/mantra-opnca/mantra-book/tree/main/examples/events) also compared the discrepancy between Wald and likelihood limits across designs. With one design left out at a time, adding the scalar curvature of the reference marginal information to the largest standard error and smallest eigenvalue increased prediction error by about 6%. The conditional metric for the two-arm designs has zero scalar curvature. Neither result provides a useful curvature threshold for deciding whether a Wald interval is adequate.

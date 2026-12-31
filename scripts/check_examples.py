@@ -47,9 +47,10 @@ if not appendices_only:
     subprocess.run([sys.executable,'examples/investigations/evidence.py'],check=True)
     subprocess.run([sys.executable,'examples/investigations/figures.py'],check=True)
 for directory, keys in [
-    ('appendices',[item['key'] for item in items[30:] if item['key']!='model-library']),
+    ('appendices',[item['key'] for item in items if item['part']=='Appendices' and item['key']!='model-library']),
     ('oral',['introduction']),
     ('records',['study-data']),
+    ('language',['model-language']),
     ('profiles',['structural-models','random-effects','observation-models','simulation']),
     ('estimation',['marginal-likelihood','optimization','staged-estimation','convergence']),
     ('inference',['identifiability','uncertainty','diagnostics']),

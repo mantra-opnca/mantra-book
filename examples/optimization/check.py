@@ -27,7 +27,7 @@ def check_text(source):
     if source:
         matrix = json.loads((source/'validation/optimizer_capabilities/reports/matrix.json').read_text())['cells']
         for feature in ('occasion effects','group effects','FREM, continuous'):
-            assert matrix[feature][JOINT].startswith('refused:') and matrix[feature]['rtr']=='runs'
+            assert matrix[feature][JOINT]==matrix[feature]['rtr']=='runs'
         study = (source/'validation/joint_simultaneous_step/README.md').read_text()
         assert '| trust-region | enabled | 20/20 | 20/20 | 17/20 |' in study
         assert '| 2 (`tier2_1cmt_oral_sparse`) | `rtr` | 20/20 |' in study

@@ -87,6 +87,8 @@ mantra references LaplaceContinuous
 
 The help for a command describes the inputs accepted by the installed build. The references command provides the method description and supporting literature. The version and a checksum identifying the executable used for the example are included with the [study files and evidence note](https://github.com/mantra-opnca/mantra-book/tree/main/examples/oral).
 
+To compare the installed version with the published release, run `mantra update-check`. Read the message even when the exit status is zero. The command also returns zero when GitHub cannot be reached.
+
 ### Finding the files for an example
 
 Download or clone the [book repository](https://github.com/mantra-opnca/mantra-book). The examples use relative paths to share a model or a study across chapters. Keeping the directory structure intact allows the same `model.json` to serve in an estimation example and in a simulation based on the resulting fit.
@@ -185,13 +187,13 @@ With the fitted variance of 0.04164, the resulting mean area is 20.20 mg h/L. Th
 
 The [oral study calculations](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) use the clearance and variance from `model` in the fit result. The conditional deviation for P01 comes from the entry for that participant in `population_evaluation.subjects`. The variance is enough for the population calculation. We have no need to estimate the clearance of each prospective participant.
 
-For this example we can integrate the concentration curve without choosing a sampling schedule. Chapter 6 uses `mantra metrics` to calculate area over a specified interval. An area through 12 hours and a total area answer different questions even for a participant whose clearance is known exactly.
+For this example we can integrate the concentration curve without choosing a sampling schedule. Chapter 7 uses `mantra metrics` to calculate area over a specified interval. An area through 12 hours and a total area answer different questions even for a participant whose clearance is known exactly.
 
 ## Predicting a concentration before collection {#sec-prospective}
 
 Consider a slightly different use of the same study. Suppose the results for P01 through P24 are available and the last six participants have just attended the 4-hour visit. We would like to predict the concentration at 8 hours in each of these six people. The estimate obtained by removing one measurement from the full dataset is unsuitable for this purpose. Among other things it uses a measurement taken four hours after the proposed prediction time.
 
-We fitted the model to the 144 concentrations in the first 24 participants. All 24 contributed to the converged `LaplaceContinuous` fit. The typical clearance estimate was 5.039 L/h. We then fixed the population estimates. For each new participant we calculated a series of possible 8-hour concentrations, giving more weight to clearances that were common in the fitted population and consistent with the available measurements. Chapter 7 derives the weighting calculation.
+We fitted the model to the 144 concentrations in the first 24 participants. All 24 contributed to the converged `LaplaceContinuous` fit. The typical clearance estimate was 5.039 L/h. We then fixed the population estimates. For each new participant we calculated a series of possible 8-hour concentrations, giving more weight to clearances that were common in the fitted population and consistent with the available measurements. Chapter 8 derives the weighting calculation.
 
 | Last information available for P25 | Mean at 8 h | SD at 8 h |
 |:--|--:|--:|
@@ -207,4 +209,4 @@ P25 had a concentration of 1.887 mg/L at half an hour, slightly below the typica
 
 The observed 8-hour result was 1.176 mg/L. On this occasion the prediction based on two measurements was closer than the prediction based on three. A reduction in expected error does not imply a smaller error at every visit for every participant.
 
-The [prediction study](https://github.com/mantra-opnca/mantra-book/tree/main/examples/longitudinal) can be repeated from the root of the book repository with `python3 examples/longitudinal/study.py` using the recorded estimates. Supplying an unused directory as an argument also repeats the MANTRA analyses. We return to these six participants in Chapters 13 and 18. The division into 24 and six is for illustration. It gives few independent observations with which to assess a prediction rule.
+The [prediction study](https://github.com/mantra-opnca/mantra-book/tree/main/examples/longitudinal) can be repeated from the root of the book repository with `python3 examples/longitudinal/study.py` using the recorded estimates. Supplying an unused directory as an argument also repeats the MANTRA analyses. We return to these six participants in Chapters 14 and 19. The division into 24 and six is for illustration. It gives few independent observations with which to assess a prediction rule.

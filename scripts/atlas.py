@@ -14,39 +14,92 @@ validate(DATA)
 CMD=DATA['commands']
 DOC=DATA['documents']
 ROOT='https://book.mantra.tools/'
-MAIN=['fit','bind-data','model show','model add-effect','model set-residual-error','simulate',
-      'evaluate-population','optimizers','fit-pipeline','laplace-adequacy','identifiability','uncertainty',
-      'vpc','screen-covariates','discriminate study','prior predictive','information','imm','fit',
-      'postre bank','decode','aggregate moments','qsp fit','design-sampling','design','causal-er','mie-be',
-      'project find','job status','project starter-plotset']
-EXTRA=['cases','troubleshooting','interchange','notation','artifacts','cases','technical-reading',
-       'technical-reading','migration','troubleshooting','notation','technical-reading','cases','migration',
-       'cases','notation','technical-reading','cases','technical-reading','migration','artifacts',
-       'artifacts','interchange','cases','cases','notation','cases','artifacts','troubleshooting','cases']
+CONTENTS=json.loads(Path('contents.json').read_text())
+NUMBER={item['key']:n for n,item in enumerate(CONTENTS,1)}
+GUIDANCE={
+    'introduction': ('fit', 'cases'),
+    'study-data': ('bind-data', 'troubleshooting'),
+    'structural-models': ('model show', 'interchange'),
+    'random-effects': ('model add-effect', 'notation'),
+    'observation-models': ('model set-residual-error', 'artifacts'),
+    'model-language': ('dsl check', 'artifacts'),
+    'simulation': ('simulate', 'cases'),
+    'marginal-likelihood': ('evaluate-population', 'technical-reading'),
+    'optimization': ('optimizers', 'technical-reading'),
+    'staged-estimation': ('fit-pipeline', 'migration'),
+    'convergence': ('laplace-adequacy', 'troubleshooting'),
+    'identifiability': ('identifiability', 'notation'),
+    'uncertainty': ('uncertainty', 'technical-reading'),
+    'diagnostics': ('vpc', 'cases'),
+    'covariates': ('screen-covariates', 'migration'),
+    'model-selection': ('discriminate study', 'cases'),
+    'bayesian-inference': ('prior predictive', 'notation'),
+    'monte-carlo': ('information', 'technical-reading'),
+    'nonparametric': ('imm', 'cases'),
+    'variational': ('fit', 'technical-reading'),
+    'high-dimensional': ('postre bank', 'migration'),
+    'joint-models': ('decode', 'artifacts'),
+    'aggregate-data': ('aggregate moments', 'artifacts'),
+    'systems-pharmacology': ('qsp fit', 'interchange'),
+    'experimental-design': ('design-sampling', 'cases'),
+    'dose-selection': ('design', 'cases'),
+    'causal-inference': ('causal-er', 'notation'),
+    'bioequivalence': ('mie-be', 'cases'),
+    'projects': ('project find', 'artifacts'),
+    'execution': ('job status', 'troubleshooting'),
+    'figures': ('project starter-plotset', 'cases'),
+}
+MAIN,EXTRA=zip(*(GUIDANCE[item['key']] for item in CONTENTS if item['part']!='Appendices'))
 BY_CHAPTER={
- 1:'commands references',2:'bind-data validate-data units',3:'inspect-model model-events lower-model',
- 4:'inspect-occasions',6:'generate-events simulate outputs metrics',7:'evaluate-population evaluate-point objective-decomposition',
- 8:'fit optimizers benchmark-fit',9:'inspect-segmentation fit-pipeline',10:'laplace-adequacy',
- 11:'explore explore-sensitivity information geometry identifiability structural-identifiability',
- 12:'uncertainty sir',13:'vpc nca-check diagnostics geometric-residuals',14:'screen-covariates search-covariates frem',
- 15:'average-models held-out-density screen-models discriminate',16:'prior',18:'imm',20:'postre propose-effect',
- 21:'compose compose-stage compose-rebind-events decode score classify',22:'aggregate',
- 23:'spatial-refinement qsp reduce pbpk',24:'design-sampling',25:'design',26:'causal-er',27:'mie-be design-mie-be',
- 28:'project verify-bundle',29:'global job site status',30:'plot mmf',32:'schema document',38:'exchange',39:'ui'}
-PARENTS={c:n for n,cmds in BY_CHAPTER.items() for c in cmds.split()}
+    'introduction': 'commands references update-check',
+    'study-data': 'bind-data validate-data units',
+    'structural-models': 'inspect-model model-events lower-model',
+    'random-effects': 'inspect-occasions',
+    'simulation': 'generate-events simulate outputs metrics',
+    'marginal-likelihood': 'evaluate-population evaluate-point objective-decomposition',
+    'optimization': 'fit optimizers benchmark-fit',
+    'staged-estimation': 'inspect-segmentation fit-pipeline',
+    'convergence': 'laplace-adequacy',
+    'identifiability': 'explore explore-sensitivity information geometry identifiability structural-identifiability',
+    'uncertainty': 'uncertainty sir',
+    'diagnostics': 'vpc nca-check diagnostics geometric-residuals',
+    'covariates': 'screen-covariates search-covariates frem',
+    'model-selection': 'average-models held-out-density screen-models discriminate',
+    'bayesian-inference': 'prior',
+    'nonparametric': 'imm',
+    'high-dimensional': 'postre propose-effect',
+    'joint-models': 'compose compose-stage compose-rebind-events decode score classify',
+    'aggregate-data': 'aggregate',
+    'systems-pharmacology': 'spatial-refinement qsp reduce pbpk',
+    'experimental-design': 'design-sampling',
+    'dose-selection': 'design',
+    'causal-inference': 'causal-er',
+    'bioequivalence': 'mie-be design-mie-be',
+    'projects': 'project verify-bundle',
+    'execution': 'global job site status',
+    'figures': 'plot mmf',
+    'artifacts': 'schema document',
+    'interchange': 'exchange',
+    'interfaces': 'ui',
+    'model-language': 'dsl',
+}
+PARENTS={c:NUMBER[key] for key,cmds in BY_CHAPTER.items() for c in cmds.split()}
 
 
 def chapter(name):
+    if name=='model coordinates':
+        return NUMBER['optimization']
     if name=='plot decision':
-        return 25
+        return NUMBER['dose-selection']
     if name=='plot posterior-trace':
-        return 16
+        return NUMBER['bayesian-inference']
     if name in ('model add-network','model apply-network'):
-        return 20
+        return NUMBER['high-dimensional']
     if name.startswith('model '):
-        return 4 if 'effect' in name or 'covariance' in name or 'iov-lumped' in name else 5 if 'residual' in name else 3
+        return NUMBER['random-effects' if 'effect' in name or 'covariance' in name or 'iov-lumped' in name
+                      else 'observation-models' if 'residual' in name else 'structural-models']
     if name.startswith('project ') and any(t in name for t in ('figure','theme','plotset','starter')):
-        return 30
+        return NUMBER['figures']
     return PARENTS[name.split()[0]]
 
 
@@ -89,7 +142,7 @@ def example_links(items):
     for index,item in enumerate(items,1):
         sections=re.split(r'^## (.+?) \{#(sec-[\w-]+)\}$',
                           recipes.chapter(item['key']),flags=re.M)
-        number=str(index) if index<=30 else chr(65+index-31)
+        number=str(index) if index<=len(MAIN) else chr(64+index-len(MAIN))
         for i in range(1,len(sections),3):
             title,key,body=sections[i:i+3]
             names=dict.fromkeys(re.findall(r'^\s*mantra ('+COMMAND.pattern+r')',body,re.M))

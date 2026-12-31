@@ -89,7 +89,7 @@ $$
 
 As a check, $g_k+g_a=-T$. Multiplying both rates by the same factor compresses the time scale by that factor. For the log clearance, log volume and log absorption rate coordinates in the fit report the gradient is $(g_k,-g_k,g_a)$. The other two entries are zero for the typical profile. The covariance of the three structural estimates already allows for estimating both variance parameters.
 
-Using the observed `LaplaceContinuous` covariance in `uncertainty.coordinate_matrix_summary` gives the following delta-method results for the [schedules in Chapter 11](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons). The last column discards all off-diagonal entries as a diagnostic calculation.
+Using the observed `LaplaceContinuous` covariance in `uncertainty.coordinate_matrix_summary` gives the following delta-method results for the [schedules in Chapter 12](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons). The last column discards all off-diagonal entries as a diagnostic calculation.
 
 | Samples | Peak time (h) | SE (h) | SE from diagonal alone (h) |
 |:--|--:|--:|--:|
@@ -154,7 +154,7 @@ For the default observed calculation the shorter form [`--draws 200`](https://bo
 
 The default selection, `full_observed_laplace_hessian`, differentiates the realized population objective. The conditional modes vary with the population parameters. So does the log determinant in the Laplace approximation. Both enter the derivatives for `LaplaceContinuous`. A second derivative calculated with the individual deviations frozen at the fitted modes would omit part of the curvature.
 
-Read `provenance.metric` for the objective and the treatment of the random effects. For the [seven-node calculation](https://book.mantra.tools/identifiability.html#sec-identifiability-6) in Chapter 11, the observed curvature of `AdaptiveGaussHermiteContinuous` uses the seven-node grid centered at the conditional mode and scaled by the lower Cholesky factor of the inverse conditional Hessian. The derivatives include the dependence of the nodes on the mode and scale. Likewise, the observed curvature of `LaplaceExpectedCurvatureContinuous` differentiates the objective with the expected curvature in the determinant. The word *expected* in that objective name refers to a different operation from taking the expectation described below.
+Read `provenance.metric` for the objective and the treatment of the random effects. For the [seven-node calculation](https://book.mantra.tools/identifiability.html#sec-identifiability-6) in Chapter 12, the observed curvature of `AdaptiveGaussHermiteContinuous` uses the seven-node grid centered at the conditional mode and scaled by the lower Cholesky factor of the inverse conditional Hessian. The derivatives include the dependence of the nodes on the mode and scale. Likewise, the observed curvature of `LaplaceExpectedCurvatureContinuous` differentiates the objective with the expected curvature in the determinant. The word *expected* in that objective name refers to a different operation from taking the expectation described below.
 
 ### Expected information after linearizing the individual response
 
@@ -204,7 +204,7 @@ The first plot specification ranks pairs on the natural scale. The second compar
 
 ### Information from conditional simulation
 
-There is a third way to account for the unobserved individual parameters. If we could observe them, we could differentiate the complete-data log likelihood. Conditional on the actual measurements, uncertainty about the missing information reduces the observed curvature. [Louis’ identity](https://doi.org/10.1111/j.2517-6161.1982.tb01203.x) subtracts the conditional covariance of the complete-data score from the conditional mean of the negative complete-data Hessian. [Chapter 17](https://book.mantra.tools/monte-carlo.html#sec-monte-carlo-3) works through a case with a known answer.
+There is a third way to account for the unobserved individual parameters. If we could observe them, we could differentiate the complete-data log likelihood. Conditional on the actual measurements, uncertainty about the missing information reduces the observed curvature. [Louis’ identity](https://doi.org/10.1111/j.2517-6161.1982.tb01203.x) subtracts the conditional covariance of the complete-data score from the conditional mean of the negative complete-data Hessian. [Chapter 18](https://book.mantra.tools/monte-carlo.html#sec-monte-carlo-3) works through a case with a known answer.
 
 ~~~sh
 mantra uncertainty model.json events.json --fit-result fit.json \
@@ -224,11 +224,11 @@ mantra plot spectrum observed.json --output eigenvalues.json
 mantra plot render eigenvalues.json --format svg --output eigenvalues.svg
 ~~~
 
-When interpreting a direction, match the entries to `metric_spectrum.parameters` in order. Here the last coordinate is `omega_log_cholesky_0_0`. In this single-effect model a step of 0.1 in that coordinate multiplies the SD by $\exp(0.1)$ and the variance by $\exp(0.2)$. A small loading expressed on the log SD scale need not imply a small relative change in variance.
+When interpreting a direction, match the entries to `metric_spectrum.parameters` in order. The last entry, displayed as `omega_log_cholesky_0_0`, measures the log SD of `etaCL`. In this single-effect model a step of 0.1 in that coordinate multiplies the SD by $\exp(0.1)$ and the variance by $\exp(0.2)$. A small loading expressed on the log SD scale need not imply a small relative change in variance.
 
 ### Coverage with sparse observations {#sec-discrete-coverage}
 
-In a study with few events, estimating the treatment effect well gives little assurance about the estimate of between-participant variability. In the rare event-time design from [Chapter 11](https://book.mantra.tools/identifiability.html#sec-discrete-geometry), 11.2% of participants in the reference arm were expected to have an event in 24 hours. Of 200 attempted fits using `LaplaceContinuous`, 100 converged and gave qualified observed-Hessian reports. Among those 100, the nominal 95% Wald interval for the arm effect covered the generating value 98 times. The interval for the log SD of the random effect covered the generating value four times.
+In a study with few events, estimating the treatment effect well gives little assurance about the estimate of between-participant variability. In the rare event-time design from [Chapter 12](https://book.mantra.tools/identifiability.html#sec-discrete-geometry), 11.2% of participants in the reference arm were expected to have an event in 24 hours. Of 200 attempted fits using `LaplaceContinuous`, 100 converged and gave qualified observed-Hessian reports. Among those 100, the nominal 95% Wald interval for the arm effect covered the generating value 98 times. The interval for the log SD of the random effect covered the generating value four times.
 
 Each design below had 200 attempts with 200 participants per dataset. The denominator in each cell counts converged fits with qualified reports. The numerator counts intervals covering the generating log SD. Both analyses used the observed Hessian of the fitted objective. The `AdaptiveGaussHermiteContinuous` calculation used 15 nodes centered on the conditional mode with scale given by the inverse square root of the conditional Hessian in one dimension.
 
@@ -321,13 +321,13 @@ The observed curvature of `LaplaceContinuous` differentiates the censored likeli
 
 For expected information under the assay rule, declare the limit for each affected endpoint in `observation_limits.limits` in the uncertainty request. An entry for a concentration endpoint could read `{"endpoint": "DV", "lloq": 0.05, "unit": "mg/L"}`. The limit applies even to participants with every concentration above 0.05 mg/L. A repeat of the study could yield censored observations for any of them. MANTRA checks the declaration against observed and left-censored records and leaves missing, excluded and dose records distinct.
 
-The calculation averages the outer product of the `LaplaceContinuous` score for the joint reported history of each independent block. Specify `samples`, `seed` and `maximum_relative_monte_carlo_error` under `observation_limits`. Inspect failed blocks, the largest relative Monte Carlo error of a standard error and `largest_score_shift` before interpreting the covariance. [Chapter 24](https://book.mantra.tools/experimental-design.html#sec-design-limits) illustrates why the mean score matters and how to specify a limit when sampling times are under study.
+The calculation averages the outer product of the `LaplaceContinuous` score for the joint reported history of each independent block. Specify `samples`, `seed` and `maximum_relative_monte_carlo_error` under `observation_limits`. Inspect failed blocks, the largest relative Monte Carlo error of a standard error and `largest_score_shift` before interpreting the covariance. [Chapter 25](https://book.mantra.tools/experimental-design.html#sec-design-limits) illustrates why the mean score matters and how to specify a limit when sampling times are under study.
 
 ### Conditioning on fitted quantities
 
 A fit containing a neural network illustrates a less obvious conditioning assumption. If a network output multiplies clearance, a change in the scale of the output may be compensated by a change in clearance. Holding the network weights at the estimates excludes that route of compensation. The default conditional calculation reports which weights were held and withholds qualification. With `network_weights` set to `included`, the weights enter the joint curvature calculation where supported. Comparing these two results requires the same fitted point. The [neural transfer example](https://book.mantra.tools/high-dimensional.html#sec-high-dimensional-5) repeats the calculation for one weight in a distribution model and examines the correlation with the elimination rate constant.
 
-For a fit with a population prior, `posterior_local` describes curvature including the prior. The likelihood calculation alone can be indefinite at a point selected with the prior. The two matrices answer different questions even when both factor without regularization. [Chapter 16](https://book.mantra.tools/bayesian-inference.html#sec-bayesian-inference-3) gives the local update and the interpretation of the information supplied by the prior. The frequentist draw comparisons below use a fit without a population prior.
+For a fit with a population prior, `posterior_local` describes curvature including the prior. The likelihood calculation alone can be indefinite at a point selected with the prior. The two matrices answer different questions even when both factor without regularization. [Chapter 17](https://book.mantra.tools/bayesian-inference.html#sec-bayesian-inference-3) gives the local update and the interpretation of the information supplied by the prior. The frequentist draw comparisons below use a fit without a population prior.
 
 ## Geometric parameter draws {#sec-uncertainty-4}
 
@@ -368,7 +368,7 @@ $$
 x'^k=\hat x^k+v^k-\frac12\sum_{i,j}\Gamma^k_{ij}v^iv^j.
 $$
 
-For the scale example $G(s)=1/s^2$ and $\Gamma(s)=-1/s$. Starting with velocity $0.3s$ adds a correction of $0.045s$. The multiplier becomes 1.345, close to 1.350. In log coordinates the metric in this example is constant and the correction vanishes. A nonzero connection coefficient can arise simply from the choice of coordinates, even in a one-dimensional problem. It is therefore insufficient evidence of intrinsic curvature. The [geodesic probes in Chapter 11](https://book.mantra.tools/identifiability.html#sec-identifiability-5) follow paths under a declared metric to investigate the surface over a wider region.
+For the scale example $G(s)=1/s^2$ and $\Gamma(s)=-1/s$. Starting with velocity $0.3s$ adds a correction of $0.045s$. The multiplier becomes 1.345, close to 1.350. In log coordinates the metric in this example is constant and the correction vanishes. A nonzero connection coefficient can arise simply from the choice of coordinates, even in a one-dimensional problem. It is therefore insufficient evidence of intrinsic curvature. The [geodesic probes in Chapter 12](https://book.mantra.tools/identifiability.html#sec-identifiability-5) follow paths under a declared metric to investigate the surface over a wider region.
 
 MANTRA calculates the metric derivatives by centered differences. The step for coordinate $i$ is `metric_derivative_step` times $\max(1,|\hat x_i|)$. With five free coordinates this entails ten displaced metric evaluations to form the derivatives at the fitted point. The same coefficients apply to all the draws. A sensitivity check can change the derivative step while preserving the normal vectors. A smaller step can amplify numerical errors in the difference of two similar matrices.
 
@@ -450,7 +450,7 @@ On this subset the variance estimate was 0.014512. The standard error of log SD 
 
 Write $a=\log\omega$ and collect the other four coordinates in $b$. For every specified $a$ the profile calculation minimizes $F(a,b)$ over $b$. By comparison, a slice would evaluate $F(a,\hat b)$ at the original values of those four coordinates. The slice cannot lie below a fully minimized profile. Each evaluation in the profile also requires solving for the conditional modes of the five participants.
 
-The [profile request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/geometry/profile.json) specifies the coordinate `omega_log_cholesky_0_0`. The offsets from the fitted log SD run from −0.7 to 1.1 in increments of 0.025. The bundle contains `report.json` and `points.ndjson`. All 73 points were evaluated successfully with no failed nuisance optimizations. At offsets of −0.5 and 0.5 the quadratic approximation predicts the same increase of $0.5^2/(2\times0.32524^2)=1.18$. The actual increases were 1.60 and 0.89.
+The [profile request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/geometry/profile.json) names `{"kind":"variance","effect":"etaCL"}` as the target. The offsets from the fitted log SD run from −0.7 to 1.1 in increments of 0.025. The bundle contains `report.json` and `points.ndjson`. All 73 points were evaluated successfully with no failed nuisance optimizations. At offsets of −0.5 and 0.5 the quadratic approximation predicts the same increase of $0.5^2/(2\times0.32524^2)=1.18$. The actual increases were 1.60 and 0.89.
 
 ![Profile of the log SD of clearance deviations in five participants. The dashed curve uses the marginal variance of the fitted log SD from the inverse observed Hessian.](assets/variance-profile.svg){#fig-variance-profile fig-alt="The likelihood rises more slowly than the local quadratic on the upper side of the estimate and more rapidly on the lower side."}
 
@@ -566,4 +566,4 @@ $$
 \frac{1}{R}\sum_r v_r+\frac{1}{R}\sum_r(m_r-\bar m)^2.
 $$
 
-For two illustrative draws with means 1.08 and 1.18 mg/L and a common SD of 0.076 mg/L the combined SD is 0.091 mg/L. Averaging the two SDs misses the separation of the means. The interpretation depends on what supplied the parameter vectors. Geometric draws and the SIR resample here are frequentist approximations. A posterior predictive calculation in Chapter 16 averages over the joint posterior under a specified population prior. [Chapter 13](https://book.mantra.tools/diagnostics.html#sec-diagnostics-5) considers how to interpret a systematic discrepancy between observations and predictions.
+For two illustrative draws with means 1.08 and 1.18 mg/L and a common SD of 0.076 mg/L the combined SD is 0.091 mg/L. Averaging the two SDs misses the separation of the means. The interpretation depends on what supplied the parameter vectors. Geometric draws and the SIR resample here are frequentist approximations. A posterior predictive calculation in Chapter 17 averages over the joint posterior under a specified population prior. [Chapter 14](https://book.mantra.tools/diagnostics.html#sec-diagnostics-5) considers how to interpret a systematic discrepancy between observations and predictions.

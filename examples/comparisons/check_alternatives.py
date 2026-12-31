@@ -1,4 +1,4 @@
-"""Check the comparisons in Chapters 14–20 with or without the executable."""
+"""Check the comparisons in Chapters 15–21 with or without the executable."""
 from math import sqrt
 from pathlib import Path
 from statistics import stdev

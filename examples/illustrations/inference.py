@@ -30,7 +30,7 @@ def age():
     c.text(481,130,'Slope +0.10',17,INK,'start')
     c.heading(481,208,'At mean log weight')
     c.text(481,232,f'Slope −{abs(adj):.3f}',17,INK,'start')
-    c.save('adjusted-age',14)
+    c.save('adjusted-age','covariates')
 
 
 def scores():
@@ -53,7 +53,7 @@ def scores():
         c.dot(x(d),y,7,col)
         c.text(x(d)+(14 if d>0 else -14),y+6,f'{d:+.3f}'.replace('-','−'),16,col,'start' if d>0 else 'end')
     c.text(360,326,'Log predictive density with weight minus that without weight',17)
-    c.save('paired-scores',15)
+    c.save('paired-scores','model-selection')
 
 
 def weights():
@@ -69,7 +69,7 @@ def weights():
             c.box(x,y-6,width,54,fill,PAPER,2,r=4)
             c.text(x+width/2,y+27,w,21,PAPER if i==3 else INK,bold=True)
             x+=width
-    c.save('weight-shares',17)
+    c.save('weight-shares','monte-carlo')
 
 
 def approximation():
@@ -93,7 +93,7 @@ def approximation():
         c.path(curve,col,3.5)
         c.path([(x(t),y(exp(-.5*t*t))) for t in samples],INK,2.6,'6 5')
     c.text(360,284,'Effect relative to the exact conditional mean (conditional SDs)',17)
-    c.save('gaussian-gaps',19)
+    c.save('gaussian-gaps','variational')
 
 
 def penalty():
@@ -120,7 +120,7 @@ def penalty():
         assert abs(float(row[1])+float(row[2])-float(row[3]))<.0011
         c.text(x(i),272,row[0],17)
     c.text(357,302,'Penalty setting (five separate fits)',17)
-    c.save('penalty-series',20)
+    c.save('penalty-series','high-dimensional')
 
 
 def errors():
@@ -149,7 +149,7 @@ def errors():
         c.dot(x(early[person]),y,6,PAPER,INK,2.4)
         c.dot(x(updated[person]),y,7,col)
     c.text(366,332,'Observed minus predicted concentration at 8 hours (mg/L)',17)
-    c.save('forecast-errors',34)
+    c.save('forecast-errors','cases')
 
 
 def exchange():
@@ -185,4 +185,4 @@ def exchange():
                     c.dot(px,py,4.2,color,PAPER,1.2)
             c.text(x(12),y(7.7),'100 mg',16,CLAY,bold=True)
             c.text(x(18),y(.9),'5 mg',16,BLUE,bold=True)
-    c.save('neural-exchange',20)
+    c.save('neural-exchange','high-dimensional')

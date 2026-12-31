@@ -1,4 +1,4 @@
-"""Reproduce Chapter 12 or check the deposited numerical evidence without MANTRA."""
+"""Reproduce Chapter 13 or check the deposited numerical evidence without MANTRA."""
 import argparse
 import json
 from math import sqrt, exp, log, pi, erf, isclose
@@ -225,4 +225,4 @@ if __name__=='__main__':
         else:
             compare(new,read(snapshot))
     verify(read(snapshot))
-    print('Checked Chapter 12 geometry, nuisance profile, draw diagnostics and SIR.')
+    print('Checked Chapter 13 geometry, nuisance profile, draw diagnostics and SIR.')

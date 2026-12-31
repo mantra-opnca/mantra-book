@@ -2,7 +2,7 @@
   "schema_version": "mantra.surface-exploration-request/v1alpha1",
   "anchor": {"kind": "fit_report"},
   "axes": [
-    {"coordinate": "omega_log_cholesky_0_0",
+    {"target": {"kind": "variance", "effect": "etaCL"},
      "range": {"kind": "chart_offset_from_anchor", "min": -0.7, "max": 1.1}}
   ],
   "nuisance_treatment": {"kind": "profiled"},

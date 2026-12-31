@@ -201,11 +201,11 @@
       "  --population-prior prior.json --optimizer metropolis-gibbs \\",
       "  --population-objective bayesian-joint-continuous \\",
       "  --sampling-request sampling.json --output centered.json",
-      "mantra plot posterior-trace sample.json --coordinate log_CL \\",
+      "mantra plot posterior-trace sample.json --coordinate CL \\",
       "  --transform exp --label \"Typical clearance (L/h)\" \\",
       "  --y-min 4.2 --y-max 5.8 --output nuts-trace.json",
       "mantra plot render nuts-trace.json --format svg --output nuts.svg",
-      "mantra plot posterior-trace centered.json --coordinate log_CL \\",
+      "mantra plot posterior-trace centered.json --coordinate CL \\",
       "  --transform exp --label \"Typical clearance (L/h)\" \\",
       "  --y-min 4.2 --y-max 5.8 --output gibbs-trace.json",
       "mantra plot render gibbs-trace.json --format svg --output gibbs.svg"
@@ -475,6 +475,21 @@
       "python3 examples/methods/check.py --export work/methods",
       "cd work/methods",
       "mantra simulate ode.json one.json --seed 12 --replicates 1 --threads 1 --no-random-effects --no-residual-noise --generic-ode-backend integrator --generic-ode-solver-value-only bdf --solver-telemetry counts.json --output simulated.json"
+    ]
+  },
+  "absorption-builds": {
+    "source": "examples/language/figure.py",
+    "guide": "The native plots show P01 and the predictions at the recorded times for each analysis. The book evaluates the oral equation with the fitted typical parameters and plots the median across 30 participants at each time. Run python3 examples/language/check.py to check the fitted values.",
+    "commands": [
+      "cd examples/language",
+      "mantra dsl build oral.mantra --build base --out-dir free",
+      "mantra dsl build oral.mantra --build fixed --out-dir held",
+      "mantra fit free/model.json ../oral/events.json --threads 1 --max-iterations 100 --bundle free-run --output free-fit.json",
+      "mantra fit held/model.json ../oral/events.json --held-request held/held.json --threads 1 --max-iterations 100 --bundle held-run --output held-fit.json",
+      "mantra plot observations ../oral/events.json --subject P01 --diagnostics free-run --output free-plot.json",
+      "mantra plot render free-plot.json --format svg --output free.svg",
+      "mantra plot observations ../oral/events.json --subject P01 --diagnostics held-run --output held-plot.json",
+      "mantra plot render held-plot.json --format svg --output held.svg"
     ]
   }
 }

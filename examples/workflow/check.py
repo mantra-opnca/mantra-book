@@ -1,4 +1,4 @@
-"""Build the local project in Chapters 28–30. Pass an unused directory to keep the files."""
+"""Build the local project in Chapters 29–31. Pass an unused directory to keep the files."""
 import hashlib
 import json
 import subprocess

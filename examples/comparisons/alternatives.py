@@ -1,4 +1,4 @@
-"""Reproduce the estimation and prediction comparisons in Chapters 14 to 20."""
+"""Reproduce the estimation and prediction comparisons in Chapters 15 to 21."""
 import json
 import math
 from pathlib import Path

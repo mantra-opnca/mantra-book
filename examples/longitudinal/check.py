@@ -61,7 +61,7 @@ if '--arithmetic' not in sys.argv:
             assert load(path/(name+'.json'))['payload']['result']['evaluated_points']==count
 print('Checked point weights, conditional densities and six withheld forecasts.')
 
-# Chapter 7. Compare conditional curvature with a numerical derivative.
+# Chapter 8. Compare conditional curvature with a numerical derivative.
 sys.path.insert(0,str(here.parent/'estimation'))
 from integrate import negative_log_joint as Q
 mode=.030048587
@@ -71,7 +71,7 @@ near(curvature,661.22,.01)
 for offset,delta in zip(range(-3,4),[4.4555,1.9879,.4986,0,.5011,2.0075,4.5216]):
     near(Q(mode+offset/sqrt(curvature))-Q(mode),delta,.0001)
 
-# Chapter 22. A shared random effect induces covariance between arm means.
+# Chapter 23. A shared random effect induces covariance between arm means.
 base=dict(CL=4,V=30,KA=1,SD=.08,omega=.3)
 dist=distribution(normal_grid(base),base)
 m4,s4=predict(dist,4,.08)
@@ -80,7 +80,7 @@ cov=fsum(w*(mu[4]-m4)*(mu[8]-m8) for _,w,mu in dist)
 near(cov,.09008336)
 near(sqrt((s4*s4+s8*s8-2*cov)/30),.026873)
 
-# Chapter 24. Three times and three log coordinates give a square sensitivity matrix.
+# Chapter 25. Three times and three log coordinates give a square sensitivity matrix.
 def criterion(schedule):
     jac=[]
     for t in schedule:

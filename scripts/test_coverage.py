@@ -6,7 +6,7 @@ import coverage as audit
 def mutations():
     data=audit.read('reference/catalog.json')
     def inventory(catalog):
-        return set(audit.inventory(catalog,{str(i):'' for i in range(41)},[],{},{}))
+        return set(audit.inventory(catalog,{str(i):'' for i in range(len(audit.read('contents.json')))},[],{},{}))
     sample={'commands':{'fit':deepcopy(data['commands']['fit'])},'documents':{}}
     before=inventory(sample)
     arg=next(a for a in sample['commands']['fit']['arguments'] if a['id']=='optimizer')

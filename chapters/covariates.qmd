@@ -71,7 +71,7 @@ The fitted clearance exponent of 0.454 is appreciably below the local estimate o
 
 The score test evaluates a derivative under the restriction being tested ([Rao, 1948](https://doi.org/10.1017/s0305004100023987)). Here the restriction is that the coefficient of the candidate relationship is zero. Removing the part of the score explained by the fitted parameters can change the ordering of candidates.
 
-For a nuisance parameter $a$, the quadratic calculation makes the adjustment explicit. If the nuisance score is zero at the null fit, the cost of estimating $a$ is a reduction in information from $I_{bb}$ to $I_{bb}-I_{ba}I_{aa}^{-1}I_{ab}$. This is the projection in Chapter 11 expressed in terms of likelihood derivatives. Evaluating the information for $b$ while keeping all other parameters fixed can make a weak candidate appear more precisely determined.
+For a nuisance parameter $a$, the quadratic calculation makes the adjustment explicit. If the nuisance score is zero at the null fit, the cost of estimating $a$ is a reduction in information from $I_{bb}$ to $I_{bb}-I_{ba}I_{aa}^{-1}I_{ab}$. This is the projection in Chapter 12 expressed in terms of likelihood derivatives. Evaluating the information for $b$ while keeping all other parameters fixed can make a weak candidate appear more precisely determined.
 
 ## Covariate search and refitting {#sec-covariates-3}
 
@@ -101,7 +101,7 @@ If changing the reference weight changes the conclusion of a screen, we ought to
 
 At the null maximum the intercept score is zero to the accuracy of the optimization. Adding a multiple of that score to the candidate score has little effect. The *unadjusted* curvature can change substantially, however. Projecting away the directions available to the nuisance parameters removes the added intercept direction. This is a useful numerical test of the adjustment introduced above.
 
-For this test we set aside the last six participants for Chapter 15. The null `LaplaceContinuous` fit and both screens use only P01 through P24. The [comparison script](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) creates two copies of the candidate request. The following commands reproduce one of the screens from the book root.
+For this test we set aside the last six participants for Chapter 16. The null `LaplaceContinuous` fit and both screens use only P01 through P24. The [comparison script](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons) creates two copies of the candidate request. The following commands reproduce one of the screens from the book root.
 
 ~~~sh
 python3 examples/comparisons/alternatives.py work/screen

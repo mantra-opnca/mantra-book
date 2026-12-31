@@ -8,7 +8,8 @@ ROOT=Path(__file__).resolve().parents[1]
 ROUTES = {
     'introduction': 'architecture',
     'study-data': 'adppk-import data-binding reset-steady-state-conventions unit-definitions',
-    'structural-models': 'model-text model-text-reference model-ir model-macros model-authoring model-events model-map',
+    'model-language': 'model-text model-text-reference',
+    'structural-models': 'model-ir model-macros model-authoring model-events model-map',
     'random-effects': 'covariate-trajectories',
     'observation-models': 'likelihood-library log-space-predictions',
     'simulation': 'derived-metrics output-traces virtual-population-events',
@@ -46,7 +47,7 @@ ROUTES = {
 }
 # Engineering notes and design proposals have no independent user contract.
 INTERNAL = {
-    'implementation and contribution conventions': 'agent-context/repo-map code-harmonization-g3 extending-optimizers extending-parameter-blocks',
+    'implementation and contribution conventions': 'ci agent-context/repo-map code-harmonization-g3 extending-optimizers extending-parameter-blocks',
     'roadmap, not a capability list': 'fim_riemannian_nlme_engine_scientific_development_spec',
 }
 # Hardware studies inform the execution chapter. Device-specific timings are not defaults.
@@ -116,8 +117,8 @@ def check_studies(base):
         reports=[cases[key]['fits'][k]['observed']['coverage']['OMEGA'] for k in ('laplace','quadrature')]
         assert [(r['covered'],r['of']) for r in reports]==expected
     cells=read('optimizer_capabilities/reports/matrix.json')['cells']
-    assert len(cells)==30 and all(len(r)==22 for r in cells.values())
-    assert sum(v=='runs' for r in cells.values() for v in r.values())==554
+    assert len(cells)==37 and all(len(r)==22 for r in cells.values())
+    assert sum(v=='runs' for r in cells.values() for v in r.values())==776
     study=read('gp_flow_geometry/reports/study.json')['decision']
     assert study['decision']=='no_go' and not study['checks']['numerics']['met']
     assert study['checks']['identifiability']['value']['sparse']==.44
@@ -142,6 +143,12 @@ if __name__=='__main__':
     args=p.parse_args()
     verify(args.source,args.refresh)
     import subprocess, sys
+    import os
+    from catalog import local_binary
+    binary=local_binary(args.source)
+    if binary:
+        subprocess.run([sys.executable,ROOT/'examples/language/check.py'],
+                       env={**os.environ,'MANTRA_BIN':binary},check=True)
     subprocess.run([sys.executable, 'examples/evidence/check.py', '--source', str(args.source)], check=True)
     import model_library
     import construction

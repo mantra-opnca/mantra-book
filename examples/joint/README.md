@@ -1,4 +1,4 @@
-# Chapter 21 results
+# Chapter 22 results
 
 Run the commands from the book root. The CSV files contain the numeric inputs to [the six plots](../illustrations/joint.py), with one row per study, visit or curve point. The exports retain nine significant digits. The figures use the full set of attempts in each comparison.
 
@@ -17,7 +17,7 @@ The first check requires MANTRA on PATH. It repeats the small studies in tempora
 
 ## Examples with the executable
 
-- `clocks.csv` uses the [recurrent event histories](../events/prepare.py) with the total and gap clock models. Each summary uses 200 replicates of four participants under the package parameters, seed 71 and type 7 quantiles. No replication failed. The times used to read the curves include every observed recurrence. Chapter 13 uses a shorter run of 20 replicates.
+- `clocks.csv` uses the [recurrent event histories](../events/prepare.py) with the total and gap clock models. Each summary uses 200 replicates of four participants under the package parameters, seed 71 and type 7 quantiles. No replication failed. The times used to read the curves include every observed recurrence. Chapter 14 uses a shorter run of 20 replicates.
 - `states.csv` comes from `mantra decode` applied to the [count series](../applications/states). The two probabilities refer to the second state, cluster, conditional on the estimated individual effect. Weeks 7 and 8 are missing in the input and absent from the decoded records. The zero at week 12 is observed.
 
 ## Item responses

@@ -1,4 +1,4 @@
-"""Check Chapters 3–6. Use --arithmetic for the software-independent calculations."""
+"""Check Chapters 3–7. Use --arithmetic for the software-independent calculations."""
 from pathlib import Path
 import math, json, subprocess, sys, tempfile
 from statistics import NormalDist

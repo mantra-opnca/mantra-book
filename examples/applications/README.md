@@ -1,6 +1,6 @@
 # Applications
 
-Run `python3 examples/applications/check.py --arithmetic` with Python 3. Remove the flag to repeat the Chapter 24 sampling search and 40 fits with MANTRA on PATH. The synthetic oral study supplies the events. The design generator retains the dose and three sample slots for each participant. The search uses the times, with independent simulated observations for estimation. A common random stream pairs the designs within a replicate.
+Run `python3 examples/applications/check.py --arithmetic` with Python 3. Remove the flag to repeat the Chapter 25 sampling search and 40 fits with MANTRA on PATH. The synthetic oral study supplies the events. The design generator retains the dose and three sample slots for each participant. The search uses the times, with independent simulated observations for estimation. A common random stream pairs the designs within a replicate.
 
 The remaining checks in that script verify calculations in the text. The additional exercises below run selected analyses with MANTRA.
 
@@ -13,12 +13,12 @@ The remaining checks in that script verify calculations in the text. The additio
 
 ## Running the additional studies
 
-Run the shell examples in Chapters 21, 23 and 25–27 from the root of the book. The directories contain synthetic teaching inputs, without fit reports. Run `python3 scripts/check_practice.py` to execute the examples in fresh directories and compare the results against the reported counts and estimates.
+Run the shell examples in Chapters 22, 24 and 26–28 from the root of the book. The directories contain synthetic teaching inputs, without fit reports. Run `python3 scripts/check_practice.py` to execute the examples in fresh directories and compare the results against the reported counts and estimates.
 
 - `states` takes the P00 profile from the MANTRA hidden Markov likelihood validation study. The simplified exercise retains the missing weeks and uses the supplied population estimates.
-- `binding` uses the first-order relaxation equation in Chapter 23. The two rates have the same limiting occupancy. The endpoint reads the dimensionless state of an affine differential equation. Each trajectory is compared with the analytical solution.
+- `binding` uses the first-order relaxation equation in Chapter 24. The two rates have the same limiting occupancy. The endpoint reads the dimensionless state of an affine differential equation. Each trajectory is compared with the analytical solution.
 - `amount` uses the shared area criterion in the MANTRA decision validation study with the book model, event history and four example amounts.
 - `causal` uses the synthetic dose study and imputation request from the causal exposure–response validation. It checks the contrast and positivity findings. The four draws per subject illustrate the command, with statistical uncertainty switched off.
-- `crossover` uses the synthetic 24-participant study in the MANTRA model-integrated bioequivalence validation. The independent between-participant covariance request, paired scenario and shared occasion effects are part of the example. The check repeats the fit and the 1,000-draw population comparison. The other calibration cells in Chapter 27 come from separate validation studies.
+- `crossover` uses the synthetic 24-participant study in the MANTRA model-integrated bioequivalence validation. The independent between-participant covariance request, paired scenario and shared occasion effects are part of the example. The check repeats the fit and the 1,000-draw population comparison. The other calibration cells in Chapter 28 come from separate validation studies.
 
 These exercises concern numerical interpretation. They give no clinical recommendation or regulatory determination.

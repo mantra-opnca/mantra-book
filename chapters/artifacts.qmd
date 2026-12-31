@@ -26,9 +26,9 @@ For this model the schema and typed-version checks pass. The standalone and cont
 
 The design exercise illustrates how to distinguish three documents that mention the same participants. The model package defines concentration. The event template specifies a dose and proposed sample times. The design request names the coordinates of interest, the objective for choosing times and the search settings. Changing from a proposed to a selected design alters the sampling schedule. It does not imply a change in the declared model.
 
-A stage result contains a header and a payload. Read the objective and payload kind before extracting parameters. A support distribution, a posterior sample and an estimate from a marginal fit permit different subsequent analyses. Where a second artifact is identified by a digest, verify the bytes before using the result. The sequential example in Chapter 18 computes the digest from the stage file actually supplied to the filter.
+A stage result contains a header and a payload. Read the objective and payload kind before extracting parameters. A support distribution, a posterior sample and an estimate from a marginal fit permit different subsequent analyses. Where a second artifact is identified by a digest, verify the bytes before using the result. The sequential example in Chapter 19 computes the digest from the stage file actually supplied to the filter.
 
-An exported run bundle contains several related files. Check the manifest and recorded files together using `mantra verify-bundle`. A project archive has a separate verification procedure in Chapter 28.
+An exported run bundle contains several related files. Check the manifest and recorded files together using `mantra verify-bundle`. A project archive has a separate verification procedure in Chapter 29.
 
 ### Reading a report of a failed operation
 
@@ -55,7 +55,7 @@ When two contracts share an identifier, supply the intended schema key explicitl
 
 ### Editing a request without changing the analysis inputs {#sec-document-edit}
 
-The interval around the simulated curves in [Chapter 13](https://book.mantra.tools/diagnostics.html#sec-event-vpc) contains the central 90% of the replicate distribution at a given time. To examine an 80% interval, we can summarize the same replicates again. In the `visit-check` directory open the saved request as a draft.
+The interval around the simulated curves in [Chapter 14](https://book.mantra.tools/diagnostics.html#sec-event-vpc) contains the central 90% of the replicate distribution at a given time. To examine an 80% interval, we can summarize the same replicates again. In the `visit-check` directory open the saved request as a draft.
 
 ~~~sh
 mantra document open --file request.json --draft interval.json

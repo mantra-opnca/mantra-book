@@ -90,17 +90,17 @@ class AtlasTest(unittest.TestCase):
         digest=hashlib.sha256(Path('reference/catalog.json').read_bytes()).hexdigest()
         self.assertEqual(digest,json.loads(Path('reference/inputs.json').read_text())['snapshot'])
         validate_examples(items)
-        self.assertEqual(len(MAIN),30)
+        self.assertEqual(len(MAIN),sum(i["part"]!="Appendices" for i in items))
         self.assertTrue(set(MAIN)<=CMD.keys())
         ids=[]
         for name,c in CMD.items():
-            self.assertIn(chapter(name),range(len(items)))
+            self.assertIn(chapter(name),range(1,len(items)+1))
             ids.append(anchor(name))
             ids.extend(option(name,a) for a in c['arguments'])
         self.assertEqual(len(set(ids)),len(ids))
         self.assertIn('cmd-fit--population-objective',ids)
         self.assertIn('cmd-project-starter-plotset--fit',ids)
-        for item in items[30:]:
+        for item in items[len(MAIN):]:
             self.assertNotEqual(item['stage'],'Outline')
             self.assertIn('reference/catalog.json',item['evidence'])
 

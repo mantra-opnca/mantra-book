@@ -24,7 +24,7 @@ def limits():
         c.text(544,y+6,f"{r['fraction']:.1%}",18,color,bold=True)
         c.text(650,y+6,f"{counts['converged']} / {counts['requested']}",18,color,bold=True)
     c.text(360,282,'All simulated studies use the same reporting limit of 0.292 mg/L.',16,MUTED)
-    c.save('assay-schedules',24)
+    c.save('assay-schedules','experimental-design')
 
 
 def bands():
@@ -53,7 +53,7 @@ def bands():
     for w in [6,55,70]:
         c.text(x(w),257,w,16,MUTED)
     c.text(377,286,'Weight (kg)',17,INK)
-    c.save('decision-bands',25)
+    c.save('decision-bands','dose-selection')
 
 
 def frontier():
@@ -81,7 +81,7 @@ def frontier():
             c.text(x(u)+dx,y(v)+dy,f'{int(a)} mg',15,SEA if ok else MUTED,'end' if dx<0 else 'start',True)
     c.text(681,350,'LIGHT group error',17,INK,'end',True)
     c.text(22,350,'Amounts below 10 mg lie above the panel.',15,MUTED,'start')
-    c.save('decision-front',25)
+    c.save('decision-front','dose-selection')
 
 
 def rounding():
@@ -103,4 +103,4 @@ def rounding():
         c.text(687,y+6,f'{costs[a]:.6f}',17,color,'end',True)
     c.line(385,82,385,247,INK,1)
     c.text(360,275,'The 75 mg and 80 mg choices tie in frequency. The lower average loss is at 75 mg.',16,INK)
-    c.save('decision-loss',25)
+    c.save('decision-loss','dose-selection')

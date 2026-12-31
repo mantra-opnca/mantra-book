@@ -1,6 +1,6 @@
 Correcting the dose for P01 changes the fitted clearance and leaves every point on a graph of observed concentration against time in exactly the same position. A reader comparing two copies of the graph could reasonably conclude that either one would do. The distinction becomes important as soon as the caption identifies a fit or the graph includes individual predictions.
 
-The project from Chapter 28 contains the two analyses and the records needed to distinguish the figures. The file `report.md` in the exercise directory gives a short example of how to refer to one of them.
+The project from Chapter 29 contains the two analyses and the records needed to distinguish the figures. The file `report.md` in the exercise directory gives a short example of how to refer to one of them.
 
 ## Figure specifications, themes and rendering {#sec-figures-1}
 
@@ -28,7 +28,7 @@ mantra plot render spectrum.json --format svg --output spectrum.svg
 
 Both profile files use the same observation records and predictions. To change the participant repeat the builder with a different identifier and render the new specification. The spectrum uses a different report from the same bundle. A numerical information matrix from `mantra information` lacks the uncertainty report fields required by this builder.
 
-To make the project figures below in a separate exercise, run the following commands from the book root. If the Chapter 28 exercise already exists, enter that directory directly.
+To make the project figures below in a separate exercise, run the following commands from the book root. If the Chapter 29 exercise already exists, enter that directory directly.
 
 ~~~sh
 python3 examples/workflow/check.py .build/lesson
@@ -46,9 +46,9 @@ In the oral study directory save the following request as `view.json`. Each axis
   "schema_version": "mantra.surface-exploration-request/v1alpha1",
   "anchor": {"kind": "model"},
   "axes": [
-    {"coordinate": "log_CL", "range": {
+    {"target": {"kind":"parameter","id":"CL"}, "range": {
       "kind": "chart_offset_from_anchor", "min": -0.1, "max": 0.1}},
-    {"coordinate": "log_V", "range": {
+    {"target": {"kind":"parameter","id":"V"}, "range": {
       "kind": "chart_offset_from_anchor", "min": -0.1, "max": 0.1}}
   ],
   "nuisance_treatment": {"kind": "held_at_anchor"},
@@ -60,7 +60,7 @@ In the oral study directory save the following request as `view.json`. Each axis
 
 Run `mantra explore model.json events.json view.json --bundle slice`. Check `points_with_gradient` against `points_total` in the summary. Then use `mantra plot surface slice --output surface.json`. Inspect the states in the table before rendering. Use `mantra plot vectors slice --from gradients --representation identity-chart-euclidean --output arrows.json` for arrows in those chart coordinates. A differential is a covector. Reading the components directly as a direction assumes a Euclidean metric in the chart. To display descent under a specified metric use `--metric` with a geometry report and `--sense descent` on a held slice. A profiled surface needs the corresponding metric on the profile.
 
-For a sequence, vary a third coordinate such as log absorption rate by adding `"frame":{"coordinate":"log_KA","values":[-0.1,0,0.1]}` inside `design`. Repeat the exploration in a fresh bundle and write a new surface specification. The three frames contain 75 evaluations in total. Run `mantra plot frames surface.json --format svg --output-dir frames` on the resulting framed specification. Compare `1.svg` and `2.svg` with the same axis and color limits. With separate limits a nearly flat surface can appear as steep as the first.
+For a sequence, vary a third coordinate such as log absorption rate by adding `"frame":{"target":{"kind":"parameter","id":"KA"},"values":[-0.1,0,0.1]}` inside `design`. Repeat the exploration in a fresh bundle and write a new surface specification. The three frames contain 75 evaluations in total. Run `mantra plot frames surface.json --format svg --output-dir frames` on the resulting framed specification. Compare `1.svg` and `2.svg` with the same axis and color limits. With separate limits a nearly flat surface can appear as steep as the first.
 
 ### Two comparisons with a reference {#sec-paired-figures}
 For paired simulations use `mantra plot exposure-forest --source standard=a.json --source alternate=b.json --reference standard --output ratios.json` with the two `mantra metrics` reports. A pair of AUCs of 80 and 100 contributes 1.25. Form ratios within realizations before taking the median and central interval. Dividing the two medians can give another answer.
@@ -117,7 +117,7 @@ A short account of the corrected analysis might read as follows.
 
 A row for variability in the same report might read “Between-participant CV of clearance, 20.62% (SE 2.76 percentage points).” The [CV](https://book.mantra.tools/random-effects.html#sec-cv) was calculated by integrating over the fitted normal distribution of log clearance deviations. The [standard error](https://book.mantra.tools/uncertainty.html#sec-cv-precision) was calculated by the delta method from the estimated variance of log clearance and the standard error of that estimate.
 
-The second start checks sensitivity to initialization. It supplies no replication of the study. An estimate of precision belongs with the uncertainty calculation in Chapter 12. The caption for the observations panel should also distinguish the recorded maximum from an estimate of the peak of a continuous curve.
+The second start checks sensitivity to initialization. It supplies no replication of the study. An estimate of precision belongs with the uncertainty calculation in Chapter 13. The caption for the observations panel should also distinguish the recorded maximum from an estimate of the peak of a continuous curve.
 
 The short report includes the one-iteration result and the rejected request separately. Beside the caption it identifies the decision, attempt and figure. The alternative text describes the range of sampling times and the time of the highest observation. A reader who cannot see the plot can still follow the comparison.
 
@@ -125,7 +125,7 @@ The short report includes the one-iteration result and the rejected request sepa
 
 An adequate caption for a residual figure identifies the conditioning, the horizontal coordinate and the population represented. For the observations panel the horizontal coordinate is elapsed time from the recorded oral dose. A statement that the model fits well over 12 hours would go beyond this panel. The figure contains measured concentrations only.
 
-To support a statement about the location of the predictive distribution, add the observed and simulated percentiles from Chapter 13 and identify the number of attempted studies. To support a statement about individual forecasting, include the withheld results and the visits available when the forecasts were made. The same set of 180 concentrations can be used in several different analyses. A caption giving only the sample size and name of the compound cannot distinguish them.
+To support a statement about the location of the predictive distribution, add the observed and simulated percentiles from Chapter 14 and identify the number of attempted studies. To support a statement about individual forecasting, include the withheld results and the visits available when the forecasts were made. The same set of 180 concentrations can be used in several different analyses. A caption giving only the sample size and name of the compound cannot distinguish them.
 
 A reader interested in dose correction needs yet another display. A pair of observed profiles gives no visual evidence of the change. A table giving the recorded dose, typical clearance, number of scored observations and source view for each analysis shows both the change and the quantities that remained fixed.
 
@@ -133,7 +133,7 @@ A reader interested in dose correction needs yet another display. A pair of obse
 
 In `panels.json` the list of omitted plots includes `vpc`. The fit supplies predictions and residuals for the participants in the study. To draw an interval for the median concentration in repeated samples of 30 participants we also need repeated samples. This is a useful reason to examine the omitted plots even when every plot requested for rendering has been produced.
 
-The [report exercise](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons/restore.py) imports the archive from Chapter 28 into a separate directory called `predictive`. From the book directory, run the following command once on the original exercise.
+The [report exercise](https://github.com/mantra-opnca/mantra-book/tree/main/examples/comparisons/restore.py) imports the archive from Chapter 29 into a separate directory called `predictive`. From the book directory, run the following command once on the original exercise.
 
 Run from the root of the book so that the script can open the exercise directory.
 
@@ -143,7 +143,7 @@ python3 examples/comparisons/restore.py .build/lesson
 
 The script obtains the attempt recorded in `selected` and retrieves the fitted estimates. A simulation step uses those estimates with the corrected view, 200 replicates and seed 87. We keep the fitted population parameters fixed so that the variation among studies reflects the repeated sampling of participants and concentrations under the fitted model. In particular, no study contributes a new estimate of the population clearance to this calculation.
 
-The script passes the two attempt identifiers to `mantra project starter-plotset` as `--fit` and `--simulation`. The document supplied with `--vpc-request` specifies six distinct times and the 10th, 50th and 90th percentiles used in Chapter 13. Compare `extended.json` with `panels.json`. The added plot refers to both sources. With `mantra project render-plotset` we can select just this plot by name, leaving the original panels and the archived report alone.
+The script passes the two attempt identifiers to `mantra project starter-plotset` as `--fit` and `--simulation`. The document supplied with `--vpc-request` specifies six distinct times and the 10th, 50th and 90th percentiles used in Chapter 14. Compare `extended.json` with `panels.json`. The added plot refers to both sources. With `mantra project render-plotset` we can select just this plot by name, leaving the original panels and the archived report alone.
 
 ![Visual predictive check exported by MANTRA for the corrected oral study. Concentration (DV) is in mg/L. Solid lines connect observed percentiles at the six visits. The bands give pointwise central 90% intervals for each percentile across 200 simulated studies.](assets/project-vpc.svg){#fig-project-vpc fig-alt="At 12 hours the observed tenth percentile lies near the lower edge of the band. The observed median and ninetieth percentile are close to the centers of the corresponding bands."}
 

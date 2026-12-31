@@ -46,7 +46,7 @@ $$
 \frac{1}{\sigma^2}\sum_j\{y_j-f_j(\hat\eta)\}f'_j(\hat\eta).
 $$
 
-The slope $f'_j$ is negative for clearance in this model. A concentration above the prediction favors a smaller deviation, particularly at a time when a small change in log clearance produces a large change in concentration. A sample at which $f'_j$ is close to zero can contribute substantially to lack of fit and very little to the equation for the mode. The early concentrations in Chapter 18 illustrate this situation.
+The slope $f'_j$ is negative for clearance in this model. A concentration above the prediction favors a smaller deviation, particularly at a time when a small change in log clearance produces a large change in concentration. A sample at which $f'_j$ is close to zero can contribute substantially to lack of fit and very little to the equation for the mode. The early concentrations in Chapter 19 illustrate this situation.
 
 Differentiating again gives
 
@@ -268,7 +268,7 @@ mantra evaluate-population model.json events.json \
 
 At the oral starting point the negative log density is 2710.832 with three nodes and 2698.225 with five. Selecting `first-order-gaussian-continuous` and omitting the node count gives 2788.236. These are three calculations at one point. Choosing the smaller value would say little about the reliability of a tail probability. Repeat the comparison on withheld responses.
 
-MANTRA accepts a single level with at most three random effects and additive normal errors. A failed node fails the participant and prevents a partial objective. The rule stays fixed during fitting. [Chapter 9](https://book.mantra.tools/staged-estimation.html#sec-moment-stage) describes the resulting estimate.
+MANTRA accepts a single level with at most three random effects and additive normal errors. A failed node fails the participant and prevents a partial objective. The rule stays fixed during fitting. [Chapter 10](https://book.mantra.tools/staged-estimation.html#sec-moment-stage) describes the resulting estimate.
 
 ## Endpoint contributions and shared terms {#sec-marginal-likelihood-6}
 
@@ -301,4 +301,4 @@ Suppose a change in the metabolite model lowers the metabolite term by 6, increa
 
 For this reason compare the same scored records, align endpoints by the records they score and inspect the shared changes separately. A group prior enters once for the group. A population prior, if requested, enters once for the entire fit. A likelihood that depends on a sequence of observations as a whole supplies a term for that sequence. Splitting it evenly over the rows would give a misleading indication of which observation drove the comparison.
 
-The linearized Gaussian objectives in [Chapter 9](https://book.mantra.tools/staged-estimation.html#sec-staged-estimation-3) illustrate a limit of this decomposition. A covariance connecting two endpoints gives cross products in the joint quadratic form and a single log determinant. MANTRA declines an endpoint decomposition for this law. Computing two marginal Gaussian densities separately would remove the dependence being modeled.
+The linearized Gaussian objectives in [Chapter 10](https://book.mantra.tools/staged-estimation.html#sec-staged-estimation-3) illustrate a limit of this decomposition. A covariance connecting two endpoints gives cross products in the joint quadratic form and a single log determinant. MANTRA declines an endpoint decomposition for this law. Computing two marginal Gaussian densities separately would remove the dependence being modeled.

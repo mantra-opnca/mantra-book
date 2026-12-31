@@ -1,6 +1,6 @@
 chapter	section	required evidence
 study-data	conversion-factors	mantra units|--to|--unit-definitions|conversion.factor|molar mass
-structural-models	reaction-edits	model add-reaction|model derive-derivatives|model patch|model set-dose-value|model relate|mantra-model-text
+structural-models	reaction-edits	model add-reaction|model derive-derivatives|model patch|model set-dose-value|model relate|mantra dsl export
 structural-models	lower-oral	lower-model|360 predictions|reset
 random-effects	lumped-occasions	model add-iov-lumped|--max-groups|same|4.96326|213.252780
 observation-models	geometric-law	geometric_distance|Pihajoki|response SD|denominator
@@ -8,7 +8,7 @@ simulation	guard-input	--guard-reads measured|--guard-reads prediction|24.34|reg
 simulation	extra-times	--sample-grid|1,440|360
 marginal-likelihood	conditional-point	evaluate-point|105.89318|eta_score|observed Hessian
 marginal-likelihood	prior-moments	PriorMomentGaussianContinuous|--prior-moment-nodes|2698.225|additive normal
-optimization	bounded-steps	log_positive|log_log_CL|uncertainty.metric.parameters|../worked/bounds.json|--trust-region-step conventional|--trust-region-bounds|Coleman and Li|4.48169|estimate_at_declared_bound
+optimization	bounded-steps	mantra model coordinates|target|natural|chart_offset|../worked/bounds.json|--trust-region-step conventional|--trust-region-bounds|Coleman and Li|4.48169|estimate_at_declared_bound
 staged-estimation	ordered-cuts	inspect-segmentation|--ordered-time|at_record|failed seeds|SegmentedIovOrderedTimeLaplace
 staged-estimation	moment-stage	full-fisher-rao-trust-region|PriorMomentGaussianContinuous|stage-result
 convergence	inner-search	--eta-optimizer|--unidentifiable-eta-policy|--rtr-curvature adaptive|--eta-predictor|--inner-treatment|--occasion-logdet|block_evaluations
@@ -41,3 +41,8 @@ artifacts	entry-session	document prompt|document build --interactive|document mi
 interchange	oral-exchange	exchange sbml-export|exchange sbml-import|--allow-lossy|useValuesFromTriggerTime|period
 technical-reading	noise-grid	--sde-refinement|--sde-step|sensitivity-filter|joint-covariance|44.179
 figures	mmf	mantra mmf build|mantra mmf verify|proposed use
+model-language	language-check	mantra dsl check|unverified_unit|undeclared_name|--watch|mantra dsl reference|mantra dsl fmt|--check
+model-language	language-builds	mantra dsl builds|mantra dsl build|--out-dir|--build|fixedAbsorption|Support = truncate to parameter domain|held.json|prior.json|fit_command
+model-language	language-fits	--held-request|--population-prior|30 participants|0.1444|absorption-builds.svg|map(LaplaceContinuous)|population_prior.components
+model-language	language-recipes	Expand model|volume.mantra|not_run|0.04|report-1.json
+model-language	language-export	mantra dsl export|canonical|semantic hash

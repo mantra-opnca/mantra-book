@@ -1,4 +1,4 @@
-"""Remove six planned samples at one clock time and check the information in Chapter 24."""
+"""Remove six planned samples at one clock time and check the information in Chapter 25."""
 import json
 from math import sqrt
 from pathlib import Path

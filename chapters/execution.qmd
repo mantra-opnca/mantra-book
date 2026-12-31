@@ -1,17 +1,17 @@
-The one-iteration fit in Chapter 28 has execution state `completed`. The scientific status is `partial` and the fit reports `converged` as false. The process finished the requested work. The budget allowed too little of that work to obtain an estimate satisfying the stopping rule.
+The one-iteration fit in Chapter 29 has execution state `completed`. The scientific status is `partial` and the fit reports `converged` as false. The process finished the requested work. The budget allowed too little of that work to obtain an estimate satisfying the stopping rule.
 
 Compare the request to run the posterior sampler as a marginal fit. That job failed. There is an explanation of the failure in the attempt record and no marginal estimate to inspect. A count of completed jobs and a count of converged fits therefore differ even for this small project.
 
 ## Local jobs and the terminal interface {#sec-execution-1}
 
-Start with a fresh copy of the exercise, or change to the directory made in Chapter 28. The following commands create a new copy from the book root. The generator creates two local projects, `trial` and `reopened`. Submit the extra job in `trial` to leave the imported comparison in `reopened` unchanged.
+Start with a fresh copy of the exercise, or change to the directory made in Chapter 29. The following commands create a new copy from the book root. The generator creates two local projects, `trial` and `reopened`. Submit the extra job in `trial` to leave the imported comparison in `reopened` unchanged.
 
 ~~~sh
 python3 examples/workflow/check.py jobs-lesson
 cd jobs-lesson
 ~~~
 
-To submit a step from a project, MANTRA records the request and starts a supervisor. The supervisor launches the analysis and records how the process ended. The command below creates a separate step in the local exercise from Chapter 28. Use an unused step name when repeating the exercise.
+To submit a step from a project, MANTRA records the request and starts a supervisor. The supervisor launches the analysis and records how the process ended. The command below creates a separate step in the local exercise from Chapter 29. Use an unused step name when repeating the exercise.
 
 ~~~sh
 mantra project new-step --project trial inspect-short \
@@ -61,7 +61,7 @@ Four of the six attempts completed with scientific status `success` and converge
 
 Even the four converged results require some care. Restricting attention to the corrected view leaves three. Two are executions of the same calculation. To see which two, group the rows by `fingerprint`. The fit from the prespecified start and the four-thread repeat have different attempt and analysis identifiers but the same fingerprint. There are five distinct fingerprints in all.
 
-In forming this identifier MANTRA includes the effective events, model, requests, resolved arguments, engine and schema versions, and numerical mode. Thread count and presentation options are omitted. This gives a useful division of labor. We can locate two attempts that ought to agree by looking at the fingerprints, then compare the actual estimates to test agreement. For the report, the decision in Chapter 28 still determines which execution supplied the numbers. Selecting one arbitrary row per fingerprint could substitute the timing run for the one the analyst examined.
+In forming this identifier MANTRA includes the effective events, model, requests, resolved arguments, engine and schema versions, and numerical mode. Thread count and presentation options are omitted. This gives a useful division of labor. We can locate two attempts that ought to agree by looking at the fingerprints, then compare the actual estimates to test agreement. For the report, the decision in Chapter 29 still determines which execution supplied the numbers. Selecting one arbitrary row per fingerprint could substitute the timing run for the one the analyst examined.
 
 ## Agent proposals and review {#sec-execution-2}
 
@@ -163,7 +163,7 @@ An explicit `resubmit` policy applies to a job classified as `not_accepted` afte
 
 ### Reconstructing a run after closing the terminal
 
-For the project in Chapter 28, open the attempt saved as `fit.json` in the exercise directory. The job identifier leads to the records of the local supervisor. The following code reads only the event types and sequence numbers, so it can also be used on the short fit.
+For the project in Chapter 29, open the attempt saved as `fit.json` in the exercise directory. The job identifier leads to the records of the local supervisor. The following code reads only the event types and sequence numbers, so it can also be used on the short fit.
 
 ~~~python
 import json
@@ -234,7 +234,7 @@ For a simulation experiment compare the records by replicate and participant as 
 
 ### Repeating four analyses at different thread counts
 
-From the book directory run the [thread comparison](https://github.com/mantra-opnca/mantra-book/blob/main/examples/workflow/threads.py). The first two commands illustrate the comparison for a single method. The script runs trust-region and limited-memory BFGS fits, a simulation with seed 178 and the Chapter 16 posterior calculation at each requested count.
+From the book directory run the [thread comparison](https://github.com/mantra-opnca/mantra-book/blob/main/examples/workflow/threads.py). The first two commands illustrate the comparison for a single method. The script runs trust-region and limited-memory BFGS fits, a simulation with seed 178 and the Chapter 17 posterior calculation at each requested count.
 
 ~~~sh
 mantra fit examples/oral/model.json examples/oral/events.json \
@@ -394,7 +394,7 @@ mantra fit estimate.json data.json --optimizer variational \
 unset MANTRA_OUTCOME
 ~~~
 
-The outcome was `success`. In `payload.result` the field `gradient_route` was `checkpointed_adjoint`, the second coordinate $W$ had moved from 0.7 to 0.72148 and the stop was `budget`. All 32 participants contributed. The final evaluation uses 16 draws per participant. Even a single iteration can require several evaluations, so 128 is a batch size and cannot serve as the number of trajectories for the whole run. This short calculation checks execution. The bound failed to reach stationarity and cannot be compared numerically with the `LaplaceContinuous` objective in Chapter 20.
+The outcome was `success`. In `payload.result` the field `gradient_route` was `checkpointed_adjoint`, the second coordinate $W$ had moved from 0.7 to 0.72148 and the stop was `budget`. All 32 participants contributed. The final evaluation uses 16 draws per participant. Even a single iteration can require several evaluations, so 128 is a batch size and cannot serve as the number of trajectories for the whole run. This short calculation checks execution. The bound failed to reach stationarity and cannot be compared numerically with the `LaplaceContinuous` objective in Chapter 21.
 
 On a CUDA installation repeat the calculation in the same directory. Leave the seed, thread policy, methods and data unchanged.
 

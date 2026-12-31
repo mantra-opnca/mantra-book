@@ -38,7 +38,7 @@ def potency():
         else:
             assert max(diff)<.0006
     c.text(370,402,'Simultaneous estimate of the variance',19,INK,bold=True)
-    c.save('joint-potency',21)
+    c.save('joint-potency','joint-models')
 
 
 def clocks():
@@ -75,7 +75,7 @@ def clocks():
             last=r['observed']
         c.path(steps,INK,3.2)
     c.text(360,391,'Time (h)',18,INK,bold=True)
-    c.save('joint-clocks',21)
+    c.save('joint-clocks','joint-models')
 
 
 def assessments():
@@ -116,7 +116,7 @@ def assessments():
     c.line(474,154,474,166,INK,2.5)
     c.text(491,166,'Generating values',17,INK,'start')
     c.text(379,441,'Initial hazard H₀ (per hour)',19,INK,bold=True)
-    c.save('joint-assessments',21)
+    c.save('joint-assessments','joint-models')
 
 
 def decoding():
@@ -151,7 +151,7 @@ def decoding():
         c.dot(u,f,6.4,PAPER,CLAY,2.1)
         c.dot(u,s,4.1,SEA,PAPER,.8)
     c.text(370,474,'Week',18,INK,bold=True)
-    c.save('joint-decoding',21)
+    c.save('joint-decoding','joint-models')
 
 
 def items():
@@ -193,7 +193,7 @@ def items():
                 c.text(a+36,73,str(j+1),17,color,'start',True)
                 c.path([(x(d),y(probabilities(d)[j])) for d in grid],color,3,dash)
     c.text(360,386,'Disability in baseline standard deviations',18,INK,bold=True)
-    c.save('joint-items',21)
+    c.save('joint-items','joint-models')
 
 
 def item_checks():
@@ -226,4 +226,4 @@ def item_checks():
             c.dot(x(t),y(obs),5.8,CLAY,PAPER,1.4)
             c.text(x(t),304,str(t),16,MUTED)
     c.text(360,343,'Years since baseline',18,INK,bold=True)
-    c.save('joint-item-checks',21)
+    c.save('joint-item-checks','joint-models')

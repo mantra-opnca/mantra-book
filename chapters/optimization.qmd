@@ -176,7 +176,7 @@ $$
 G=\begin{pmatrix}49977&-21032\\-21032&12598\end{pmatrix}.
 $$
 
-[Chapter 11](https://book.mantra.tools/identifiability.html#sec-identifiability-3) derives the entries from sensitivities. Early in the profile an increase in absorption rate raises the predicted concentration and an increase in volume lowers it. The negative off-diagonal entry reflects the extent to which one change can compensate for the other.
+[Chapter 12](https://book.mantra.tools/identifiability.html#sec-identifiability-3) derives the entries from sensitivities. Early in the profile an increase in absorption rate raises the predicted concentration and an increase in volume lowers it. The negative off-diagonal entry reflects the extent to which one change can compensate for the other.
 
 Suppose for illustration that the two derivatives of the objective are $-100$ and 0. Ignoring the off-diagonal entry gives a step of $100/49977=0.00200$ in log volume and zero in log absorption rate. Retaining the entry, the second equation of $Gs=-g$ requires
 
@@ -227,7 +227,7 @@ Both fits began at a negative log likelihood of 2862.576 and a reported gradient
 
 All three fits evaluated all 30 participants at the reported point. The trial count is the sum of `evaluations.trial`. A trial can require several conditional searches, and constructing the Hessian for a trust region entails work that the trial count misses. A timing study would need to include this cost.
 
-The trust-region fit made the least progress on the first iteration and reached the lowest objective. Fisher scoring stopped at a substantially higher value. The estimated clearance was 5.019 L/h, quite close to 5.054 L/h from the trust-region calculation. The discrepancy becomes apparent when comparing the two estimates of variability. [Chapter 10](https://book.mantra.tools/convergence.html#sec-boundary-slice) follows the scoring fit along the variance coordinate.
+The trust-region fit made the least progress on the first iteration and reached the lowest objective. Fisher scoring stopped at a substantially higher value. The estimated clearance was 5.019 L/h, quite close to 5.054 L/h from the trust-region calculation. The discrepancy becomes apparent when comparing the two estimates of variability. [Chapter 11](https://book.mantra.tools/convergence.html#sec-boundary-slice) follows the scoring fit along the variance coordinate.
 
 ### A bound on clearance {#sec-bounded-steps}
 
@@ -235,49 +235,41 @@ The trust-region fit above gives a typical clearance of 5.05418 L/h. Suppose we 
 
 Use the [single-dose oral model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/oral/model.json) and [the records for all 30 participants](https://github.com/mantra-opnca/mantra-book/blob/main/examples/oral/events.json). In `scientific_model.parameters` the entry for `CL` declares a positive domain, an initial value of 4 and the unit L/h. The individual clearance expression is $CL_i=CL\exp(\eta_i)$. The bound applies to $CL$. An individual clearance can exceed the upper limit.
 
-The model supplies the **parameter identifier** `CL`. The positive domain selects the logarithmic chart. MANTRA assigns the **coordinate label** `log_CL` to the natural logarithm of the numerical value of clearance in L/h. To see both names, run the unrestricted fit from `examples/oral` and inspect the report with `jq`.
+Run `mantra model coordinates` on the package before choosing the bounds.
 
 ~~~sh
+mantra model coordinates model.json
 mantra fit model.json events.json --output ordinary.json
-jq '.uncertainty.parameters[] | select(.parameter == "CL") | .chart' ordinary.json
-jq '.uncertainty.metric.parameters' ordinary.json
 ~~~
 
-The first query returns `log_positive`. The second lists the coordinate labels, beginning with `log_CL`. Copy the label from the report. The bounds reader looks for an exact match. Supplying `CL` here gives a validation error. The distinction is easiest to see by changing one declaration at a time.
+The first entry gives the target `{"kind":"parameter","id":"CL"}`. The natural starting value is 4 L/h and the corresponding chart value is $\log(4)=1.38629$. The domain determines the transformation. Changing the name of this parameter to `log_CL` would change the `id` in the request and leave both starting values unchanged. For a variance, name the effect, e.g. `{"kind":"variance","effect":"etaCL"}`. The chart in this one-effect example uses the log of the standard deviation.
 
-| Parameter identifier | Declared domain | Chart | Label for the bound |
-|:---|:---|:---|:---|
-| `CL` | `positive` | Natural logarithm | `log_CL` |
-| `log_CL` | `positive` | Natural logarithm | `log_log_CL` |
-| `log_CL` | `real` | Identity | `log_CL` |
-
-The first row is the oral study. The other rows illustrate how the label is formed. In the last row, an upper coordinate of 4.5 means a parameter value of 4.5 despite the spelling of the identifier. The identity coordinate also requires a declared scale for this step.
-
-In [bounds.json](https://github.com/mantra-opnca/mantra-book/blob/main/examples/worked/bounds.json) the two limits are absolute values on that chart.
+Suppose we wish to see how the fit changes if typical clearance must lie between 1 and about 4.48 L/h. These limits are arbitrary. The upper limit excludes the unrestricted estimate and the lower limit illustrates the choice of scale. The [bounds file](https://github.com/mantra-opnca/mantra-book/blob/main/examples/worked/bounds.json) specifies both in L/h.
 
 ~~~json
 {
   "bounds": [
-    {"label": "log_CL", "range": {"absolute": [0, 1.5]}}
+    {"target": {"kind": "parameter", "id": "CL"},
+     "range": {"natural": [1, 4.481689070338064]}}
   ],
   "scales": []
 }
 ~~~
 
-The positive domain alone permits any $CL>0$. The conventional trust-region step requires two finite limits for each coordinate listed in `bounds`. We choose 0 for the lower coordinate to make the conversion easy to check. Since $\exp(0)=1$, this choice excludes typical clearances below 1 L/h. The study supplies no reason to exclude those values. Omitting the `log_CL` entry leaves both sides of the log coordinate unrestricted.
+For the same fit, replace `"natural": [1, 4.481689070338064]` with `"chart": [0, 1.5]`. A lower limit of zero on the log scale means $\exp(0)=1$ L/h. On the natural scale zero falls outside the positive domain. Entering 4.48169 as the upper limit on the log scale would allow clearances up to about 88.4 L/h.
 
-The upper limit gives $\exp(1.5)=4.48169$ L/h. Entering 4.48169 as the upper coordinate would permit nearly 88.4 L/h. The starting value $\log(4)=1.38629$ lies strictly inside the interval.
+A positive parameter can take values arbitrarily close to zero. Omit the entry to retain the full domain. Each entry for the conventional step requires two finite limits with the start strictly inside the interval.
 
 ~~~sh
 mantra fit model.json events.json --trust-region-step conventional \
   --trust-region-bounds ../worked/bounds.json --output constrained.json
 ~~~
 
-The conventional step uses the distance to the side in the direction of descent to scale the step. Near the upper side a further increase in clearance becomes expensive. MANTRA considers alternatives when the step encounters a side. See [Coleman and Li](https://doi.org/10.1137/0806023) and the comparison of trust-region implementations by [Fröhlich and Sorger](https://doi.org/10.1371/journal.pcbi.1010322). Use `scales` to supply a unit for an identity coordinate without an intrinsic scale. An `offset` interval is relative to the anchor.
+The conventional step uses the distance to the side in the direction of descent to scale the step. Near the upper side a further increase in clearance becomes expensive. MANTRA considers alternatives when the step encounters a side. See [Coleman and Li](https://doi.org/10.1137/0806023) and the comparison of trust-region implementations by [Fröhlich and Sorger](https://doi.org/10.1371/journal.pcbi.1010322). Use `scales` to supply a unit for an identity coordinate without an intrinsic scale. A `chart_offset` interval gives displacements from the anchor on the chart.
 
 Both fits converge. The constrained estimate reaches 4.48169 L/h and the `LaplaceContinuous` negative log likelihood increases from −197.329 to −192.930. Read `estimate_at_declared_bound` before quoting precision. The ordinary covariance describes variation across the very boundary the analysis excludes. The uncertainty is unqualified.
 
-Repeat the fit with `absolute` set to `[-1, 1.5]`. This admits typical clearances down to $\exp(-1)=0.36788$ L/h. The estimate and objective agree to the precision shown. The upper limit determines where this fit stops.
+Repeat the fit with `chart` set to `[-1, 1.5]`. This admits typical clearances down to $\exp(-1)=0.36788$ L/h. The estimate and objective agree to the precision shown. The upper limit determines where this fit stops.
 
 A global search box limits proposed starts. Specify the conventional step and bounds for the local `rtr` polish when that restriction must persist.
 
@@ -303,7 +295,7 @@ MANTRA uses this arrowhead structure in the truncated conjugate gradient calcula
 
 ### Scoring a trial away from the conditional modes
 
-In the notation of [Chapter 7](https://book.mantra.tools/marginal-likelihood.html#sec-marginal-likelihood-3), $Q_i$ is the negative log joint density of the observations and the deviation for participant $i$. Write $H_i(\eta_i;\theta)$ for the Hessian of $Q_i$ with respect to $\eta_i$. For this single-level model the quantity used to judge the joint step, called the *merit*, is
+In the notation of [Chapter 8](https://book.mantra.tools/marginal-likelihood.html#sec-marginal-likelihood-3), $Q_i$ is the negative log joint density of the observations and the deviation for participant $i$. Write $H_i(\eta_i;\theta)$ for the Hessian of $Q_i$ with respect to $\eta_i$. For this single-level model the quantity used to judge the joint step, called the *merit*, is
 
 $$
 M(\theta,\eta)=\sum_i\left[
@@ -375,7 +367,9 @@ Both parameterizations assess the gradient in $(\theta,w)$ coordinates. Here the
 
 The appeal of a simultaneous step is greatest when repeated conditional solves are expensive. A separate concern is whether the data locate the individual deviations well enough. In a [MANTRA validation study](https://github.com/mantra-opnca/mantra-book/blob/main/examples/optimization/README.md#evidence) with sparse oral sampling and correlated random effects, the joint trust region with the participant safeguard converged in 17 of 20 replicates. The marginal trust region converged in 20 of the same 20. The safeguard can prevent an extreme individual step without making the remaining steps converge.
 
-The joint method is an opt-in calculation for a single-level fit under `LaplaceContinuous`. Explicit occasion or group blocks and full random-effects covariate models require a different method. The joint method also declines a request for an individual mode predictor. There is no sequence of conditional solves at successive trial points for the predictor to accelerate. If failures are captured during initialization, a participant excluded at the start stays excluded throughout the joint fit. Inspect both the failure inventory and the original denominator before comparing results.
+The joint method is an opt-in calculation under `LaplaceContinuous`. With several occasions, the unit for a step is the participant, with a separate effect for each occasion. With a shared group effect, the unit is the root group. MANTRA stacks the effects for the members of that group so that each unit can be evaluated independently given the population parameters. The structured fitter evaluates the objective and the mode diagnostics at the resulting point. In a full random-effects covariate model the joint step uses the non-centered representation. See [Chapter 10](https://book.mantra.tools/staged-estimation.html) for the integration over shared effects.
+
+The joint method declines a request for an individual mode predictor. There is no sequence of conditional solves at successive trial points for the predictor to accelerate. If failures are captured during initialization, a participant excluded at the start stays excluded throughout the joint fit. Inspect both the failure inventory and the original denominator before comparing results.
 
 ### Comparing the local methods
 
@@ -431,7 +425,7 @@ When several regions are retained for a final local fit, examine `global_search.
 
 ### A search followed by three local fits
 
-The [four search requests](https://github.com/mantra-opnca/mantra-book/tree/main/examples/optimization) use the clearance and absorption box just described. In `multistart.json`, `coordinates` gives offsets from the package values on the log scale. The other parameters retain the package values during the search. The local fit is free to change those parameters. The distinction matters here because the volume starts at 30 L and ends near 25 L.
+The [four search requests](https://github.com/mantra-opnca/mantra-book/tree/main/examples/optimization) use the clearance and absorption box just described. In `multistart.json`, each entry in `coordinates` names a `target`. For `CL` the `chart_offset` limits of $\pm\log(2)$ around 4 L/h give a search interval of 2 to 8 L/h. The other parameters retain the package values during the search. The local fit is free to change those parameters. The distinction matters here because the volume starts at 30 L and ends near 25 L.
 
 ~~~sh
 cd examples/oral
@@ -477,11 +471,11 @@ A [validation study of starting strategies](https://github.com/mantra-opnca/mant
 
 In `natural.json` and `scoring.json` inspect `iterations`. Each entry has an `evaluations` record. Sum the counts for `trial` across iterations and do the same for `gradient` and `metric`. Keep the three totals separate. An algorithm can evaluate several trial points without forming a new metric at each point. Reporting only the number of accepted steps makes those evaluations invisible.
 
-For the final comparison take `objective` and `converged` from the result and check `population_evaluation.objective_name`. For these two line searches the trace describes the point at which a step was proposed. The last accepted step can change the objective after that entry. The joint trace contains a merit and omits the evaluation counts. A missing count cannot be treated as zero. [Chapter 10](https://book.mantra.tools/convergence.html#sec-convergence-1) shows how to read the corresponding history.
+For the final comparison take `objective` and `converged` from the result and check `population_evaluation.objective_name`. For these two line searches the trace describes the point at which a step was proposed. The last accepted step can change the objective after that entry. The joint trace contains a merit and omits the evaluation counts. A missing count cannot be treated as zero. [Chapter 11](https://book.mantra.tools/convergence.html#sec-convergence-1) shows how to read the corresponding history.
 
 ### Eligibility of a search method
 
-Check `mantra optimizers` against the required objective and model structure before timing a search. The MANTRA capability study exercises 22 methods against 30 model features. Of 660 combinations, 554 ran and 106 produced a named refusal before a step. For example, a Poisson endpoint does not supply the Gaussian observation law required by the first-order Gaussian stage. Running the method on a related continuous endpoint establishes neither eligibility nor accuracy on the count model.
+Check `mantra optimizers` against the required objective and model structure before timing a search. The MANTRA capability study exercises 22 methods against 37 model features. Of 814 combinations, 776 ran and 38 produced a named refusal before a step. For example, a Poisson endpoint does not supply the Gaussian observation law required by the first-order Gaussian stage. Running the method on a related continuous endpoint establishes neither eligibility nor accuracy on the count model.
 
 In experimental enhanced scatter search the `cooperation` request allows workers to exchange promising solutions at specified iteration counts. A fast worker finishing a local search does not determine the exchange order. Local endpoints are scored again from cold starts. The final local polish supplies the convergence test. A best objective in the archive alone says little about stationarity.
 
@@ -507,7 +501,7 @@ The [comparison script](https://github.com/mantra-opnca/mantra-book/tree/main/ex
 | `lbfgs` | 30 | 30 | −197.3294 | No |
 | `lbfgs` | 100 | 32 | −197.3294 | Yes |
 
-At 30 iterations BFGS was still 1.176 units above the trust-region result. Limited-memory BFGS agreed to four decimal places and still required two more iterations to satisfy the stopping rule. [Chapter 10](https://book.mantra.tools/convergence.html#sec-convergence-5) compares the gradients at these points.
+At 30 iterations BFGS was still 1.176 units above the trust-region result. Limited-memory BFGS agreed to four decimal places and still required two more iterations to satisfy the stopping rule. [Chapter 11](https://book.mantra.tools/convergence.html#sec-convergence-5) compares the gradients at these points.
 
 ### Interpreting a comparison of optimizers
 

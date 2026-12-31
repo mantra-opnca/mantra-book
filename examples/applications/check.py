@@ -1,4 +1,4 @@
-"""Check the calculations in Chapters 21–27. Only Chapter 24 runs MANTRA here."""
+"""Check the calculations in Chapters 22–28. Only Chapter 25 runs MANTRA here."""
 import json
 import statistics
 import subprocess
@@ -88,7 +88,7 @@ for _ in range(60):
         hi = p
 close(hi,.094,.0005)
 close(.975**(1/3),.992,.0005)
-print('Chapters 21–27 arithmetic passed.')
+print('Chapters 22–28 arithmetic passed.')
 if '--arithmetic' in sys.argv:
     sys.exit()
 
@@ -111,4 +111,4 @@ with TemporaryDirectory() as folder:
         assert counts['requested']==counts['converged']==counts['covariance_succeeded']==len(arm['replicates'])==20
         for i,sd in enumerate(sds):
             close(statistics.stdev(r['estimates'][i] for r in arm['replicates']),sd)
-print('Chapter 24 schedule and 40 simulation-estimation replicates checked.')
+print('Chapter 25 schedule and 40 simulation-estimation replicates checked.')

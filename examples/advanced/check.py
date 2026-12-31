@@ -1,4 +1,4 @@
-"""Reproduce Chapters 16–20 with independent arithmetic and optional MANTRA runs."""
+"""Reproduce Chapters 17–21 with independent arithmetic and optional MANTRA runs."""
 import hashlib
 import json
 import math

@@ -1,4 +1,4 @@
-"""Redraw the Chapter 13 checks from saved MANTRA results and oral study visits."""
+"""Redraw the Chapter 14 checks from saved MANTRA results and oral study visits."""
 import json
 from pathlib import Path
 import sys

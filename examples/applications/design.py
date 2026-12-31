@@ -11,7 +11,7 @@ def design():
     data['records'] = [r for r in data['records'] if r['time'] in (0, 2, 4, 12)]
     participants = [r['subject'] for r in data['records'] if r['kind'] == 'dose']
     slots = [dict(id='t'+str(i), time=t) for i,t in enumerate([2,4,12],1)]
-    point = [dict(label='log_'+name, natural_value=value)
+    point = [dict(target=dict(kind='parameter',id=name), natural_value=value)
              for name, value in [('CL',4), ('V',30), ('KA',1)]]
     request = dict(schema_version='mantra.experimental-design-request/v1alpha2',
                    information=dict(operator=dict(kind='individual_expected_fim_at_eta_zero', step=1e-6),

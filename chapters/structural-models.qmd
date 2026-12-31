@@ -137,7 +137,7 @@ mantra verify-bundle local
 mantra model expand local/authoring/source.json --output replay.json
 ~~~
 
-MANTRA expands the source again and compares the semantic hash with the supplied package before simulating. The bundle includes `model-expansion.json` and the source files under `authoring`. [Chapter 29](https://book.mantra.tools/execution.html#sec-direct-site) repeats the numerical calculation at an execution site. Return to `examples/oral` for the remaining calculations in this chapter.
+MANTRA expands the source again and compares the semantic hash with the supplied package before simulating. The bundle includes `model-expansion.json` and the source files under `authoring`. [Chapter 30](https://book.mantra.tools/execution.html#sec-direct-site) repeats the numerical calculation at an execution site. Return to `examples/oral` for the remaining calculations in this chapter.
 
 ~~~sh
 cd ../examples/oral
@@ -155,11 +155,11 @@ On a copy of an ODE component with the states and parameters declared, the react
  basis = concentration(volume = V)}
 ~~~
 
-The command adds the contributions to the derivatives. With reactions already declared, `mantra model derive-derivatives` obtains the derivatives from the stoichiometry and fluxes. For volume $V$ and concentrations $l,r,c$, the net amount formed per unit time is $V(k_{\mathrm{on}}lr-k_{\mathrm{off}}c)$. Add the derivative of either free amount to the derivative of complex. The sum should be zero between interventions. [Chapter 23](https://book.mantra.tools/systems-pharmacology.html#sec-binding-indices) examines a dose.
+The command adds the contributions to the derivatives. With reactions already declared, `mantra model derive-derivatives` obtains the derivatives from the stoichiometry and fluxes. For volume $V$ and concentrations $l,r,c$, the net amount formed per unit time is $V(k_{\mathrm{on}}lr-k_{\mathrm{off}}c)$. Add the derivative of either free amount to the derivative of complex. The sum should be zero between interventions. [Chapter 24](https://book.mantra.tools/systems-pharmacology.html#sec-binding-indices) examines a dose.
 
 A repeated value carries no constraint. For example, `mantra model relate pair.json common same --dependent K2 --source K1` declares equality throughout estimation. For an amount read from a dose record, choose `event` in `mantra model set-dose-value`. Choosing `individual:DOSE_i` makes the individual expression responsible for that amount. Reserve `mantra model patch` for edits expressed as [JSON Patch](https://www.rfc-editor.org/rfc/rfc6902) operations. A `test` before `replace` checks the old value, useful when a position in an array can change.
 
-For a text representation, the `mantra-model-text` library provides a separate example driver. From a MANTRA source tree run `cargo run -q -p mantra-model-text --example dsl -- export examples/models/one-compartment-iv-bolus/model.json > draft.mantra`. Replace the arguments following `--` with `build draft.mantra` to emit a package. Check both packages against the same events.
+The same model can be written as a set of equations and declarations. Use `mantra dsl export model.json -o oral.mantra` to read the oral package in that form. [Chapter 6](https://book.mantra.tools/model-language.html#sec-language-start) develops the model from a blank file and uses the Lua module to add variability in volume.
 
 ## Absorption, distribution and elimination {#sec-structural-models-3}
 
@@ -231,7 +231,7 @@ Suppose the central and peripheral concentrations at one instant are 2 and 0.5 m
 
 Adding the differential equations for the two compartments removes the exchange term. If elimination occurs from the central compartment only, total area under the central concentration curve still equals the available dose divided by clearance. Duration of sampling matters in applying this relation. At a finite time the amount remaining includes drug in the peripheral compartment, even if the measured central concentration is quite low.
 
-A model can retain this cancellation even when the equation for distribution is unknown. In [Chapter 20](https://book.mantra.tools/high-dimensional.html#sec-high-dimensional-5) one network supplies the rate of transfer in both equations. A second model gives the network both derivatives. Adding the derivatives reveals a difference in elimination that is difficult to detect at the lower dose.
+A model can retain this cancellation even when the equation for distribution is unknown. In [Chapter 21](https://book.mantra.tools/high-dimensional.html#sec-high-dimensional-5) one network supplies the rate of transfer in both equations. A second model gives the network both derivatives. Adding the derivatives reveals a difference in elimination that is difficult to detect at the lower dose.
 
 ## Initial conditions, model events and state-dependent dosing {#sec-structural-models-5}
 

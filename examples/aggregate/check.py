@@ -1,4 +1,4 @@
-"""Chapter 22. Check the arithmetic offline, then reproduce the contrast with MANTRA."""
+"""Chapter 23. Check the arithmetic offline, then reproduce the contrast with MANTRA."""
 from copy import deepcopy
 import json
 from math import exp, isclose, log, pi, sqrt
@@ -70,7 +70,7 @@ if '--source' in sys.argv:
     assert base['individual']==['S0']
     assert [(s['n'],s['doses']) for s in base['design']['studies']] == [
         (n,[0,20,160]) for n in [20,60,40,80,30,50]]
-    assert set(setup['held']) == {k for k in fit['fit']['held'] if 'ETA_' in k}
+    assert len(set(setup['held'])) == 3 and set(setup['held']) <= set(fit['fit']['held'])
     assert set(setup['held_without_individuals']) == set(setup['held']) | {'SIGMA'}
     gates = protocol['gates']['estimation']
     assert gates['max_failed_or_unconverged_share'] == .10 and gates['coverage_range'][0] == .85

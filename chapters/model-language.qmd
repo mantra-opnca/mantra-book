@@ -1,0 +1,237 @@
+The absorption rate constant in the oral model is 1 per hour. At least, that is the value in the file. In Chapter 1 we estimated 1.41 per hour from the concentrations in 30 participants. Had we been quite confident of the value of 1, we might have held the rate constant at that value and estimated the other parameters. Had we been a little less confident, we might have specified how much uncertainty we had about the rate constant.
+
+All three analyses can be described in one text file. The interesting part of the comparison is what happens to the estimates of volume and residual error when we give up the freedom to estimate the rate of absorption.
+
+## The oral model {#sec-language-start}
+
+The MANTRA model language is a domain-specific language (DSL). A `.mantra` document can contain the equations of a model, the distributions of the random effects and observations, and instructions for preparing one or more analyses. We can write the model before collecting a single sample. The doses, sampling times and measured concentrations belong in the event document.
+
+Start in a fresh copy of the [book repository](https://github.com/mantra-opnca/mantra-book). The following commands make a working directory and copy the simulated study from Chapter 1.
+
+~~~sh
+mkdir absorption
+cd absorption
+cp ../examples/oral/events.json .
+~~~
+
+Open a blank file called `oral.mantra` in a text editor. Enter the listings in order, leaving a blank line between them. The [complete document](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/oral.mantra) gives the same example for readers who prefer to start with a working model.
+
+~~~text
+Model single-oral-dose
+    Requires = nothing
+
+Structural parameters
+    CL = 4  [L/h] positive
+    V  = 30 [L]   positive
+    KA = 1  [1/h] positive
+
+Residual parameters
+    SD = 0.08 [mg/L] positive
+~~~
+
+Each parameter has a name, a value, a unit and a domain. The value of `KA` gives the rate at which to start the fit. A simulation from this package also uses 1 per hour, unless we supply a different value. The word `positive` restricts the range of values the parameter can take during estimation.
+
+We included `Requires = nothing` to reproduce the empty list of capability requirements in the [oral package](https://github.com/mantra-opnca/mantra-book/blob/main/examples/oral/model.json). In a new model we can omit that row and let MANTRA derive the requirements from the declarations.
+
+### Individual clearance
+
+Suppose a participant has a clearance 20% greater than the typical value. In the expression $CL_i=CL\exp(\eta_i)$ the corresponding value of $\eta_i$ is $\log(1.2)=0.182$. The following two sections specify the distribution of $\eta_i$ and the use we make of each value.
+
+~~~text
+Subject variability between
+    variance etaCL = 0.09
+
+Individual parameters
+    clearance  = CL * exp(etaCL) [L/h]
+    volume     = V [L]
+    absorption = KA [1/h]
+~~~
+
+The between-subject variance is 0.09, giving a standard deviation of 0.3 on the log scale. A deviation of 0.182 is about 0.61 standard deviations above the mean of zero. Entering 0.3 on the variance row would give a standard deviation of 0.548.
+
+The two short equations for volume and absorption are useful. A structural component needs values for the individual under study. Here every participant receives the same values of `V` and `KA`. When we introduce between-subject variability in volume, we can change the expression for `volume` and leave the component alone.
+
+### From a dose to an observation
+
+~~~text
+Component oral
+    Type = one compartment linear
+    Clearance = clearance
+    Volume = volume
+    Absorption rate = absorption
+    Administration = extravascular first order
+
+Observe DV from oral
+    Prediction = central concentration
+    Likelihood = additive normal
+    sigma_add = SD
+~~~
+
+Read `Clearance = clearance` from right to left. The expression named `clearance` supplies the individual value for the clearance field of the component. With `Clearance = CL` we would be offering a population parameter where an individual parameter is required. A name such as `CL_i` would work just as well as `clearance` if we changed the declaration and the reference together.
+
+The administration row selects first-order absorption. The event document supplies the 100 mg dose. The prediction for `DV` is the central amount divided by the individual volume. The additive normal observation model assigns the same residual standard deviation to a concentration of 0.4 mg/L as to one of 3 mg/L. At the starting value this standard deviation is 0.08 mg/L.
+
+## Checking a document {#sec-language-check}
+
+Save the file and run the following commands from the working directory.
+
+~~~sh
+mantra dsl check oral.mantra
+mantra dsl check oral.mantra --format json > check.json
+~~~
+
+The model compiles. The note `unverified_unit` concerns the observation. The event document gives concentrations in mg/L and `SD` has units of mg/L. The endpoint declaration gives no unit for `DV`, so MANTRA cannot check the units of the likelihood. Try inserting `Unit = mg/L` just below `Observe DV from oral`. The note disappears and the semantic hash changes. Keep that row when writing a model with this unit. Remove the row for the comparison below so that we can check exact agreement with the package in Chapter 1.
+
+Next delete the final letter of `clearance` on the right of `Clearance = clearance`. The message `undeclared_name` identifies the position of `clearanc` and suggests `clearance`. If instead we remove `exp` and write `CL * etaCL` we have described a different equation. In particular, the clearance at $\eta_i=0$ would be zero. Successful name resolution alone would tell us very little about the suitability of that equation.
+
+Restore the original expression. While editing a longer document, run `mantra dsl check oral.mantra --watch` in a separate terminal. With `--format json` each revision produces one report. A script can look for the diagnostic code and the location of the error without matching the words of the message.
+
+### Finding a field
+
+The headings identify sections. A row belongs to the section above the row. Indentation makes a section easier to read. Headings and field names are case insensitive. Preserve the case of identifiers and units. A `#` outside a quoted string starts a comment.
+
+~~~sh
+mantra dsl reference > language.md
+mantra dsl fmt oral.mantra --diff
+mantra dsl fmt oral.mantra --check
+~~~
+
+The first command writes the [language reference](https://github.com/mantra-opnca/mantra/blob/main/docs/model-text-reference.md) in Markdown from the tables the reader uses. Search for `Observe` to find the fields for another likelihood, or for `Component` to see the forms available for other structural models. The second command shows proposed changes in spacing and layout. Use `--write` to apply them. The last command returns a nonzero exit status if formatting is needed, which is useful when checking a collection of models.
+
+## Three analyses of one model {#sec-language-builds}
+
+Append two named requests to `oral.mantra`.
+
+~~~text
+Held parameters fixedAbsorption
+    Parameter = KA
+
+Population prior absorptionStudy
+    Parameter = KA
+    Measure = natural
+    Distribution = normal
+    Mean = 1
+    SD = 0.2
+    Support = truncate to parameter domain
+~~~
+
+The first request holds `KA` at the value in the model. To hold the rate at 1.2 per hour we would change the value on the `KA` row. Changing the mean in the second request would have no effect on the held value.
+
+The second request describes a hypothetical independent study. For illustration, take a normal distribution with mean 1 and standard deviation 0.2 per hour, truncated at zero. The `Measure` row puts the distribution on the rate constant in the original units. On the chart used for fitting, the same numerical mean of 1 would correspond to a rate constant of $\exp(1)=2.72$ per hour. The `SD` field in this request describes uncertainty about the absorption rate constant. The parameter named `SD` in the model describes variation in measured concentrations.
+
+A *build* selects the requests to accompany the model. Append these two sections.
+
+~~~text
+Build fixed
+    Held parameters = fixedAbsorption
+
+Build informed
+    Population prior = absorptionStudy
+~~~
+
+~~~sh
+mantra dsl builds oral.mantra
+mantra dsl build oral.mantra --build base --out-dir base
+mantra dsl build oral.mantra --build fixed --out-dir fixed
+mantra dsl build oral.mantra --build informed --out-dir informed
+~~~
+
+| Build | Value of `KA` in `model.json` | Additional input to the fit |
+|:---|---:|:---|
+| `base` | 1 | None |
+| `fixed` | 1 | `held.json` |
+| `informed` | 1 | `prior.json` |
+
+All three copies of `model.json` are identical. A fit given only `fixed/model.json` and `events.json` would estimate the absorption rate. This is an easy mistake to make when copying files between directories. Read `fit_command` in `fixed/manifest.json`. The command includes `--held-request`. The manifest also records a digest for each file so that we can check which inputs went together.
+
+An asterisk in the listing marks the default build. With the document above, omitting `--build` selects `base`. To make `fixed` the default, place `Default build = fixed` above the first heading. An explicit `--build` takes precedence.
+
+A request without a name accompanies every build, including `base`. For example, if a reference weight must be held in every analysis, an unnamed `Held parameters` section can declare that constraint. Use `Held parameters = none` in a build to omit the unnamed request or `Held parameters = fixedAbsorption instead of base` to replace it. Asking for a prior on a parameter held in the same build gives an error. The prior could have no influence on the estimate of that parameter.
+
+## The effect of holding the absorption rate {#sec-language-fits}
+
+Use the same event file and iteration budget for all three fits.
+
+~~~sh
+mantra fit base/model.json events.json --threads 1 \
+  --max-iterations 100 --output base-fit.json
+mantra fit fixed/model.json events.json --held-request fixed/held.json \
+  --threads 1 --max-iterations 100 --output fixed-fit.json
+mantra fit informed/model.json events.json \
+  --population-prior informed/prior.json --threads 1 \
+  --max-iterations 100 --output informed-fit.json
+~~~
+
+All three fits converged. All 30 participants contributed to each evaluation. The parameter estimates are in `model.parameters` of each fit report.
+
+| Quantity | Free | Held | Prior |
+|:---|---:|---:|---:|
+| Absorption rate constant (1/h) | 1.410 | 1.000 | 1.407 |
+| Typical clearance (L/h) | 5.054 | 5.391 | 5.056 |
+| Volume (L) | 25.01 | 21.07 | 24.99 |
+| Residual SD (mg/L) | 0.0569 | 0.1444 | 0.0569 |
+
+At half an hour the median measured concentration was 1.92 mg/L. With the absorption rate estimated, the prediction at typical clearance was 1.91 mg/L. Holding the rate at 1 per hour gave 1.74 mg/L, even after reestimating volume and clearance. At 2 hours the discrepancy was in the other direction. The median was 2.84 mg/L and the prediction with the rate held was 2.96 mg/L.
+
+![Concentrations after a 100 mg oral dose. The curves use the fitted values with the random effect set to zero. Each point is the median of 30 measured concentrations.](assets/absorption-builds.svg){#fig-absorption-builds fig-alt="The held rate underpredicts the early median, passes above the medians near two and four hours, then falls below them. The estimated rate follows the medians more closely."}
+
+For a dose $D$ and complete absorption, the initial slope of the concentration curve is $D k_a/V$. Holding $k_a$ at a smaller value reduces the slope. Reducing $V$ partly compensates. At the same time, the increase in $CL$ and the decrease in $V$ raise the elimination rate constant from 0.202 to 0.256 per hour. The compensation affects the descending limb as well. The larger residual SD gives some indication of how poorly these adjustments account for the observed shape. Interpreting the increase as a change in assay precision would be particularly odd. We used the same 180 concentrations in each fit.
+
+For `base` and `fixed` the negative log likelihood under `LaplaceContinuous` was −197.329 and −57.159, respectively. The estimate with the prior was close to the unrestricted estimate despite the difference between that estimate and the prior mean. Moving from 1 to 1.41 per hour costs about $0.5(0.41/0.2)^2=2.10$ units of negative log prior density. Holding the rate at 1 costs about 140 units of negative log likelihood in this study.
+
+The `informed` fit reports `map(LaplaceContinuous)`. In `population_prior.components` the negative log likelihood is −197.316 and the negative log prior density is 1.385. The sum is −195.931. Use the likelihood component to assess the change in agreement with the data. The [chapter on Bayesian inference](https://book.mantra.tools/bayesian-inference.html) considers how the choice of measure affects a prior and the distinction between estimating a mode and sampling a distribution.
+
+## A model assembled with Lua {#sec-language-recipes}
+
+Suppose the variability in volume is of interest as well. The [Lua module in Chapter 3](https://book.mantra.tools/structural-models.html#sec-lua-model) adds a random effect and revises the expression for an individual parameter. To use the module in a build, prepare a model source that identifies the starting package, the module and the arguments of the call.
+
+~~~sh
+cp base/model.json built.json
+python3 ../examples/authoring/prepare.py
+~~~
+
+Read `source.json`. The call identifies `V` as the population parameter, `volume` as the expression to change and `between` as the block to receive the additional effect. The argument for the log-scale standard deviation is 0.2. The source records digests of `built.json` and `variation.lua`. Prepare this source in a fresh directory so that the call refers to the intended files.
+
+Save the following as [volume.mantra](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/volume.mantra) beside `source.json`.
+
+~~~text
+Expand model variation
+    Source = "source.json"
+
+Build volume
+    Expand model = variation
+~~~
+
+~~~sh
+mantra dsl check volume.mantra
+mantra dsl build volume.mantra --build volume --out-dir volume
+~~~
+
+The check gives the note `not_run`. The document contains only a recipe and a build. The model comes from the expansion, and only `mantra dsl build` runs the recipe. Inspect `volume/model.json` under `scientific_model.random_effects`. In the order `etaCL`, `VOL_eta`, the starting covariance matrix is
+
+$$
+\begin{pmatrix}
+0.09 & 0 \\
+0 & 0.04
+\end{pmatrix}.
+$$
+
+The module accepts a standard deviation and squares it. Entering 0.04 as the argument would have given a variance of 0.0016. The component still refers to `volume`. The expression for `volume` now includes the new random effect. The build produces a report of the expansion in `volume/report-1.json`.
+
+Recipes run in the order given in a build. For example, `Create network` can replace an individual expression with one that calls a declared network. A `Construct FREM` recipe reads covariate data and requires `--events` at build time. Check the build inputs with `mantra dsl builds` before sharing a document with a colleague.
+
+## Starting from a package {#sec-language-export}
+
+For a model in the [example library](https://book.mantra.tools/model-library.html), a convenient way to find the syntax for a particular observation model is to export a package that uses it. Try the same operation on the held analysis.
+
+~~~sh
+mantra dsl export fixed/model.json -o recovered.mantra
+mantra dsl check recovered.mantra
+mantra dsl builds recovered.mantra
+~~~
+
+The recovered model gives the same canonical package digest. Only `base` appears in the listing. The held request was in a separate file. There is no way to tell from a starting value of 1 whether we intended to hold the rate constant, estimate it freely or apply a prior. Keep the analysis document alongside the files used for fitting.
+
+MANTRA reads an export back and compares the canonical digest with the input package. If the package cannot be represented exactly, the export is refused. One example is a data binding embedded in the package. A model semantic hash answers a narrower question. Two packages can specify the same model and carry different extension metadata. The canonical digest distinguishes those packages.
+
+The [language guide](https://github.com/mantra-opnca/mantra/blob/main/docs/model-text.md) gives examples of specifying occasions, mixtures and hidden states. For a check of the model on the original measurement scale, [Chapter 7](https://book.mantra.tools/simulation.html#sec-simulation-1) uses the event histories to simulate concentrations.

@@ -13,7 +13,7 @@ Choose a new directory. The driver prints every command and leaves inputs, gener
 
 The two fits use [the oral model](../oral/model.json) and [the 30-participant event document](../oral/events.json). The bounded fit also reads [bounds.json](bounds.json). The separate file `inputs/oral_distance.model.json` belongs to the geometric observation law and the small-study example.
 
-The model declares CL positive. The parameter domain determines the transformation in `crates/mantra-model/src/lib.rs` (`coordinate_label`). The conventional step takes the chart labels in `crates/mantra-fit/src/conventional_trust_region.rs` and looks up the supplied string in `crates/mantra-fit/src/chart_box.rs` (`coordinate_index`). The driver checks the reported chart and label, rejection of the natural parameter name, and agreement after changing the identifier to `log_CL` and the bound label to `log_log_CL`.
+The positive domain gives CL a log chart. The driver checks the same limits in natural and chart units, then repeats the fit with the parameter renamed to `log_CL`. Each target names the declared parameter directly. See `mantra model coordinates` and `docs/conventional-trust-region.md`.
 
 ## Evidence by analysis
 
@@ -34,4 +34,4 @@ The oral study, priors and first pipeline stage come from `examples/oral`, `exam
 
 `results.json` contains the numbers compared on a rerun. For the two fitted representations and the bounded fit the pair gives clearance and objective. The conditional evaluations give the effect, conditional negative log density, first and second derivatives and population objective. Quantile triples give the 5th, 50th and 95th percentiles. The Sobol pairs give first-order and total indices in the axis order of `sobol.json`. The driver also checks all original rows under grid augmentation and the lowered predictions to an absolute tolerance of $10^{-10}$.
 
-The effect-function comparison in Chapter 20 uses the full study in `validation/library_on_bank` and the recovery and failed-bank counts in section 14 of `docs/effect-discovery.md`. The paired driver does not repeat that study.
+The effect-function comparison in Chapter 21 uses the full study in `validation/library_on_bank` and the recovery and failed-bank counts in section 14 of `docs/effect-discovery.md`. The paired driver does not repeat that study.

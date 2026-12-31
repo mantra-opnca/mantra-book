@@ -46,7 +46,7 @@ for i,item in enumerate(items):
     name=item['key']+'.html'
     assert name in pages['review.html'].source
     assert '<strong>'+item['stage']+'</strong>' in pages[name].source
-    if i<30:
+    if item['part']!='Appendices':
         assert f'data-number="{i+1}.1"' in pages[name].source,name
 text=subprocess.check_output(['pdftotext',base/'mantra-book.pdf','-'],text=True)
 assert notice in ' '.join(re.sub(r'-\s*\n','',text).split()),'PDF preface'
@@ -86,6 +86,19 @@ from atlas import CMD, DOC, ROOT, anchor, option
 atlas=pages['commands.html']
 search=json.loads((base/'search.json').read_text())
 entries={row['href']:row for row in search}
+for item in items:
+    chapter=Path('chapters',item['key']+'.qmd').read_text()
+    for n,key in re.findall(r'\[[Cc]hapter (\d+)\]\(https://book\.mantra\.tools/([\w-]+)\.html',chapter):
+        assert items[int(n)-1]['key']==key,(item['key'],n,key)
+language='model-language.html'
+for name in CMD:
+    if name.startswith('dsl '):
+        assert 'commands.html#'+anchor(name) in pages[language].targets,name
+for section in pages[language].ids:
+    if section.startswith('sec-language-'):
+        assert language+'#'+section in entries,section
+assert any(href.startswith(language+'#sec-language-') for href in atlas.targets)
+
 for href in entries:
     u=urlsplit(href)
     if u.path in ('commands.html','artifacts.html') and u.fragment:
@@ -175,9 +188,9 @@ assert 'interchange.html#sec-interchange-2' in atlas.targets
 for name in DOC:
     assert 'doc-'+name in pages['artifacts.html'].ids
     assert 'artifacts.html#doc-'+name in entries
-for item in items[:30]:
+for item in (x for x in items if x["part"]!="Appendices"):
     assert any('commands.html#cmd-' in t for t in pages[item['key']+'.html'].targets),item['key']
-for item in items[30:]:
+for item in (x for x in items if x["part"]=="Appendices"):
     assert any(row['href'].split('#')[0]==item['key']+'.html' for row in search)
 # Absolute public URLs to atlas anchors must resolve in this edition too.
 for page in pages.values():

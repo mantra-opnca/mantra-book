@@ -89,7 +89,7 @@ Three controls apply at different points of a fit.
 
 ## Conditional Hessian audits and failed blocks {#sec-convergence-3}
 
-For a single random effect with prior variance $\omega^2$, the curvature of the prior negative log density is $1/\omega^2$. Comparing the conditional curvature $H$ with the prior curvature therefore amounts to examining $\omega^2H$. For P01 at the starting values in Chapter 7 this is approximately $0.09(661.22)=59.51$.
+For a single random effect with prior variance $\omega^2$, the curvature of the prior negative log density is $1/\omega^2$. Comparing the conditional curvature $H$ with the prior curvature therefore amounts to examining $\omega^2H$. For P01 at the starting values in Chapter 8 this is approximately $0.09(661.22)=59.51$.
 
 In several dimensions, with $\Omega=BB^\mathsf{T}$, the analogous calculation uses the smallest eigenvalue of $B^\mathsf{T}HB$. The default reporting threshold is 0.3. A small positive value identifies a direction with little curvature relative to the prior. The threshold determines which blocks are flagged. Altering the threshold does not change the estimates.
 
@@ -157,7 +157,7 @@ For a scalar covariance the reason for the warning is particularly simple. If th
 
 Where the expected block lacks information about a coordinate, MANTRA checks whether the empirical outer product of participant scores supplies any. A replacement that restores information goes into `fit_metric_provenance`. In the scoring example both calculations were uninformative for the variance. The metric used the information the deviations would carry if observed, and `boundary_diagnostics` records the loss. Using 60 to scale a search direction does not give the investigator 30 measured clearance deviations.
 
-The independent calculation of uncertainty at the scoring solution found rank four in five coordinates. The outcome was `regularized_rank_deficient` and the report was unqualified. [Chapter 12](https://book.mantra.tools/uncertainty.html#sec-uncertainty-2) gives a different route to this finding. There, a symmetry preserves the concentration at every point on a curve. Here, movement away from the boundary readily changes the likelihood.
+The independent calculation of uncertainty at the scoring solution found rank four in five coordinates. The outcome was `regularized_rank_deficient` and the report was unqualified. [Chapter 13](https://book.mantra.tools/uncertainty.html#sec-uncertainty-2) gives a different route to this finding. There, a symmetry preserves the concentration at every point on a curve. Here, movement away from the boundary readily changes the likelihood.
 
 ### Counting participants before estimating a covariance {#sec-covariance-count}
 
@@ -203,7 +203,7 @@ The same study illustrates why the reference for an audit matters. With the info
 
 ### Repeating a fit with a larger budget
 
-The two unconverged fits in Chapter 8 illustrate a more common problem. Both ran out of iterations. Since every participant could be evaluated, we repeated each fit from the original starting values with a larger budget and examined the gradient norm as well as the estimate.
+The two unconverged fits in Chapter 9 illustrate a more common problem. Both ran out of iterations. Since every participant could be evaluated, we repeated each fit from the original starting values with a larger budget and examined the gradient norm as well as the estimate.
 
 | Method | Iterations | Gradient norm | Typical clearance (L/h) |
 |:--|--:|--:|--:|

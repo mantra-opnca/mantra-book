@@ -12,7 +12,7 @@ The first command compares every generated SVG with the committed file byte for 
 - [draw.py](draw.py) defines the shared SVG shapes and colors.
 - [foundations.py](foundations.py) covers the event history, observation density, Laplace approximation, search directions, shared effects and profile curvature.
 - [inference.py](inference.py) covers adjusted predictions, log scores, importance weights, Gaussian approximations, the penalty path and the forecast errors in Appendix D.
-- [joint.py](joint.py) draws [paired estimates, event curves and decoded probabilities](../joint/README.md) for Chapter 21.
+- [joint.py](joint.py) draws [paired estimates, event curves and decoded probabilities](../joint/README.md) for Chapter 22.
 - [applications.py](applications.py) covers filtering and smoothing, the two study formats, the exchange experiment, intervention, decision counts, project lineage and job reconciliation.
 - [The visual survey](../../docs/editorial/visual-evidence.md) records the scientific purpose and evidence behind each choice.
 
