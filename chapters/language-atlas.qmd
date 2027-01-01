@@ -10,7 +10,7 @@ The commas have two different jobs. Each name in the first row adds a hold. To h
 
 ## Index by declaration and diagnostic {#sec-lookup-language}
 
-Each entry starts with an excerpt from a model or analysis. The link beside the excerpt opens the complete source. Keep the field names and use the identifiers declared in your model. For example, `Parameter` is a field name, `Ka` is the spelling chosen for this model, and `fixed` is the name given to this particular request.
+The examples show literal rows from models and analyses. Look to the left of the equals sign for a field name. A comma on the right can introduce a clause within that row. In the [model event example](https://book.mantra.tools/language-atlas.html#sec-event-schedule), `Lifecycle` occupies a separate row and the number of doses belongs on the `Then` row. Each excerpt links to the complete source. Keep the field names and use the identifiers declared in your model. For example, `Parameter` is a field name, `Ka` is the spelling chosen for this model, and `fixed` is the name given to this particular request.
 
 <!-- LANGUAGE INDEX -->
 
@@ -86,6 +86,75 @@ All paths below start at `scientific_model`. The array indices refer to this exa
 | `sigma_prop = SIGMA_PROP` | `endpoints[0].likelihood.sigma_prop` identifies the residual parameter |
 
 When translating another analysis, compare the individual predictions with a nonzero deviation. Matching the prediction at zero can conceal a missing effect. [Appendix E](https://book.mantra.tools/migration.html) describes comparisons across programs.
+
+## One trigger and three doses {#sec-event-schedule}
+
+In the [rescue model](https://book.mantra.tools/model-library.html#dsl-model-events-rescue-dosing) a participant receives 1,000 mg at time zero. The model schedules 500 mg one hour after the first time the concentration falls through 10 mg/L. Suppose the same crossing should initiate a series of three doses eight hours apart. The change belongs on the `Then` row.
+
+```text
+Model event rescue
+    When = A / V_i falls below 10
+    Then = IV dose of 500 after 1 [h], 3 times every 8
+    Lifecycle = once
+```
+
+`Lifecycle = once` allows a single firing. The `Then` row gives delays of 1, 9 and 17 hours from the crossing. The count of three includes the first dose. The [model package](https://book.mantra.tools/artifacts.html#doc-model-package) stores that count and interval in the `repeat` field of the action specification. Writing `Repeat = 3` on a new line asks for a field on the entire rule, where none exists.
+
+Run the [three-dose model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/translation/atlas/series.mantra) from the book root. The [event file](https://github.com/mantra-opnca/mantra-book/blob/main/examples/translation/series-events.json) contains the records for the first synthetic participant in the library example.
+
+```sh
+mantra dsl build examples/translation/atlas/series.mantra -o series.json
+mantra model-events series.json examples/translation/series-events.json --output trace.json
+```
+
+At zero random effects the starting concentration is $1000/50 = 20$ mg/L. The elimination rate constant is $5/50 = 0.1$ per hour. The first crossing occurs at $\log(2)/0.1 = 6.93$ hours. In `trace.json`, all three doses have `firing` equal to 0 and the same `trigger.time`. The `ordinal` runs from 0 to 2.
+
+For the second case below, remove the comma and `3 times every 8`. For the third, also remove `Lifecycle = once`. Build and trace each document in a fresh directory or choose a new output filename.
+
+| Lifecycle | Actions per firing | Applied doses (h) | Beyond 30 h |
+|:---|:---|:---|:---|
+| `once` | Three, eight hours apart | 7.93, 15.93, 23.93 | None |
+| `once` | One | 7.93 | None |
+| `per anchor` (default) | One | 7.93, 15.38, 22.82 | 30.26 |
+
+In the last case each rescue dose raises the concentration above the threshold. The next dose depends on when the concentration falls through 10 mg/L again. The fourth crossing occurs at 29.26 hours. The resulting dose falls beyond the last record, so MANTRA counts the dose as `beyond_horizon` and leaves it unapplied. The first and third schedules both give three rescue doses before 30 hours. The dosing times distinguish them.
+
+### A guard and an order of application
+
+The [register example](https://github.com/mantra-opnca/mantra-book/blob/main/examples/translation/atlas/register.mantra) uses the same visit marker for two rules. The `resume` rule has priority 0 and the `hold` rule has priority 1.
+
+```text
+Model event resume
+    When = each marker VISIT
+    If = register(hold) = 1
+    Then = set hold to 0 after 0 [h]
+    Then = set count to register(count) + 1 after 0 [h]
+    Priority = 0
+
+Model event hold
+    When = each marker VISIT
+    If = assessed(DV) > 4.25 and register(hold) = 0
+    Then = set hold to 1 after 0 [h]
+    Priority = 1
+```
+
+If the visit begins with `hold` equal to 1, the first rule clears the register and increments `count`. The second rule then reads the updated register. With `assessed(DV)` above 4.25 it sets `hold` back to 1. The two `Then` rows of `resume` do different things at the same instant. A series on one row would repeat the same action.
+
+### A condition that assigns an amount
+
+A [condition rule](https://github.com/mantra-opnca/mantra-book/blob/main/examples/translation/atlas/condition.mantra) gives compartments new amounts when a condition changes from false to true. This form uses the package fields directly.
+
+```text
+Model event "top-up"
+    Trigger = condition(initial_value = true, persistent = true,
+        when = {any = [{all = [{cmp = ge, lhs = 2, rhs = A}]}]})
+    Events = {action = assign(targets = [{compartment = A, value = A + 5}]), delay = 0,
+        state_read = before_application, unit = [h]}
+```
+
+The comparison `ge` reads $2 \geq A$. The condition counts as true before the start, so a true value at the start alone causes no assignment. On a subsequent transition to true, the rule adds 5 to the amount in `A`. The delay is zero. With a positive delay, `persistent = true` retains a pending assignment even if the condition becomes false.
+
+Each condition rule has exactly one event. All rules in that model must use condition triggers. The condition supplies the test, and the assignment supplies the update. Omit `If`, `Lifecycle`, `Priority` and the series clause for this form. The [model event entry](https://book.mantra.tools/language-atlas.html#lang-event) describes the choices for threshold and record triggers.
 
 ## Builds and separate requests {#sec-language-requests}
 

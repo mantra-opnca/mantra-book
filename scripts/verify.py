@@ -203,7 +203,12 @@ import language_atlas
 language_page=pages['language-atlas.html']
 assert 'language-search' in language_page.ids and 'assets/language.js' in language_page.targets
 assert (base/'assets/language.js').read_bytes()==Path('assets/language.js').read_bytes()
-for k,r in language_atlas.entries().items():
+lang_entries=language_atlas.entries()
+assert 'language-atlas.html#sec-event-schedule' in entries
+for k,r in lang_entries.items():
+    for dest,_ in language_atlas.links(lang_entries,k):
+        assert dest in language_page.ids and '#'+dest in language_page.targets,(k,dest)
+        assert ROOT+'language-atlas.html#'+dest in pdf_targets,(k,dest)
     key='lang-'+k
     url='language-atlas.html#'+key
     assert key in language_page.ids and r['label'] in entries[url]['text'],k

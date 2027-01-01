@@ -7,6 +7,7 @@ import re
 import subprocess
 import tempfile
 import textwrap
+import language_events
 
 ROOT = Path(__file__).resolve().parents[1]
 KEY = 'language-atlas'
@@ -58,6 +59,7 @@ ATLAS = EXAMPLE/'atlas'
 VALUES = ROOT/'reference/language-values.txt'
 RULES = ROOT/'reference/language-rules.json'
 EXTRA = {
+    'event':('series','event'),
     'same':('iov-lumped','subject'), 'variability':('inferred','variability'),
     'prior':('requests','prior'), 'held':('requests','held'), 'build':('requests','build'),
     'add-iov':('recipes','add-iov'), 'create-network':('recipes','create-network'),
@@ -66,6 +68,75 @@ EXTRA = {
 }
 LABELS = {'same':'Same as', 'observe':'Observe', 'anchor':'Time anchors',
           'action':'Event actions', 'law':'Emission laws', 'family':'Likelihood family calls'}
+
+
+# Entries that quote a surrounding declaration link to the guide for the shared rows.
+RELATED = {
+    'same': ['subject'], 'variability': ['subject'], 'lumped': ['same'],
+    'event': ['action','anchor','register'], 'action': ['event'], 'register': ['event'],
+    'anchor': ['processed','event'], 'observe': ['proportional','family'],
+    'member': ['chain','law'], 'hmm': ['law'], 'law': ['hmm'],
+    'build': ['held','prior'], 'add-iov': ['lumped'], 'create-network': ['network'],
+    'construct-frem': ['frem'],
+}
+
+
+def related(key,row):
+    ids=list(RELATED.get(key,[]))
+    if row['group']=='Observation laws' or key=='family':
+        ids.append('observe')
+    if row['group']=='Structural components' and key!='odes':
+        ids.append('component')
+    return ids
+
+
+def links(index,key):
+    result=[('lang-'+other,index[other]['label']) for other in related(key,index[key])]
+    if key in ('event','action','register'):
+        result.insert(0,('sec-event-schedule','Compare the three dose schedules'))
+    return result
+
+
+def example_fields(sample):
+    """Literal field names, excluding user-named rows, continuations and nested tables."""
+    section=None
+    for line in sample.splitlines():
+        if line and not line[0].isspace():
+            section=source_key(line)
+        if section in ('parameters','residual','roles','individual','inputs','outputs','metadata'):
+            continue
+        match=re.match(r'^    (\S.*?)\s+=\s+',line)
+        if not match:
+            continue
+        name=match[1]
+        if section=='covariates':
+            yield 'imputation'
+        elif section=='odes' and name.startswith('d('):
+            yield 'rate equation'
+        elif name.startswith('Same as '):
+            yield 'Same as'
+        elif name.split()[0] in ('variance','covariance','factor','correlation','sd','Class',
+                                   'Sensor','Input','Output','Covariate','Substance','Initial',
+                                   'Term','After','Replace') and name not in ('Sensor output','Sensor selector'):
+            yield name.split()[0]
+        else:
+            yield name
+
+
+def check_explanations(index):
+    for key,row in index.items():
+        if not row['samples']:
+            continue
+        guides=[row]+[index[n] for n in related(key,row)]
+        text=' '.join(name+' '+detail for r in guides for name,detail in r['guide']).casefold()
+        for _,sample,_ in row['samples']:
+            for field in example_fields(sample):
+                assert re.search(r'\b'+re.escape(field.casefold())+r'\b',text),(
+                    f'Explain {field} in {key} or link the shared declaration that explains it')
+    # The repeat and state-read clauses belong to Then, never at rule level.
+    headings=[name.split(' · ')[0] for name,_ in index['event']['guide']]
+    assert set(headings)=={'When','If','Then','Priority','Lifecycle','Package fields'}
+    assert any(n.startswith('Then ·') and 'times every' in t for n,t in index['event']['guide'])
 
 
 def guidance():
@@ -117,12 +188,14 @@ def examples(key,library):
         block=excerpt(path,part)
         if key=='law':
             block='    Emissions'+block.split('    Emissions',1)[1]
-        pieces.append(('Example',block,'model-library.html#dsl-'+library))
+        title='One dose at the first crossing' if key=='event' else 'Example'
+        pieces.append((title,block,'model-library.html#dsl-'+library))
     if not pieces or key in EXTRA:
         name,part=EXTRA.get(key,(key,key))
         path=({'iov-lumped':ROOT/'examples/library/dsl/iov-lumped.mantra',
                'volume':ROOT/'examples/language/volume.mantra'}).get(name,ATLAS/(name+'.mantra'))
-        title={'variability':'Inferred occasions','tte':'Recurrent events',
+        title={'event':'Three doses at fixed intervals after the first crossing',
+               'variability':'Inferred occasions','tte':'Recurrent events',
                'aggregate':'First term of the observation model'}.get(key,'Example')
         pieces.append((title,excerpt(path,part),file_url(path)))
     if key in ('held','prior'):
@@ -184,6 +257,31 @@ def verify_examples(binary,source):
         report=json.loads(cli('check',probe,'--format','json',status=1))
         assert 'missing_field' in {d['code'] for d in report['diagnostics']}
 
+        # Check where the reader ends and the compiler enforces additional constraints.
+        for doc,old,new,code,detail in [
+            ('series','Lifecycle = once','Repeat = 3','unknown_field','Repeat'),
+            ('series','Lifecycle = once','Lifecycle = repeating','unknown_word','per anchor'),
+            ('series','3 times','0 times','compiler','repeat.count'),
+            ('series','3 times','10001 times','compiler','10000'),
+            ('series','every 8','every 0','compiler','repeat.interval'),
+            ('series','Lifecycle = once','If = assessed(DV) > 4.25\n    Lifecycle = once',
+             'compiler','guarded threshold'),
+            ('series',language_events.CLAUSE,', state read at trigger','compiler','state_read'),
+            ('condition','    Trigger =','    Lifecycle = once\n    Trigger =','compiler','lifecycle'),
+            ('spatial','planar','cylindrical','compiler','cylindrical'),
+            ('spatial','planar','spherical','compiler','spherical'),
+            ('spatial','length 1','moving length 1','compiler','moving domain'),
+            ('spatial','32 uniform cells','faces at 0, 0.3, 1','compiler','uniform'),
+            ('spatial','32 uniform cells','1 uniform cells','compiler','2 and 512'),
+            ('spatial','32 uniform cells','513 uniform cells','compiler','2 and 512'),
+            ('spatial','at 0.4','at record value pos','compiler','record')]:
+            original=(ATLAS/(doc+'.mantra')).read_text()
+            assert original.count(old)==1,(doc,old)
+            probe.write_text(original.replace(old,new))
+            report=json.loads(cli('check',probe,'--format','json',status=1))
+            assert any(d['code']==code and detail in d['message']
+                       for d in report['diagnostics']),(new,report['diagnostics'])
+
 
 def rule_hash(label,forms):
     return sha256('\n'.join([label,*forms]).encode()).hexdigest()
@@ -240,6 +338,7 @@ def entries():
         index[key]=dict(group=group,key=key,label=label,field=path,meaning=meaning,
                         example=example,guide=guide,samples=samples)
     assert not notes, notes
+    check_explanations(index)
     reviewed=json.loads(RULES.read_text())
     changes={k:d for k,d in rules.items() if reviewed.get(k)!=d}
     assert not changes and rules.keys()==reviewed.keys(), (
@@ -267,9 +366,17 @@ def verify(binary=None,source_root=None):
     assert model['endpoints'][0]['likelihood']==dict(kind='proportional_normal',sigma_prop='SIGMA_PROP')
     files={file_url(p) for p in ATLAS.glob('*.mantra')}
     used={link for row in data.values() for _,_,link in row['samples']}
+    language_events.verify_page(body)
+    for name in ('condition','series'):
+        url=file_url(ATLAS/(name+'.mantra'))
+        assert url in body
+        used.add(url)
     assert files<=used,files-used
+    if source_root:
+        language_events.verify_source(source_root)
     if binary:
         verify_examples(binary,source_root)
+        language_events.check_schedules(binary)
         with tempfile.TemporaryDirectory() as tmp:
             def run(*args,status=0):
                 r=subprocess.run([binary,'dsl',*args],cwd=tmp,capture_output=True,text=True)
@@ -321,7 +428,8 @@ def target(row):
 def printed():
     out=[]
     last=None
-    for k,r in entries().items():
+    data=entries()
+    for k,r in data.items():
         if r['group']!=last:
             last=r['group']
             out.append('## '+last)
@@ -333,6 +441,8 @@ def printed():
         out.append(f'### [{label}]({url})')
         out.append('`'+r['field']+'`')
         out.append(r['meaning'])
+        if links(data,k):
+            out.append(' · '.join(f'[{name}]({BOOK}{KEY}.html#{anchor})' for anchor,name in links(data,k)))
         for title,sample,link in r['samples']:
             dest=link if link.startswith('https:') else BOOK+link
             out.append(f'[{title} · complete source]({dest})')
@@ -379,6 +489,9 @@ def insert(base):
             if field:
                 out.append('<span>'+escape(field)+'</span>')
             out.append('</summary><div class="atlas-content"><p>'+escape(meaning)+'</p>')
+            if links(data,k):
+                out.append('<p class="lang-related">'+' · '.join(
+                    f'<a href="#{anchor}">{escape(name)}</a>' for anchor,name in links(data,k))+'</p>')
             for title,sample,url in r['samples']:
                 out.append(f'<p class="lang-example"><strong>{title}</strong> · '
                            f'<a href="{url}">Complete source</a></p>'

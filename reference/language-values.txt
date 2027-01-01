@@ -47,19 +47,21 @@ Fields | Write one assignment per field of the selected type. The example takes 
 @observe
 Heading | Supply two names in different roles. In `Observe DV from PK`, `DV` identifies the endpoint and `PK` the component. Keep the word `from`.
 Prediction | Select one prediction such as `central concentration` or a named output such as `output(CONC)`. Give the observation unit without square brackets in `Unit = mg/L`.
-Likelihood | Choose one observation law. Follow the label with the fields of that law or use a family call such as `bernoulli(theta = expit(prediction))`.
+Likelihood | Choose one observation law. For proportional error give the residual parameter on the `sigma_prop` row. Follow the label with the fields of that law or use a family call such as `bernoulli(theta = expit(prediction))`.
 @register
 Initial | Use one starting number per named register. A later action such as `set hold to 1` changes the stored value. The action must use the declared name.
 @metadata
 Each row | Choose an extension key on the left. The right side is a JSON value. Double quotes delimit a string. For a Boolean use `true` or `false` without quotes.
 @same
+Same as | Use one row for the original group and the groups that copy the covariance. The example declares three separate occasion effects before tying the variances.
 Source | Between `Same as` and the equals sign list the effects of one source group in order. Here the source has one effect.
 Copies | For a one-effect source, separate the copies with commas. The example makes two copies, so three occasions share one variance. For a multi-effect source, enclose each copy in parentheses. Each copy must have as many effects as the source in corresponding order.
 @variability
+Structure | The same covariance rows as in a subject block describe dispersion within each group. Here `Structure = dense` allows the two occasion effects to covary.
 Level | Choose `subject`, `occasion`, `period`, `inferred occasion` or a group. `group SITE` names one grouping variable. In `group WARD within SITE` the second name identifies the parent.
 Recorded occasions | For `occasion` supply the boundary, the handling of earlier records and the sharing rule below. For `inferred occasion` use the count and location rows instead.
 +boundary
-Inferred occasions | `Max breakpoints` is an integer of at least one. For a maximum of two, supply three probabilities in order for zero, one and two changes. Use `fixed at` for specified probabilities or `estimated from` for starting values. The probabilities sum to one.
+Count probabilities | `Max breakpoints` is an integer of at least one. For a maximum of two, supply three probabilities in order for zero, one and two changes. For `Count probabilities` choose `fixed at` for specified probabilities or `estimated from` for starting values. The probabilities sum to one.
 Locations | `uniform over admissible cut sets` distributes probability over allowed locations for a given count. `Inadmissible count = renormalize` redistributes probability across feasible counts. Choose `error` to refuse a subject with an impossible count assigned positive probability.
 @lumped
 Parameter | Give one individual parameter. Here `CL_i` includes the effects listed below.
@@ -75,23 +77,35 @@ States | Supply at least two distinct names in order, separated by commas. Use t
 +chain
 Correlation | Give exactly two endpoint names after `Correlation`. For each state supply a number or a parameter for the correlation between those endpoints.
 @processed
+Unit | Give the unit of the metric without brackets. For the peak concentration the result has the same unit as the source. For a duration it has a time unit.
 Source | Give an expression with the result unit in brackets. `Source label` takes one name. `Estimand` selects `continuous prediction`, `sampled prediction` or `observed outcome`.
 Metric | `maximum` gives the peak value. `time of maximum, first` gives a time. For either maximum or minimum choose `first` or `last` to settle ties. For `duration above 2, strict` substitute the threshold, choose `above` or `below` and use `non strict` to include equality.
 Other times | `value at time 8` takes one time. `first crossing of 2, rising` takes a threshold and one direction, `rising`, `falling` or `either`.
 Window | Choose the side of each boundary with `before` or `after`. Use two times, as in `after 0 to before 24`, or anchor the interval to an event. The example starts just after the first dose record and ends just before the next. For offsets, append a phrase such as `from first dose record`.
 Cycles | A regimen window can use `after cycle 2 of steady begins to before it ends` with an integer cycle and a regimen name.
 Available | After `after window,` write `refused before` or give a fallback such as `0 before`. For a separate regimen choose `reference regimen` and open a `Regimen` table.
-Regimen | Repeat `Dose` for each dose. Give an amount and time, as in `IV 100 at 0`, or copy a selected dose, as in `first dose record at 0`. `Period` takes a time. For `Burn in` use an integer followed by `cycles` or `until periodic`. The latter uses `Maximum cycles`, `Consecutive cycles` and absolute and relative tolerances.
+Regimen | Repeat `Dose` for each dose. Give an amount and time, as in `IV 100 at 0`, or copy a selected dose, as in `first dose record at 0`. `Period` takes a time. For `Burn in` use an integer followed by `cycles` or `until periodic`. The latter uses `Maximum cycles`, `Consecutive cycles`, `Absolute tolerance` and `Relative tolerance`.
 @event
-When | Choose a time such as `state start`, an occurrence such as `first dose record` or a crossing. Follow the expression with `rises above` or `falls below` and a threshold. A comma and `hysteresis` followed by a number specify the return margin.
-If | For a comparison such as `A > B`, replace both sides with the quantities to compare. Here the event has no additional condition.
-Then | Supply one action, `after`, a delay given as a number or name and a bracketed unit. In the example the action gives an IV dose one hour after the crossing.
-Repeats | Append a repeat count and interval as in `, 3 times every 8`. The interval can also name a parameter. Use `state read at trigger` or `state read before application` to choose when an action reads the state.
+When · one row | State the trigger once. For a threshold give an expression, `falls below` or `rises above`, and a number or individual parameter. In the rescue model `A / V_i` is concentration. A falling crossing of 10 mg/L starts the schedule.
+When · other triggers | `state start` selects the initial instant. For records choose `first dose record`, `each dose record` or an indexed occurrence such as `dose record index 1`. A record index starts at one. In `event 0 of rescue` the zero selects the first event emitted by an earlier rule.
+Then · one or more rows | Each row supplies one action, `after`, a delay and a bracketed time unit. A delay can be a number or an individual parameter. Use a positive delay for a dose or reset unless a threshold triggers it. A threshold action, a register update or a breakpoint can have zero delay.
+Then · optional series | Append `, 3 times every 8` to schedule three actions in total. Count the first action at the stated delay, then add the interval twice. For a delay of 1 h and an interval of 8 h the doses occur 1, 9 and 17 hours after the crossing. Both delay and interval use the unit in brackets. The count is a positive integer. The interval is positive and can name an individual parameter. A rule can schedule at most 10,000 events per firing across all rows. A separate `Repeat` row causes `unknown_field`.
+Lifecycle · optional row | Choose `once` to act on the first qualifying trigger. Choose `per anchor` to act on each qualifying occurrence. Omitting `Lifecycle` gives `per anchor`. This choice applies to the whole rule. With `once`, the second example still schedules all three doses. With `per anchor`, each qualifying crossing can start another series.
+When · optional hysteresis | A falling trigger must return above the threshold before another fall can qualify. Append `, hysteresis 2` to require a return above 12 in this example. For a rising trigger the return is in the opposite direction. The margin is nonnegative and defaults to zero.
+If · optional row | A false comparison suppresses all actions for that occurrence. For a record trigger with `once`, the first occurrence that passes the guard acts. MANTRA refuses a threshold rule combining `If` and `Lifecycle = once`. Use a per-anchor rule and a register to remember a previous action.
+Priority · optional row | Supply an integer. The default is zero. At the same time and position, the smaller value acts first. Two competing rules at equal priority can leave the order ambiguous and cause a refusal.
+Then · state read | When a generated dose amount or bioavailability reads a compartment, append `, state read at trigger` or `, state read before application` after any series clause. The first uses the amount at the trigger and the second uses the amount just before each dose. Omit this clause for the constant dose of 500 mg.
+Package fields | `When`, `If` and `Then` write `trigger`, `guard` and entries of `events` respectively. The series belongs to `events[].repeat`. `Lifecycle` and `Priority` are fields of the rule itself. A condition that assigns new compartment amounts uses a separate form with `Trigger` and `Events` described in the worked example.
 @spatial
-Domain | Select `planar`, `cylindrical` or `spherical`. Supply `length` and a number or `moving length` and an expression, followed by a bracketed unit. `Coordinate` gives the spatial variable a name.
-Mesh | Give a positive integer for `uniform cells` or list increasing positions after `faces at`. A mesh with three cells has four faces. `Initial` takes a constant or `polynomial` followed by a comma-separated coefficient list.
-Boundaries | Give each side one condition. Choose `zero flux`, `fixed at` followed by an expression or `exchange with` followed by an outside value and `at` followed by the exchange coefficient.
-Sensors | `Sensor output` and `Sensor selector` each take a name. Repeat `Sensor` with a new name and integer code. Use `at` for a position, `at record value` for a named record field or `over` with two positions separated by `to` for an interval.
+Domain | Give a fixed `planar` length and a bracketed length unit. Here the tissue spans 1 cm. An optional `Coordinate` names the spatial variable used in expressions.
+Unit | Give the field unit without brackets. In this example `TISSUE` is measured in mg/L.
+Mesh | Give an integer from 2 through 512 followed by `uniform cells`. The example divides 1 cm into 32 equal cells.
+Initial | Give a constant or `polynomial` followed by comma-separated coefficients. The initial concentration is zero throughout this tissue.
+Diffusivity | Supply an expression in length squared per time. Here `fixed(D)` selects the parameter `D` in square centimetres per hour. The expression may read parameters, effects and covariates. It must be independent of time, position and the field.
+Reaction | Omit for pure diffusion. The local expression `-(K * TISSUE)` removes concentration at a rate proportional to the concentration in each cell. The result has field units per time.
+Left boundary and Right boundary | Give each side one condition. Choose `zero flux`, `fixed at` followed by a value or `exchange with` followed by an outside value and `at` followed by the exchange coefficient. Here the left side exchanges with a concentration of 2 and the right side has zero flux.
+Sensors | `Sensor output` and `Sensor selector` each take a name. Repeat `Sensor` with a distinct name and integer code. Use `at` for a fixed position or `over` with two positions separated by `to` for an interval.
+Compilation limits | The reader recognizes `cylindrical`, `spherical`, `moving length`, `faces at` and `at record value`. The spatial solver refuses these choices. It also refuses advection.
 @mixture
 Weights | Select `fixed` to keep the probabilities or `estimated` to supply starting probabilities. Give one `Class` row per class with a unique name and probability. The probabilities sum to one.
 Class covariance | Follow the class name with `covariance of` and a variability block name or use `Cholesky factor of`. For two effects a covariance has two rows of two numbers, as in `[[0.09, 0.03], [0.03, 0.04]]`. Respect the effect order.
@@ -106,6 +120,7 @@ Shifts and cells | A shift identifies the level and pairs a target with a parame
 Trajectory | Give a `state` or `curve` name, `measured by` an endpoint and `on identity scale` or `on log scale`. Select `real` or `positive` for the domain. Specify `effects` and `associated effects` as comma-separated names or `none`.
 Pathway | Set `structural pathway` to `yes` or `no` and list applicable structural parameters by name. For `time origin` use `state start` or a number. Give two times separated by `to` for the window.
 @units
+Schema version | Identify the unit definition format with the quoted string `"mantra.unit-definitions/v1alpha1"`. The version applies to the definitions within the package.
 Substance | Give a substance name, molar mass and bracketed unit. A trailing `, reference` identifies a reference substance. Repeat the name in the `source` row with a quoted description.
 Equivalence | Give one unit of the first substance and the equivalent quantity of the second. End with `by mass` or `by amount`. A quoted source may follow `, source`. The example uses molar masses for two separate substances.
 @michaelis
@@ -136,7 +151,7 @@ Absorption | For `extravascular first order` add `Absorption rate` with one indi
 +dose
 @transit
 Absorption | A transit record gives the number of stages and the rate as named arguments. Here `NN_i` and `KTR_i` identify two different individual expressions. For separate routes use `IV dose = into central` and `Extravascular dose = through transit`.
-Disposition | Give one central clearance and volume. Each `Peripheral` row gives an additional pair, for example `clearance Q_i, volume V2_i`.
+Disposition | Give `Central clearance` and `Central volume` one individual parameter each. Each `Peripheral` row gives an additional pair, for example `clearance Q_i, volume V2_i`.
 +dose
 @tbs
 Error | Write a complete error specification on the transformed scale. The argument `sigma_add` identifies one residual parameter.
@@ -174,7 +189,7 @@ After | Give one previous outcome per row. `After 1` selects a law when the prev
 N | The capital `N` here is the field name for sample size. After `summary` give one column name, here the lower-case `n`. Each record supplies the sample size through that field.
 Error | Supply the underlying error law. The example names the additive SD in the model.
 @tte
-Follow-up | Name the end of follow-up field, here `FU`. A recurrent process takes `recurrent on total clock` or `recurrent on gap clock`. For a gap clock with delayed entry, `from` gives the name of the series identifying the event from which the first gap runs.
+End of follow up | Name the end of follow-up field, here `FU`. A recurrent process takes `recurrent on total clock` or `recurrent on gap clock`. For a gap clock with delayed entry, `from` gives the name of the series identifying the event from which the first gap runs.
 Risk gaps | Supply two names, one after `suspended at` and one after `resumed at`. These locate the interruptions in the risk period.
 Causes | `Cause recorded as` names the field carrying a cause. Repeat `Cause` with a distinct name, integer code and hazard name for each cause.
 @held
@@ -183,6 +198,7 @@ Parameter | Give one or more parameter names separated by commas. Despite the si
 Variance | Give one or more effect names. Each variance must be eligible for a separate hold. For a correlated group, use `Effects` to list the effects to hold together or `Block` to give one entire block name.
 Covariance and Correlation | Each row takes exactly two distinct effect names from the same block. Repeat the row for another pair. Holding a covariance fixes the matrix entry. Holding a correlation allows that entry to change as the SDs change.
 @prior
+Distribution | Use one distribution per factor. The first example uses `Distribution = multivariate normal` for two log coordinates. The second uses `Distribution = normal` for one parameter.
 Target | Start a factor with `Parameter` for one parameter, `Parameters` for an ordered list or `Effects` for a covariance target. The latter identifies a whole covariance unit. Use `Block` to identify the block where needed.
 Measure | Choose `natural` for values on the parameter scale or `chart` for fitting coordinates. For chart measure give `Chart` for one parameter or `Charts` in parameter order. The example uses `log_positive` twice because both coordinates are positive parameters fitted on the log scale.
 Multivariate normal | Give one mean per listed parameter. Supply either `Covariance` or `Precision`. For two parameters the matrix must have two rows of two numbers. Enclose each row and the whole matrix in square brackets. `Precision multiplier` scales precision.
@@ -190,7 +206,7 @@ Normal | Give `Mean` and one description of dispersion. Use `SD`, `Variance`, `P
 Lognormal and Student t | With `lognormal` give `Mu` and `Sigma` on the log scale or `Median` and `GSD` on the natural scale. With `student t` give `Degrees of freedom`, `Location` and `Scale`.
 Other distributions | `beta` and `inverse gamma` use `Alpha` and `Beta`. For `inverse Wishart` supply degrees of freedom and a matrix such as `Mode` or `Omega prior` in effect order. `flat` specifies no concentration around a preferred value.
 @add-iov
-Target | Give one individual parameter and one existing block. Supply a starting variance and a positive integer for `Max occasions`. To choose the new names, give exactly one per occasion after `Occasion effects =`. Otherwise the recipe supplies names.
+Target | Use `Parameter` for one individual parameter and `Block` for one existing block. Supply a starting variance and a positive integer for `Max occasions`. To choose the new names, give exactly one per occasion after `Occasion effects =`. Otherwise the recipe supplies names.
 +boundary
 @create-network
 +network
@@ -206,7 +222,7 @@ Categorical | Select `general location` or `threshold` and name one reference le
 Events | The example uses `examples/models/frem-covariates/events.json` from MANTRA. Pass that path to `--events` when building `frem`.
 @build
 Heading | Name one build. `base` selects the unmodified model. Use `Default build = constrained` above the first heading to select that named build by default.
-Selection | Give one existing request or recipe name on each row. The example selects the request `fixed` in `constrained` and `joint` in `informed`. For a model selection the `Model` row names the model.
+Selection | Give one existing request or recipe name on each row. Use `Held parameters = fixed` in `constrained` and `Population prior = joint` in `informed`. For a model selection the `Model` row names the model.
 Inheritance | `none` removes the inherited request. To replace an unnamed request, append `instead of base` to the selected name. With generated holds use `and generated` to combine or `instead of base and generated` to replace both sets.
 Recipes | Add rows named `Add lumped occasion variability`, `Create network`, `Expand model` or `Construct FREM` followed by the equals sign and the recipe name. The order is the execution order.
 @anchor
