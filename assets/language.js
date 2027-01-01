@@ -11,7 +11,10 @@
     text: normalize(node.parentNode.querySelector('h3').textContent+' '+node.textContent)
   }));
   function filter() {
-    const terms = normalize(search.value).split(' ');
+    const query = normalize(search.value);
+    // Keep compound identifiers together. A search for log_positive should
+    // skip entries where "log" and "positive" occur in unrelated fields.
+    const terms = /[_.]/.test(search.value) ? [query] : query.split(' ');
     let n = 0;
     for (const entry of entries) {
       entry.node.hidden = !terms.every(term => entry.text.includes(term));
@@ -41,7 +44,8 @@
     event.preventDefault();
     const shown = entries.filter(e => !e.node.hidden);
     const query = normalize(search.value);
-    const choice = shown.find(e=>e.title===query) || shown.find(e=>e.title.startsWith(query)) || shown[0];
+    const choice = shown.find(e=>e.title===query) || shown.find(e=>e.title.startsWith(query)) ||
+      shown.find(e=>e.text.includes(query)) || shown[0];
     if (choice) {
       history.pushState(null, '', '#'+choice.node.id);
       reveal();

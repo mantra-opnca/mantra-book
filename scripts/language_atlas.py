@@ -126,7 +126,7 @@ def examples(key,library):
                'aggregate':'First term of the observation model'}.get(key,'Example')
         pieces.append((title,excerpt(path,part),file_url(path)))
     if key in ('held','prior'):
-        title='One parameter on the natural scale' if key=='prior' else 'A single parameter'
+        title='One parameter on the natural scale' if key=='prior' else 'A different model spells the absorption rate KA'
         path=ROOT/'examples/language/oral.mantra'
         pieces.append((title,excerpt(path,key),file_url(path)))
     return pieces
@@ -235,6 +235,8 @@ def entries():
             guide=notes.pop(key)
             samples=examples(key,example)
             label=LABELS.get(key,label.removesuffix(' [NAME]').removesuffix(' NAME'))
+        visible=' '.join([label,meaning,*(text for _,text in guide)])
+        assert not re.search(r'\b(NAME|EXPRESSION|VALUE|ANCHOR|ACTION|FAMILY|LAW|LOGIT)\b|A, B',visible),key
         index[key]=dict(group=group,key=key,label=label,field=path,meaning=meaning,
                         example=example,guide=guide,samples=samples)
     assert not notes, notes

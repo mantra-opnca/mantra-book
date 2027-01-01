@@ -38,7 +38,7 @@ recipe	Read the diagnostic from the operation that failed and check the inputs t
 reserved_name	Choose a section name other than base or none. Both have special meanings in Build.
 resolved_value	Compare the two representations. For example, an SD of 0.3 becomes a variance of 0.09.
 structural_zero	Check the partition of effects. Two different blocks cannot have a free covariance.
-structure	Use dense or a partition such as blocks (A, B), (C).
+structure	Choose Structure = dense or name a partition, for example Structure = blocks (ETA_CL, ETA_V), (ETA_KA).
 structure_not_stated	Declare the covariance structure when the block contains several effects.
 unclosed_bracket	Match each opening bracket with the closing bracket in the same logical row.
 undeclared_name	Check case and spelling. Declare the quantity or use an explicit covariate reference.
