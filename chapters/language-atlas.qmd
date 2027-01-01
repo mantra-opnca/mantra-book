@@ -1,10 +1,10 @@
 Suppose a fit should hold clearance, volume and the absorption rate at the starting values. In the [oral model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/translation/atlas/requests.mantra) the three parameters are named `CL`, `V` and `Ka`. The same fit should hold the covariance between the effects on clearance and volume.
 
-```text
+~~~text
 Held parameters fixed
     Parameter = CL, V, Ka
     Covariance = ETA_CL, ETA_V
-```
+~~~
 
 The commas have two different jobs. Each name in the first row adds a hold. To hold only the absorption rate, write `Parameter = Ka`. The second row identifies **one covariance**. It takes exactly two effect names. To hold another covariance, add a second `Covariance` row with the other pair.
 
@@ -91,21 +91,22 @@ When translating another analysis, compare the individual predictions with a non
 
 In the [rescue model](https://book.mantra.tools/model-library.html#dsl-model-events-rescue-dosing) a participant receives 1,000 mg at time zero. The model schedules 500 mg one hour after the first time the concentration falls through 10 mg/L. Suppose the same crossing should initiate a series of three doses eight hours apart. The change belongs on the `Then` row.
 
-```text
+~~~text
 Model event rescue
     When = A / V_i falls below 10
     Then = IV dose of 500 after 1 [h], 3 times every 8
     Lifecycle = once
-```
+~~~
 
 `Lifecycle = once` allows a single firing. The `Then` row gives delays of 1, 9 and 17 hours from the crossing. The count of three includes the first dose. The [model package](https://book.mantra.tools/artifacts.html#doc-model-package) stores that count and interval in the `repeat` field of the action specification. Writing `Repeat = 3` on a new line asks for a field on the entire rule, where none exists.
 
 Run the [three-dose model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/translation/atlas/series.mantra) from the book root. The [event file](https://github.com/mantra-opnca/mantra-book/blob/main/examples/translation/series-events.json) contains the records for the first synthetic participant in the library example.
 
-```sh
+~~~sh
 mantra dsl build examples/translation/atlas/series.mantra -o series.json
-mantra model-events series.json examples/translation/series-events.json --output trace.json
-```
+mantra model-events series.json \
+  examples/translation/series-events.json --output trace.json
+~~~
 
 At zero random effects the starting concentration is $1000/50 = 20$ mg/L. The elimination rate constant is $5/50 = 0.1$ per hour. The first crossing occurs at $\log(2)/0.1 = 6.93$ hours. In `trace.json`, all three doses have `firing` equal to 0 and the same `trigger.time`. The `ordinal` runs from 0 to 2.
 
@@ -123,7 +124,7 @@ In the last case each rescue dose raises the concentration above the threshold. 
 
 The [register example](https://github.com/mantra-opnca/mantra-book/blob/main/examples/translation/atlas/register.mantra) uses the same visit marker for two rules. The `resume` rule has priority 0 and the `hold` rule has priority 1.
 
-```text
+~~~text
 Model event resume
     When = each marker VISIT
     If = register(hold) = 1
@@ -136,7 +137,7 @@ Model event hold
     If = assessed(DV) > 4.25 and register(hold) = 0
     Then = set hold to 1 after 0 [h]
     Priority = 1
-```
+~~~
 
 If the visit begins with `hold` equal to 1, the first rule clears the register and increments `count`. The second rule then reads the updated register. With `assessed(DV)` above 4.25 it sets `hold` back to 1. The two `Then` rows of `resume` do different things at the same instant. A series on one row would repeat the same action.
 
@@ -144,13 +145,13 @@ If the visit begins with `hold` equal to 1, the first rule clears the register a
 
 A [condition rule](https://github.com/mantra-opnca/mantra-book/blob/main/examples/translation/atlas/condition.mantra) gives compartments new amounts when a condition changes from false to true. This form uses the package fields directly.
 
-```text
+~~~text
 Model event "top-up"
     Trigger = condition(initial_value = true, persistent = true,
         when = {any = [{all = [{cmp = ge, lhs = 2, rhs = A}]}]})
     Events = {action = assign(targets = [{compartment = A, value = A + 5}]), delay = 0,
         state_read = before_application, unit = [h]}
-```
+~~~
 
 The comparison `ge` reads $2 \geq A$. The condition counts as true before the start, so a true value at the start alone causes no assignment. On a subsequent transition to true, the rule adds 5 to the amount in `A`. The delay is zero. With a positive delay, `persistent = true` retains a pending assignment even if the condition becomes false.
 

@@ -90,7 +90,7 @@ def related(key,row):
     return ids
 
 
-def links(index,key):
+def related_links(index,key):
     result=[('lang-'+other,index[other]['label']) for other in related(key,index[key])]
     if key in ('event','action','register'):
         result.insert(0,('sec-event-schedule','Compare the three dose schedules'))
@@ -188,7 +188,7 @@ def examples(key,library):
         block=excerpt(path,part)
         if key=='law':
             block='    Emissions'+block.split('    Emissions',1)[1]
-        title='One dose at the first crossing' if key=='event' else 'Example'
+        title='One dose after the first crossing' if key=='event' else 'Example'
         pieces.append((title,block,'model-library.html#dsl-'+library))
     if not pieces or key in EXTRA:
         name,part=EXTRA.get(key,(key,key))
@@ -441,8 +441,8 @@ def printed():
         out.append(f'### [{label}]({url})')
         out.append('`'+r['field']+'`')
         out.append(r['meaning'])
-        if links(data,k):
-            out.append(' · '.join(f'[{name}]({BOOK}{KEY}.html#{anchor})' for anchor,name in links(data,k)))
+        if related_links(data,k):
+            out.append(' · '.join(f'[{name}]({BOOK}{KEY}.html#{anchor})' for anchor,name in related_links(data,k)))
         for title,sample,link in r['samples']:
             dest=link if link.startswith('https:') else BOOK+link
             out.append(f'[{title} · complete source]({dest})')
@@ -489,9 +489,9 @@ def insert(base):
             if field:
                 out.append('<span>'+escape(field)+'</span>')
             out.append('</summary><div class="atlas-content"><p>'+escape(meaning)+'</p>')
-            if links(data,k):
+            if related_links(data,k):
                 out.append('<p class="lang-related">'+' · '.join(
-                    f'<a href="#{anchor}">{escape(name)}</a>' for anchor,name in links(data,k))+'</p>')
+                    f'<a href="#{anchor}">{escape(name)}</a>' for anchor,name in related_links(data,k))+'</p>')
             for title,sample,url in r['samples']:
                 out.append(f'<p class="lang-example"><strong>{title}</strong> · '
                            f'<a href="{url}">Complete source</a></p>'
