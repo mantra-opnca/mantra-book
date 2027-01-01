@@ -157,36 +157,245 @@ The comparison `ge` reads $2 \geq A$. The condition counts as true before the st
 
 Each condition rule has exactly one event. All rules in that model must use condition triggers. The condition supplies the test, and the assignment supplies the update. Omit `If`, `Lifecycle`, `Priority` and the series clause for this form. The [model event entry](https://book.mantra.tools/language-atlas.html#lang-event) describes the choices for threshold and record triggers.
 
+## Reading the capability list {#sec-requires}
+
+The [oral model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/oral.mantra) has first-order absorption and between-subject variability even though the heading says `Requires = nothing`. That row preserves the empty list in the original package. To specify first-order absorption, the author writes `Administration = extravascular first order` in the component and supplies the absorption rate.
+
+Compare three versions of the same file. From the book root, make a working directory for the examples in this section and the build selections below.
+
+~~~sh
+mkdir build-lab
+cd build-lab
+cp ../examples/language/oral.mantra .
+sed '/Requires = nothing/d' oral.mantra > derived.mantra
+sed 's/Requires = nothing/Requires = pk.one_compartment/' oral.mantra > listed.mantra
+mantra dsl build oral.mantra -o empty.json
+mantra dsl build derived.mantra -o derived.json
+mantra dsl build listed.mantra -o listed.json
+~~~
+
+| Version | Contents of `capability_requirements` |
+|:---|:---|
+| Empty | An empty list |
+| Derived | `iiv.lognormal`, `pk.one_compartment`, `route.extravascular_first_order` |
+| Listed | `pk.one_compartment` alone |
+
+An explicit list replaces the whole summary. In `listed.json` the individual clearance still contains `exp(etaCL)` and the component still specifies extravascular absorption. To see the difference between the model and the package, compare the two hash fields.
+
+~~~sh
+mantra dsl check oral.mantra --format json
+mantra dsl check derived.mantra --format json
+mantra dsl check listed.mantra --format json
+mantra dsl export derived.json -o exported.mantra
+~~~
+
+All three checks give the same `semantic_hash` and three different values of `canonical_digest`. Open `exported.mantra`. The derived list can be reconstructed from the declarations, so MANTRA omits the row. In a new model, leaving the row out also lets the summary follow edits to the model.
+
+The [Model entry](https://book.mantra.tools/language-atlas.html#lang-model) identifies the declaration behind each derived label. Two names deserve particular care. A nonempty block suffices for `iiv.lognormal`, even with an additive effect. The [renal function example](https://book.mantra.tools/model-library.html#dsl-time-varying-renal-function) reads a covariate series and still gives `covariate.time_invariant` when the list is derived. For the actual distribution and timing, read the individual expression and the imputation rule.
+
 ## Builds and separate requests {#sec-language-requests}
 
-In [the oral example](https://book.mantra.tools/model-language.html#sec-language-builds), one build holds the absorption rate and another supplies a prior. The following rows select different combinations of files.
+The label after a heading identifies one section of that kind. In the [Chapter 6 comparison](https://book.mantra.tools/model-language.html#sec-exchange-requests), `Build combined` selects `Held parameters fixedVolume` and `Population prior absorptionStudy`. A second build can reuse either request. The build names and request names have different jobs.
 
-| Row inside a build | Consequence |
+| Selection in a build | Alternatives in the worked files | Effect of exchanging the label |
+|:---|:---|:---|
+| [Held parameters](https://book.mantra.tools/language-atlas.html#lang-held) | `fixedAbsorption`, `fixedVolume` | Hold `KA` or `V` |
+| [Population prior](https://book.mantra.tools/language-atlas.html#lang-prior) | `absorptionStudy`, `wider` | Change the prior SD for `KA` |
+| [Add lumped occasion variability](https://book.mantra.tools/language-atlas.html#lang-add-iov) | `clearance`, `twoVisits` | Allow three or two occasion groups |
+| [Create network](https://book.mantra.tools/language-atlas.html#lang-create-network) | `size`, `wide` | Use two or four hidden units |
+| [Expand model](https://book.mantra.tools/language-atlas.html#lang-expand) | `variation`, `broader` | Change the starting SD of the volume effect |
+| [Construct FREM](https://book.mantra.tools/language-atlas.html#lang-construct-frem) | `weight`, `demographics` | Include weight alone or weight and age |
+
+The optional `Model` row can only refer to the model in that document. A model has one set of structural declarations. Adding `Component = oral` under `Build` gives `unknown_field`. To change a component directly, edit the component declaration. For a change described by a recipe, select the recipe.
+
+The examples below start in `build-lab` with `empty.json` from the [capability comparison](https://book.mantra.tools/language-atlas.html#sec-requires). Copy the four documents and the [synthetic FREM data](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/frem-events.json) from the book.
+
+~~~sh
+cp ../examples/language/choices.mantra .
+cp ../examples/language/inherit.mantra .
+cp ../examples/language/extensions.mantra .
+cp ../examples/language/expand.mantra .
+cp ../examples/language/frem-events.json .
+~~~
+
+### Choosing labels and defaults {#sec-build-choices}
+
+In [choices.mantra](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/choices.mantra) the first line reads `Default build = combined`. The default need not be the first build in the file. An explicit `--build` takes precedence.
+
+~~~sh
+mantra dsl builds choices.mantra
+mantra dsl build choices.mantra --out-dir chosen
+mantra dsl build choices.mantra --build base --out-dir original
+mantra dsl build choices.mantra --build fixed --out-dir fixed
+mantra dsl build choices.mantra --build volume --out-dir volume
+mantra dsl build choices.mantra --build sensitivity --out-dir sensitivity
+~~~
+
+The first build command writes `chosen/manifest.json`. Read `build.name` to see `combined`. `original` has no requests. The two single holds produce different `held.json` files. The prior SD in `chosen/prior.json` is 0.2 and in `sensitivity/prior.json` it is 0.5. All five `model.json` files are identical.
+
+The heading determines the meaning of a label. `Held parameters = absorptionStudy` gives `wrong_class` because `absorptionStudy` names a population prior here. Two sections of different kinds can even share a label, although distinct names make a document easier to read. A second `Held parameters` selection in one build gives `duplicate_field`. To hold several parameters, put them in one request.
+
+### Inheriting, removing and replacing requests {#sec-build-inheritance}
+
+[inherit.mantra](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/inherit.mantra) uses the library oral model. The absorption rate in this file is `Ka`. The unnamed hold fixes volume. The unnamed prior on clearance has mean 4 L/h and SD 1 L/h. The section named `rate` holds `Ka`, and `precise` gives the same prior mean with SD 0.5 L/h.
+
+~~~text
+Build unpenalized
+    Held parameters = none
+    Population prior = none
+
+Build alternate
+    Held parameters = rate instead of base
+    Population prior = precise instead of base
+
+Build explicit
+    Held parameters = base
+    Population prior = base
+~~~
+
+~~~sh
+mantra dsl build inherit.mantra --build base --out-dir inherited
+mantra dsl build inherit.mantra --build explicit --out-dir explicit
+mantra dsl build inherit.mantra --build unpenalized --out-dir free
+mantra dsl build inherit.mantra --build alternate --out-dir alternate
+~~~
+
+`inherited` and `explicit` have identical requests. `free` has neither request. In `alternate`, inspect `held.json` for `Ka` and `prior.json` for `CL`. Each row changes only the corresponding request. Without `instead of base`, a named replacement would silently discard an unnamed request, so MANTRA reports `inherited` and suggests the explicit form.
+
+### Occasion effects and neural networks {#sec-build-recipes}
+
+The recipes in [extensions.mantra](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/extensions.mantra) operate on individual clearance. Compare these selections with the [occasion recipe](https://book.mantra.tools/language-atlas.html#lang-add-iov) and the [network recipe](https://book.mantra.tools/language-atlas.html#lang-create-network).
+
+~~~text
+Build shortStudy
+    Add lumped occasion variability = twoVisits
+~~~
+
+~~~text
+Build flexible
+    Create network = wide
+~~~
+
+~~~text
+Build learnedVisits
+    Create network = size
+    Add lumped occasion variability = clearance
+~~~
+
+~~~sh
+mantra dsl builds extensions.mantra
+mantra dsl build extensions.mantra --build iov --out-dir iov
+mantra dsl build extensions.mantra --build shortStudy --out-dir shortStudy
+mantra dsl build extensions.mantra --build learned --out-dir learned
+mantra dsl build extensions.mantra --build flexible --out-dir flexible
+mantra dsl build extensions.mantra --build learnedVisits --out-dir learnedVisits
+~~~
+
+| Build | What to inspect in `scientific_model` |
 |:---|:---|
-| `Held parameters = fixedAbsorption` | Select the named request when there is no unnamed hold |
-| `Held parameters = none` | Omit the inherited hold |
-| `Held parameters = theory instead of base` | Replace the unnamed request with the named request |
-| `Held parameters = theory and generated` | Combine the named holds with those added by a recipe |
+| `iov`, `shortStudy` | `iov_lumped[0].group_etas` contains three and two effect names respectively. Each dose starts a new occasion. |
+| `learned`, `flexible` | `networks[0].layers[0].width` is 2 and 4 respectively. The same input and output require 7 and 13 additional parameters with biases. |
+| `learnedVisits` | The network first replaces the expression for `CL_i`. The occasion recipe then adds three occasion effects to that expression. |
 
-Use `mantra dsl builds` to list the choices without running a recipe. An explicit `--build` takes precedence over `Default build = NAME` above the first heading. Otherwise the model as written gives `base`. A document consisting solely of a recipe and a build has no base model in the document. Select a build by name if several are available.
+For one input and two hidden units, the hidden layer needs two weights and two biases. The output needs two weights and one bias. With four hidden units these counts become eight and five. Changing a width changes the dimension of the estimation problem.
 
-Use `mantra dsl build` with `--out-dir` to retain the requests and recipe reports alongside the model. In `manifest.json`, check the build name and the files supplied to the fit. The fit reads holds through `--held-request` and a prior through `--population-prior`. A package written with `-o` alone cannot recover those choices. The [artifact atlas](https://book.mantra.tools/artifacts.html#doc-model-package) identifies the separate documents.
+Each build starts afresh. The two rows of `learnedVisits` determine the order within this build. Look in `manifest.json` under `build.sections` and then read the resulting individual expression. A recipe that replaces the expression can change what remains of an earlier edit.
+
+### Covariate selection and generated holds {#sec-build-frem}
+
+In `extensions.mantra`, `weight` uses body weight. `demographics` adds age. Both specify `Hold means = yes`. The event file supplies the observed covariates for construction. The `joint` build also requests a hold on the absorption rate.
+
+~~~text
+Build joint
+    Construct FREM = demographics
+    Held parameters = absorption and generated
+~~~
+
+~~~sh
+mantra dsl build extensions.mantra --build weightOnly \
+  --events frem-events.json --out-dir weightOnly
+mantra dsl build extensions.mantra --build frem \
+  --events frem-events.json --out-dir frem
+mantra dsl build extensions.mantra --build joint \
+  --events frem-events.json --out-dir joint
+~~~
+
+The recipe holds `mean_size` in `weightOnly` and both `mean_size` and `MU_AGE` in `frem`. Read `joint/held.json` to see all three holds, including `Ka`. Leaving off `and generated` in `joint` gives the diagnostic `generated`.
+
+Now use the file with the inherited hold on volume. In `rate instead of base and generated`, read the choice in two steps. Replace the unnamed hold with `rate`. Then include the holds generated by the recipe.
+
+~~~text
+Build inheritedMeans
+    Construct FREM = demographics
+    Held parameters = base and generated
+    Population prior = none
+
+Build replacedMeans
+    Construct FREM = demographics
+    Held parameters = rate instead of base and generated
+    Population prior = none
+
+Build meansOnly
+    Construct FREM = demographics
+    Held parameters = none
+    Population prior = none
+~~~
+
+~~~sh
+mantra dsl build inherit.mantra --build inheritedMeans \
+  --events frem-events.json --out-dir inheritedMeans
+mantra dsl build inherit.mantra --build replacedMeans \
+  --events frem-events.json --out-dir replacedMeans
+mantra dsl build inherit.mantra --build meansOnly \
+  --events frem-events.json --out-dir meansOnly
+~~~
+
+| Build | User hold | Holds from the recipe |
+|:---|:---|:---|
+| `inheritedMeans` | `V` | `mean_size`, `MU_AGE` |
+| `replacedMeans` | `Ka` | `mean_size`, `MU_AGE` |
+| `meansOnly` | None | `mean_size`, `MU_AGE` |
+
+The recipe declares the holds on the covariate means. Changing `Held parameters` to `none` removes the inherited request. To estimate those means, change `Hold means` in the recipe.
 
 ### Lua model expansion {#sec-atlas-lua}
 
-The [volume example](https://book.mantra.tools/model-language.html#sec-language-recipes) names a recipe and selects it in a build.
+In [expand.mantra](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/expand.mantra), each recipe reads a separate model source. Both sources use the [same Lua module](https://book.mantra.tools/structural-models.html#sec-lua-model). The second call changes the SD argument from 0.2 to 0.4.
 
 ~~~text
 Expand model variation
     Source = "source.json"
 
+Expand model broader
+    Source = "broader.json"
+
 Build volume
     Expand model = variation
+
+Build broadVolume
+    Expand model = broader
 ~~~
 
-Resolve `source.json` relative to the language document. The [model source](https://book.mantra.tools/artifacts.html#doc-model-source) identifies the package, module and call. The [Lua module](https://book.mantra.tools/structural-models.html#sec-lua-model) adds a deviation on volume with SD 0.2. A check gives `not_run`. After building, inspect `report-1.json` and the variance of 0.04 in the new block row. An export of the expanded model preserves the result of the call. Keep the module and source to reproduce the edit.
+~~~sh
+cp empty.json built.json
+python3 ../examples/authoring/prepare.py
+python3 ../examples/language/broader.py
+mantra dsl builds expand.mantra
+mantra dsl build expand.mantra --build volume --out-dir smallSD
+mantra dsl build expand.mantra --build broadVolume --out-dir largeSD
+~~~
+
+The source paths are relative to `expand.mantra`. These builds have no model declaration in the document and no `base`. With two choices and no declared default, the command needs `--build`. The [single expansion in Chapter 6](https://book.mantra.tools/model-language.html#sec-language-recipes) can be selected without it.
+
+Inspect `report-1.json` in each directory. The new volume effect has variance 0.04 in `smallSD/model.json` and 0.16 in `largeSD/model.json`. The SD doubled and the variance quadrupled. The check command reports `not_run` for this recipe. Building executes the module.
+
+### Taking a build to a fit
+
+Use `--out-dir` to retain separate requests, reports and the manifest. Check `fit_command` for `--held-request` and `--population-prior`. A package written with `-o` alone cannot recover the chosen requests. Before fitting a changed model, check that the proposed data contain the required covariates, occasion boundaries and observations. Successful construction establishes that the package could be built. The [Chapter 6 comparison](https://book.mantra.tools/model-language.html#sec-exchange-requests) checks convergence and subject counts separately.
 
 ## Checking a document while editing {#sec-atlas-editing}
+
+Return to the book root for this example.
 
 ~~~sh
 mantra dsl check examples/translation/pair.mantra --watch --format json

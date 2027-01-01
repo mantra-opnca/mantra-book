@@ -3,6 +3,8 @@ from hashlib import sha256
 from html import escape
 from pathlib import Path
 import json
+import os
+import sys
 import re
 import subprocess
 import tempfile
@@ -76,7 +78,7 @@ RELATED = {
     'event': ['action','anchor','register'], 'action': ['event'], 'register': ['event'],
     'anchor': ['processed','event'], 'observe': ['proportional','family'],
     'member': ['chain','law'], 'hmm': ['law'], 'law': ['hmm'],
-    'build': ['held','prior'], 'add-iov': ['lumped'], 'create-network': ['network'],
+    'build': ['held','prior','add-iov','create-network','expand','construct-frem'], 'add-iov': ['lumped'], 'create-network': ['network'],
     'construct-frem': ['frem'],
 }
 
@@ -94,6 +96,17 @@ def related_links(index,key):
     result=[('lang-'+other,index[other]['label']) for other in related(key,index[key])]
     if key in ('event','action','register'):
         result.insert(0,('sec-event-schedule','Compare the three dose schedules'))
+    destinations={
+        'model': ('sec-requires','Compare three capability lists'),
+        'build': ('sec-language-requests','All six selections with examples'),
+        'held': ('sec-build-inheritance','Inherit or replace a hold'),
+        'prior': ('sec-build-choices','Exchange prior requests'),
+        'add-iov': ('sec-build-recipes','Compare occasion recipes'),
+        'create-network': ('sec-build-recipes','Compare network recipes'),
+        'construct-frem': ('sec-build-frem','Combine generated and named holds'),
+        'expand': ('sec-atlas-lua','Compare two Lua calls')}
+    if key in destinations:
+        result.insert(0,destinations[key])
     return result
 
 
@@ -198,6 +211,14 @@ def examples(key,library):
                'variability':'Inferred occasions','tte':'Recurrent events',
                'aggregate':'First term of the observation model'}.get(key,'Example')
         pieces.append((title,excerpt(path,part),file_url(path)))
+    if key=='model':
+        pieces[0]=('Derived list',*pieces[0][1:])
+        for title,path in [('Empty list',ROOT/'examples/language/oral.mantra'),
+                           ('Explicit list',ROOT/'examples/language/extensions.mantra')]:
+            pieces.append((title,excerpt(path,key),file_url(path)))
+    if key=='build':
+        path=ROOT/'examples/language/choices.mantra'
+        pieces=[('Exchanging holds and priors',excerpt(path,key),file_url(path))]
     if key in ('held','prior'):
         title='One parameter on the natural scale' if key=='prior' else 'A different model spells the absorption rate KA'
         path=ROOT/'examples/language/oral.mantra'
@@ -348,6 +369,15 @@ def entries():
 
 
 def verify(binary=None,source_root=None):
+    args=[sys.executable,ROOT/'examples/language/builds.py']
+    if source_root:
+        args.extend(['--source',source_root])
+    if not binary:
+        args.append('--offline')
+    env=os.environ.copy()
+    if binary:
+        env['MANTRA_BIN']=str(binary)
+    subprocess.run(args,env=env,check=True)
     data=entries()
     catalog=json.loads((ROOT/'reference/catalog.json').read_text())
     assert {name[4:] for name in catalog['commands'] if name.startswith('dsl ')}==set(DSL)

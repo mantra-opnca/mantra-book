@@ -31,7 +31,7 @@ Residual parameters
 
 Each parameter has a name, a value, a unit and a domain. The value of `KA` gives the rate at which to start the fit. A simulation from this package also uses 1 per hour, unless we supply a different value. The word `positive` restricts the range of values the parameter can take during estimation.
 
-We included `Requires = nothing` to reproduce the empty list of capability requirements in the [oral package](https://github.com/mantra-opnca/mantra-book/blob/main/examples/oral/model.json). In a new model we can omit that row and let MANTRA derive the requirements from the declarations.
+We included `Requires = nothing` to reproduce the empty list of capability requirements in the [oral package](https://github.com/mantra-opnca/mantra-book/blob/main/examples/oral/model.json). In a new model we can omit that row. For this example MANTRA then records `pk.one_compartment` for the linear component, `route.extravascular_first_order` for the administration and `iiv.lognormal` for the nonempty random-effect block. The equations below give the model the same absorption and variability in either case. The [capability comparison](https://book.mantra.tools/language-atlas.html#sec-requires) shows how to check this in the exported package.
 
 ### Individual clearance
 
@@ -180,6 +180,81 @@ For a dose $D$ and complete absorption, the initial slope of the concentration c
 For `base` and `fixed` the negative log likelihood under `LaplaceContinuous` was −197.329 and −57.159, respectively. The estimate with the prior was close to the unrestricted estimate despite the difference between that estimate and the prior mean. Moving from 1 to 1.41 per hour costs about $0.5(0.41/0.2)^2=2.10$ units of negative log prior density. Holding the rate at 1 costs about 140 units of negative log likelihood in this study.
 
 The `informed` fit reports `map(LaplaceContinuous)`. In `population_prior.components` the negative log likelihood is −197.316 and the negative log prior density is 1.385. The sum is −195.931. Use the likelihood component to assess the change in agreement with the data. The [chapter on Bayesian inference](https://book.mantra.tools/bayesian-inference.html) considers how the choice of measure affects a prior and the distinction between estimating a mode and sampling a distribution.
+
+### Exchanging requests {#sec-exchange-requests}
+
+Suppose we know the volume and have less information about absorption. The [alternative analyses](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/choices.mantra) use the same oral model. Leave `oral.mantra` as written and open `choices.mantra` alongside it.
+
+The word after a heading names that section. In `Held parameters fixedVolume`, the label `fixedVolume` identifies a request. The row `Parameter = V` identifies the parameter. We can change the label to `externalStudy` and update the references without changing the hold. Changing `V` to `KA` changes the analysis.
+
+~~~text
+Held parameters fixedVolume
+    Parameter = V
+
+Population prior wider
+    Parameter = KA
+    Measure = natural
+    Distribution = normal
+    Mean = 1
+    SD = 0.5
+    Support = truncate to parameter domain
+~~~
+
+In the same file, compare the four builds.
+
+~~~text
+Build fixed
+    Held parameters = fixedAbsorption
+
+Build volume
+    Held parameters = fixedVolume
+
+Build combined
+    Model = single-oral-dose
+    Held parameters = fixedVolume
+    Population prior = absorptionStudy
+
+Build sensitivity
+    Held parameters = fixedVolume
+    Population prior = wider
+~~~
+
+Read `Held parameters = fixedVolume` as “find the section headed `Held parameters fixedVolume`.” The words to the left of the equals sign specify which kind of section to find. The identifier on the right selects one such section. The name after `Build` is the one we pass to `--build`.
+
+In `combined`, the optional `Model` row names the one model declared in the file. In `sensitivity` we omit the row and use the same model. Compare the prior SDs of 0.2 and 0.5 per hour. In both builds, `V` stays at 30 L and the data still inform `KA`. Selecting `fixedAbsorption` alongside either prior would hold the very parameter on which the prior acts. MANTRA reports `held_prior` for that combination.
+
+From the `absorption` directory, put the new outputs in a separate directory to keep the files from the first three fits.
+
+~~~sh
+mkdir alternatives
+cd alternatives
+cp ../../examples/language/choices.mantra .
+mantra dsl builds choices.mantra
+mantra dsl build choices.mantra --build volume --out-dir volume
+mantra dsl build choices.mantra --out-dir combined
+mantra dsl build choices.mantra --build sensitivity --out-dir sensitivity
+mantra fit volume/model.json ../events.json --held-request volume/held.json \
+  --threads 1 --max-iterations 100 --output volume-fit.json
+mantra fit combined/model.json ../events.json --held-request combined/held.json \
+  --population-prior combined/prior.json --threads 1 \
+  --max-iterations 100 --output combined-fit.json
+mantra fit sensitivity/model.json ../events.json --held-request sensitivity/held.json \
+  --population-prior sensitivity/prior.json --threads 1 \
+  --max-iterations 100 --output sensitivity-fit.json
+cd ..
+~~~
+
+The document starts with `Default build = combined`. The command without a build name selects `combined`. The directory name has no effect on that selection.
+
+| Build | Prior SD for `KA` (1/h) | Estimated `KA` (1/h) | Estimated `CL` (L/h) |
+|:---|---:|---:|---:|
+| `volume` | No prior | 1.954 | 4.647 |
+| `combined` | 0.2 | 1.917 | 4.648 |
+| `sensitivity` | 0.5 | 1.948 | 4.648 |
+
+All three fits converged with 30 of 30 participants. With volume fixed at 30 L, the narrower prior draws the estimate of the absorption rate closer to 1 per hour. The change from estimating volume to holding it at 30 L has a larger effect on the estimated absorption rate than the change between the two priors. The earlier free fit gave 1.410 per hour with volume estimated at 25.01 L.
+
+The [build examples in Appendix L](https://book.mantra.tools/language-atlas.html#sec-language-requests) show the remaining selections, including how to replace an inherited request and how to run two recipes in sequence.
 
 ## A model assembled with Lua {#sec-language-recipes}
 

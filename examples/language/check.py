@@ -41,6 +41,12 @@ def build(source, name):
 
 def verify_listings():
     text = (ROOT/'chapters/model-language.qmd').read_text()
+    prefix,extra=text.split('### Exchanging requests {#sec-exchange-requests}')
+    exercise,rest=extra.split('## A model assembled with Lua')
+    choices=(HERE/'choices.mantra').read_text()
+    for part in re.findall(r'^~~~text\n(.*?)^~~~$',exercise,re.M|re.S):
+        assert part in choices,part
+    text=prefix+rest
     blocks = re.findall(r'^~~~text\n(.*?)^~~~$',text,re.M|re.S)
     for file,parts in [('oral',blocks[:-1]),('volume',blocks[-1:])]:
         assert '\n'.join(parts)==(HERE/(file+'.mantra')).read_text(), file

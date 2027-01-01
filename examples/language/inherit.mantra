@@ -1,0 +1,93 @@
+Model oral-one-compartment
+    Requires = pk.one_compartment, route.extravascular_first_order, iiv.lognormal
+
+Structural parameters
+    CL = 4   [L/h] positive
+    V  = 20  [L]   positive
+    Ka = 1.2 [1/h] positive
+
+Residual parameters
+    SIGMA_ADD  = 0.05 [mg/L] nonnegative
+    SIGMA_PROP = 0.1  [1]    nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CL           = 0.09
+    variance ETA_V            = 0.09
+    variance ETA_KA           = 0.16
+    covariance ETA_CL, ETA_V  = 0.01
+    covariance ETA_CL, ETA_KA = 0
+    covariance ETA_V, ETA_KA  = 0
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/h]
+    V_i  = V * exp(ETA_V) [L]
+    Ka_i = Ka * exp(ETA_KA) [1/h]
+
+Component PK
+    Type = one compartment linear
+    Clearance = CL_i
+    Volume = V_i
+    Absorption rate = Ka_i
+    Administration = extravascular first order
+
+Observe DV from PK
+    Prediction = central concentration
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP
+
+Held parameters
+    Parameter = V
+
+Held parameters rate
+    Parameter = Ka
+
+Population prior
+    Parameter = CL
+    Measure = natural
+    Distribution = normal
+    Mean = 4
+    SD = 1
+    Support = truncate to parameter domain
+
+Population prior precise
+    Parameter = CL
+    Measure = natural
+    Distribution = normal
+    Mean = 4
+    SD = 0.5
+    Support = truncate to parameter domain
+
+Build unpenalized
+    Held parameters = none
+    Population prior = none
+
+Build alternate
+    Held parameters = rate instead of base
+    Population prior = precise instead of base
+
+Build explicit
+    Held parameters = base
+    Population prior = base
+
+Construct FREM demographics
+    Covariate WT = log, reference 70 [kg], effect size, mean mean_size
+    Covariate AGE = identity, reference 40 [a]
+    Targets = ETA_CL, ETA_V
+    Hold means = yes
+
+Build inheritedMeans
+    Construct FREM = demographics
+    Held parameters = base and generated
+    Population prior = none
+
+Build replacedMeans
+    Construct FREM = demographics
+    Held parameters = rate instead of base and generated
+    Population prior = none
+
+Build meansOnly
+    Construct FREM = demographics
+    Held parameters = none
+    Population prior = none
