@@ -135,7 +135,7 @@ For an integrated trajectory, examine the absolute tolerance relative to the sma
 
 ### Transforming both sides of the observation equation {#sec-tbs}
 
-In the [Box–Cox example](https://book.mantra.tools/model-library.html#dsl-transform-both-sides-box-cox), a concentration of 0.25 mg/L and one of 3 mg/L are measured with the same assay. An additive model assigns the same residual variance to both predictions. A lognormal model assigns the same variance to the logarithms. We can estimate the scale on which an approximately constant variance is reasonable.
+In the [Box–Cox example](https://book.mantra.tools/model-library.html#model-transform-both-sides-box-cox), consider two predicted concentrations of 0.25 and 3 mg/L. An additive model assigns the same residual variance to both predictions. A lognormal model assigns the same variance to the logarithms. We can estimate the scale on which an approximately constant variance is reasonable.
 
 Let $F$ denote the individual prediction and $Y$ a positive observed concentration, both expressed numerically in mg/L. In a transform-both-sides (TBS) model we compare $g(Y)$ with $g(F)$. For the [Box–Cox transformation](https://doi.org/10.1111/j.2517-6161.1964.tb00553.x),
 
@@ -161,26 +161,24 @@ The final term comes from the Jacobian of the change of variables. It changes wi
 
 #### Fitting the shape parameter
 
-The [analysis document](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/tbs.mantra) uses the library fitting starts and includes a build to hold `LAMBDA` at 1. Both shape and residual SD are residual parameters. The following rows specify the endpoint.
+The [model package](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/tbs.json) specifies the following likelihood for the concentration endpoint. The transformation determines the scale on which we calculate a residual. The error model gives the SD on that scale.
 
-~~~text
-Observe DV from PK
-    Prediction = central concentration
-    Unit = mg/L
-    Likelihood = transform both sides
-    Error = additive_normal(sigma_add = SIGMA_TBS)
-    Transform = box_cox(lambda = LAMBDA)
+~~~json
+{
+  "kind": "transform_both_sides",
+  "transform": {"kind": "box_cox", "lambda": "LAMBDA"},
+  "error": {"kind": "additive_normal", "sigma_add": "SIGMA_TBS"}
+}
 ~~~
 
-Run these commands in `examples/shape`. Keep the observations in the original units. In a package, the corresponding likelihood kind is `transform_both_sides`. The declarations for the transformation and the residual law are separate fields, `transform` and `error`.
+Keep the observations in mg/L. MANTRA transforms both the prediction and the observation when evaluating the likelihood. The starting value of `LAMBDA` is 1. For the additive comparison the [held parameter request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/held-lambda.json) keeps this value fixed. Omitting the request allows MANTRA to estimate the power. Both fits estimate `SIGMA_TBS`.
+
+Run the two fits from [examples/shape](https://github.com/mantra-opnca/mantra-book/tree/main/examples/shape) in the book repository.
 
 ~~~sh
-mantra dsl build tbs.mantra --out-dir free
-mantra dsl build tbs.mantra --build additive --out-dir additive
-mantra fit free/model.json tbs.events.json --threads 1 \
-  --output free-fit.json
-mantra fit additive/model.json tbs.events.json --threads 1 \
-  --held-request additive/held.json --output additive-fit.json
+mantra fit tbs.json tbs.events.json --threads 1 \
+  --held-request held-lambda.json --output additive-fit.json
+mantra fit tbs.json tbs.events.json --threads 1 --output free-fit.json
 ~~~
 
 Both `LaplaceContinuous` fits converged with all 24 participants and 192 measurements. Estimating $\lambda$ reduced the negative log likelihood from 128.32 to 101.82. Clearance changed from 4.001 to 3.988 L/h. The residual SD changed from 0.349 to 0.187, but the second number has a different unit. A comparison on the measurement scale is more informative.

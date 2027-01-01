@@ -47,6 +47,6 @@ model-language	language-fits	--held-request|--population-prior|30 participants|0
 model-language	language-recipes	Expand model|volume.mantra|not_run|0.04|report-1.json
 model-language	language-export	mantra dsl export|canonical|semantic hash
 model-library	library-dsl	mantra dsl build|semantic_hash|package_hash|canonical package|component packages
-random-effects	effect-shape	random_effect_transforms|heavy_tail_t_dist|tukey_gh|shash|clearance-quantiles.svg|6.94
+random-effects	effect-shape	random_effect_transforms|heavy_tail_t_dist|tukey_g_h|shash|clearance-quantiles.svg|6.94|asymmetry.json|12.54|24.45
 observation-models	tbs	transform_both_sides|Jacobian|TBS|tbs-scatter.svg|--held-request|0.286|support
 diagnostics	shape-diagnostic	--enable-shash|shash_score_p_value|shash_decision_test|shash_p_value|sample|shape-qq.svg|transformed_etas|excess kurtosis

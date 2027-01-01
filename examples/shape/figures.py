@@ -1,6 +1,6 @@
 """Draw fitted conditional scatter, population quantiles and standardized EBE comparisons."""
 import json
-from math import asinh, exp, sinh
+from math import asinh, exp, expm1, sinh
 from pathlib import Path
 from statistics import NormalDist
 import sys
@@ -45,30 +45,47 @@ def response():
 
 
 def population():
-    c=Canvas(308,'Clearance at three population percentiles in the skewed study')
-    x=scale(0,27,201,688)
-    c.heading(22,32,'Population clearance (L/h)')
-    for k in range(0,26,5):
-        c.line(x(k),64,x(k),257)
-        c.text(x(k),280,k,16,MUTED)
-    c.text(695,32,'5th    /    50th    /    95th percentile',16,MUTED,'end')
-    for i,(key,label,color) in enumerate([(None,'Generating model',BLUE),
-                                           ('skew-plain','Lognormal fit',CLAY),
-                                           ('skew','Sinh–arcsinh fit',SEA)]):
-        if key:
-            row=fits[key]
-            p=row['parameters']
-            cl,sd,e,d=p['CL'],row['population_sd'],p.get('ETA_CL_EPSILON',0),p.get('ETA_CL_DELTA',1)
-        else:
-            cl,sd,e,d=4,.3,.4,.7
-        values=[cl*exp(sinh((asinh(sd*q(prob))+e)/d)) for prob in (.05,.5,.95)]
-        assert values[2]<27 and round(values[1],2)==[7.31,7.55,6.94][i]
-        y=94+72*i
-        c.text(22,y+6,label,17,color,'start',True)
-        c.line(x(values[0]),y,x(values[-1]),y,color,3)
-        for j,v in enumerate(values):
-            c.dot(x(v),y,8 if j==1 else 5,color)
-            c.text(x(v),y-17,f'{v:.2f}',16,INK,bold=j==1)
+    c=Canvas(482,'Population clearance estimates and errors in two simulated studies')
+    x=scale(-30,30,397,679)
+    c.heading(21,32,'Population clearance (L/h)',INK)
+    c.text(538,32,'Error in the percentile (%)',17,INK,bold=True)
+    for panel,(key,title,shape,eps,delta) in enumerate([
+            ('asymmetry','Asymmetric log clearance','Box–Cox',.5,1),
+            ('skew','Asymmetric log clearance with heavier tails','Sinh–arcsinh',.4,.7)]):
+        top=70+panel*202
+        c.heading(21,top,title,BLUE)
+        for pos,text,color in [(55,'Centile',MUTED),(134,'True',INK),(220,'Lognormal',CLAY),(324,shape,SEA)]:
+            c.text(pos,top+33,text,16,color,bold=True)
+        for t in range(-30,31,15):
+            c.line(x(t),top+44,x(t),top+162,INK if t==0 else GRID,1.5)
+            c.text(x(t),top+33,str(t).replace('-','−'),15,MUTED)
+        plain,fit=fits[key+'-plain'],fits[key]
+        pars=fit['parameters']
+        for i,prob in enumerate((.05,.5,.95)):
+            z=q(prob)
+            target=4*exp(sinh((asinh(.3*z)+eps)/delta))
+            base=plain['parameters']['CL']*exp(plain['population_sd']*z)
+            u=fit['population_sd']*z
+            if key=='asymmetry':
+                lam=pars['ETA_CL_LAMBDA']
+                effect=expm1(lam*u)/lam if lam else u
+            else:
+                effect=sinh((asinh(u)+pars['ETA_CL_EPSILON'])/pars['ETA_CL_DELTA'])
+            alt=pars['CL']*exp(effect)
+            assert [round(v,2) for v in (target,base,alt)]==[
+                [[4.10,4.04,4.22],[6.74,7.00,6.85],[12.48,12.13,12.54]],
+                [[3.59,2.62,3.14],[7.31,7.55,6.94],[19.87,21.73,24.45]]
+            ][panel][i]
+            y=top+63+40*i
+            c.text(55,y+6,['5th','50th','95th'][i],17,MUTED)
+            for pos,v,col in [(134,target,INK),(220,base,CLAY),(324,alt,SEA)]:
+                c.text(pos,y+6,f'{v:.2f}',18,col)
+            a,b=[x(100*(v/target-1)) for v in (base,alt)]
+            c.line(a,y,b,y,MUTED,2)
+            c.dot(a,y,6,CLAY,CLAY,0)
+            c.dot(b,y,6,SEA,SEA,0)
+    c.text(x(-15),463,'Underestimate',15,MUTED)
+    c.text(x(15),463,'Overestimate',15,MUTED)
     c.save('clearance-quantiles','random-effects')
 
 

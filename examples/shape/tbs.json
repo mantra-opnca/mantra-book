@@ -1,0 +1,166 @@
+{
+  "schema_version": "mantra.model-package/v1alpha5",
+  "scientific_model": {
+    "id": "transform-both-sides-box-cox",
+    "parameters": [
+      {
+        "id": "CL",
+        "value": 3.0,
+        "unit": {
+          "symbol": "L/h"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "V",
+        "value": 25.0,
+        "unit": {
+          "symbol": "L"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "Ka",
+        "value": 1.2,
+        "unit": {
+          "symbol": "1/h"
+        },
+        "domain": "positive",
+        "role": "structural"
+      },
+      {
+        "id": "LAMBDA",
+        "value": 1.0,
+        "unit": {
+          "symbol": "1"
+        },
+        "domain": "real",
+        "role": "residual"
+      },
+      {
+        "id": "SIGMA_TBS",
+        "value": 0.5,
+        "unit": {
+          "symbol": "1"
+        },
+        "domain": "nonnegative",
+        "role": "residual"
+      }
+    ],
+    "random_effects": [
+      {
+        "id": "IIV",
+        "effects": [
+          "ETA_CL",
+          "ETA_V"
+        ],
+        "covariance": [
+          [
+            0.09,
+            0.0
+          ],
+          [
+            0.0,
+            0.04
+          ]
+        ]
+      }
+    ],
+    "individual_parameters": [
+      {
+        "id": "CL_i",
+        "unit": {
+          "symbol": "L/h"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "fixed",
+              "id": "CL"
+            },
+            {
+              "op": "exp",
+              "arg": {
+                "op": "random_effect",
+                "id": "ETA_CL"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "V_i",
+        "unit": {
+          "symbol": "L"
+        },
+        "expression": {
+          "op": "multiply",
+          "args": [
+            {
+              "op": "fixed",
+              "id": "V"
+            },
+            {
+              "op": "exp",
+              "arg": {
+                "op": "random_effect",
+                "id": "ETA_V"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "Ka_i",
+        "unit": {
+          "symbol": "1/h"
+        },
+        "expression": {
+          "op": "fixed",
+          "id": "Ka"
+        }
+      }
+    ],
+    "components": [
+      {
+        "kind": "one_compartment_linear",
+        "id": "PK",
+        "administration": "extravascular_first_order",
+        "clearance": "CL_i",
+        "volume": "V_i",
+        "absorption_rate": "Ka_i"
+      }
+    ],
+    "endpoints": [
+      {
+        "id": "DV",
+        "component": "PK",
+        "prediction": "central_concentration",
+        "likelihood": {
+          "kind": "transform_both_sides",
+          "transform": {
+            "kind": "box_cox",
+            "lambda": "LAMBDA"
+          },
+          "error": {
+            "kind": "additive_normal",
+            "sigma_add": "SIGMA_TBS"
+          }
+        },
+        "unit": {
+          "symbol": "mg/L"
+        }
+      }
+    ]
+  },
+  "data_bindings": [],
+  "capability_requirements": [
+    "iiv.lognormal",
+    "pk.one_compartment",
+    "route.extravascular_first_order"
+  ],
+  "extensions": {}
+}

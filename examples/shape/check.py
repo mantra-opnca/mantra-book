@@ -10,8 +10,8 @@ import tempfile
 
 HERE=Path(__file__).resolve().parent
 RESULTS=HERE/'results.json'
-STUDIES={'skew':'shash_skew_and_kurtosis','tail':'shash_kurtosis_only'}
-SHAPES={'skew':'declared_shash','tail':'declared_heavy_tail_t_dist'}
+STUDIES={'asymmetry':'shash_skew_only','skew':'shash_skew_and_kurtosis','tail':'shash_kurtosis_only'}
+SHAPES={'asymmetry':'declared_box_cox','skew':'declared_shash','tail':'declared_heavy_tail_t_dist'}
 
 
 def read(path):
@@ -24,7 +24,7 @@ def check_source(source):
         assert read(HERE/(k+'.events.json'))==read(root/(slug+'.events.json'))
         info=read(root/(slug+'.truth.json'))
         assert info['truth']['cl']==4 and info['omega'][0][0]==.09
-        eps,delta=(.4,.7) if k=='skew' else (0,.2)
+        eps,delta={'asymmetry':(.5,1),'skew':(.4,.7),'tail':(0,.2)}[k]
         assert info['generator']==dict(kind='shash',epsilon=eps,delta=delta)
     ref=source/'examples/models/transform-both-sides-box-cox'
     assert read(HERE/'tbs.events.json')==read(ref/'events.json')
@@ -35,7 +35,7 @@ def run(folder,source):
         subprocess.run([os.environ.get('MANTRA_BIN','mantra'),*args],cwd=folder,check=True,
                        stdout=subprocess.DEVNULL)
     results={}
-    for name in ('skew-plain','skew','tail-plain','tail','free','additive'):
+    for name in ('asymmetry-plain','asymmetry','skew-plain','skew','tail-plain','tail','free','additive'):
         tbs=name in ('free','additive')
         study='tbs' if tbs else name.split('-')[0]
         src=HERE/((study if tbs else name)+'.mantra')
@@ -43,7 +43,18 @@ def run(folder,source):
         n=24 if tbs else 150
         assert sum(r['kind']=='observation' for r in read(events)['records'])==8*n
         out=folder/name
-        call('dsl','build',src,'--build','additive' if name=='additive' else 'base','--out-dir',name)
+        package_path=src.with_suffix('.json')
+        if src.exists():
+            call('dsl','build',src,'--build','additive' if name=='additive' else 'base','--out-dir',name)
+        else:
+            out.mkdir()
+        if package_path.exists():
+            if src.exists():
+                assert read(package_path)==read(out/'model.json'),name
+            (out/'model.json').write_bytes(package_path.read_bytes())
+        if name=='additive':
+            assert read(HERE/'held-lambda.json')==read(out/'held.json')
+            (out/'held.json').write_bytes((HERE/'held-lambda.json').read_bytes())
         package=read(out/'model.json')
         if source:
             if tbs:
@@ -135,6 +146,6 @@ if __name__=='__main__':
             assert source
             RESULTS.write_text(json.dumps(data,indent=2)+'\n')
         compare(read(RESULTS),data)
-        print('Reproduced six population fits and checked the individual effects.')
+        print('Reproduced eight population fits and checked the individual effects.')
     else:
-        assert set(read(RESULTS))=={'skew-plain','skew','tail-plain','tail','free','additive'}
+        assert set(read(RESULTS))=={'asymmetry','asymmetry-plain','skew-plain','skew','tail-plain','tail','free','additive'}

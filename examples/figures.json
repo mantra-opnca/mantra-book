@@ -494,9 +494,11 @@
   },
   "clearance-quantiles": {
     "source": "examples/shape/figures.py",
-    "guide": "MANTRA plots individual estimates against the latent distribution. The book evaluates the fitted population law at three probabilities using the fitted clearance, latent SD and shape coefficients. The generating values come from the simulated study.",
+    "guide": "MANTRA plots individual estimates against the latent distribution. For each study the book calculates population quantiles from the fitted clearance, latent SD and shape parameters. The error is 100 times the ratio of fitted to generating quantile less 100. The calculations use unrounded values.",
     "commands": [
       "python3 examples/shape/check.py --output study",
+      "mantra plot random-effects study/asymmetry/diagnostics.json --view distribution --output asymmetry.json",
+      "mantra plot render asymmetry.json --format svg --output asymmetry.svg",
       "mantra plot random-effects study/skew/diagnostics.json --view distribution --output skew.json",
       "mantra plot render skew.json --format svg --output skew.svg"
     ]

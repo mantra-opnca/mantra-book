@@ -14,7 +14,7 @@ Begin with a specific observation, a troublesome assumption or a decision for wh
 
 For example, the individual prediction for P01 at 8 hours was 1.11 mg/L and the concentration was 1.07 mg/L. The agreement is less impressive once the reader realizes the concentration was used to estimate clearance. A second fit without that observation gives the reader a way to judge the influence of the sample. That calculation earns the space it occupies.
 
-Keep the order of the argument natural even if it differs from the order of the commands. Introduce a definition where someone would need it. Give each substantial topic a primary section. In a later chapter, refer to that section, identify the assumption that has changed and work through the consequence. Retain stable section IDs when renaming headings.
+Keep the order of the argument natural even if it differs from the order of the commands. A reader should be able to finish the analysis with the material introduced so far. For example, before the chapter on the model language, supply a model package and run the fit directly. Reserve forward references for optional detail. Introduce a definition where someone would need it. Give each substantial topic a primary section. In a later chapter, refer to that section, identify the assumption that has changed and work through the consequence. Retain stable section IDs when renaming headings.
 
 Use the same oral study when it answers the question. Say explicitly when changing a data cut, parameter set, residual model or conditioning assumption. When the oral example would require a contrived explanation, choose another study. End with the last useful inference or unresolved limitation. Omit a recap that merely lists the sections.
 

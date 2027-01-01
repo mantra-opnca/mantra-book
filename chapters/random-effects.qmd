@@ -184,77 +184,98 @@ The diagnostic describes one random effect at a time. Check the parameter and ef
 
 ## Skewness and tail weight in individual parameters {#sec-effect-shape}
 
-In a simulated study of 150 participants, the population clearance parameter was 4 L/h. Half the population had clearances above 7.31 L/h. Both values describe the same population. The difference arises in the equation relating the Gaussian random effect to clearance.
+Suppose we want to estimate the clearance exceeded by 5% of the population. Under a lognormal model this value is as far above the median on the log scale as the 5th percentile is below it. Increasing the variance to accommodate a few participants with large clearances also increases the proportion with small clearances.
 
-Let $z$ be a Gaussian random effect with mean zero and standard deviation $\omega$. For an individual clearance of $CL_i=CL\exp\{T(z_i)\}$, the $p$th quantile for a strictly increasing $T$ is
+We can relax this restriction by transforming the Gaussian random effect. Let $z$ have mean zero and standard deviation $\omega$. If $CL_i=CL\exp\{T(z_i)\}$ and $T$ is strictly increasing, the population quantile at probability $p$ is
 
 $$
 Q_{CL}(p)=CL\exp\{T(\omega\Phi^{-1}(p))\}.
 $$
 
-For the lognormal model, $T(z)=z$. Increasing $\omega$ spreads out both ends of the log clearance distribution equally. If the upper tail of log clearance is longer than the lower tail, increasing $\omega$ to accommodate large clearances also predicts more participants with small clearances.
+The lognormal model gives $T(z)=z$. Here $\Phi^{-1}(p)$ is the standard normal quantile. For the 95th percentile we substitute $1.645\omega$ for $z$. The same calculation works for any of the transformations below. For the median we substitute zero.
+
+### Estimating the upper tail with a Box–Cox transformation
+
+In a simulated study of 150 participants, the 95th percentile of clearance in the generating population was 12.48 L/h. Each participant received a single oral dose and provided eight concentrations. We can compare the lognormal model with the [Box–Cox model above](#sec-cv-transform) using the same 1,200 concentrations.
+
+In [asymmetry.json](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/asymmetry.json), the entry under `random_effect_transforms` identifies the clearance effect by `effect` and the parameter to estimate by `lambda`.
+
+~~~json
+{
+  "id": "ETA_CL_TRANSFORM",
+  "effect": "ETA_CL",
+  "transform": {"kind": "box_cox", "lambda": "ETA_CL_LAMBDA"}
+}
+~~~
+
+The individual clearance equation is identical in [both packages](https://github.com/mantra-opnca/mantra-book/tree/main/examples/shape). MANTRA applies the transformation wherever that equation reads the specified effect. Writing the transformation into the equation as well would apply it twice. The variance in the subject variability block describes the Gaussian deviation $z$.
+
+Run the following commands from `examples/shape` in the book repository.
+
+~~~sh
+mantra fit asymmetry-plain.json asymmetry.events.json --threads 4 \
+  --max-iterations 150 --output plain-fit.json
+mantra fit asymmetry.json asymmetry.events.json --threads 4 \
+  --max-iterations 150 --output box-fit.json
+~~~
+
+Both fits converged with all 150 participants. The `LaplaceContinuous` negative log likelihood decreased from −692.78 to −695.42. The lognormal fit gave $CL=7.002$ L/h and $\omega=0.334$. The estimated 95th percentile was $7.002\exp(1.645\times0.334)\approx12.13$ L/h.
+
+In `box-fit.json`, the estimates of $CL$ and $\lambda$ in `model.parameters` were 6.845 L/h and 0.418. The square root of the variance for `ETA_CL` in `model.random_effects` was 0.328. At the 95th percentile the Gaussian deviation was therefore $1.645\times0.328=0.540$. The Box–Cox transformation increased this deviation to about 0.606. Substituting these values gives
+
+$$
+Q_{CL}(0.95)=6.845\exp\left\{\frac{\exp(0.418\times0.540)-1}{0.418}\right\}
+\approx 12.54\ \text{L/h}.
+$$
+
+The estimate of the 95th percentile improved even though the estimates of both $CL$ and $\omega$ decreased. At the median the transformation leaves zero unchanged, so the estimated median decreased from 7.00 to 6.85 L/h, closer to the generating value of 6.74 L/h. At the 5th percentile the lognormal model gave the closer estimate.
 
 ### The sinh–arcsinh transformation
 
-The [sinh–arcsinh family of Jones and Pewsey (2009)](https://doi.org/10.1093/biomet/asp053) provides a way to change the shape of that distribution. In MANTRA the `shash` declaration applies the transformation
+In a second simulation the upper tail was longer. The median clearance was 7.31 L/h and the 95th percentile was 19.87 L/h. Both simulations used the [sinh–arcsinh family of Jones and Pewsey (2009)](https://doi.org/10.1093/biomet/asp053). In MANTRA the `shash` declaration applies
 
 $$
 T(z)=\mu+\sigma\sinh\left\{\frac{\operatorname{asinh}(z)+\epsilon}{\delta}\right\}.
 $$
 
-Take the defaults $\mu=0$ and $\sigma=1$. With $\epsilon=0$ and $\delta=1$ we recover the original random effect. Positive $\epsilon$ lengthens the upper tail relative to the lower tail. Decreasing $\delta$ below 1 increases tail weight. The two shape parameters are distinct from the third and fourth standardized moments of a sample.
+Take the defaults $\mu=0$ and $\sigma=1$. With $\epsilon=0$ and $\delta=1$ we recover the original random effect. Positive $\epsilon$ lengthens the upper tail relative to the lower tail. Decreasing $\delta$ below 1 increases tail weight. These parameters differ from the third and fourth standardized moments of a sample.
 
-In study A, $\omega=0.3$, $\epsilon=0.4$ and $\delta=0.7$. The participant at the median has $z=0$ and $T(0)=\sinh(0.4/0.7)=0.603$. Substituting into the clearance equation gives $4\exp(0.603)=7.31$ L/h. Setting the random effect to zero and deleting the transformation would give quite different predictions.
+Both simulations used $CL=4$ L/h and $\omega=0.3$. In the first, $\epsilon=0.5$ and $\delta=1$. In the second, $\epsilon=0.4$ and $\delta=0.7$. The distinction between $CL$ and the median is particularly apparent in the second study. At $z=0$, $T(0)=\sinh(0.4/0.7)=0.603$, giving a median of $4\exp(0.603)=7.31$ L/h.
 
-Compare the [lognormal model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/skew-plain.mantra) with the [model with a shape declaration](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/skew.mantra). The following rows give the additional structural parameters, the effect they modify and the individual expression for clearance. The other individual expressions are unchanged.
-
-~~~text
-Structural parameters
-    ETA_CL_EPSILON = 0.2  [1] real
-    ETA_CL_DELTA   = 0.85 [1] positive
-
-Random effect transform ETA_CL_TRANSFORM
-    Effect = ETA_CL
-    Transform = shash(delta = ETA_CL_DELTA, epsilon = ETA_CL_EPSILON)
-
-Individual parameters
-    CL_i = CL * exp(ETA_CL) [L/h]
-~~~
-
-The declaration identifies the effect by `Effect = ETA_CL`. MANTRA applies the transformation wherever the individual expression reads that effect. Entering a second sinh–arcsinh calculation in the equation for `CL_i` would transform the deviation twice. The Gaussian variance remains in the subject variability block. In a JSON package the same declaration appears under `scientific_model.random_effect_transforms`.
-
-[Chapter 6](https://book.mantra.tools/model-language.html#sec-language-start) describes how to read and build a model document. From `examples/shape` in the book, run the two fits on the same 1,200 simulated concentrations.
+Fit the lognormal model and the [sinh–arcsinh model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/skew.json) to the second set of concentrations. The declaration for the clearance effect specifies `shash` with starting values of 0.2 for $\epsilon$ and 0.85 for $\delta$.
 
 ~~~sh
-mantra dsl build skew-plain.mantra -o plain.json
-mantra dsl build skew.mantra -o shaped.json
-mantra fit plain.json skew.events.json --threads 4 \
-  --max-iterations 150 --output plain-fit.json
-mantra fit shaped.json skew.events.json --threads 4 \
-  --max-iterations 150 --output shaped-fit.json
+mantra fit skew-plain.json skew.events.json --threads 4 \
+  --max-iterations 150 --output skew-plain-fit.json
+mantra fit skew.json skew.events.json --threads 4 \
+  --max-iterations 150 --output skew-fit.json
 ~~~
 
-Both fits converged with all 150 participants. The `LaplaceContinuous` negative log likelihood decreased from −618.42 to −628.19. In the second fit, `model.parameters` gives $CL=2.778$, $\epsilon=0.600$ and $\delta=0.732$. The variance of the underlying clearance effect was 0.1053. The population median was 6.94 L/h. The estimate of $CL$ alone was about 31% below the generating value, whereas the median was about 5% below the generating median.
+Both fits converged with all 150 participants. The `LaplaceContinuous` negative log likelihood decreased from −618.42 to −628.19. The sinh–arcsinh fit gave $CL=2.778$ L/h, $\epsilon=0.600$ and $\delta=0.732$. The variance of the underlying clearance effect was 0.1053. Substitution at $z=0$ gives a median of 6.94 L/h.
 
-![Population clearance in study A. The dots are quantiles of the specified or fitted population distribution.](assets/clearance-quantiles.svg){#fig-clearance-quantiles fig-alt="The sinh–arcsinh model puts the median nearer the generating median than the lognormal model does, but places the 95th percentile farther above the generating value."}
+![Population clearance in two simulated studies. Each pair of dots compares the percentage errors of the two estimates on the same row. Zero denotes agreement with the generating population.](assets/clearance-quantiles.svg){#fig-clearance-quantiles fig-alt="Box–Cox brings the median and 95th percentile closer to the generating values in the first study. In the second, sinh–arcsinh improves the 5th percentile but overestimates the 95th by 23%."}
 
-The fitted sinh–arcsinh distribution puts the 95th percentile at 24.45 L/h, compared with 19.87 L/h in the generating population. Better agreement at the median need not extend to a tail. This example also illustrates a difficulty in estimating the parameters separately. Decreasing $CL$ while increasing $\epsilon/\delta$ can leave the median unchanged. Estimating a free location $\mu$ as well would allow an exact trade between $\mu$ and $\log CL$ in this equation.
+The sinh–arcsinh fit improved the estimate of the 5th percentile from 2.62 to 3.14 L/h, compared with a generating value of 3.59 L/h. At the other end of the distribution, the lognormal fit overestimated the 95th percentile by about 9% (21.73 versus 19.87 L/h). Fitting the family that generated the data gave 24.45 L/h, an overestimate of 23%.
+
+The likelihood summarizes agreement across all the concentration profiles. A change that improves that agreement can make the estimate of a particular percentile worse. With 150 participants we expect only seven or eight to have clearance above the population 95th percentile. Even in a simulation where we know the generating family, a single study gives little information about the precision of this estimate. To compare the methods for estimating that percentile, we could repeat the simulation and examine the estimation errors across studies.
+
+There is a further difficulty in interpreting $CL$ separately. Decreasing $CL$ while increasing $\epsilon/\delta$ can leave the median unchanged. Estimating a free location $\mu$ as well would allow an exact trade between $\mu$ and $\log CL$ in this equation.
 
 ### Other ways to change the distribution
 
 The choice of transformation depends on which features of the distribution we want to vary. The following alternatives all give $T(0)=0$.
 
-| Declaration | Interpretation |
+| Random effect in JSON | Interpretation |
 |:---|:---|
 | `box_cox` | The [exponential transformation above](#sec-cv-transform) changes asymmetry with one parameter. At $\lambda=0$ the deviation is unchanged. |
-| `tukey_gh` | $T(z)=s\{\exp(gz)-1\}\exp(hz^2/2)/g$. The factor involving $g$ tends to $z$ at $g=0$. Increasing $h$ above zero stretches both tails. |
+| `tukey_g_h` | $T(z)=s\{\exp(gz)-1\}\exp(hz^2/2)/g$. The factor involving $g$ tends to $z$ at $g=0$. Increasing $h$ above zero stretches both tails. |
 | `heavy_tail_t_dist` | A symmetric polynomial in the Gaussian deviation approximates a normal-to-Student quantile transformation. A large value of `df` approaches the identity. |
 
 [Wang et al. (2021)](https://doi.org/10.1055/a-1381-6579) applied the Tukey family to fevipiprant clearance. In MANTRA, $g$ is unrestricted, $h$ is nonnegative and the optional positive scale $s$ defaults to 1. At $h=0$ and $s=1$ we obtain the random-effect Box–Cox transformation. A `nonnegative` domain for $h$ includes this special case.
 
 The polynomial in `heavy_tail_t_dist` retains terms through $1/df^3$ in the expansion in [Shaw, Luu and Brickman, equation 36](https://arxiv.org/abs/0901.0638). The approximation is less accurate at small degrees of freedom. MANTRA requires a domain above 0.25 to preserve monotonicity. The Gaussian random effect remains the variable of integration. Calling the fitted effect Student distributed would overlook both the approximation and the scale of the input.
 
-For a second example, the [study B model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/tail.mantra) declares `ETA_CL_DF = 30 [1] greater than 0.25` and `Transform = heavy_tail_t_dist(df = ETA_CL_DF)`. The [diagnostic plots in Chapter 14](https://book.mantra.tools/diagnostics.html#sec-shape-diagnostic) compare the fitted effects for both studies. For the Box–Cox transformation applied to **observations**, see [Chapter 5](https://book.mantra.tools/observation-models.html#sec-tbs).
+The [diagnostic plots](https://book.mantra.tools/diagnostics.html#sec-shape-diagnostic) show the individual clearance effects for the second study and for a population with symmetric, heavy tails. The [Box–Cox transformation of observations](https://book.mantra.tools/observation-models.html#sec-tbs) concerns the variation between measurements within a participant.
 
 ## Covariance factors, block structures and shared parameters {#sec-random-effects-4}
 
