@@ -1,5 +1,6 @@
 """Verify every published MANTRA gallery recipe. --record replaces the checked exports."""
 import argparse
+import csv
 import hashlib
 import json
 import re
@@ -53,8 +54,49 @@ def check_contract(catalog, source):
                 if f.name=='base.model.json': path=source/'validation/frem/fixtures'/f.name
                 if f.name=='search.json': path=path.with_name('covariate-search-request.json')
                 assert read(path)==read(f),path
+    operations=set(re.findall(r'mantra (document [a-z-]+)',(HERE/'custom.sh').read_text()))
+    assert operations and operations <= catalog['commands'].keys()
+    assert catalog['documents']['plot-spec']['authoring']['kind']=='generic'
     return {k:digest(json.dumps(v,sort_keys=True).encode()) for k,v in catalog['commands'].items()
-            if k.startswith('plot ') or (k.startswith('project ') and re.search('theme|plotset|figure|starter',k))}
+            if k in operations or k.startswith('plot ') or (k.startswith('project ') and re.search('theme|plotset|figure|starter',k))}
+
+def check_table():
+    with TemporaryDirectory() as tmp:
+        subprocess.run([sys.executable,HERE/'summarize.py',EXAMPLES/'oral/events.json'],cwd=tmp,check=True)
+        assert (Path(tmp)/'profile.csv').read_bytes()==(HERE/'profile.csv').read_bytes()
+    with (HERE/'profile.csv').open() as f:
+        rows=list(csv.DictReader(f))
+    assert [float(r['hour']) for r in rows]==[0.5,1,2,4,8,12]
+    assert all(float(r['p10']) < float(r['median']) < float(r['P01']) < float(r['p90']) for r in rows)
+    assert [round(float(rows[4][k]),3) for k in ('p10','median','p90','P01')]==[0.651,0.890,1.269,1.072]
+    assert round(float(rows[4]['P01'])-float(rows[4]['median']),3)==0.182
+
+def check_custom(folder,record):
+    def spec(name):
+        return read(folder/(name+'.spec.json'))
+    dots=spec('dots')
+    full=spec('cohort')
+    assert dots['tables']==full['tables']
+    assert dots['layers']==full['layers'][2:] and len(dots['layers'])==1
+    band,line,points=full['layers']
+    assert [l['geom']['kind'] for l in full['layers']]==['ribbon','line','point']
+    assert band['mapping']==dict(x='hour',ymin='p10',ymax='p90')
+    assert band['interval']['level']==0.8 and band['interval']['qualification']=={'state':'not_stated'}
+    assert line['mapping']==dict(x='hour',y='median') and points['mapping']==dict(x='hour',y='P01')
+    with (folder/'profile.csv').open() as f:
+        rows=list(csv.DictReader(f))
+    columns=full['tables'][0]['columns']
+    assert {c['name']:c['values']['data'] for c in columns}=={k:[float(r[k]) for r in rows] for k in rows[0]}
+    execute(folder,'python3 custom.py')
+    execute(folder,'mantra plot validate python.spec.json')
+    alternate=spec('python')
+    for doc in (alternate,full):
+        assert doc.pop('provenance')['sources'][0]['id']=='profile.csv'
+    assert alternate==full
+    for name in ('cohort','dots'):
+        svg=folder/(name+'.svg')
+        if not record:
+            assert svg.read_bytes()==(ARCHIVE/svg.name).read_bytes(),name
 
 def replay(folder):
     inputs(folder)
@@ -125,6 +167,10 @@ def replay(folder):
     return records
 
 def check(record=False,offline=False,source=None):
+    check_table()
+    chapter=(BOOK/'chapters/plotting.qmd').read_text()
+    markers=re.findall(r'^<!-- cli (.+?) -->$',chapter,re.M)
+    assert ' '.join(markers).split()==re.findall(r'^# ([a-z]+)$',(HERE/'custom.sh').read_text(),re.M)
     signature=check_contract(read(BOOK/'reference/catalog.json'),source)
     if not offline:
         sys.path.insert(0,str(BOOK/'scripts'))
@@ -133,7 +179,7 @@ def check(record=False,offline=False,source=None):
         live=check_contract(collect(exe),source)
         assert live==signature,'Review changed executable plotting options in the command atlas.'
         from plot_gallery import lesson
-        text=lesson((BOOK/'chapters/plotting.qmd').read_text(),True)
+        text=lesson(chapter,True)
         blocks=re.findall(r'^~~~sh\n(.*?)\n~~~$',text,re.M|re.S)
         assert blocks[0]=='python3 examples/plots/prepare.py studio\ncd studio'
         assert json.loads(re.search(r'~~~json\n("frame":.*?)\n~~~',text,re.S)[1].split(':',1)[1])==read(HERE/'frames.json')['design']['frame']
@@ -148,6 +194,7 @@ def check(record=False,offline=False,source=None):
         with TemporaryDirectory() as tmp:
             folder=Path(tmp)/'work'
             records=replay(folder)
+            check_custom(folder,record)
             if record:
                 ARCHIVE.mkdir(exist_ok=True)
                 for name in records:

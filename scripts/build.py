@@ -265,6 +265,7 @@ atlas.insert(web/'_book',items)
 language_atlas.insert(web/'_book')
 library_page.insert(web/'_book',library)
 gallery=web/'_book/plot-gallery.html'
+plot_gallery.write_kit(gallery.parent)
 shutil.copy('assets/plot-gallery.js',gallery.parent/'plot-gallery.js')
 shutil.copy('examples/plots/exports/rotate.html',gallery.parent/'plots/rotate.html')
 gallery.write_text(gallery.read_text().replace('</body>','<script src="plot-gallery.js"></script></body>'))

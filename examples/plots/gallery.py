@@ -1,4 +1,4 @@
-"""Each example is one builder call, the analysis it needs and a reading of the result."""
+"""Reproducible plots, input analyses and interpretations."""
 # Short name, analysis, builder and arguments, heading, interpretation.
 ROWS = [
 ('timeline','fit','timeline oral/events.json --subject P01','The dosing and sampling record','Read the dose and six collections in order. The symbols identify records. A long gap here says nothing about the concentration between samples.'),
@@ -60,6 +60,7 @@ STYLES = [
 SIZES = {'qsp-fit':(1040,930),'model-map':(1020,990),'covariate-effects':(1040,820),
          'posterior-trace':(940,680),'groups':(1000,590),'gradient':(1000,590)}
 ANALYSES = {
+ 'custom':'Six visits after a 100 mg oral dose in 30 simulated participants. The CLI reads one CSV table through a shell loop.',
  'fit':'A 100 mg oral dose in 30 simulated participants, with six samples per participant.',
  'simulation':'Two hundred replicate studies simulated from the oral fit with seed 87.',
  'grid':'Clearance and volume in the oral model with the remaining coordinates held fixed.',
@@ -85,7 +86,21 @@ EXTRA = {
 }
 
 
+CUSTOM = [
+    ('dots', 'A scatter plot from a blank draft', 'The six points give measured concentrations for P01. Only two of the five columns are mapped.'),
+    ('cohort', 'A participant against the visit distribution', 'The line joins medians across 30 participants including P01. The ribbon spans the 10th to 90th percentiles at each visit. P01 lies above the median at all six visits.'),
+]
+
+def origin(name):
+    if name in {'dots','cohort','steps','area'}:
+        return 'From scratch'
+    if name=='markers':
+        return 'Modified layers'
+    return 'Built-in builder'
+
 def entries():
+    for name,title,note in CUSTOM:
+        yield name,'custom',title,note,['sh custom.sh',render_command(name)]
     base = {name:(group,builder) for name,group,builder,*_ in ROWS+VARIANTS}
     for name,group,builder,title,note in ROWS+VARIANTS:
         yield name,group,title,note,[build_command(name,builder),render_command(name)]

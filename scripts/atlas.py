@@ -154,6 +154,8 @@ def example_links(items):
             names=dict.fromkeys(re.findall(r'^\s*mantra ('+COMMAND.pattern+r')',body,re.M))
             for name in names:
                 links.setdefault(name,[]).append(href(item['key']+'.html#'+key,number+' · '+title))
+    for name in ('document new','document set','document choose','document insert','document export','plot validate','plot render'):
+        links.setdefault(name,[]).append(href('plotting.html#sec-custom-plot','31 · A custom plot from a CSV file'))
     from plot_gallery import ROWS
     for key,group,builder,title,note in ROWS:
         links.setdefault('plot '+key,[]).append(href('plot-gallery.html#plot-'+key,'Gallery · '+title))

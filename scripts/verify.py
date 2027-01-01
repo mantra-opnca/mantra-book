@@ -219,7 +219,14 @@ for item in (x for x in items if x["part"]=="Appendices"):
     assert any(row['href'].split('#')[0]==item['key']+'.html' for row in search)
 gallery=pages['plot-gallery.html']
 lesson=pages['plotting.html']
-assert {'plot-filter','plot-geom','plot-clear','plot-count'} <= gallery.ids
+from zipfile import ZipFile
+with ZipFile(base/'plots/custom.zip') as kit:
+    assert set(kit.namelist())==set(plot_gallery.KIT)
+    for name in plot_gallery.KIT:
+        assert kit.read(name)==(plot_gallery.DIRECTORY/name).read_bytes()
+assert 'sec-custom-plot' in lesson.ids and ROOT+'plots/custom.zip' in gallery.targets & lesson.targets
+assert 'plotting.html#sec-custom-plot' in atlas.targets
+assert {'plot-filter','plot-geom','plot-origin','plot-clear','plot-count'} <= gallery.ids
 assert 'plot-gallery.js' in gallery.targets
 assert (base/'plots/rotate.html').read_bytes()==Path('examples/plots/exports/rotate.html').read_bytes()
 assert ROOT+'plots/rotate.html' in gallery.targets & lesson.targets
@@ -229,6 +236,7 @@ for name,(_,title,note,commands) in plot_gallery.ITEMS.items():
     assert url in entries and 'plot-'+name in gallery.ids,name
     assert title in entries[url]['section'] or title in entries[url]['text'],name
     assert (base/image).read_bytes()==(plot_gallery.DIRECTORY/'exports'/(name+'.svg')).read_bytes()
+    assert plot_gallery.origin(name) in entries[url]['text'], name
     assert image in gallery.enlargements and gallery.images[image],name
     assert ROOT+url in pdf_targets,name
     if image in lesson.images:

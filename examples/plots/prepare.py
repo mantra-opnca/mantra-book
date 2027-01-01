@@ -8,6 +8,7 @@ HERE = Path(__file__).resolve().parent
 EXAMPLES = HERE.parent
 MODEL = "oral/model.json oral/events.json"
 STEPS = {
+    'custom': [],
     'fit': [
         f'mantra fit {MODEL} --threads 1 --output fit.json --bundle run',
         f'mantra fit {MODEL} --threads 1 --bundle dense --output-trace-request individual.json --output-trace-request typical.json',
@@ -72,7 +73,7 @@ def inputs(folder):
     for name in FILES:
         (folder/name).parent.mkdir(exist_ok=True)
         shutil.copyfile(EXAMPLES/name,folder/name)
-    for pattern in ('layers.py','panels.py','*.json','frem/*.json','qsp/*.json'):
+    for pattern in ('custom.py','custom.sh','profile.csv','layers.py','panels.py','*.json','frem/*.json','qsp/*.json'):
         for f in HERE.glob(pattern):
             path=folder/f.relative_to(HERE)
             path.parent.mkdir(exist_ok=True)

@@ -5,11 +5,12 @@ import re
 import shutil
 import sys
 import textwrap
+from zipfile import ZipFile
 
 ROOT=Path(__file__).resolve().parents[1]
 DIRECTORY=ROOT/'examples/plots'
 sys.path.insert(0,str(DIRECTORY))
-from gallery import ANALYSES, PROJECT, FRAMES, ROWS, entries
+from gallery import ANALYSES, PROJECT, FRAMES, ROWS, entries, origin
 from prepare import STEPS
 sys.path.pop(0)
 
@@ -18,11 +19,23 @@ REPO='https://github.com/mantra-opnca/mantra-book/blob/main/examples/plots/'
 INDEX=json.loads((DIRECTORY/'exports/index.json').read_text())['figures']
 ITEMS={row[0]:row[1:] for row in entries()}
 
+KIT=('profile.csv','custom.sh','custom.py','summarize.py')
+
 def copy_exports(dest):
     plots=dest/'plots'
     plots.mkdir()
     for name in ITEMS:
         shutil.copyfile(DIRECTORY/'exports'/(name+'.svg'),plots/(name+'.svg'))
+
+def write_kit(site):
+    with ZipFile(site/'plots/custom.zip','w') as kit:
+        for filename in KIT:
+            kit.write(DIRECTORY/filename,filename)
+
+def cli_blocks():
+    script=(DIRECTORY/'custom.sh').read_text()
+    sections=re.split(r'^# ([a-z]+)\n',script,flags=re.M)
+    return dict(zip(sections[1::2],map(str.strip,sections[2::2])))
 
 def shell(commands):
     # Wrap only between shell words. Quoted Python snippets below stay intact.
@@ -47,6 +60,8 @@ def lesson(text,web):
     def include(m):
         action,keys=m.groups()
         parts=keys.split()
+        if action=='cli':
+            return '~~~sh\n'+'\n'.join(cli_blocks()[part] for part in parts)+'\n~~~'
         if action=='show':
             return '\n\n'.join(picture(name,web,True) for name in parts)
         if action=='run':
@@ -64,7 +79,7 @@ def lesson(text,web):
         if action=='input':
             return '~~~json\n'+(DIRECTORY/keys).read_text().strip()+'\n~~~'
         raise ValueError(action)
-    return re.sub(r'^<!-- (show|run|input|python) (.+?) -->$',include,text,flags=re.M)
+    return re.sub(r'^<!-- (show|run|input|python|cli) (.+?) -->$',include,text,flags=re.M)
 
 def gallery(web):
     blocks=[]
@@ -75,6 +90,8 @@ def gallery(web):
 <input type="search" id="plot-filter" placeholder="Try ribbon, forest, or --color-by">
 <label for="plot-geom">Layer</label>
 <select id="plot-geom"><option value="">All geometries</option></select>
+<label for="plot-origin">Construction</label>
+<select id="plot-origin"><option value="">All methods</option></select>
 <button type="button" id="plot-clear">Clear</button>
 <output id="plot-count" aria-live="polite"></output>
 </div>
@@ -85,15 +102,24 @@ def gallery(web):
         if name=='movie': code+=FRAMES
         geoms=', '.join(dict.fromkeys(INDEX[name]['layers']))
         builder=next((c.split()[2] for c in commands if c.startswith('mantra plot ') and c.split()[2] not in ('theme','render')),'render')
-        intro=ANALYSES[group]+' **Layers** '+', '.join('`'+g+'`' for g in geoms.split(', '))+'.'
+        intro=f'**{origin(name)}.** '+ANALYSES[group]+' **Layers** '+', '.join('`'+g+'`' for g in geoms.split(', '))+'.'
         custom=' [Layer calculations]('+REPO+'layers.py)' if name in ('area','steps','markers') else ''
         links=f'[Builder options]({BASE}commands.html#cmd-plot-{builder}) · [Rendering options]({BASE}commands.html#cmd-plot-render) · [Inputs]({REPO}prepare.py)'+custom
         if name in ('area','steps'):
             links='[Layer calculations]('+REPO+'layers.py) · [Rendering options]('+BASE+'commands.html#cmd-plot-render)'
+        if group=='custom':
+            code=['mkdir '+directory,'cp examples/plots/custom.sh examples/plots/profile.csv '+directory+'/', 'cd '+directory, 'sh custom.sh']
+            links=f'[Build each layer]({BASE}plotting.html#sec-custom-plot) · [CSV and scripts]({BASE}plots/custom.zip) · [Rendering options]({BASE}commands.html#cmd-plot-render)'
         if name=='movie': links='[Turn the surface and step through the frames]('+BASE+'plots/rotate.html) · '+links
         if web:
             setup=([*STEPS['fit']] if group=='simulation' else [])+STEPS[group]
-            setup='\n\n<details>\n<summary>Commands used to prepare the inputs</summary>\n\n'+shell(setup)+'\n\n</details>'
+            if group=='custom':
+                setup='~~~sh\n'+(DIRECTORY/'custom.sh').read_text().rstrip()+'\n~~~'
+                label='CLI commands for both figures, starting with an empty draft'
+            else:
+                setup=shell(setup)
+                label='Commands used to prepare the inputs'
+            setup='\n\n<details>\n<summary>'+label+'</summary>\n\n'+setup+'\n\n</details>'
             entry=f'## {title} {{#plot-{name} .unnumbered .plot-entry}}\n\n'+intro+'\n\n'+picture(name,web)+'\n\n'+shell(code)+'\n\n'+links+setup
         else:
             entry='{{< pagebreak >}}\n\n'+f'## {title} {{#plot-{name} .unnumbered}}\n\n'+intro+'\n\n'+picture(name,web)+'\n\n'+shell(code)+'\n\n'+f'[Online recipe and input commands]({BASE}plot-gallery.html#plot-{name})'

@@ -1,5 +1,7 @@
 The highest concentration measured in P01 was 2.946 mg/L at 2 hours. Joining the six individual predictions with straight lines also places the highest prediction at 2 hours. The agreement is partly a consequence of how the line was drawn. Between 1 and 2 hours the straight line can only rise or fall, although the concentration can rise and fall within the same interval.
 
+For a figure drawn directly from a table, begin with [a custom plot from a CSV file](#sec-custom-plot). That exercise is independent of the fitted model.
+
 ## From a fitted model to a figure {#sec-build-plot}
 
 Start at the root of the [book repository](https://github.com/mantra-opnca/mantra-book). The following exercise uses a new directory called `studio`. Stay in that directory for the remaining examples. The [preparation script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/plots/prepare.py) copies the inputs, fits the oral model, simulates replicate studies and prepares the additional analyses. It also runs the project exercise from Chapter 29. For a single example, the [plot gallery](https://book.mantra.tools/plot-gallery.html) gives the shorter preparation command and the underlying MANTRA commands.
@@ -87,6 +89,85 @@ The geometry alone seldom identifies a statistic. In `mantra plot residual-histo
 <!-- show residual-histogram correlation -->
 
 A position adjustment can separate marks that would otherwise coincide. For example, a jittered point uses a stored offset. The measured concentration remains in the original column. Offsets on a logarithmic scale are in decades, and those on a categorical scale are in band widths. Inspect the `position` record and the mapped offsets when reproducing a jitter, beeswarm, dodge or stack. Adding random noise to the observations before calculating a histogram would also change the bin counts.
+
+## A custom plot from a CSV file {#sec-custom-plot}
+
+At 8 hours, P01 had a concentration of 1.072 mg/L. How high was that concentration among the 30 participants? The individual prediction of 1.110 mg/L gives little indication. For this comparison we can dispense with the model altogether.
+
+The file `profile.csv` has one row per collection time. The middle three columns give the 10th, 50th and 90th percentiles of the concentrations measured at that visit. The last column gives the concentration for P01, who also contributes to the percentiles. Here are two of the six rows, rounded to three decimal places.
+
+| hour | p10 | median | p90 | P01 |
+|--:|--:|--:|--:|--:|
+| 2 | 2.615 | 2.839 | 2.983 | 2.946 |
+| 8 | 0.651 | 0.890 | 1.269 | 1.072 |
+
+We can draw the points for P01, join the six medians and shade the region between the other two percentiles. The same column supplies the horizontal position for all three layers. Each vertical position has a different interpretation.
+
+### An empty draft and two axes
+
+Work in `studio` or extract the [CSV and scripts](https://book.mantra.tools/plots/custom.zip) into an empty directory and work there. Only MANTRA and a POSIX shell are needed for the two figures. Run the listings in order in one shell, or run `sh custom.sh` once instead. Use a fresh directory to repeat the exercise. The command reports can be lengthy. To save them, use `sh custom.sh > edits.log`.
+
+The [document editor](https://book.mantra.tools/commands.html#cmd-document-new) can build a figure just as it can build a data binding. Start a draft of type `plot-spec`. Here `d` is a shell variable containing the filename. The provenance identifies the script and the source table. Entering the name of a file in the provenance does not load any values.
+
+<!-- cli start -->
+
+A path beginning with `/` locates a field in the draft. Use `choose` where the field admits alternatives and `set` for an individual value. For example, the horizontal scale is continuous, the label is *Time after dose* and the unit is h. The label and unit describe the numbers supplied to the axis. A change from h to min also requires multiplying the time values by 60.
+
+<!-- cli axes -->
+
+### The table and the columns
+
+A table has an identifier by which each layer can select the same data. Append the table with `/tables/-` and refer to the first table by position, `/tables/0`. Use the same convention for columns. The shell function below appends one column, assigns a name and selects the numeric form of the values. The two arguments are the position of the new column and the name to use in a mapping.
+
+<!-- cli columns -->
+
+The CSV has a single header line followed by rows of five unquoted numbers in increasing order of time. The shell reads each row. MANTRA appends each value to the corresponding column. For example, `value 4 "$measured"` appends one number to `/tables/0/columns/4/values/data`. The argument `--number` distinguishes a measured value from a string of digits.
+
+<!-- cli rows -->
+
+This short loop assumes the layout of the supplied file, including a newline after each row. For quoted fields, embedded commas or a large table, use a CSV reader. The [Python example](https://github.com/mantra-opnca/mantra-book/blob/main/examples/plots/custom.py) constructs the whole specification in memory, saving a call to the CLI for each cell. Both approaches place the values in the figure. Editing the CSV after export leaves the figure unchanged.
+
+### One point per visit
+
+Append a layer and name it `individual`. The identifier distinguishes the layer from the others in the document. The legend displays the name `P01`. The role `observed` selects the style for a measurement. The geometry `point` specifies the mark to draw.
+
+<!-- cli points -->
+
+The two occurrences of `P01` serve different purposes. Changing the legend to *Participant 1* leaves the plot coordinates alone. Changing `mapping/y` to `median` would move the points to the visit medians, leaving an incorrect legend and role. A check of the specification can detect a misspelled column name, but both of these column names are valid.
+
+Export the draft, check the resulting figure and draw the scatter plot. The validation report gives one panel and one layer. The three columns of percentiles remain available in the table.
+
+<!-- cli first -->
+
+<!-- show dots -->
+
+### A line and a ribbon behind the points
+
+Keep working on the draft. Inserting the line at position zero moves the point layer to position one. The path in `p` still refers to position zero, so the edits below apply to the line. Mapping `y` to `median` joins the six medians in row order. A table sorted by concentration would connect different visits.
+
+<!-- cli median -->
+
+Insert a ribbon at position zero. The line moves to position one and the points to position two. A ribbon has two vertical positions at each time. Map the lower edge to `p10` and the upper edge to `p90`. The column names are arbitrary. A table with columns named `low` and `high` would use those names in the same two mappings.
+
+<!-- cli band -->
+
+A pair of limits says little about the source of an interval. For example, the limits of a confidence interval for the median also fit those two mappings. MANTRA requires an interval definition for the ribbon. The CSV supplies empirical percentiles on the concentration scale with no statement of statistical qualification. The choice `not_stated` records that fact. The value 0.8 describes the interval. Changing it to 0.9 would leave both edges where they are. A central 90% band requires recalculating the limits at the 5th and 95th percentiles.
+
+<!-- cli interval -->
+
+Export under a second filename to preserve the scatter plot. Check for three layers in one panel.
+
+<!-- cli final -->
+
+<!-- show cohort -->
+
+At 8 hours the concentration for P01 was 0.182 mg/L above the median and below the 90th percentile. P01 was above the median at every visit. The difference was 0.107 mg/L at 2 hours. The band describes a distribution across participants at each visit. It gives no probability that an entire profile lies within the band.
+
+### Adapting the figure
+
+For a different participant, replace the last column of measurements and change the header, the header check and the column declaration together. Update the point mapping, legend and title. In the finished draft the point layer is at `/layers/2`. To find the position after an edit, inspect `mantra document show --file cohort.spec.json --at /layers` after export. If the code refers to a column absent from the table, correct the mapping in the draft and repeat the export. The [gallery](https://book.mantra.tools/plot-gallery.html#plot-cohort) includes the complete sequence.
+
+The [calculation of the visit summaries](https://github.com/mantra-opnca/mantra-book/blob/main/examples/plots/summarize.py) uses linear interpolation between adjacent ordered observations. For 30 measurements, the 10th percentile lies at position $1 + 29(0.10) = 3.9$, counting from one. The value is nine tenths of the way from the third observation to the fourth. With a different sampling schedule or missing observations, check the number and identity of the participants contributing to each visit before interpreting changes in the band.
 
 ### A step and an area from the same sample {#sec-plot-distribution}
 
