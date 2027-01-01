@@ -17,6 +17,7 @@ os.chdir(root)
 subprocess.run([sys.executable,'scripts/test_coverage.py'],check=True)
 subprocess.run([sys.executable,'examples/worked/figures.py'],check=True)
 subprocess.run([sys.executable,'examples/language/check.py','--offline'],check=True)
+subprocess.run([sys.executable,'examples/records/check.py','--offline'],check=True)
 items=json.loads(Path("contents.json").read_text())
 recipes.check(items)
 subprocess.run([sys.executable,'examples/methods/figure.py'],check=True)
@@ -180,7 +181,7 @@ for i,item in enumerate(items):
     else:
         nav=' · '.join(f"[{chr(65+j)}. {x['title']}]({x['key']}.qmd)" for j,x in enumerate(items[count:]) if x!=item)
         body='::: {.appendix-links}\n'+nav+'\n:::\n\n'+body
-        if key in ('commands','artifacts'):
+        if key=='commands':
             body=body.replace(':::\n\n',':::\n\n<!-- INSERT ATLAS -->\n\n',1)
         if key==language_atlas.KEY:
             language_atlas.verify(binary,source if source.is_dir() else None)
@@ -193,6 +194,8 @@ for i,item in enumerate(items):
             body=library_page.worked_iv(body,library)
             printed=library_page.worked_iv(printed,library)
             printed=printed.replace(library_page.MARKER,library_page.printed(pdf,library))
+        if key=='artifacts':
+            printed+='\n\n'+atlas.artifact_fields.printed(atlas.DOC)
         if key=='commands':
             printed+='\n\n'+atlas.print_index()
     print_toc.append(f"{code}. {chapter} ({stage.lower()})")

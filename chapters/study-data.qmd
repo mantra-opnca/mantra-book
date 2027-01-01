@@ -39,18 +39,125 @@ Put the factor 4 in the binding profile, identify the definitions by digest and 
 
 ## CSV and CDISC ADPPK bindings {#sec-study-data-2}
 
-A data binding describes the correspondence between columns in the source and quantities used in an analysis. For example, `TYPE` is the event column in `binding.json`, with `S` identifying a sample and `D` identifying a dose. Whether a sample was obtained and whether the result was quantifiable are separate considerations, coded here in `MISS` and `BLQ`.
+In the first two rows of [corrected.csv](https://github.com/mantra-opnca/mantra-book/blob/main/examples/records/corrected.csv), `MISS` is 1 and the concentration cell is empty. Only one of the rows represents a missing observation. The other records administration of 100 mg. Before interpreting the result codes, we need to know which kind of record we are reading.
 
-From the root of the book repository the table can be converted to an event document with the following commands.
+~~~text
+PT,MIN,TYPE,DOSE,CONC,MISS,BLQ,LIMIT,SEQ,EXCLUDE,WT,CRCL
+P01,0,S,,,1,0,,0,,71,94
+P01,0,D,100,,1,0,,1,,71,94
+~~~
+
+A **binding** gives the correspondence between the source table and the quantities in an event history. The participant identifier is in `PT`, time is in `MIN` and the record type is in `TYPE`. The meaning of `S` and `D` comes from the study coding conventions. A second study could use the same header and reverse the codes.
+
+### Building the binding at the command line {#sec-build-binding}
+
+Start with `mantra document new` and supply the field values at the command line. No JSON editing is necessary. A draft holds the work in progress. Export writes the profile that `mantra bind-data` reads. Keep the two files separate. A change to the draft leaves an exported profile unchanged.
+
+The following commands use a POSIX shell. Start at the root of the book repository and run the blocks in order in the same shell. The [complete script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/records/build-binding.sh) runs the same commands in a directory containing `corrected.csv` and saves the edit reports in `edits.log`. The [finished binding](https://github.com/mantra-opnca/mantra-book/blob/main/examples/records/binding.json) provides a comparison.
 
 ~~~sh
-cd examples/records
+mkdir oral-binding
+cd oral-binding
+cp ../examples/records/corrected.csv .
+draft=oral.draft.json
+mantra document new --schema data-binding --draft "$draft"
+mantra document set "$draft" /id --string oral-records
+mantra document set "$draft" /columns/id --string PT
+mantra document set "$draft" /columns/time --string MIN
+mantra document set "$draft" /columns/evid --string TYPE
+mantra document set "$draft" /event_codes/S --string observation
+mantra document set "$draft" /event_codes/D --string dose
+~~~
+
+Look at the two uses of `id`. The profile name `oral-records` identifies a set of instructions. The value at `/columns/id` identifies the column to read for each participant. We supply `PT` once and MANTRA reads `P01` from the table. The same distinction applies to `/columns/evid` and `/event_codes/S`. The former names the column. The latter gives the interpretation of one value found in that column.
+
+Each path beginning with a slash is a **JSON Pointer**. The first step in `/columns/time` selects the group of column names. The second selects the time field. The editor creates the intervening object when the choice is unambiguous. `--string` supplies the column name exactly as written.
+
+To see the remaining work, run `mantra document status "$draft" --format text`. At this point the profile lacks `/units`. An incomplete draft gives exit status 1. For one question at a time, `mantra document prompt "$draft"` displays the next prompt. For the available fields and the choices that require a separate declaration, see the [binding reference](https://book.mantra.tools/artifacts.html#sec-binding-fields).
+
+### Dose and result codes {#sec-binding-codes}
+
+~~~sh
+mantra document set "$draft" /columns/amt --string DOSE
+mantra document set "$draft" /columns/dv --string CONC
+mantra document set "$draft" /columns/order --string SEQ
+mantra document set "$draft" /default_route --string extravascular
+mantra document set "$draft" /columns/exclusion_reason --string EXCLUDE
+mantra document set "$draft" /columns/mdv --string MISS
+mantra document set "$draft" /columns/cens --string BLQ
+mantra document set "$draft" /columns/lloq --string LIMIT
+~~~
+
+The `SEQ` column places the missing sample before the dose at time zero. The study specifies an extravascular route for every dose, so a single `default_route` suffices. The code `D` establishes that a dose occurred. It provides no information about the route.
+
+The two flags in the table answer separate questions. `MISS` identifies a missing result and `BLQ` identifies a result below the quantification limit in `LIMIT`. Both flags use the same codes. We can therefore write the two mappings in a loop.
+
+~~~sh
+for path in /mdv_mapping /cens_mapping
+do
+  mantra document choose "$draft" "$path" BooleanStateMapping
+  mantra document insert "$draft" "$path/true_values/-" --string 1
+  mantra document insert "$draft" "$path/false_values/-" --string 0
+done
+~~~
+
+Here `choose` selects a structure, `BooleanStateMapping`, and `insert` appends an item to a list. The final `-` means append. The CSV cells contain the text `1` and `0`, so both values take `--string`. If the censoring codes were `Y` and `N`, only the entries for `/cens_mapping` would change. The row with a damaged tube has a reported result and both flags are zero. The reason in `EXCLUDE` accounts for that exclusion.
+
+### Conversions and participant measurements {#sec-binding-conversions}
+
+The concentration column uses ng/mL and the analysis uses mg/L. One ng/mL is 0.001 mg/L, so the multiplier is a number. The same operation converts the limit. We can specify each conversion with a short shell function. The four arguments are the destination path, source unit, analysis unit and multiplier.
+
+~~~sh
+convert_units() {
+  mantra document set "$draft" "$1/source_unit" --string "$2"
+  mantra document set "$draft" "$1/canonical_unit" --string "$3"
+  mantra document set "$draft" "$1/factor" --number "$4"
+}
+convert_units /units/time min h 0.016666666666666666
+convert_units /units/amount mg mg 1
+convert_units /units/concentration ng/mL mg/L 0.001
+convert_units /units/rate mg/h mg/h 1
+~~~
+
+The binding requires units for time, amount, concentration and rate, even in a study without an infusion. The factor of 1 preserves the numerical value. The [unit check](https://book.mantra.tools/study-data.html#sec-conversion-factors) compares the declared factor with the units.
+
+Weight and creatinine clearance occupy columns on every row. Weight is a baseline measurement. Creatinine clearance is a series, with a change from 94 to 87 mL/min at 480 minutes. Declaring both as baseline values would make the second renal measurement inconsistent with the first.
+
+~~~sh
+numeric_column() {
+  mantra document insert "$draft" "$1/-" --object
+  mantra document set "$draft" "$1/0/column" --string "$2"
+  decl="$1/0/declaration"
+  mantra document set "$draft" "$decl/id" --string "$2"
+  mantra document choose "$draft" "$decl/value" numeric
+  mantra document set "$draft" "$decl/value/unit" --string "$3"
+  mantra document choose "$draft" "$decl/missingness" forbidden
+  mantra document choose "$draft" "$1/0/unit_conversion" \
+    MultiplicativeUnitConversion
+  convert_units "$1/0/unit_conversion" "$3" "$3" 1
+}
+numeric_column /covariate_columns WT kg
+numeric_column /series_columns CRCL mL/min
+~~~
+
+Each list starts empty. `insert` appends an object and `/0` selects the first object in that list. For a second baseline covariate, append another object and address `/1`. The function uses the column name as the analysis identifier in both declarations. If `WEIGHT` in the source supplied `WT` in the analysis, `column` would be `WEIGHT` and `declaration/id` would remain `WT`.
+
+Both measurements are numeric and both require a value. The declaration for the series records the changes. The model specifies how to obtain a value between measurements.
+
+### Checking and exporting the profile {#sec-binding-export}
+
+~~~sh
+mantra document status "$draft" --context data=corrected.csv --format text
+mantra document export "$draft" --context data=corrected.csv \
+  --output binding.json
 mantra bind-data corrected.csv --binding binding.json \
   --output study.json --report-output report.json
 mantra validate-data study.json
 ~~~
 
-The report includes the number and disposition of the source rows as well as the conversions applied. The event document is the input to an analysis, so the same analysis can be performed with data obtained from tables with quite different column names.
+The status report shows `passed` for the schema, typed reader, standalone rules and context. With `--context data=corrected.csv`, the context check binds the actual table in memory. The execution layer reads `not_run` because the document check stops before execution. Export writes `binding.json`. The separate `bind-data` command writes the events in `study.json` and the row accounting in `report.json`.
+
+For another cut of the same study, use the exported profile again. For a change in the source mapping, open a new draft with `mantra document open --file binding.json --draft revision.json`. Return to the repository root with `cd ..`. The same editing commands also work for other generic documents, including a [request for a predictive check](https://book.mantra.tools/artifacts.html#sec-document-edit).
 
 For a table organized according to the Clinical Data Interchange Standards Consortium (CDISC) population PK analysis data structure (ADPPK), `bind-data` accepts an [`--adppk-request`](https://book.mantra.tools/commands.html#cmd-bind-data--adppk-request). The request specifies how to interpret the table, including the identity of the participant when subject numbers are reused across studies. The resulting profile and normalized table are processed by the ordinary binding procedure. A successful import establishes that the specified mapping could be applied. Compliance with the ADaM standard is reported as `not_evaluated`.
 

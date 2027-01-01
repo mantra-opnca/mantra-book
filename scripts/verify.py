@@ -72,7 +72,8 @@ for item in items:
     assert sum(label in page for label in labels)==1,item['key']
     for asset in item.get('evidence',[]):
         if asset.startswith('assets/'):
-            assert (base/asset).read_bytes()==Path(asset).read_bytes(),asset
+            target=Path(asset).name if asset in ('assets/atlas.js','assets/tide.css') else asset
+            assert (base/target).read_bytes()==Path(asset).read_bytes(),asset
     rendered=pages[item['key']+'.html']
     chapter=Path('chapters',item['key']+'.qmd').read_text()
     for asset in re.findall(r'^!\[.*?\]\((assets/[^)]+\.svg)\)',chapter,re.M):
@@ -192,7 +193,24 @@ for name,c in CMD.items():
             assert '--'+arg['long'] in entries['commands.html#'+key]['text'],name
 assert 'nonparametric.html#sec-nonparametric-2' in atlas.targets
 assert 'interchange.html#sec-interchange-2' in atlas.targets
+from atlas import FIELDS, EXAMPLES
+from artifact_fields import field_id
+artifact_page=pages['artifacts.html']
+assert {'artifact-route','artifact-topic','artifact-empty'}<=artifact_page.ids
+assert (base/'atlas.js').read_bytes()==Path('assets/atlas.js').read_bytes()
+field_anchors=set()
 for name in DOC:
+    groups=FIELDS[name]['groups']
+    for group,rows in groups.items():
+        for row in rows:
+            anchor_id=field_id(name,row['path'],group if len(groups)>1 else '')
+            assert anchor_id not in field_anchors and anchor_id in artifact_page.ids,anchor_id
+            field_anchors.add(anchor_id)
+            if row['path']!='/*':
+                assert row['path'] in entries['artifacts.html#doc-'+name]['text'],(name,row['path'])
+    if name in EXAMPLES:
+        assert 'https://github.com/mantra-opnca/mantra-book/blob/main/'+EXAMPLES[name][0] in artifact_page.targets
+    assert ROOT+'artifacts.html#doc-'+name in pdf_targets,name
     assert 'doc-'+name in pages['artifacts.html'].ids
     assert 'artifacts.html#doc-'+name in entries
 for item in (x for x in items if x["part"]!="Appendices"):

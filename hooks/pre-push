@@ -9,6 +9,7 @@ python3 examples/comparisons/evidence.py --source "$source_dir"
 python3 examples/illustrations/figures.py
 python3 scripts/method_sources.py --source "$source_dir"
 python3 scripts/test_atlas.py
+python3 examples/records/check.py
 python3 examples/interfaces/check.py
 adapter=${MANTRA_PHARMPY_PYTHON:-"$source_dir/adapters/pharmpy/.venv/bin/python"}
 if [ -n "${MANTRA_PHARMPY_PYTHON:-}" ] || [ -x "$adapter" ]; then

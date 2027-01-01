@@ -107,6 +107,9 @@ def check_binary(exe,source=None):
                 continue
             assert (r_name(name) in wrappers)==has_r(name,cmd),name
         verify_sources(source)
+    import artifact_fields
+    artifact_fields.verify_binary(exe,stored['documents'])
+    artifact_fields.examples(stored['documents'],exe)
     print('Command and document catalogs match the executable.')
 
 
@@ -176,6 +179,8 @@ if __name__=='__main__':
         data=collect(opts.mantra)
         validate(data)
         SNAPSHOT.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+        import artifact_fields
+        artifact_fields.verify_binary(opts.mantra,data['documents'],refresh=True)
         inputs=source_record(opts.source)
         inputs['snapshot']=hashlib.sha256(SNAPSHOT.read_bytes()).hexdigest()
         (ROOT/'reference/inputs.json').write_text(json.dumps(inputs,indent=2)+'\n')

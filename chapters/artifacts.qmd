@@ -1,6 +1,10 @@
-An artifact can be identified by the contract that describes the contents even when the file has been renamed. For example, the oral model and the corresponding events both contain JSON. The model specifies the law relating observations to parameters and interventions. The events identify the participants, what occurred and what was measured. [Appendix L](https://book.mantra.tools/language-atlas.html#sec-pair-translation) follows a parameter, a covariance and an observation from a language document into the model package.
+Search the [artifact atlas](https://book.mantra.tools/artifacts.html#atlas-search) by document, command or field. Try `data-binding /columns/evid` to locate the event column, or `vpc-request binning` to compare binning options. Filter by task to see related requests and results together. For a worked comparison, follow a [request into the result](https://book.mantra.tools/artifacts.html#sec-artifact-pairs).
 
-The [online directory](https://book.mantra.tools/artifacts.html#atlas-search) lists document keys, schema identifiers, roles, authoring routes and links to matching command arguments. Search for a key such as `model-package` or a command such as `design-sampling`.
+<!-- INSERT ATLAS -->
+
+Read **required** and **optional** at the level shown. A selected alternative can require additional fields. A schema default describes the contract. The document editor writes required constants when creating a draft and leaves other fields for the analyst to supply. The examples give values from the linked files. Context checks use the named companion files. The [worked binding](https://book.mantra.tools/study-data.html#sec-build-binding) starts from a CSV and builds a complete profile without editing JSON.
+
+An artifact can be identified by the contract that describes the contents even when the file has been renamed. For example, the oral model and the corresponding events both contain JSON. The model specifies the law relating observations to parameters and interventions. The events identify the participants, what occurred and what was measured. [Appendix L](https://book.mantra.tools/language-atlas.html#sec-pair-translation) follows a parameter, a covariance and an observation from a language document into the model package.
 
 [Appendix J](https://book.mantra.tools/ai-assisted.html#sec-ai-assisted-2) follows a proposed uncertainty request from a schema error to a reported standard error.
 
@@ -48,6 +52,51 @@ The JSON component kind `one_compartment_linear` gives the summary label `pk.one
 A transformation can revise the summary. Lowering a component to generic differential equations replaces labels beginning with `pk.` by `pk.generic_ode`. Flattening a composition takes the union of the child lists and includes `pk.generic_ode`. Keep project annotations that must survive a change of representation in a separate record.
 
 For the other derived labels see [Model](https://book.mantra.tools/language-atlas.html#lang-model). The [capability comparison](https://book.mantra.tools/language-atlas.html#sec-requires) shows how to preserve a supplied list when translating a package.
+
+### Reading a binding {#sec-binding-fields}
+
+Three files describe the [Chapter 2 conversion](https://book.mantra.tools/study-data.html#sec-build-binding). The [binding](https://book.mantra.tools/artifacts.html#doc-data-binding) declares how to read a row. The [event document](https://book.mantra.tools/artifacts.html#doc-events) contains the records for analysis. The [binding report](https://book.mantra.tools/artifacts.html#doc-data-binding-report) accounts for the passage from one to the other. To change the meaning of a source code, change the binding and repeat the conversion.
+
+The required groups are `columns`, `event_codes` and `units`. The profile also has an `id` and a fixed `schema_version`. The column declarations for subject, time and event code apply to every table. The other declarations depend on what the table contains. An optional dose amount column in the schema offers little latitude when the table contains an oral dose.
+
+| Field in the profile | Value in Chapter 2 | Interpretation |
+|:---|:---|:---|
+| `columns.id` | `PT` | Read the participant identifier here. |
+| `columns.time` | `MIN` | Read elapsed time before conversion to hours. |
+| `columns.evid` | `TYPE` | Use the value as a key in `event_codes`. |
+| `event_codes.S` | `observation` | Read the result and the sample flags. |
+| `event_codes.D` | `dose` | Read the amount from the column named in `columns.amt`. |
+| `columns.order` | `SEQ` | Order the two records at time zero. |
+| `columns.dv` | `CONC` | Read a measured result. |
+| `columns.mdv` | `MISS` | Interpret the codes in `mdv_mapping`. |
+| `columns.cens` | `BLQ` | Interpret the codes in `cens_mapping`. |
+| `columns.lloq` | `LIMIT` | Read the lower quantification limit. |
+
+For a header change from `PT` to `SUBJ`, edit `/columns/id`. For a change from `S` to `OBS` in the cells under `TYPE`, change the key in `event_codes`. Changing `/columns/evid` in the second case would send the reader to a different column.
+
+**Units.** Each of `time`, `amount`, `concentration` and `rate` under `units` has a `source_unit`, a `canonical_unit` and a positive `factor`. The conversion of 1,072 ng/mL to 1.072 mg/L and the conversion of the limit from 100 ng/mL to 0.1 mg/L use the same factor. Check the entries of `conversions` in the report.
+
+**Measurements.** In `covariate_columns` and `series_columns`, `column` locates a source cell and `declaration.id` names the quantity for the analysis. The two column lists express different assumptions about time. See [baseline values and trajectories](https://book.mantra.tools/study-data.html#sec-study-data-5) before choosing between them.
+
+**Counts.** Compare `source_record_count` with the source table and `canonical_record_count` with `records` in the events. The two counts are 9 and 12. The report gives the breakdown in `state_counts`. Consult `lineage` for the records derived from a particular row and `diagnostics` for a refusal. The analysis reads the events after a successful conversion.
+
+## Following a request into a result {#sec-artifact-pairs}
+
+A field can have the same name in the input and the output while describing different stages of the analysis. A few pairs illustrate how to follow the calculation.
+
+### Stages of a fit
+
+In the [pipeline request](https://book.mantra.tools/artifacts.html#doc-fit-pipeline-request), `stages` lists the proposed fits. In the [example](https://github.com/mantra-opnca/mantra-book/blob/main/examples/estimation/pipeline.json) the stage called `marginal` takes starting estimates from `linear`. In the [pipeline result](https://book.mantra.tools/artifacts.html#doc-fit-pipeline-result), compare `planned`, `ran`, `failed` and `not_run` before reading `authoritative_stage`. A first-order stage can supply useful starting values. Only a qualifying final marginal stage supplies an authoritative fit. [Staged estimation](https://book.mantra.tools/staged-estimation.html) explains the transfer.
+
+### Percentiles in a predictive check
+
+The [VPC request](https://book.mantra.tools/artifacts.html#doc-vpc-request) separates the percentiles of the observations from the interval around a simulated percentile. In the [oral example](https://github.com/mantra-opnca/mantra-book/blob/main/examples/inference/vpc.json), `quantiles` selects 0.1, 0.5 and 0.9. The value 0.9 in `interval` asks for the central 90% of the replicate estimates of each of those three percentiles. Reducing the interval leaves the choice of percentiles unchanged.
+
+The choice `distinct_x` under `binning` requires `maximum`, here 6 for six common sampling times. The alternative `equal_count` requires `bins`. A request using `binless` specifies `method` and `grid_points`. These names appear with the corresponding choice in the field guide. In the [summary](https://book.mantra.tools/artifacts.html#doc-vpc-summary), use `request` and `request_digest` to identify the settings and `replicates` to check the denominator before interpreting `strata` and `excluded`.
+
+### Qualification of an uncertainty report
+
+In a [parameter uncertainty report](https://book.mantra.tools/artifacts.html#doc-parameter-uncertainty-report), check `status` and `diagnostics` before reading the numerical summaries. The presence of a covariance does not establish qualification. Read `metric_spectrum` for the spectrum before a ridge and the amount of regularization, then use `counts` when interpreting the draws. [Parameter uncertainty](https://book.mantra.tools/uncertainty.html) works through the distinction.
 
 ## Requests, results and bundles {#sec-artifacts-2}
 

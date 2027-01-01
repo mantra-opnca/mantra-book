@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import recipes
+import artifact_fields
 import language_atlas
 import method_sources
 
@@ -252,17 +253,19 @@ def render_doc(name,c,uses,searches):
     key='doc-'+name
     language={'model-package':'translation','model-source':'expand','model-expansion':'expand',
               'held-parameter-request':'held','population-prior':'prior'}.get(name)
-    labels=[c['title'],c['schema_id'],c['role'],c['authoring']['kind']]
-    links=uses.get(name,[])
-    searches.append(search('artifacts',key,'Artifact atlas',name,' '.join([name,*labels,*[x[1] for x in links]])))
-    return (f'<details id="{key}" class="atlas-item"><summary>'+code(name)+'</summary><div class="atlas-content">'+
-        href('#'+key,'Permalink')+'<p>'+escape(c['title'])+' · '+code(c['schema_id'])+
-        '</p><p>Role · '+code(c['role'])+' &nbsp; Authoring · '+code(c['authoring']['kind'])+'</p>'+
-        '<p><code>'+href('commands.html#cmd-document-show','mantra document show')+' '+
-        href('commands.html#cmd-document-show--schema','--schema')+' '+escape(name)+'</code></p>'+
-        ('<p>'+language_atlas.link(language,'Model language atlas')+'</p>' if language else '')+
-        ('<p>Command arguments</p>'+' · '.join(href('commands.html#'+a,b) for a,b in links) if links else '')+
-        '</div></details>')
+    html=artifact_fields.render(name,c,FIELDS[name],TOPICS[name],EXAMPLES.get(name),uses.get(name,[]))
+    if language:
+        html+='<p>'+language_atlas.link(language,'Model language atlas')+'</p>'
+    html+=('<p class="schema-command">Inspect a nested field with <code>'+
+           href('commands.html#cmd-document-show','mantra document show')+' '+
+           href('commands.html#cmd-document-show--schema','--schema')+' '+escape(name)+' --at POINTER</code>.</p></div></details>')
+    searches.append(search('artifacts',key,'Artifact atlas',name,artifact_fields.search_text(html)))
+    return html
+
+
+FIELDS=artifact_fields.annotate(artifact_fields.load(DOC))
+TOPICS=artifact_fields.topics(DOC)
+EXAMPLES=artifact_fields.examples(DOC)
 
 
 def insert(base,items):
@@ -279,13 +282,15 @@ def insert(base,items):
     for page,parts in html.items():
         p=base/(page+'.html')
         text=p.read_text()
-        noun='commands and options' if page=='commands' else 'documents and commands'
+        noun='commands and options' if page=='commands' else 'documents, fields and commands'
         marker='<!-- INSERT ATLAS -->'
         assert text.count(marker)==1,page
         controls=f"""<div class="atlas"><div class="atlas-tools">
         <label for="atlas-search">Find {noun}</label>
         <input type="search" id="atlas-search" autocomplete="off" placeholder="Search by name or description">
         <span role="status" id="atlas-count"></span></div>"""
+        if page=='artifacts':
+            controls+=artifact_fields.controls(TOPICS)
         p.write_text(text.replace(marker,controls+''.join(parts)+'</div><script defer src="atlas.js"></script>'))
     path=base/'search.json'
     existing=json.loads(path.read_text())

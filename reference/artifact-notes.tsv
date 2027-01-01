@@ -1,0 +1,25 @@
+aggregation-check	/arms	Compare the arms represented in the aggregate data with the individual records before combining the sources of information.
+figure-verification	/figures	Check the verification result for each figure when the overall check fails.
+fit-pipeline-request	/stages	The order of the array is the order of execution. Use the identifier in `from` to specify which preceding stage supplies starting estimates.
+fit-pipeline-result	/authoritative_stage	Use the designated stage when interpreting the fit. The last attempted stage need not provide an authoritative estimate.
+held-parameter-request	/held	Each item identifies a target held at the model value. A variance target names the effect. A covariance target names a pair.
+model-package	/scientific_model	The model identifier, parameter declarations, equations and observation laws belong here. A separate binding tells MANTRA how to read the study table.
+model-package	/capability_requirements	This list describes the package. Changing a string here cannot change how a dose enters a component.
+population-description	/arms	Each arm gives a population law and the sampling information needed to interpret the aggregate observations.
+run-table	/rows	Use the attempt and analysis identifiers to return to the corresponding execution. Check the model revision and data view before comparing two rows.
+screening-catalog	/rules	Match each rule to the mechanism and axis. Read the rationale before changing the set of candidate combinations.
+simulation-draws	/subjects	The draws supply random effects and residuals by subject. These are inputs to a simulation, distinct from the simulated observations.
+simulation-report-with-parameter-uncertainty	/consumed_draws	The replicate number indexes the simulation. The source draw identifies which parameter values were used for that replicate.
+starter-kinds	/kinds	Each entry names a plot set and the inputs needed to generate it. Check the inputs against the available results before choosing a starter.
+surface-exploration-stream	/stream_header	Read the request digest and anchor information here before comparing individual points from the stream.
+data-binding-report	/status	A failed conversion can still produce a report. Check the diagnostics before looking for a corresponding event document.
+data-binding-report	/profile_hash	Identifies the profile used for this attempt. Compare with the profile supplied to the command.
+data-binding-report	/source_hash	Identifies the source data for this attempt. Two cuts of the same study can have the same column names and different hashes.
+data-binding-report	/source_record_count	Number of source rows. The Chapter 2 table has nine, including the excluded sample.
+data-binding-report	/canonical_record_count	Number of event records. Chapter 2 adds a baseline measurement and two series entries to the nine records derived directly from rows.
+data-binding-report	/state_counts	Reconcile observed, missing, censored and excluded samples separately from doses and participant measurements.
+data-binding-report	/lineage	Trace a derived event back to the original row. A row that specifies additional doses can yield several dose records.
+data-binding-report	/conversions	Each conversion identifies the source unit, analysis unit and multiplier. Concentrations and concentration limits must agree on the analysis scale.
+events	/records	The record kind determines the fields to read. An observed concentration supplies a value. A censored record supplies the applicable limits.
+vpc-summary	/replicates	Check the numbers of successful and failed simulations before interpreting the percentile limits.
+vpc-request	/interval	The interval covers replicate estimates of a percentile. The `quantiles` list selects which percentiles to estimate.

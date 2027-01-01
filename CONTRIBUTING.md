@@ -124,3 +124,9 @@ Every syntax entry needs an excerpt and a field guide in `reference/language-val
 The hash for each entry in `reference/language-rules.json` covers the source heading and accepted forms. A new or changed row stops the check even after a reference refresh. Compare the old and new forms, update the field explanation and example, then copy only the reviewed hashes from the error. Exercise constraints that a successful example cannot distinguish with rejection tests in `verify_examples`. The book checks example builds in temporary directories without modifying the MANTRA fixtures.
 
 For literal field names in an excerpt, put the explanation in the entry or link to a shared definition through `RELATED` in `scripts/language_atlas.py`. Distinguish whole rows from clauses and explain defaults and incompatible choices. The check looks for the field name in the local or linked text. Review the meaning separately. Keep the model event examples aligned with `scripts/language_events.py`, which compares the rule schema and the actual event traces, including events beyond follow-up.
+
+### Artifact field guides
+
+`python3 scripts/catalog.py --source ../mantra` compares the field guides with the installed document reader and checks the sample documents. `--refresh` also regenerates `reference/artifact-fields.json`. Review the diff, including alternatives, conditional requirements and defaults. Every key must occur once in `reference/artifact-topics.tsv`. Add short explanations for fields needing interpretation in `reference/artifact-notes.tsv` and checked examples in `reference/artifact-examples.tsv`. The HTML directory, search records and compact PDF directory use these files. The sample documents illustrate values without supplying defaults.
+
+Run `python3 examples/records/check.py` to exercise the data binding workflow. The authoring script and chapter listings are checked together.
