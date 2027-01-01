@@ -22,6 +22,33 @@ The first command describes an array. For an actual file, the element at index z
 
 For this model the schema and typed-version checks pass. The standalone and context layers report `not_run` with reasons. Execution requires a consuming command. In particular, a valid model file provides no evidence that a second file contains an admissible dosing history.
 
+### Model identifiers, routes and capability requirements {#sec-package-requirements}
+
+The [model package](https://book.mantra.tools/artifacts.html#doc-model-package) has two fields that a reader can encounter together under [Model](https://book.mantra.tools/language-atlas.html#lang-model). The identifier belongs to `scientific_model.id`. The array `capability_requirements` sits alongside `scientific_model` at the top level. Inspect the latter field directly.
+
+~~~sh
+mantra document show --schema model-package \
+  --at /capability_requirements --depth 1
+~~~
+
+The schema specifies an array of strings with an empty default. There is no enumeration of permitted strings. A package can carry a project label alongside a MANTRA label. An unknown spelling passes the string check. To establish whether a dose can be simulated, inspect the component and the dose event.
+
+For example, in a one-compartment linear component, `administration` takes one of three values. Alternatively, `routes` contains one or both route entries. Choose one representation. The rightmost column shows the summary the language derives when the author omits `Requires`.
+
+| Component field in JSON | Accepted dose for this component | Derived label |
+|:---|:---|:---|
+| `administration` set to `iv_bolus` | IV bolus | `route.iv_bolus` |
+| `administration` set to `infusion` | IV bolus or finite IV infusion | `route.infusion` |
+| `administration` set to `extravascular_first_order` | Instantaneous extravascular dose with `absorption_rate` on the component | `route.extravascular_first_order` |
+| `routes.iv` | IV bolus or finite IV infusion into the central compartment | `route.iv` |
+| `routes.extravascular` | Instantaneous dose into the depot with `absorption_rate` on the route | `route.extravascular` |
+
+The JSON component kind `one_compartment_linear` gives the summary label `pk.one_compartment`. The prefix `pk.` describes a structural capability here. It does not select a child model. A composition link specifies the child and port separately, for example `{"child": "pk", "port": "CP"}` in the `from` field.
+
+A transformation can revise the summary. Lowering a component to generic differential equations replaces labels beginning with `pk.` by `pk.generic_ode`. Flattening a composition takes the union of the child lists and includes `pk.generic_ode`. Keep project annotations that must survive a change of representation in a separate record.
+
+For the other derived labels see [Model](https://book.mantra.tools/language-atlas.html#lang-model). The [capability comparison](https://book.mantra.tools/language-atlas.html#sec-requires) shows how to preserve a supplied list when translating a package.
+
 ## Requests, results and bundles {#sec-artifacts-2}
 
 The design exercise illustrates how to distinguish three documents that mention the same participants. The model package defines concentration. The event template specifies a dose and proposed sample times. The design request names the coordinates of interest, the objective for choosing times and the search settings. Changing from a proposed to a selected design alters the sampling schedule. It does not imply a change in the declared model.

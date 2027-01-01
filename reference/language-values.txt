@@ -1,9 +1,11 @@
 # Each section describes one entry. A vertical bar separates the field from the guidance.
 @model
-Model | Give the document one model identifier after `Model`. A hyphen is allowed. The optional row `Model = single-oral-dose` inside a build refers back to this declaration. Changing that row cannot substitute a second model.
+Model | Write `Model single-oral-dose`, `Model oral_PK` or `Model "Oral PK"`. The quotes delimit a single name containing a space. The stored identifier is `Oral PK`. If a build names this model explicitly, write `Model = "Oral PK"`. Preserve the letters, case, punctuation and internal spaces.
 Language | To state the language version explicitly, put `Language = 1` under the model heading.
-Requires | The package stores a list of strings in `capability_requirements`. Omit the row to derive a sorted list from the declarations. Write `Requires = nothing` for an empty list. A comma-separated list supplies the entire list in the order written. MANTRA also accepts names outside the derived vocabulary.
-What changes | The list describes the package. It cannot add a route, a random effect or a solver. The declarations determine the calculation. A different list changes the canonical package digest while leaving the model semantic hash unchanged. An export writes `Requires` when the stored list differs from the list MANTRA would derive.
+Requires | Supply one comma-separated list of names. Each name becomes one string in the top-level JSON array `capability_requirements`. The schema accepts strings without a fixed vocabulary. A plain name such as `route.iv_bolus` needs no quotes. Write `"study-site.assay"` for a name containing a hyphen. The period belongs to the name.
+Omission | Omitting the row derives a sorted list without duplicates. Omitting the array in JSON gives an empty list. To reproduce that empty list in the language write `Requires = nothing`. Only the lone unquoted lowercase word `nothing` has this meaning. Avoid a list containing just the string `"nothing"`. Export refuses it because the text would read back as an empty list.
+Replacement | An explicit list replaces the whole summary in the order written, including duplicates. A later `Requires` row replaces an earlier one. The list enters the canonical package digest. Changing the list alone leaves the semantic hash, equations and accepted doses unchanged. Export omits the row only when the stored list equals the derived list.
+How to read the labels | The entries below give the rules for deriving the summary. When reading a supplied list, check the component and event declarations to find which inputs the model accepts. In particular, `iv_bolus` is an administration value and `route.iv_bolus` is the corresponding summary label.
 Linear disposition | `pk.one_compartment` identifies a one-compartment linear component. `pk.mammillary_linear` identifies a central compartment with a mammillary disposition model. `pk.transit_absorption` identifies the transit absorption linear component.
 Other elimination laws | `pk.one_compartment_michaelis_menten` records saturable elimination. `pk.one_compartment_zero_order_elimination` records zero-order elimination. Read the elimination equation to determine how the rate depends on amount.
 Equations and transfers | `pk.generic_ode` identifies a component declared by differential equations. `pk.matrix_exponential` identifies a component declared by transfers and eliminations. These labels describe the declaration. A compiler can also use a matrix exponential to solve an eligible linear system of differential equations.
@@ -13,7 +15,7 @@ Covariates | `covariate.time_invariant` appears for a covariate read, a covariat
 Time | `clock.event_time` records a read of `time`. `clock.nominal_time` records a read of the scheduled time on a record. `clock.anchored` covers `time_since`, `time_until` and `has_time_anchor`. Merely supplying observation times does not produce all three labels.
 Cycles and calendars | `clock.regimen_cycle` records time within a declared regimen cycle. `clock.calendar` records a calendar projection. `clock.phase` records a periodic phase. A phase based on another clock can contribute both labels.
 Other declarations | `processed.window_metric` records at least one processed value. `events.model_generated` records at least one model event rule. `units.declared_definitions` records a unit definitions section.
-Explicit names | The neural example records `model.neural_network`, the inferred-occasion example records `iov.lognormal` and the PK child of the composition records `pk.one_compartment_linear`. These strings come from the supplied packages. None is required to activate the corresponding feature. A peripheral addition can also record `pk.mammillary_n_compartment` and, for depot input, `pk.depot_absorption`.
+Other labels | `model.neural_network`, `iov.lognormal` and `pk.one_compartment_linear` are explicit strings in library packages. A peripheral addition can record `pk.mammillary_n_compartment` and `pk.depot_absorption`. These names fall outside the automatic summary. For custom labels choose a separate prefix. Lowering a component to generic differential equations rewrites every `pk.` entry to `pk.generic_ode`.
 @parameters
 Each row | Choose one parameter name. Give a number, a unit in brackets and a domain. The `5` in `CL = 5 [L/h] positive` is a starting value. A hold is a separate request.
 Domain | Choose `positive` for values above zero, `nonnegative` to include zero or `real` for unrestricted values. To state limits, use forms such as `between 0 and 1`, `greater than 0` or `less than 1`. Substitute the limits on the parameter scale.
@@ -24,6 +26,7 @@ Reference | In the likelihood, use the exact name declared here. For example, `s
 Heading | Use `Covariate mean parameters`, `Covariate level shift parameters`, `Covariate cell logit parameters` or `Covariate threshold parameters`. Start a new section for a different role.
 Each row | Give a name, number, unit and domain as for a structural parameter. Refer to the name in the matching FREM row, for example `mean MU_WT`.
 @individual
+Names in expressions | A plain name can stand alone when the reference is unambiguous. Write `fixed("renal clearance")` for a population parameter with a space or `random_effect("eta CL")` for an effect. A string by itself cannot supply a numeric expression.
 Each row | Choose a name on the left. On the right write one expression followed by the result unit in brackets. `exp(ETA_CL)` multiplies clearance by a positive factor.
 Shared spelling | Where a fixed and an individual declaration both use `CL`, write `fixed(CL)` or `individual(CL)` to select one. Changing a suffix does not change the role.
 @inputs
@@ -39,15 +42,23 @@ Structure | For a freely estimated block write `Structure = dense`. To separate 
 Pairs | After `covariance` or `correlation` give exactly two distinct effects separated by a comma. Supply one number for each free pair. `Other covariances = 0` starts remaining pairs at zero. A correlation must also give a positive definite covariance with the other entries.
 Factor | A lower triangular factor is another way to specify the block. With `factor ETA_CL = 0.3` as the first row, a second row needs two numbers, a third needs three and so on.
 @relation
-Dependent and Source | Give a single parameter name in each field. With `Kind = same` the dependent value follows the source. Choose the source when changing the shared estimate.
+Heading | `Parameter relation compare` gives the relation the identifier `compare`. The parameters themselves are named on the rows below.
+Dependent | Give one parameter name or a comma-separated list, for example `CL_B, V_B`. Declare each parameter, including the starting value implied by the relation. Each dependent has one definition. Circular dependencies are refused.
+Source | Give as many names as there are dependents. `Source = CL, V` pairs `CL_B` with `CL` and `V_B` with `V`. Each pair needs matching units. Population members share a domain and a role, either structural or residual.
+Kind | Choose exactly one of `same`, `factor`, `lt`, `le`, `gt` or `ge`. Read `lt` as dependent less than source, `le` as less than or equal, `gt` as greater than and `ge` as greater than or equal. With `same` the values coincide. With `factor` each dependent equals the corresponding source times a common multiplier.
+Auxiliary | Omit for `same`. Otherwise name one separately declared parameter shared by all pairs. For a population relation give it the same role as the members. Use a positive gap for `lt` and `gt`, a nonnegative gap for `le` and `ge`. Give a difference the unit of the source and a ratio or multiplier unit `1`.
+Form | For a population ordering, choose `ratio` or `difference` as the domain permits. State the form whenever the domain offers both. Population `same` and `factor` take no form. See the worked calculations for bounds and residual scales.
+Block | Supply one subject variability block to relate effects instead of population parameters. Name the effects in `Dependent` and `Source`. Choose `variance` or `sd` to say what the multiplier scales. The auxiliary is a dimensionless structural parameter. For equal covariance blocks use `Same as` within the variability declaration.
 @bounded
-Parameter | Name one individual parameter. In the example `CL_i` identifies the whole individual expression.
+Parameter | Name an individual parameter defined by a single structural parameter, for example `CL_i = CL [L/h]`. Declare the variability here. Writing `CL * exp(ETA_CL)` on the individual row already introduces an effect and fails this check.
 Effects | List the random effects that enter the bounded relation, separated by commas. A single effect such as `ETA_CL` needs no comma.
-Form | Match the form to the individual expression. `additive` applies to an unrestricted parameter, `exponential` to a lower bound, `reflected exponential` to an upper bound and `inverse logit` to two finite bounds.
+Form | Use `additive` for `real`, `exponential` for `positive` or `greater than`, `reflected exponential` for `less than` and `inverse logit` for `between`. The exponential form excludes `nonnegative` because zero has no finite logarithm.
+Chart terms | Optional expressions on the chart enter additively alongside the effects. A chart term cannot read a random effect, individual parameter or state.
 @transform
 Effect | Name one effect already declared in a variability block. The name after `Random effect transform` identifies the transformation.
 Transform | In `shash(...)` supply the two named arguments `delta` and `epsilon`. Each argument takes one parameter name. Here `delta` controls the tails and `epsilon` controls asymmetry. Optional `mu` and `sigma` identify location and scale parameters.
 Other transforms | `box_cox` takes `lambda`. `heavy_tail_t_dist` takes `df`. For a random effect the Tukey spelling is `tukey_g_h` with `g`, `h` and optional `s`. The observation transformation uses a different spelling, `tukey_gh`.
+Compiler check | `heavy_tail(nu = NU)` is a schema alternative that the compiler refuses. For the Student t transformation use `heavy_tail_t_dist(df = DF)`.
 @residual-effect
 Scale | Give one residual scale parameter of a supported error model. Here `SIGMA_PROP` is the coefficient of proportional error.
 Effect | Give one random effect declared in a variability block. With `noise` the individual scale is the population scale multiplied by `exp(noise)`.
@@ -57,7 +68,7 @@ Type | Choose a structural form such as `one compartment linear`, `mammillary li
 Fields | Write one assignment per field of the selected type. The example takes one individual clearance, one individual volume and an administration route.
 @observe
 Heading | Supply two names in different roles. In `Observe DV from PK`, `DV` identifies the endpoint and `PK` the component. Keep the word `from`.
-Prediction | Select one prediction such as `central concentration` or a named output such as `output(CONC)`. Give the observation unit without square brackets in `Unit = mg/L`.
+Prediction | `central concentration` reads the central concentration. `output(CONC)` reads a named output. `compartment(A)` reads a compartment in a generic differential equation or matrix exponential component. Use the name declared there. Write the observation unit without square brackets in `Unit = mg/L`.
 Likelihood | Choose one observation law. For proportional error give the residual parameter on the `sigma_prop` row. Follow the label with the fields of that law or use a family call such as `bernoulli(theta = expit(prediction))`.
 @register
 Initial | Use one starting number per named register. A later action such as `set hold to 1` changes the stored value. The action must use the declared name.
@@ -157,7 +168,7 @@ Elimination | Give one source compartment and one rate per loss. An `IV dose` an
 +dose
 +shape
 @linear
-Disposition | Give an individual name for `Clearance` and one for `Volume`. `Administration = IV bolus` sends the dose directly into the central compartment.
+Disposition | Give an individual name for `Clearance` and one for `Volume`. `Administration = IV bolus` accepts an IV bolus alone. `Administration = infusion` also accepts a finite IV infusion. `IV dose = into central` specifies the IV entry in a route table and accepts both shapes. Use either the table or `Administration`.
 Absorption | For `extravascular first order` add `Absorption rate` with one individual rate name. With both routes use `IV dose = into central` and a row such as `Extravascular dose = absorbed at Ka_i`.
 +dose
 @transit
@@ -200,6 +211,7 @@ After | Give one previous outcome per row. `After 1` selects a law when the prev
 N | The capital `N` here is the field name for sample size. After `summary` give one column name, here the lower-case `n`. Each record supplies the sample size through that field.
 Error | Supply the underlying error law. The example names the additive SD in the model.
 @tte
+Process | `Process = single` describes a single event and is the default. `Entry = ENTER` names a marker series for delayed entry. Declare the entry law in the analysis request. `Assessments = ASSESS` names a series of assessment markers for interval observation. Both rows name series of markers.
 End of follow up | Name the end of follow-up field, here `FU`. A recurrent process takes `recurrent on total clock` or `recurrent on gap clock`. For a gap clock with delayed entry, `from` gives the name of the series identifying the event from which the first gap runs.
 Risk gaps | Supply two names, one after `suspended at` and one after `resumed at`. These locate the interruptions in the risk period.
 Causes | `Cause recorded as` names the field carrying a cause. Repeat `Cause` with a distinct name, integer code and hazard name for each cause.
@@ -211,7 +223,7 @@ Covariance and Correlation | Each row takes exactly two distinct effect names fr
 @prior
 Distribution | Use one distribution per factor. The first example uses `Distribution = multivariate normal` for two log coordinates. The second uses `Distribution = normal` for one parameter.
 Target | Start a factor with `Parameter` for one parameter, `Parameters` for an ordered list or `Effects` for a covariance target. The latter identifies a whole covariance unit. Use `Block` to identify the block where needed.
-Measure | Choose `natural` for values on the parameter scale or `chart` for fitting coordinates. For chart measure give `Chart` for one parameter or `Charts` in parameter order. The example uses `log_positive` twice because both coordinates are positive parameters fitted on the log scale.
+Measure | Choose `natural` for values on the parameter scale or `chart` for fitting coordinates. For chart measure give `Chart` for one parameter or `Charts` in parameter order. For structural parameters use `identity_euclidean` for real, `log_positive` for positive, `square_nonnegative` for nonnegative, `scaled_logit_bounded` for two bounds, `shifted_log_greater_than` for a lower bound and `reflected_log_less_than` for an upper bound. Residual scales fitted on the log chart take `log_positive`.
 Multivariate normal | Give one mean per listed parameter. Supply either `Covariance` or `Precision`. For two parameters the matrix must have two rows of two numbers. Enclose each row and the whole matrix in square brackets. `Precision multiplier` scales precision.
 Normal | Give `Mean` and one description of dispersion. Use `SD`, `Variance`, `Precision`, `Historical SE` or the three fields `Lower`, `Upper` and `Probability` together. When a natural-scale normal extends outside the parameter domain, state `Support = truncate to parameter domain`.
 Lognormal and Student t | With `lognormal` give `Mu` and `Sigma` on the log scale or `Median` and `GSD` on the natural scale. With `student t` give `Degrees of freedom`, `Location` and `Scale`.
@@ -232,6 +244,7 @@ Targets | Give the response effect names separated by commas. The example select
 Categorical | Select `general location` or `threshold` and name one reference level. List the relevant effects in a `shifts` row. `Interaction` takes covariate names separated by commas. `Minimum cell subjects` takes an integer count.
 Events | The example uses `examples/models/frem-covariates/events.json` from MANTRA. Pass that path to `--events` when building `frem`.
 @build
+Name | `Build fixed_volume` and `Build "fixed volume"` name distinct builds. Write `Build "fixed-volume"` with quotes around the hyphenated label. Keep spelling and case when selecting the build. The lowercase names `base` and `none` are reserved for builds, requests and recipes, even inside quotes.
 Build | The name after `Build` is the argument to `--build`. Without that option the reader uses `Default build` above the first heading or, for a document with a model and no default, `base`. Each build starts independently.
 Model | An optional `Model` row names the single model declared in this file. Choose the analysis with `--build`. A component or an observation heading cannot be selected in a build.
 Selecting a section | The heading to the left of the equals sign determines the kind of section. The label to the right must name a section of that kind in the same document. In `Held parameters = fixedVolume`, find `Held parameters fixedVolume` and read the list of parameters there.
@@ -248,6 +261,8 @@ Other events | Use `reset of every compartment` or `reset of` with a comma-separ
 Dose | Choose `IV dose of` or `extravascular dose of` followed by an amount. An optional `with bioavailability` gives the fraction. In the example 500 is the amount and 1 is the delay.
 Other actions | `set hold to 1` gives the register, then the new value or expression. Choose `reset every compartment` or `reset` followed by one or more names separated by commas. `breakpoint` takes no argument.
 @family
+Prediction | A standalone distribution must use the prediction. Each call below can follow `Likelihood =`. The examples use a real linear predictor, with the exponential function for a positive argument and the inverse logit for a probability. Choose a link that matches the scale of the prediction in your model.
+Ordered responses | For `ordered_logistic` supply `eta` and `c1`. For each additional cutpoint give the next positive increment, starting with `d2`. Three ordered categories need `c1` and `d2`. The second cutpoint is `c1 + d2`.
 Family call | Give the family name and a parenthesized list of named arguments. In `bernoulli(theta = expit(prediction))` the family is `bernoulli`, the argument name is `theta` and the value is an expression for a probability.
 Arguments | The family determines the names and number of arguments. A normal distribution takes a mean and an SD, as in `normal(mu = prediction, sigma = SIGMA)`. Separate arguments with commas.
 @law
@@ -268,3 +283,6 @@ Transitions | Repeat `Transition logits from` with each starting state. Give one
 Dose fields | Begin with the route, `IV dose` or `Extravascular dose`. Append `amount`, `bioavailability`, `duration`, `lag` or `rate` and supply one number or name. For `lag spread` give a number and bracketed time unit.
 @+shape
 Dose shape | Use `bolus`, `infusion` or the entire phrase `bolus or infusion` to allow both. For example `IV dose shape = bolus` allows only a bolus.
+@zero
+K0 | Name the individual elimination rate in amount per time. In the example, `rate` has unit `mg/h`. This field takes the place of the clearance in a linear model.
+Volume | Use the individual volume for the central concentration. This component has no `Administration` row.

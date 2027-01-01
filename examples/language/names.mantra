@@ -1,0 +1,69 @@
+Default build = "Prior sensitivity"
+
+Model "Oral PK"
+    Requires = nothing
+
+Structural parameters
+    CL = 4  [L/h] positive
+    V  = 30 [L]   positive
+    KA = 1  [1/h] positive
+
+Residual parameters
+    SD = 0.08 [mg/L] positive
+
+Subject variability between
+    variance etaCL = 0.09
+
+Individual parameters
+    clearance  = CL * exp(etaCL) [L/h]
+    volume     = V [L]
+    absorption = KA [1/h]
+
+Component oral
+    Type = one compartment linear
+    Clearance = clearance
+    Volume = volume
+    Absorption rate = absorption
+    Administration = extravascular first order
+
+Observe DV from oral
+    Prediction = central concentration
+    Likelihood = additive normal
+    sigma_add = SD
+
+Held parameters fixedAbsorption
+    Parameter = KA
+
+Population prior absorptionStudy
+    Parameter = KA
+    Measure = natural
+    Distribution = normal
+    Mean = 1
+    SD = 0.2
+    Support = truncate to parameter domain
+
+Held parameters "hold-V"
+    Parameter = V
+
+Population prior wider
+    Parameter = KA
+    Measure = natural
+    Distribution = normal
+    Mean = 1
+    SD = 0.5
+    Support = truncate to parameter domain
+
+Build fixed
+    Held parameters = fixedAbsorption
+
+Build volume
+    Held parameters = "hold-V"
+
+Build "Prior sensitivity"
+    Model = "Oral PK"
+    Held parameters = "hold-V"
+    Population prior = absorptionStudy
+
+Build sensitivity
+    Held parameters = "hold-V"
+    Population prior = wider

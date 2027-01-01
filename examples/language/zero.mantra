@@ -1,0 +1,29 @@
+Model constant-elimination
+
+Structural parameters
+    K = 5  [mg/h] positive
+    V = 50 [L]    positive
+
+Residual parameters
+    SIGMA_PROP = 0.1 [1] nonnegative
+
+Subject variability IIV
+    Structure = dense
+    sd ETA_K                 = 0.3
+    sd ETA_V                 = 0.2
+    correlation ETA_K, ETA_V = 0.5
+
+Individual parameters
+    rate = K * exp(ETA_K) [mg/h]
+    V_i  = V * exp(ETA_V) [L]
+
+Component PK
+    Type = one compartment zero order elimination
+    K0 = rate
+    Volume = V_i
+
+Observe DV from PK
+    Prediction = central concentration
+    Unit = mg/L
+    Likelihood = proportional normal
+    sigma_prop = SIGMA_PROP

@@ -20,3 +20,11 @@ Run `python3 examples/language/builds.py --source ../mantra` with MANTRA on PATH
 - [expand.mantra](expand.mantra) uses [prepare.py](../authoring/prepare.py) and [broader.py](broader.py) to compare two calls to the same Lua module.
 
 The check varies `Requires` on the oral model and compares package contents, digests, semantic hashes and exports. When the derivation code changes, review the Model entry in `reference/language-values.txt`, update the examples and tests for changed behavior, then refresh `capabilities.sha256` with the SHA-256 digest of the listed file from the MANTRA source tree.
+
+## Grammar and model package checks
+
+[names.mantra](names.mantra) distinguishes a model identifier, a named hold and a build name. [relations](relations) contains all six kinds of population relation and two scalings of a covariance. Each file checks the parameterization in a complete model. The reference quantities illustrate the constraint and do not represent estimates from a second group. [zero.mantra](zero.mantra) shows the fields for constant elimination.
+
+Run `python3 scripts/check_examples.py --appendices` with `MANTRA_SOURCE` pointing to the MANTRA checkout. The check regenerates the package schema in a temporary directory, compares the reader and model definitions, checks the excerpts against the example documents, and compiles positive and negative cases. The same check runs during a local render with MANTRA available and in the source checks before a push. The hosted render checks coverage and excerpts against the committed snapshot without requiring a checkout of MANTRA.
+
+[scripts/language_contract.py](../../scripts/language_contract.py) projects the package schema and reads `DistributionFamily::param_specs` and `parameter_meaning` for the argument lists. After reviewing changes to the model language, refresh the snapshot with `python3 scripts/language_contract.py --snapshot ../mantra`. Inspect the diff against the reader, update the affected entries and examples and run the source and executable checks again. Source locations for the worked comparisons include `mantra-model-text/src/{syntax,rows,vocabulary}.rs`, `assemble/{sections,accessories}.rs`, `mantra-model/src/parameter_relations.rs`, `mantra-authoring/src/capabilities.rs` and `mantra-model/src/composition/{lower,flatten}.rs`.

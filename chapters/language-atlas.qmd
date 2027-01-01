@@ -10,6 +10,8 @@ The commas have two different jobs. Each name in the first row adds a hold. To h
 
 ## Index by declaration and diagnostic {#sec-lookup-language}
 
+Start with [names and quotation marks](https://book.mantra.tools/language-atlas.html#sec-language-names) for spelling rules. The index distinguishes language rows from the JSON fields that store them. A field can be optional in the schema and required by the model you choose. For example, the one-compartment linear component requires an absorption rate for first-order absorption.
+
 The examples show literal rows from models and analyses. Look to the left of the equals sign for a field name. A comma on the right can introduce a clause within that row. In the [model event example](https://book.mantra.tools/language-atlas.html#sec-event-schedule), `Lifecycle` occupies a separate row and the number of doses belongs on the `Then` row. Each excerpt links to the complete source. Keep the field names and use the identifiers declared in your model. For example, `Parameter` is a field name, `Ka` is the spelling chosen for this model, and `fixed` is the name given to this particular request.
 
 <!-- LANGUAGE INDEX -->
@@ -18,9 +20,55 @@ The examples show literal rows from models and analyses. Look to the left of the
 
 A heading opens a section. Indentation helps the reader follow the calculation. It has no effect on the scope of a row. A subheading such as `Emissions` opens a table within a section. Place the other fields of that section above the table. A formula continues across an open bracket or after a trailing operator, comma or equals sign. A new heading or a new assignment ends the preceding row.
 
-### Names, numbers and punctuation
+### Names and quotation marks {#sec-language-names}
 
-MANTRA ignores case in headings and field names. **Identifiers are case-sensitive.** `clearance`, `Ka` and `CL` are all valid names. If the declaration reads `Ka`, use `Ka` at every reference. A plain name starts with an English letter or underscore. Further characters can include digits and periods. Use double quotes for names containing spaces and for the reserved spellings `true` and `false`. A model identifier also allows hyphens. Outside quotes and unit brackets, `#` starts a comment.
+In `Held parameters "hold-V"`, the words `Held parameters` belong to the language. The author chose `hold-V`. MANTRA recognizes a heading without regard to case. It looks up a name exactly as written after it reads the quotes. These two operations explain most differences in spelling.
+
+| Position | Accepted spelling | What must agree |
+|:---|:---|:---|
+| Heading | `Structural parameters` or `structural parameters` | Keep the words separate. `Structural_parameters` and `Held-parameters` fail. A colon at the end of a heading is optional. |
+| Field and choice | `Administration = IV bolus`, `administration = iv_bolus` or `Administration = iv-bolus` | The field reader recognizes the same choice. The JSON value is `iv_bolus`. Use the documented spelling inside function calls. |
+| Model identifier | `Model oral-PK`, `Model 2025_trial` or `Model "Oral PK"` | A model heading takes one label. Quote a name containing spaces. A `Model` row in a build refers to that same label. |
+| Build or request name | `Build trial_1`, `Build trial.1`, `Build "trial-1"` or `Build "trial 1"` | All four are different names. Only the last two need quotes. Use the build name in `Default build` and at the command line. Use a request name under the matching heading inside a build. |
+| Parameter | `CL` or `"CL"` in a declaration | Both give the name `CL`. The names `CL` and `Cl` are distinct. Use the declared spelling in equations, holds and priors. |
+
+A **plain name** begins with an ASCII letter or `_`. Further characters can include ASCII digits and periods. A period belongs to the name. Use a double-quoted JSON string for any other spelling, including a leading digit, a hyphen, non-ASCII letters and the literal names `true` and `false`. Single quotes do not delimit a name. In a quoted name `\"` represents a double quote. Outside quotes and unit brackets, `#` starts a comment.
+
+The **model identifier** has more latitude. The reader takes an unquoted single token as the label, including a leading digit or a hyphen. Quote a label that could be mistaken for syntax. For instance, `Model event` opens an event declaration and `Model "event"` names a model. Export can add or remove quotes while preserving the stored name.
+
+Compare these excerpts from [names.mantra](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/names.mantra). The default comes before the first heading.
+
+~~~text
+Default build = "Prior sensitivity"
+
+Model "Oral PK"
+    Requires = nothing
+~~~
+
+~~~text
+Held parameters "hold-V"
+    Parameter = V
+~~~
+
+~~~text
+Build "Prior sensitivity"
+    Model = "Oral PK"
+    Held parameters = "hold-V"
+    Population prior = absorptionStudy
+~~~
+
+From the book root run the selected build. The shell uses quotes to pass `Prior sensitivity` as one argument. MANTRA receives the two words and the space between them.
+
+~~~sh
+mantra dsl build examples/language/names.mantra \
+  --build "Prior sensitivity" --out-dir named
+~~~
+
+In `named/manifest.json`, `build.name` is `Prior sensitivity`. In `named/model.json`, `scientific_model.id` is `Oral PK`. In `named/held.json` the target is `V`. Changing the build name requires changing the default and the command. Changing `hold-V` requires updating each selection of that request. Neither rename changes the parameter. Quoting `"base"` or `"none"` still gives a reserved build, request or recipe name.
+
+**Expressions** distinguish strings from references. With a structural parameter named `"renal clearance"`, write `fixed("renal clearance")` in a formula. A quoted string alone cannot stand in for a numeric value. With a plain name, `CL` is sufficient if the reference is unambiguous. Use `fixed(CL)` or `individual(CL)` when both declarations exist. The function `exp` has that exact spelling. Neither `EXP` nor a suffix on the parameter name selects a transformation.
+
+### Numbers and punctuation
 
 | Example | How to read it |
 |:---|:---|
@@ -32,13 +80,107 @@ MANTRA ignores case in headings and field names. **Identifiers are case-sensitiv
 | `Mean = 1.4, 3` | Give one mean per target in the order of the targets. |
 | `Covariance = [[0.09, 0.03], [0.03, 0.04]]` | In a multivariate prior the brackets are literal. Each inner pair encloses a row. The same field in a hold takes two names instead. |
 
-A name can precede the declaration. When two classes share the name `CL`, use `fixed(CL)` for the population parameter or `individual(CL)` for the individual value. The spelling `CL_i` has no special meaning. Assigning population clearance directly to a component would omit the individual expression.
-
 ### Following a reference
 
 In the [transit model](https://book.mantra.tools/model-library.html#dsl-transit-absorption), `Absorption = transit(n = NN_i, rate = KTR_i)` supplies two named arguments. Keep `transit`, `n` and `rate`. Look up `NN_i` and `KTR_i` in the individual parameters. Changing the names in those declarations also requires changing both references here.
 
-The index covers the reader’s shorthand and common model fields. For another field from the model schema use `mantra model kinds` to locate the declaration and `mantra model explain` to inspect the fields.
+The package stores the result of a translation. To see the fields of a structural component, use `mantra model kinds` to list the component types. Ask for the likelihood or authoring operation separately.
+
+~~~sh
+mantra model explain component one_compartment_linear --format text
+mantra model explain likelihood distribution --format text
+mantra model explain operation relate_parameters --format text
+~~~
+
+The operation uses a field called `relation`. In a document, write `Kind` under `Parameter relation`. The following examples use the document spelling.
+
+## Relating parameters {#sec-language-relations}
+
+Suppose clearance is 5 L/h in a reference group. If clearance in a second group must be higher, an initial value of 6 L/h does little to enforce the ordering. The optimizer could move either estimate past the other. Instead, estimate the reference value and a positive gap. In [the difference model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/relations/gt.mantra), the individual clearance reads `CL_B`. The following declarations determine that value.
+
+~~~text
+Structural parameters
+    CL   = 5  [L/h] positive
+    CL_B = 6  [L/h] positive
+    gap  = 1  [L/h] positive
+    V    = 50 [L]   positive
+~~~
+
+~~~text
+Parameter relation compare
+    Dependent = CL_B
+    Kind = gt
+    Source = CL
+    Auxiliary = gap
+    Form = difference
+~~~
+
+Read the middle three rows as **CL_B is greater than CL**. The difference is `gap`. The package stores all three values and MANTRA checks that $6 = 5 + 1$. Changing the initial gap to 2 requires changing the initial value of `CL_B` to 7. A gap of zero requires a different declaration, `Kind = ge` and a `nonnegative` gap.
+
+### Choosing a kind
+
+Each link opens a complete document. The examples keep the source clearance at 5 L/h. The auxiliary for a ratio describes a fractional change. For example, a gap of 0.25 gives a divisor of 1.25.
+
+| Kind | Constraint on the dependent | Starting calculation for clearance (L/h) |
+|:---|:---|:---|
+| [`same`](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/relations/same.mantra) | Equal to the source | $5$ |
+| [`factor`](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/relations/factor.mantra) | Source times a multiplier | $5 \times 2 = 10$ |
+| [`lt`](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/relations/lt.mantra) | Strictly lower | $5 / (1 + 0.25) = 4$ |
+| [`le`](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/relations/le.mantra) | Lower or equal | $5 / (1 + 0) = 5$ |
+| [`gt`](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/relations/gt.mantra) | Strictly higher | $5 + 1 = 6$ |
+| [`ge`](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/relations/ge.mantra) | Higher or equal | $5 + 0 = 5$ |
+
+The two clearances start at the same value in `same`, `le` and `ge`. Only `same` requires equality throughout estimation. A non-strict ordering permits separation in the stated direction.
+
+A single multiplier can apply to several pairs. For example, a change in bioavailability can scale apparent clearance and apparent volume together. In the factor example, the multiplier of 2 takes clearance from 5 to 10 L/h and volume from 50 to 100 L. The ratio of clearance to volume remains 0.1 per hour.
+
+~~~text
+Parameter relation compare
+    Dependent = CL_B, V_B
+    Kind = factor
+    Source = CL, V
+    Auxiliary = multiplier
+~~~
+
+~~~sh
+mantra dsl check examples/language/relations/gt.mantra
+mantra dsl build examples/language/relations/factor.mantra -o scaled.json
+~~~
+
+Read `scientific_model.parameter_relations` in `scaled.json`. The two arrays pair by position. To add another pair, append a name to each list. A second relation cannot borrow `multiplier`. To express a chain of inequalities use separate relations with separate gaps.
+
+### Choosing a form
+
+Let $A$ denote the source, $B$ the dependent and $D$ the gap. Use a positive gap for a strict inequality and a nonnegative gap to admit equality. A difference carries the same unit as the source. A ratio uses unit `1`.
+
+| Structural domain | Higher, `gt` or `ge` | Lower, `lt` or `le` |
+|:---|:---|:---|
+| Real, difference | $B=A+D$ | $B=A-D$ |
+| Lower bound $L$, ratio | $B=L+(A-L)(1+D)$ | $B=L+(A-L)/(1+D)$ |
+| Lower bound $L$, difference | $B=A+D$ | Refused |
+| Upper bound $U$, ratio | $B=U-(U-A)/(1+D)$ | $B=U-(U-A)(1+D)$ |
+| Upper bound $U$, difference | Refused | $B=A-D$ |
+| Two bounds, ratio | Multiply the odds by $1+D$ | Divide the odds by $1+D$ |
+
+For positive and nonnegative parameters take $L=0$. A strict ratio on a nonnegative domain fails because $A=0$ would give $B=0$ for every gap. With two bounds, the odds of a value $v$ are $(v-L)/(U-v)$. Write `Form` explicitly for a one-sided bound, including positive and nonnegative parameters. On the real line only a difference applies. Between two bounds only a ratio applies.
+
+A structural `factor` takes a positive multiplier for positive or nonnegative members and a real multiplier for real members. Other bounds exclude this kind. For residual scales, factors and orderings require positive or nonnegative members. An ordering uses a ratio. The auxiliary has the residual role. Both population `factor` and `same` omit `Form`.
+
+### Scaling a covariance
+
+With `Block = IIV`, the two lists refer to effects in the same subject block. The [SD example](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/relations/sd.mantra) uses a structural multiplier of 2.
+
+~~~text
+Parameter relation scaleEffects
+    Block = IIV
+    Dependent = ETA_V
+    Kind = factor
+    Source = ETA_CL
+    Form = sd
+    Auxiliary = scale
+~~~
+
+The source SD of 0.3 gives a dependent SD of 0.6. The [variance example](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/relations/variance.mantra) uses `Form = variance` and a multiplier of 4 to obtain the same variance of 0.36. With several effects the multiplier applies to the whole source covariance block, squared for `sd`. The dependent block has zero covariance with the remaining effects. For an ordering the multiplier is $1+D$ above or $1/(1+D)$ below. For identical blocks use [Same as](https://book.mantra.tools/language-atlas.html#lang-same) in the variability declaration.
 
 ## Translating an IV bolus model {#sec-pair-translation}
 
@@ -158,6 +300,8 @@ The comparison `ge` reads $2 \geq A$. The condition counts as true before the st
 Each condition rule has exactly one event. All rules in that model must use condition triggers. The condition supplies the test, and the assignment supplies the update. Omit `If`, `Lifecycle`, `Priority` and the series clause for this form. The [model event entry](https://book.mantra.tools/language-atlas.html#lang-event) describes the choices for threshold and record triggers.
 
 ## Reading the capability list {#sec-requires}
+
+The [model package fields and route table](https://book.mantra.tools/artifacts.html#sec-package-requirements) distinguish the administration values from the summary labels. `Requires` supplies a list of strings. To choose a route, write the corresponding component rows.
 
 The [oral model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/oral.mantra) has first-order absorption and between-subject variability even though the heading says `Requires = nothing`. That row preserves the empty list in the original package. To specify first-order absorption, the author writes `Administration = extravascular first order` in the component and supplies the absorption rate.
 

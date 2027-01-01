@@ -1,0 +1,39 @@
+Model compare-sd
+
+Structural parameters
+    CL    = 5  [L/h] positive
+    scale = 2  [1]   positive
+    V     = 50 [L]   positive
+
+Residual parameters
+    SIGMA_PROP = 0.1 [1] nonnegative
+
+Subject variability IIV
+    Structure = dense
+    sd ETA_CL                 = 0.3
+    sd ETA_V                  = 0.6
+    correlation ETA_CL, ETA_V = 0
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/h]
+    V_i  = V * exp(ETA_V) [L]
+
+Component PK
+    Type = one compartment linear
+    Clearance = CL_i
+    Volume = V_i
+    Administration = IV bolus
+
+Observe DV from PK
+    Prediction = central concentration
+    Unit = mg/L
+    Likelihood = proportional normal
+    sigma_prop = SIGMA_PROP
+
+Parameter relation scaleEffects
+    Block = IIV
+    Dependent = ETA_V
+    Kind = factor
+    Source = ETA_CL
+    Form = sd
+    Auxiliary = scale

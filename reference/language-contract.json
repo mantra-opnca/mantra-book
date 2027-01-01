@@ -1,0 +1,974 @@
+{
+  "arguments": {
+    "bernoulli": {
+      "theta": [
+        "probability that y = 1",
+        "between 0 and 1, excluding both",
+        false
+      ]
+    },
+    "beta": {
+      "alpha": [
+        "shape",
+        "positive",
+        false
+      ],
+      "beta": [
+        "shape",
+        "positive",
+        false
+      ]
+    },
+    "beta_binomial": {
+      "alpha": [
+        "shape",
+        "positive",
+        false
+      ],
+      "beta": [
+        "shape",
+        "positive",
+        false
+      ],
+      "n": [
+        "number of trials",
+        "positive integer",
+        true
+      ]
+    },
+    "beta_proportion": {
+      "kappa": [
+        "precision (variance = mu (1 - mu) / (1 + kappa))",
+        "positive",
+        false
+      ],
+      "mu": [
+        "mean",
+        "between 0 and 1, excluding both",
+        false
+      ]
+    },
+    "binomial": {
+      "n": [
+        "number of trials",
+        "positive integer",
+        true
+      ],
+      "theta": [
+        "success probability",
+        "between 0 and 1, excluding both",
+        false
+      ]
+    },
+    "cauchy": {
+      "mu": [
+        "location",
+        "real",
+        false
+      ],
+      "sigma": [
+        "scale",
+        "positive",
+        false
+      ]
+    },
+    "chi_square": {
+      "nu": [
+        "degrees of freedom",
+        "positive",
+        false
+      ]
+    },
+    "discrete_uniform": {
+      "lower": [
+        "lowest value of the support",
+        "integer",
+        true
+      ],
+      "upper": [
+        "highest value of the support",
+        "integer",
+        true
+      ]
+    },
+    "double_exponential": {
+      "mu": [
+        "location (median)",
+        "real",
+        false
+      ],
+      "sigma": [
+        "scale (mean absolute deviation)",
+        "positive",
+        false
+      ]
+    },
+    "exponential": {
+      "beta": [
+        "rate (mean = 1 / beta)",
+        "positive",
+        false
+      ]
+    },
+    "frechet": {
+      "alpha": [
+        "shape",
+        "positive",
+        false
+      ],
+      "sigma": [
+        "scale",
+        "positive",
+        false
+      ]
+    },
+    "gamma": {
+      "alpha": [
+        "shape",
+        "positive",
+        false
+      ],
+      "beta": [
+        "rate (mean = alpha / beta)",
+        "positive",
+        false
+      ]
+    },
+    "gamma_mean": {
+      "alpha": [
+        "shape (coefficient of variation = 1 / sqrt(alpha))",
+        "positive",
+        false
+      ],
+      "mu": [
+        "mean",
+        "positive",
+        false
+      ]
+    },
+    "geometric": {
+      "p": [
+        "success probability",
+        "between 0 and 1, excluding both",
+        false
+      ]
+    },
+    "gompertz": {
+      "gamma": [
+        "hazard growth rate",
+        "positive",
+        false
+      ],
+      "lambda": [
+        "baseline hazard (h(t) = lambda exp(gamma t))",
+        "positive",
+        false
+      ]
+    },
+    "gumbel": {
+      "beta": [
+        "scale",
+        "positive",
+        false
+      ],
+      "mu": [
+        "location (mode)",
+        "real",
+        false
+      ]
+    },
+    "inv_gamma": {
+      "alpha": [
+        "shape",
+        "positive",
+        false
+      ],
+      "beta": [
+        "scale",
+        "positive",
+        false
+      ]
+    },
+    "log_logistic": {
+      "alpha": [
+        "scale (median)",
+        "positive",
+        false
+      ],
+      "beta": [
+        "shape",
+        "positive",
+        false
+      ]
+    },
+    "logistic": {
+      "mu": [
+        "location (mean)",
+        "real",
+        false
+      ],
+      "sigma": [
+        "scale",
+        "positive",
+        false
+      ]
+    },
+    "lognormal": {
+      "mu": [
+        "mean of log",
+        "real",
+        false
+      ],
+      "sigma": [
+        "standard deviation of the log",
+        "positive",
+        false
+      ]
+    },
+    "neg_binomial_2": {
+      "mu": [
+        "mean",
+        "positive",
+        false
+      ],
+      "phi": [
+        "dispersion (variance = mu + mu^2 / phi)",
+        "positive",
+        false
+      ]
+    },
+    "normal": {
+      "mu": [
+        "mean",
+        "real",
+        false
+      ],
+      "sigma": [
+        "sd",
+        "positive",
+        false
+      ]
+    },
+    "ordered_logistic": {
+      "c1": [
+        "first cutpoint",
+        "real",
+        false
+      ],
+      "eta": [
+        "linear predictor (P(y <= k) = expit(c_k - eta))",
+        "real",
+        false
+      ]
+    },
+    "pareto": {
+      "alpha": [
+        "shape",
+        "positive",
+        false
+      ],
+      "y_min": [
+        "minimum of the support",
+        "positive",
+        true
+      ]
+    },
+    "poisson": {
+      "lambda": [
+        "mean (rate)",
+        "positive",
+        false
+      ]
+    },
+    "rayleigh": {
+      "sigma": [
+        "scale",
+        "positive",
+        false
+      ]
+    },
+    "shifted_binomial": {
+      "n": [
+        "number of trials (y - 1 ~ Binomial(n, theta))",
+        "positive integer",
+        true
+      ],
+      "theta": [
+        "success probability",
+        "between 0 and 1, excluding both",
+        false
+      ]
+    },
+    "skew_normal": {
+      "alpha": [
+        "skewness shape",
+        "real",
+        false
+      ],
+      "omega": [
+        "scale",
+        "positive",
+        false
+      ],
+      "xi": [
+        "location",
+        "real",
+        false
+      ]
+    },
+    "student_t": {
+      "mu": [
+        "location",
+        "real",
+        false
+      ],
+      "nu": [
+        "degrees of freedom",
+        "positive",
+        false
+      ],
+      "sigma": [
+        "scale",
+        "positive",
+        false
+      ]
+    },
+    "weibull": {
+      "alpha": [
+        "shape",
+        "positive",
+        false
+      ],
+      "sigma": [
+        "scale",
+        "positive",
+        false
+      ]
+    },
+    "weibull_ph": {
+      "k": [
+        "shape",
+        "positive",
+        false
+      ],
+      "lambda": [
+        "hazard scale (h(t) = lambda k t^(k-1))",
+        "positive",
+        false
+      ]
+    }
+  },
+  "reader": {
+    "crates/mantra-authoring/src/expression_text.rs": "92c96ce938dab25e7d6dc8597ef09b228c18f44f4324b3bd4939e525b8e02ae3",
+    "crates/mantra-authoring/src/grammar_text.rs": "9df5ee8e6318c6583cae535f34b047dfc4bec7ac22cee309bb1a591f5078ae25",
+    "crates/mantra-model-text/src/accessory_rows.rs": "4190849351f707ff4dd9b0a9d4110459218ee4613a5855736cbecda59bb388fe",
+    "crates/mantra-model-text/src/analysis.rs": "338afc96d2f91be217dc6e6d38153d98cbeb245050769bd926530002b7bcf636",
+    "crates/mantra-model-text/src/assemble/accessories.rs": "2f1cfd42864977cc38a1372c10058685dfc6515cd896d9eb84c4c8b6fa605d6a",
+    "crates/mantra-model-text/src/assemble/components.rs": "28cd3bd9ef05a55a0e625ae0e5e3fddf7585386582f20ecf1c91a16e3257a4a8",
+    "crates/mantra-model-text/src/assemble/endpoints.rs": "d0d833225a2c6b0d4f478e01cd0b453ee58e80068727dd24350f5f686a920475",
+    "crates/mantra-model-text/src/assemble/fields.rs": "f57c542a3f581bda84f851c3ac6130952d534b03547988b917f5c37f7f170918",
+    "crates/mantra-model-text/src/assemble/metadata.rs": "f899f1e25f9389c18b3aa36871f627d249876daf5bba9bde9af1abd245400ab2",
+    "crates/mantra-model-text/src/assemble/mod.rs": "fdd729f4e0b0ba339a547e93af80e276e277e207b63cd4d7f598d270ff46add3",
+    "crates/mantra-model-text/src/assemble/names.rs": "ccfd871e24cbe46d05d54918979bcc526f182e63012797e24bbfc6d6233c93b2",
+    "crates/mantra-model-text/src/assemble/parameters.rs": "0e8c68573980262a55533de088d85d707ff49111c222042b62b466770f458c08",
+    "crates/mantra-model-text/src/assemble/sections.rs": "968621125a384fcd954eb9970107e3bc2552d846f01c02740642a955da12e991",
+    "crates/mantra-model-text/src/assemble/typed.rs": "dabf4b01c8af540e5fc5055cef2423d44c6e8ec6926604055a2868e1ca644c5f",
+    "crates/mantra-model-text/src/assemble/variability.rs": "ff0976413c2036283c45232ba449109709b2a6975befe2d16eb56afdf24ac4da",
+    "crates/mantra-model-text/src/builds.rs": "04a02de0d5f468a5c636f4830085c265875d9dc941141a2d1e7c148d5efa3b13",
+    "crates/mantra-model-text/src/check.rs": "5394863b904818b0ea9ea722b090e4ede80b51407472e039c152b0aedf18c184",
+    "crates/mantra-model-text/src/diagnostic.rs": "26184a0244e4c6b3f3936e402a9f3dd3e64918c4e8854265e34d4566df4f77f0",
+    "crates/mantra-model-text/src/export.rs": "d1e316489872d2f5ce6094479d6826bc45cd653010f4fe601d2b26af6e39bc84",
+    "crates/mantra-model-text/src/format.rs": "0d078477ab5aae6dd60d6a3775dc756cdd4727a0632a6d0eacff9dbdfe10e87d",
+    "crates/mantra-model-text/src/forms.rs": "93eb20d20e9c4ddb4c31c7cfb2f1bcabca0d0387f642d99b28bd6eecb7e7c6fb",
+    "crates/mantra-model-text/src/kinds.rs": "441b565a678a8a5e32c7c9c87f6f5cda6828172c2e9a677c8d927aa53240d519",
+    "crates/mantra-model-text/src/lib.rs": "50b7d8dc92d99142d5f2e486f9fecf0fca188725c11bea831c773d61c670c595",
+    "crates/mantra-model-text/src/reference.rs": "f313504fb44bc845dee9094da67b72c7589d55deeb2128563ec8cfaef4ffeebf",
+    "crates/mantra-model-text/src/rows.rs": "2a1f8c06f59eec4b180e9843d11f2f4efbae6c4d4171657c683d9cb983827fb3",
+    "crates/mantra-model-text/src/spellings.rs": "8ce0ba762c0c70648e897891fa2e077f41e011c195f1d6565860ca98b3d296ca",
+    "crates/mantra-model-text/src/syntax.rs": "402b16b27f1032170861efcd473dc3c3a40c6e629ed55720674d7992538fb59e",
+    "crates/mantra-model-text/src/vocabulary.rs": "5489b833dfe20bf69bc6b29a8692e00f71c6836b008811d21620a4beeef081de",
+    "crates/mantra-model/src/distributions.rs": "3e014fff4a9c2f0bd9174964e2f2e5177bdfda9ed50112c8df7a42230f45fb29",
+    "crates/mantra-model/src/parameter_relations.rs": "75c6b64338200e4e6980f75cd730b1abdc708d4eed0168feb93ba3c42cf47813"
+  },
+  "schema": {
+    "AdministrationRoute": [
+      "iv_bolus",
+      "infusion",
+      "extravascular_first_order"
+    ],
+    "DistributionFamily": [
+      "normal",
+      "student_t",
+      "cauchy",
+      "double_exponential",
+      "logistic",
+      "gumbel",
+      "skew_normal",
+      "lognormal",
+      "gamma",
+      "inv_gamma",
+      "chi_square",
+      "exponential",
+      "weibull",
+      "frechet",
+      "rayleigh",
+      "pareto",
+      "beta",
+      "beta_proportion",
+      "poisson",
+      "neg_binomial_2",
+      "binomial",
+      "bernoulli",
+      "beta_binomial",
+      "geometric",
+      "discrete_uniform",
+      "gamma_mean",
+      "weibull_ph",
+      "gompertz",
+      "log_logistic",
+      "shifted_binomial",
+      "ordered_logistic"
+    ],
+    "ObservationLikelihood": {
+      "additive_normal": [
+        [
+          "sigma_add"
+        ],
+        []
+      ],
+      "aggregate_likelihood": [
+        [
+          "terms"
+        ],
+        []
+      ],
+      "bernoulli_logit": [
+        [],
+        []
+      ],
+      "combined_normal": [
+        [
+          "sigma_add",
+          "sigma_prop"
+        ],
+        []
+      ],
+      "combined_sd_normal": [
+        [
+          "sigma_add",
+          "sigma_prop"
+        ],
+        []
+      ],
+      "custom": [
+        [
+          "observed_nll"
+        ],
+        [
+          "censored_nll",
+          "expected_observation",
+          "fisher_weight",
+          "interval_censored_nll",
+          "parameters",
+          "right_censored_nll",
+          "support"
+        ]
+      ],
+      "distribution": [
+        [
+          "family",
+          "parameters"
+        ],
+        []
+      ],
+      "exponential_tte": [
+        [],
+        []
+      ],
+      "geometric_distance": [
+        [
+          "dispersion",
+          "interval",
+          "response_scale",
+          "time_scale"
+        ],
+        []
+      ],
+      "hidden_markov_likelihood": [
+        [
+          "initial",
+          "states"
+        ],
+        [
+          "transition_rates",
+          "transitions"
+        ]
+      ],
+      "hidden_markov_member": [
+        [
+          "chain",
+          "emissions"
+        ],
+        []
+      ],
+      "log_normal": [
+        [
+          "sigma_log"
+        ],
+        []
+      ],
+      "mbma_order_statistic_summary": [
+        [
+          "error",
+          "quantiles",
+          "sample_size"
+        ],
+        []
+      ],
+      "mbma_truncated_summary": [
+        [
+          "error",
+          "sample_size"
+        ],
+        [
+          "censoring"
+        ]
+      ],
+      "mixed_likelihood": [
+        [
+          "components"
+        ],
+        []
+      ],
+      "negative_binomial": [
+        [
+          "alpha"
+        ],
+        []
+      ],
+      "observed_lag_likelihood": [
+        [
+          "initial"
+        ],
+        [
+          "otherwise",
+          "transitions"
+        ]
+      ],
+      "poisson": [
+        [],
+        []
+      ],
+      "power_normal": [
+        [
+          "power",
+          "sigma_prop"
+        ],
+        []
+      ],
+      "proportional_normal": [
+        [
+          "sigma_prop"
+        ],
+        []
+      ],
+      "sample_size_scaled": [
+        [
+          "error",
+          "n"
+        ],
+        []
+      ],
+      "time_to_event": [
+        [],
+        [
+          "assessments",
+          "causes",
+          "end_of_follow_up",
+          "entry",
+          "process",
+          "risk_gaps"
+        ]
+      ],
+      "transform_both_sides": [
+        [
+          "error",
+          "transform"
+        ],
+        []
+      ]
+    },
+    "RandomEffectTransform": {
+      "box_cox": [
+        [
+          "lambda"
+        ],
+        []
+      ],
+      "heavy_tail": [
+        [
+          "nu"
+        ],
+        []
+      ],
+      "heavy_tail_t_dist": [
+        [
+          "df"
+        ],
+        []
+      ],
+      "shash": [
+        [
+          "delta",
+          "epsilon"
+        ],
+        [
+          "mu",
+          "sigma"
+        ]
+      ],
+      "tukey_g_h": [
+        [
+          "g",
+          "h"
+        ],
+        [
+          "s"
+        ]
+      ]
+    },
+    "RelationForm": [
+      "ratio",
+      "difference",
+      "variance",
+      "sd"
+    ],
+    "RelationKind": [
+      "same",
+      "factor",
+      "lt",
+      "le",
+      "gt",
+      "ge"
+    ],
+    "StructuralComponent": {
+      "generic_ode": [
+        [
+          "compartments",
+          "derivatives",
+          "dosing"
+        ],
+        [
+          "algebraic",
+          "assignments",
+          "history",
+          "initial_state",
+          "process_noise",
+          "reactions",
+          "state_units"
+        ]
+      ],
+      "mammillary_linear": [
+        [
+          "central_clearance",
+          "central_volume",
+          "dosing",
+          "peripherals"
+        ],
+        [
+          "initial_state"
+        ]
+      ],
+      "matrix_exponential": [
+        [
+          "compartments",
+          "transfers"
+        ],
+        [
+          "dose_compartment",
+          "eliminations",
+          "initial_state",
+          "routes"
+        ]
+      ],
+      "one_compartment_linear": [
+        [
+          "clearance",
+          "volume"
+        ],
+        [
+          "absorption_rate",
+          "administration",
+          "initial_state",
+          "routes"
+        ]
+      ],
+      "one_compartment_michaelis_menten": [
+        [
+          "km",
+          "vmax",
+          "volume"
+        ],
+        [
+          "initial_state"
+        ]
+      ],
+      "one_compartment_zero_order_elimination": [
+        [
+          "k0",
+          "volume"
+        ],
+        [
+          "initial_state"
+        ]
+      ],
+      "transit_absorption_linear": [
+        [
+          "absorption",
+          "central_clearance",
+          "central_volume"
+        ],
+        [
+          "initial_state",
+          "peripherals",
+          "routes"
+        ]
+      ]
+    },
+    "capabilities": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "relations": [
+      "auxiliary",
+      "block",
+      "dependent",
+      "form",
+      "id",
+      "kind",
+      "source"
+    ],
+    "routes": {
+      "MatrixExponentialRoutes": [
+        "extravascular",
+        "iv"
+      ],
+      "OneCompartmentRoutes": [
+        "extravascular",
+        "iv"
+      ],
+      "TransitRoutes": [
+        "extravascular",
+        "iv"
+      ]
+    },
+    "sections": {
+      "bounded_variability": [
+        [
+          "effects",
+          "form",
+          "parameter"
+        ],
+        [
+          "chart_terms"
+        ]
+      ],
+      "covariates": [
+        [
+          "imputation"
+        ],
+        []
+      ],
+      "dose_values": [
+        [],
+        [
+          "amount",
+          "bioavailability",
+          "duration",
+          "lag",
+          "lag_spread",
+          "rate"
+        ]
+      ],
+      "endpoints": [
+        [
+          "component",
+          "likelihood",
+          "prediction"
+        ],
+        [
+          "unit"
+        ]
+      ],
+      "frem": [
+        [],
+        [
+          "categorical",
+          "cells",
+          "covariates",
+          "interactions",
+          "trajectories"
+        ]
+      ],
+      "gauss_hermite_cohort": [
+        [
+          "parameters"
+        ],
+        []
+      ],
+      "hidden_markov_chains": [
+        [
+          "initial",
+          "states"
+        ],
+        [
+          "correlations",
+          "transition_rates",
+          "transitions"
+        ]
+      ],
+      "individual_parameters": [
+        [
+          "expression",
+          "unit"
+        ],
+        []
+      ],
+      "interface": [
+        [],
+        [
+          "inputs",
+          "outputs"
+        ]
+      ],
+      "iov_lumped": [
+        [
+          "group_etas",
+          "max_groups",
+          "parameter",
+          "rule"
+        ],
+        []
+      ],
+      "model_event_registers": [
+        [
+          "initial"
+        ],
+        []
+      ],
+      "model_events": [
+        [
+          "events",
+          "trigger"
+        ],
+        [
+          "guard",
+          "lifecycle",
+          "priority"
+        ]
+      ],
+      "networks": [
+        [
+          "inputs",
+          "layers",
+          "outputs"
+        ],
+        [
+          "initialization"
+        ]
+      ],
+      "parameter_relations": [
+        [
+          "dependent",
+          "source"
+        ],
+        [
+          "auxiliary",
+          "block",
+          "form"
+        ]
+      ],
+      "parameters": [
+        [
+          "domain",
+          "role",
+          "unit",
+          "value"
+        ],
+        []
+      ],
+      "population_mixture": [
+        [
+          "classes",
+          "weights"
+        ],
+        []
+      ],
+      "processed_values": [
+        [
+          "availability",
+          "metric",
+          "source",
+          "unit",
+          "window"
+        ],
+        []
+      ],
+      "random_effect_transforms": [
+        [
+          "effect",
+          "transform"
+        ],
+        []
+      ],
+      "random_effects": [
+        [
+          "effects"
+        ],
+        [
+          "covariance",
+          "covariance_cholesky",
+          "level",
+          "same",
+          "structure"
+        ]
+      ],
+      "residual_effects": [
+        [
+          "effect",
+          "scale"
+        ],
+        []
+      ],
+      "spatial_fields": [
+        [
+          "boundaries",
+          "diffusivity",
+          "domain",
+          "initial",
+          "mesh",
+          "sensors",
+          "unit"
+        ],
+        [
+          "advection",
+          "reaction"
+        ]
+      ],
+      "unit_definitions": [
+        [
+          "schema_version",
+          "substances"
+        ],
+        [
+          "description",
+          "equivalences"
+        ]
+      ]
+    },
+    "sha256": "af8bfd071e052d441ecf694323fec92baa729134e717363398571bf13e4f8ffb"
+  }
+}

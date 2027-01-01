@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import textwrap
 import language_events
+import language_contract
 
 ROOT = Path(__file__).resolve().parents[1]
 KEY = 'language-atlas'
@@ -78,6 +79,7 @@ RELATED = {
     'event': ['action','anchor','register'], 'action': ['event'], 'register': ['event'],
     'anchor': ['processed','event'], 'observe': ['proportional','family'],
     'member': ['chain','law'], 'hmm': ['law'], 'law': ['hmm'],
+    'relation': ['same'], 'model': ['linear'], 'component': ['linear','zero'],
     'build': ['held','prior','add-iov','create-network','expand','construct-frem'], 'add-iov': ['lumped'], 'create-network': ['network'],
     'construct-frem': ['frem'],
 }
@@ -105,6 +107,9 @@ def related_links(index,key):
         'create-network': ('sec-build-recipes','Compare network recipes'),
         'construct-frem': ('sec-build-frem','Combine generated and named holds'),
         'expand': ('sec-atlas-lua','Compare two Lua calls')}
+    destinations['relation']=('sec-language-relations','Compare all six kinds')
+    if key in ('model','build','held','prior','parameters','individual','component','observe'):
+        result.insert(0,('sec-language-names','Names and quotation marks'))
     if key in destinations:
         result.insert(0,destinations[key])
     return result
@@ -205,12 +210,16 @@ def examples(key,library):
         pieces.append((title,block,'model-library.html#dsl-'+library))
     if not pieces or key in EXTRA:
         name,part=EXTRA.get(key,(key,key))
-        path=({'iov-lumped':ROOT/'examples/library/dsl/iov-lumped.mantra',
+        path=({'zero':ROOT/'examples/language/zero.mantra','iov-lumped':ROOT/'examples/library/dsl/iov-lumped.mantra',
                'volume':ROOT/'examples/language/volume.mantra'}).get(name,ATLAS/(name+'.mantra'))
         title={'event':'Three doses at fixed intervals after the first crossing',
                'variability':'Inferred occasions','tte':'Recurrent events',
                'aggregate':'First term of the observation model'}.get(key,'Example')
         pieces.append((title,excerpt(path,part),file_url(path)))
+    if key=='relation':
+        for kind,title in [('factor','Two pairs with one multiplier'),('gt','A positive gap'),('sd','Scaling an effect SD')]:
+            path=ROOT/f'examples/language/relations/{kind}.mantra'
+            pieces.append((title,excerpt(path,key),file_url(path)))
     if key=='model':
         pieces[0]=('Derived list',*pieces[0][1:])
         for title,path in [('Empty list',ROOT/'examples/language/oral.mantra'),
@@ -335,7 +344,7 @@ def entries():
     for code,meaning in diagnostics:
         rows.append(('Diagnostics','diagnostic-'+code,code,'',meaning,'-',[]))
     index={}
-    notes=guidance()
+    notes=language_contract.guides(guidance())
     rules={}
     order=['Writing a model',*GROUPS.values()]
     rows.sort(key=lambda row:order.index(row[0]))
@@ -360,6 +369,7 @@ def entries():
                         example=example,guide=guide,samples=samples)
     assert not notes, notes
     check_explanations(index)
+    language_contract.coverage(index)
     reviewed=json.loads(RULES.read_text())
     changes={k:d for k,d in rules.items() if reviewed.get(k)!=d}
     assert not changes and rules.keys()==reviewed.keys(), (
@@ -397,6 +407,7 @@ def verify(binary=None,source_root=None):
     files={file_url(p) for p in ATLAS.glob('*.mantra')}
     used={link for row in data.values() for _,_,link in row['samples']}
     language_events.verify_page(body)
+    language_contract.verify(body,binary,source_root)
     for name in ('condition','series'):
         url=file_url(ATLAS/(name+'.mantra'))
         assert url in body
@@ -471,6 +482,8 @@ def printed():
         out.append(f'### [{label}]({url})')
         out.append('`'+r['field']+'`')
         out.append(r['meaning'])
+        if k=='model':
+            out.append('[Package fields and accepted doses]('+BOOK+'artifacts.html#sec-package-requirements)')
         if related_links(data,k):
             out.append(' · '.join(f'[{name}]({BOOK}{KEY}.html#{anchor})' for anchor,name in related_links(data,k)))
         for title,sample,link in r['samples']:
@@ -519,6 +532,8 @@ def insert(base):
             if field:
                 out.append('<span>'+escape(field)+'</span>')
             out.append('</summary><div class="atlas-content"><p>'+escape(meaning)+'</p>')
+            if k=='model':
+                out.append('<p><a href="artifacts.html#sec-package-requirements">Package fields and accepted doses</a></p>')
             if related_links(data,k):
                 out.append('<p class="lang-related">'+' · '.join(
                     f'<a href="#{anchor}">{escape(name)}</a>' for anchor,name in related_links(data,k))+'</p>')

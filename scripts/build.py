@@ -183,7 +183,7 @@ for i,item in enumerate(items):
         if key in ('commands','artifacts'):
             body=body.replace(':::\n\n',':::\n\n<!-- INSERT ATLAS -->\n\n',1)
         if key==language_atlas.KEY:
-            language_atlas.verify()
+            language_atlas.verify(binary,source if source.is_dir() else None)
             printed=printed.replace(language_atlas.MARKER,'[Search the online index](https://book.mantra.tools/language-atlas.html#language-search). The printed entries follow the worked translations and link to the corresponding online entries.')+'\n\n'+language_atlas.printed()
         if key==method_sources.INDEX:
             bibliography=method_sources.markdown(sources)
