@@ -2,68 +2,23 @@ Correcting the dose for P01 changes the fitted clearance and leaves every point 
 
 The project from Chapter 29 contains the two analyses and the records needed to distinguish the figures. The file `report.md` in the exercise directory gives a short example of how to refer to one of them.
 
-## Figure specifications, themes and rendering {#sec-figures-1}
+## Selecting an export {#sec-figures-1}
 
-A plot specification describes the data and graphical elements to be drawn. A theme supplies choices such as the colors of points and the background. Rendering combines this information with the dimensions of the page and the output format. These choices can affect interpretation. A series of overlapping symbols that appears as a dark band on a small page may resolve into individual observations at a larger size.
+[Chapter 31](https://book.mantra.tools/plotting.html) describes how to draw the profiles, add layers and adapt a theme. For a study report, compare the recorded sources before selecting a panel. The observations alone give the same numbers after a dose correction. Repeating the fit can change the predictions at every visit.
 
-In the oral study all participants were sampled at the same six times. The observations panel uses open circles, with time in hours on the horizontal axis and concentration in mg/L on the vertical axis. The highest measured concentration occurred at 2 hours. The dense group of points at 1 hour gives little indication that 30 observations are present. Giving the sample size in the caption avoids asking the reader to count overlapping symbols.
-
-The exported panel uses black outlines on a light background. For a comparison with several groups, examine a grayscale copy at the intended size. If two symbols differ only in hue, changing the shape of one can preserve the distinction when printed.
-
-### Drawing from a single fit
-
-For a standalone analysis start at the root of the book. A model and event document are enough to repeat the fit. Save a bundle to retain the diagnostics and uncertainty report together.
-
-~~~sh
-cd examples/oral
-mantra fit model.json events.json --threads 1 --output fit.json --bundle panels
-mantra plot observations events.json --diagnostics panels \
-  --subject P01 --output profile.json
-mantra plot render profile.json --format svg --output profile.svg
-mantra plot render profile.json --format png --width 1100 --height 700 \
-  --output profile.png
-mantra plot spectrum panels --output spectrum.json
-mantra plot render spectrum.json --format svg --output spectrum.svg
-~~~
-
-Both profile files use the same observation records and predictions. To change the participant repeat the builder with a different identifier and render the new specification. The spectrum uses a different report from the same bundle. A numerical information matrix from `mantra information` lacks the uncertainty report fields required by this builder.
-
-To make the project figures below in a separate exercise, run the following commands from the book root. If the Chapter 29 exercise already exists, enter that directory directly.
+Start at the book root. If the Chapter 29 project exists, enter the exercise directory directly.
 
 ~~~sh
 python3 examples/workflow/check.py .build/lesson
 cd .build/lesson
 ~~~
 
-### A common domain for a surface and directions {#sec-surface-sequence}
+### Reporting a surface {#sec-surface-sequence}
 
-Consider the log clearance and log volume axes of a tensor grid with all remaining coordinates fixed. Retain the differentials when running the exploration. A failed evaluation between two good evaluations leaves a hole. Filling that position with zero could create an apparent minimum.
-
-In the oral study directory save the following request as `view.json`. Each axis runs from 0.1 below to 0.1 above the starting log parameter. All 25 evaluations yield gradients on the two axes.
-
-~~~json
-{
-  "schema_version": "mantra.surface-exploration-request/v1alpha1",
-  "anchor": {"kind": "model"},
-  "axes": [
-    {"target": {"kind":"parameter","id":"CL"}, "range": {
-      "kind": "chart_offset_from_anchor", "min": -0.1, "max": 0.1}},
-    {"target": {"kind":"parameter","id":"V"}, "range": {
-      "kind": "chart_offset_from_anchor", "min": -0.1, "max": 0.1}}
-  ],
-  "nuisance_treatment": {"kind": "held_at_anchor"},
-  "evaluands": [{"id": "nll", "kind": "laplace_continuous_observed_nll"}],
-  "design": {"kind": "tensor_grid", "points_per_axis": 5},
-  "summaries": [{"kind": "grid_differential", "evaluand": "nll"}]
-}
-~~~
-
-Run `mantra explore model.json events.json view.json --bundle slice`. Check `points_with_gradient` against `points_total` in the summary. Then use `mantra plot surface slice --output surface.json`. Inspect the states in the table before rendering. Use `mantra plot vectors slice --from gradients --representation identity-chart-euclidean --output arrows.json` for arrows in those chart coordinates. A differential is a covector. Reading the components directly as a direction assumes a Euclidean metric in the chart. To display descent under a specified metric use `--metric` with a geometry report and `--sense descent` on a held slice. A profiled surface needs the corresponding metric on the profile.
-
-For a sequence, vary a third coordinate such as log absorption rate by adding `"frame":{"target":{"kind":"parameter","id":"KA"},"values":[-0.1,0,0.1]}` inside `design`. Repeat the exploration in a fresh bundle and write a new surface specification. The three frames contain 75 evaluations in total. Run `mantra plot frames surface.json --format svg --output-dir frames` on the resulting framed specification. Compare `1.svg` and `2.svg` with the same axis and color limits. With separate limits a nearly flat surface can appear as steep as the first.
+For the [clearance and volume slice](https://book.mantra.tools/plotting.html#sec-plot-surface), give the chart, the fixed nuisance coordinates and the range explored. A comparison of frames also needs the held absorption rate in each frame. Keep a failed evaluation visible as a hole. Check the axis and color limits across the sequence.
 
 ### Two comparisons with a reference {#sec-paired-figures}
-For paired simulations use `mantra plot exposure-forest --source standard=a.json --source alternate=b.json --reference standard --output ratios.json` with the two `mantra metrics` reports. A pair of AUCs of 80 and 100 contributes 1.25. Form ratios within realizations before taking the median and central interval. Dividing the two medians can give another answer.
+For paired simulations use `mantra plot exposure-forest --source standard=a.json --source alternate=b.json --reference standard --paired --output ratios.json` with the two `mantra metrics` reports. A pair of AUCs of 80 and 100 contributes 1.25. Form ratios within realizations before taking the median and central interval. Dividing the two medians can give another answer.
 
 For the [FREM calculation](https://book.mantra.tools/covariates.html#sec-covariates-4), `mantra plot frem-variability` reads the report from `mantra frem report`. With a variance of 0.09 before conditioning and 0.06 afterwards, one third is explained. Label the ordinate as either fraction explained or remaining variance, since the latter retains the units of the variance.
 

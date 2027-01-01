@@ -1,0 +1,276 @@
+The highest concentration measured in P01 was 2.946 mg/L at 2 hours. Joining the six individual predictions with straight lines also places the highest prediction at 2 hours. The agreement is partly a consequence of how the line was drawn. Between 1 and 2 hours the straight line can only rise or fall, although the concentration can rise and fall within the same interval.
+
+## From a fitted model to a figure {#sec-build-plot}
+
+Start at the root of the [book repository](https://github.com/mantra-opnca/mantra-book). The following exercise uses a new directory called `studio`. Stay in that directory for the remaining examples. The [preparation script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/plots/prepare.py) copies the inputs, fits the oral model, simulates replicate studies and prepares the additional analyses. It also runs the project exercise from Chapter 29. For a single example, the [plot gallery](https://book.mantra.tools/plot-gallery.html) gives the shorter preparation command and the underlying MANTRA commands.
+
+~~~sh
+python3 examples/plots/prepare.py studio
+cd studio
+~~~
+
+The first analysis in the script is `mantra fit oral/model.json oral/events.json --threads 1 --output fit.json --bundle run`. The event document gives the measured concentrations. The diagnostics in `run` supply two predictions at each measurement. To see the contributions separately, make a **plot specification** for P01 and inspect the file before drawing it.
+
+~~~sh
+mantra plot observations oral/events.json --diagnostics run \
+  --subject P01 --output observations.spec.json
+mantra plot validate observations.spec.json
+~~~
+
+The validation report lists three layers in one panel. Each layer describes how to draw values from a table. Here are the values at 8 hours, rounded for display.
+
+| Table | Quantity | Concentration (mg/L) | Geometry |
+|:--|:--|--:|:--|
+| `t0` | Measurement | 1.072 | Point |
+| `t1` | Individual prediction | 1.110 | Line |
+| `t2` | Population prediction | 0.927 | Line |
+
+The first row locates a symbol. The other two rows give vertices on separate lines. The individual prediction uses the estimated effect for P01. The population prediction in this model sets that effect to zero. A line through all twelve prediction values would join two different trajectories at every collection time.
+
+~~~sh
+mantra plot render observations.spec.json --format svg \
+  --width 860 --height 540 --output observations.svg
+mantra plot render observations.spec.json --format png \
+  --width 860 --height 540 --dpi 192 --output proof.png
+~~~
+
+<!-- show observations -->
+
+The rendering report gives the digest of the figure, the digest of the resolved theme and the digest of the output bytes. SVG and PNG encode the picture differently. The figure digest agrees across these exports. For an SVG, inspect `mantra-provenance` in the file to recover the source and rendering information. The [plot specification](https://book.mantra.tools/artifacts.html#doc-plot-spec) contains the numbers needed to draw it again.
+
+A specification is sufficient for a change of page size. For the eigenvalue spectrum, `mantra plot spectrum run --output spectrum.json` reads the uncertainty report in the bundle. A matrix alone lacks the qualification and coordinate information supplied with that report. For a different participant, run the builder again with the new `--subject`. For a comparison with an alternative fit, supply the diagnostics from that fit and the corresponding events. Validation of the drawing alone cannot establish which study a caption describes.
+
+## Points, lines and layers {#sec-plot-layers}
+
+In a scatter plot one point usually represents one pair of measurements. In a line plot the order of the pairs also matters. A **geometry** specifies the marks drawn for a layer. A **mapping** assigns columns to the positions and other properties of those marks. The **role** identifies the quantity represented. This distinction is useful when an individual prediction is drawn twice, once as a line and once as a symbol at each measurement.
+
+In `observations.spec.json` locate the layer with role `predicted`. The following Python code illustrates the edit made by [layers.py](https://github.com/mantra-opnca/mantra-book/blob/main/examples/plots/layers.py). A second layer reads the very same columns as the line.
+
+~~~python
+from copy import deepcopy
+
+line = next(layer for layer in spec["layers"]
+            if layer["role"] == "predicted")
+marks = deepcopy(line)
+marks.update(id="fitted-points", name="individual at visits",
+             geom={"kind": "point"})
+spec["layers"].insert(0, marks)
+~~~
+
+The `table` remains `t1`. Both layers map `x` to the time column and `y` to the prediction column. The new identifier distinguishes the marks when inspecting the SVG. The script names the book calculation in the provenance and writes a separate specification. It also prepares the theme patch that selects squares for the fitted values. Run the complete example as follows.
+
+<!-- run markers -->
+
+<!-- show markers -->
+
+The order in `layers` is the drawing order. The measured points are drawn over the added squares. At 1 hour the two concentrations differ by only 0.008 mg/L. A symbol drawn last can obscure the one underneath. An exact comparison is easier in the tables.
+
+### The columns a geometry needs {#sec-mark-table}
+
+The following examples use the column names in the mapping, so a column called `lower` in a table can supply `ymin` in a layer. The [gallery](https://book.mantra.tools/plot-gallery.html) can be filtered by each geometry.
+
+| Geometry | Reading the mapping |
+|:--|:--|
+| `point`, `tick` | A point locates a pair of values. A tick marks a position, such as the time of a dose on a timeline. |
+| `line`, `step` | Join successive positions within a group. For a step, `hv` moves horizontally before changing height. |
+| `bar`, `rect` | A bar extends from a baseline. A histogram rectangle specifies the actual bin edges, including unequal widths. |
+| `area`, `ribbon` | Fill between a curve and a baseline, or between `ymin` and `ymax` at each `x`. |
+| `error_bar`, `segment` | An error bar spans limits at a location. A segment joins a start to a specified end (`xend`, `yend`). |
+| `reference`, `text` | A reference can supply an identity line directly. A text layer places the contents of a label column at mapped positions. |
+| `polygon`, `field` | Join the vertices of each region in order, or interpolate a fill value across a grid. |
+| `vector`, `surface` | A vector has a base and components `u` and `v`. A surface adds a height `z` at each grid position. |
+
+The geometry alone seldom identifies a statistic. In `mantra plot residual-histogram`, the rectangles describe a density and the line gives a reference density. In `mantra plot correlation`, the segments show distances from zero and the text gives the correlations. Neither the length of a segment nor the height of a rectangle identifies a confidence interval. Follow the statistic in `stat` and the interval definition in `interval` where supplied.
+
+<!-- run residual-histogram correlation -->
+
+<!-- show residual-histogram correlation -->
+
+A position adjustment can separate marks that would otherwise coincide. For example, a jittered point uses a stored offset. The measured concentration remains in the original column. Offsets on a logarithmic scale are in decades, and those on a categorical scale are in band widths. Inspect the `position` record and the mapped offsets when reproducing a jitter, beeswarm, dodge or stack. Adding random noise to the observations before calculating a histogram would also change the bin counts.
+
+### A step and an area from the same sample {#sec-plot-distribution}
+
+Take the largest *measured* concentration for each of the 30 participants. Fifteen maxima are at or below 2.83 mg/L. We can answer this question exactly by counting. To estimate a density we need an additional choice about smoothing.
+
+~~~sh
+python3 layers.py peaks
+mantra plot validate steps.spec.json
+mantra plot validate area.spec.json
+mantra plot render steps.spec.json --format svg \
+  --width 860 --height 540 --output steps.svg
+mantra plot render area.spec.json --format svg \
+  --width 860 --height 540 --output area.svg
+~~~
+
+<!-- show steps area -->
+
+The book script computes both summaries and MANTRA draws the resulting layers. The step takes a jump of $1/30$ at each distinct maximum in this sample. Tied maxima would give a larger jump. For the area, the script centers a normal density with SD 0.08 mg/L on each maximum and averages the 30 densities. The area under the curve up to 2.83 mg/L estimates a probability. The height at 2.83 mg/L is a density, in L/mg. Increasing the bandwidth spreads the contribution of a single participant over a wider range of concentrations without moving any step in the empirical distribution.
+
+## Longitudinal profiles, groups and facets {#sec-plot-facet}
+
+For P01 the value at 2 hours is 2.937 mg/L on the line joining individual predictions. To examine the peak, the preparation script fits the same model with two additional output requests. The fitted model is evaluated every 0.05 hours, once at the individual conditional modes and once with random effects set to zero. The [individual](https://github.com/mantra-opnca/mantra-book/blob/main/examples/plots/individual.json) and [typical](https://github.com/mantra-opnca/mantra-book/blob/main/examples/plots/typical.json) requests use the same endpoint and schedule.
+
+<!-- run curves -->
+
+<!-- show curves -->
+
+The largest individual prediction on this grid is 2.968 mg/L, 0.30 hours before the collection at 2 hours. The extra evaluations improve the resolution of the curve. The fitted study still contains six measurements for P01. To examine the precision of the time estimate, halve the step and compare the maxima. For a continuous maximum within a declared interval see [Chapter 7](https://book.mantra.tools/simulation.html#sec-simulation-5).
+
+### Weight and sex in a second study
+
+Consider the seven visits in a simulated study of 80 participants with body weight (`WT`) and sex (`SEX`) recorded at baseline. A **facet** gives a separate panel for each level of a variable. The first display uses sex to separate panels and weight to distinguish observations within a panel.
+
+<!-- run groups gradient -->
+
+<!-- show groups gradient -->
+
+The cut points define three groups, below 60 kg, 60 to less than 80 kg and 80 kg or more. The first display makes a contrast between groups easy to follow. In the second, someone weighing 79 kg looks much like someone weighing 80 kg. The change across a cut in the first graph is a property of the coding. Both figures use a single point layer. In the specification, `facet` identifies the panel variable and `mapping.fill` identifies the column used for color.
+
+For a figure drawn from a report lacking the participant data, supply the matching event document through `--grouping-events` where the builder accepts it. Grouping by occasion can also require the model giving the occasion rule. For a time-varying series the grouping uses the value in force at the record. Check the timing of the change as in [Chapter 2](https://book.mantra.tools/study-data.html#sec-visit-binding). A group summary can change with the grouping. For example, each group in a grouped residual histogram contributes a separate set of records to the calculation.
+
+## Ribbons and predictive checks {#sec-plot-interval}
+
+Two plots of the same simulations can give very different bands around the median concentration. The preparation script uses the fitted oral model to generate 200 replicate studies, each with 30 participants. At 2 hours there are 6,000 simulated observations. There are only 200 simulated study medians.
+
+<!-- run envelope vpc -->
+
+<!-- show envelope vpc -->
+
+In `envelope.spec.json` the first layer maps `ymin` and `ymax` to the limits of a ribbon. At 2 hours the lower limit is 2.532 mg/L and the upper limit is 3.090 mg/L. The next layer draws the median, 2.834 mg/L. The widths represent variation among simulated measurements at the visit.
+
+The lower and upper limits at one visit must refer to the same set of simulations. The following is the mapping for that first layer.
+
+~~~json
+{"x": "x", "ymin": "ymin", "ymax": "ymax"}
+~~~
+
+The names on the left describe positions. The names on the right select columns. If a table contains columns named `hour`, `p05` and `p95`, use those names on the right. Omitting the upper mapping in a copy of this example gives `layers[0].mapping.ymax` when running `mantra plot validate`. Interchanging the meanings of two numerical columns can be more difficult to detect. Compare the two-hour limits with the replicate summaries before labeling the ribbon.
+
+In the visual predictive check, calculate the median separately in each study. The central 90% of those 200 medians gives the limits to use when judging the observed median. Repeat the calculation for the 10th and 90th percentiles. All three bands use the same ribbon geometry as the envelope. The [check request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/inference/vpc.json) defines the percentiles, interval and grouping by visit. The `--points` option adds the observations to the display.
+
+A ridgeline retains some detail that three percentiles leave out. The following displays use the observations from the scheduled visits. Compare the upper tail at 2 and 8 hours. Scaling each ridge to the same peak removes information about the relative heights of the densities.
+
+<!-- run ridgeline open-ridges -->
+
+<!-- show ridgeline open-ridges -->
+
+The second drawing exposes the contours behind each ridge by leaving the interiors transparent. For the distribution of a *percentile* across repeated studies use the [percentile comparison in Chapter 14](https://book.mantra.tools/diagnostics.html#sec-diagnostics-3). It requires a different calculation from a density of individual concentrations.
+
+## Themes and publication graphics {#sec-plot-style}
+
+Suppose the profile for P01 is needed for a slide, a monochrome handout and a paper. The three outputs below read the same specification. A theme supplies the graphical treatment of each role, including color, marker, dash and opacity. A **patch** supplies selected changes to a theme.
+
+<!-- run night print paper -->
+
+<!-- show night print paper -->
+
+### Constructing a house style
+
+The file `paper.json` used for the third export contains the following choices.
+
+<!-- input paper.json -->
+
+The observed, individual and population roles in the light theme use palette positions 0, 1 and 2. Thus the first three colors here give dark points, a green individual curve and a rust population curve. A legend at the bottom leaves room for the long time axis. The `numbers` declaration requests one decimal place. Where rounding would make two tick labels identical, MANTRA increases the precision to distinguish them. An axis can have a separate `numbers` declaration in the specification.
+
+A patch replaces an array in full. For this reason the square-marker example reads the full output of `mantra plot theme light`, changes the entries identified by role and writes the complete `roles` array to `symbols.json`. Supplying just the entries for the two lines would leave the other roles without a style. The [theme reference](https://book.mantra.tools/artifacts.html#doc-plot-theme) identifies the styling fields.
+
+### Combining patches
+
+A second patch, `clear.json`, removes the major grid and sets the opacity of intervals and the appearance of a watermark.
+
+<!-- input clear.json -->
+
+<!-- run proof -->
+
+<!-- show proof -->
+
+Patches apply in order. In a project, settings can enter at the base theme, project, plotset, individual plot and export. Check the resolved colors whenever a plot changes the base theme. Applying a light background patch over a dark theme can leave light lettering on a light panel. Examine the smallest labels at the final printed size and check that line types remain distinguishable when color is removed.
+
+The theme can also select the fields in the footer. A caption can carry the figure title if the theme sets `titles.figure` to `false`. With `notes` set to `count`, the drawing gives the number of notes and the SVG metadata retains the complete text. Read the notes before shortening the display. For example, the [two short chains](https://book.mantra.tools/plot-gallery.html#plot-posterior-trace) have poor mixing. A reader needs that qualification when the graph is reproduced outside the analysis.
+
+## Model maps, contours and directions {#sec-plot-model}
+
+The structural map for the oral model describes transfers and dependencies, including the dependence of the concentration on central volume. The parameter surface describes a different relationship, between the values assigned to clearance and volume and the agreement with the observations. Both use the same model file.
+
+<!-- run model-map -->
+
+<!-- show model-map -->
+
+For a larger model, `--tile-columns` sets the number of columns per tile and `--tile` selects a tile. Check the labels of the displayed portion against the [complete model view](https://book.mantra.tools/model-library.html#sec-library-map).
+
+### A common domain for a surface and directions {#sec-plot-surface}
+
+The [grid request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/plots/view.json) holds the nuisance coordinates at the model anchor and evaluates the `LaplaceContinuous` negative log likelihood at 25 combinations. The offsets for log clearance and log volume each run from −0.1 to 0.1. This is a held slice. To obtain a profile one would have to optimize the nuisance coordinates at every point.
+
+The script runs `mantra explore oral/model.json oral/events.json view.json --bundle slice` with a `grid_differential` summary. Check the point states before interpreting a contour. A failed evaluation leaves a hole. Replacing that value with zero could suggest a minimum at a point where the objective was undefined.
+
+<!-- run slice field -->
+
+<!-- show slice field -->
+
+For `mantra plot slice`, try `--view contours` to remove the tiles or `--view filled-contours` for bands of color. The gradient in `gradient-contours` describes the continuous change of fill. Drawing this field requires values at grid vertices. Arrows require additional information about derivatives.
+
+<!-- run surface plan lift -->
+
+<!-- show surface plan lift -->
+
+The command `mantra plot surface` uses the same grid. The view from above removes the effect of perspective. The oblique view makes the slope more apparent. The last example adds vectors using derivatives retained at the evaluated points. The height and color domains matter when comparing two surfaces. Hold both domains fixed if the purpose is to compare the steepness of two slices.
+
+### Vectors in a plane
+
+<!-- run vectors tangents -->
+
+<!-- show vectors tangents -->
+
+The differential of the objective is a covector. The first display treats the components as a direction under a Euclidean metric on these chart coordinates. Each arrow has the same displayed length. For descent under a specified metric, `mantra plot vectors` accepts `--metric` with a matching geometry report and `--sense descent`. Taking the two components of a direction computed in the full space and computing a direction under the metric restricted to two coordinates can give different results.
+
+The second example reads the [geodesic calculation in Chapter 12](https://book.mantra.tools/identifiability.html#sec-identifiability-5). The report uses individual expected information at zero random effects on the model chart. The arrows project the initial velocities of two paths onto the clearance and volume coordinates. A tangent specifies how the path starts. The endpoint displacement also depends on the change in the metric along the path.
+
+### A sequence of surfaces {#sec-plot-frames}
+
+The [framed request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/plots/frames.json) adds the following entry to `design`.
+
+~~~json
+"frame": {
+  "target": {"kind": "parameter", "id": "KA"},
+  "values": {"chart": [-0.1, 0, 0.1]}
+}
+~~~
+
+These are three absolute values of the absorption rate on the model chart. Since the parameter has a logarithmic chart, the corresponding rates are approximately 0.905, 1.000 and 1.105 per hour. A list of numbers without a scale is refused. The preparation command evaluates 75 points, 25 per frame, in the bundle `moving`.
+
+<!-- run movie frames -->
+
+The command `mantra plot frames` writes one SVG per frame. Compare `frames/1.svg` with `frames/3.svg`. Open the [interactive surface](https://book.mantra.tools/plots/rotate.html) or the local file `rotate.html` to turn the surface and step through the frames. The HTML renderer takes a figure with a three-dimensional scene. The individual SVG files can be placed alongside one another in a report.
+
+## A plotset for two fits {#sec-plotset-author}
+
+In Chapter 29 the same data were fitted from two starting values. We can compare the estimates side by side and inspect how much the fitted curve for P01 changes. A **plotset** names the sources and lists the commands needed to make a group of figures. It can be registered once and drawn again with one source changed.
+
+The script `workflow/check.py` in the exercise has written `lesson/fit.json` and `lesson/second.json`. These are attempt records. In this project the first fit starts with clearance at 4 L/h and the second at 5 L/h. Both use the corrected events. The attempt identifiers differ on each execution, so [panels.py](https://github.com/mantra-opnca/mantra-book/blob/main/examples/plots/panels.py) obtains them from the records.
+
+<!-- python panels.py -->
+
+The first plot uses the same run twice, once for the events and once for the diagnostics. The forest plot compares estimates from both runs on one page. A source object stands where a file or bundle would go in a standalone command. The project chooses the output location. The `print` override applies only to the forest plot. To see the other choices, compare `pair.json` with the [plotset fields](https://book.mantra.tools/artifacts.html#doc-plotset).
+
+### Registering and drawing the pair
+
+Run these commands together in a POSIX shell. They first register the patched theme under the name `journal`. The report from `mantra project validate-plotset` shows the builder arguments with placeholders for the two runs. Inspect `warnings` as well as `valid`, particularly when combining a palette with a different background.
+
+<!-- run project -->
+
+Read `made.json`. The source for `visits` is the first attempt. The sources for `estimates` include both. In `repeat.json` the same visit panel gives `unchanged`. The option `--bind` in the third rendering substitutes the second fit for `first`. The record in `changed.json` therefore has a different figure identifier even if the curves coincide to plotting precision. The final commands export and verify the original panel using the first identifier.
+
+For a report that must reproduce an analysis exactly, `attempt` or `run` pins a particular source. For a working display, `ref` resolves a project reference at rendering, and `latest` resolves the attempt of the named analysis that ended last with a run. Read the recorded sources to find which attempt was used. A short identifier in a footer can be looked up with `mantra project resolve-figure`. The file check in `mantra project verify-figure` compares the actual export.
+
+### A plot that requires a calculation
+
+A visual predictive check needs a summary computed from a fit, simulations and a check request. The plotset can include the request as a document and run the calculation before drawing. In a plot with a single `check`, the argument `{"summary":true}` supplies that result to the builder. For a comparison, give each calculation a name under `checks` and refer to the corresponding result with `summary_of`. Preserve the same time windows, endpoints and percentile definitions when comparing fits.
+
+Run `mantra project starter-kinds` to see the available groups and prerequisites. [Chapter 32](https://book.mantra.tools/figures.html#sec-figures-2) uses the diagnostic starter and adds a predictive check to a report. A plot listed under `omitted` gives the missing inputs. The other plots can still be drawn.
+
+## Choosing an export for a report {#sec-plot-export}
+
+A PNG fixes the rendering of the type. An SVG allows inspection of individual marks and can be enlarged without rasterizing the axes. Include the original specification, the settings used for export and the identifier of the selected figure with the report. For an existing figure document, `mantra plot validate` reports the version read and whether migration was required. To save that reading under another name use `mantra plot migrate observations.spec.json --output copy.json`.
+
+A project figure also has a lifecycle status. The command `mantra project figure-status` renders a successor under the requested status. A change to the status on a standalone rendering affects the footer. Neither operation supplies evidence of scientific review. For the oral study, someone checking the sentence about the peak needs to know whether the source was a measurement, the largest value on a grid or a maximum calculated over a continuous interval.

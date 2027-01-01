@@ -35,7 +35,7 @@ marginal-likelihood	objective-choice	FirstOrderConditionalGaussianContinuous|Lap
 optimization	fit-pairings	--expected-curvature|lbfgs|25 trials|refused|converged
 staged-estimation	gaussian-estimates	--population-objective|full-fisher-rao-trust-region|4.75190|5.05347|4.78504
 execution	execution-gpu	contracted_adjoint|checkpointed_adjoint|rbfgs|transit absorption|mode searches
-figures	surface-sequence	plot vectors|plot surface|plot frames|hole|covector
+plotting	plot-surface	plot slice|plot surface|hole|grid
 figures	paired-figures	plot exposure-forest|plot frem-variability|1.25
 artifacts	entry-session	document prompt|document build --interactive|document migrate|v1alpha1
 interchange	oral-exchange	exchange sbml-export|exchange sbml-import|--allow-lossy|useValuesFromTriggerTime|period
@@ -50,3 +50,8 @@ model-library	library-dsl	mantra dsl build|semantic_hash|package_hash|canonical 
 random-effects	effect-shape	random_effect_transforms|heavy_tail_t_dist|tukey_g_h|shash|clearance-quantiles.svg|6.94|asymmetry.json|12.54|24.45|clearance-tails.svg|clearance-repeats.svg|kappa_shape|57.50|27.22%|17 of 20
 observation-models	tbs	transform_both_sides|Jacobian|TBS|tbs-scatter.svg|--held-request|0.286|support
 diagnostics	shape-diagnostic	--enable-shash|shash_score_p_value|shash_decision_test|shash_p_value|sample|shape-qq.svg|transformed_etas|excess kurtosis
+plotting	plot-layers	geometry|mapping|role|table
+plotting	plot-style	patch|palette|legend|roles
+plotting	plotset-author	attempt|validate|theme|plotset
+plotting	plot-interval	6,000|200|ribbon|percentile
+plotting	plot-frames	chart|75|KA|plot frames

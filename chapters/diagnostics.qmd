@@ -136,6 +136,8 @@ Finally run `mantra geometric-residuals oral_distance.model.json one.json model_
 
 ## Visual predictive checks {#sec-diagnostics-3}
 
+For an illustrated comparison of the denominators in a simulated envelope and a predictive check, see [Chapter 31](https://book.mantra.tools/plotting.html#sec-plot-interval).
+
 In the visual predictive check described by [Holford (2005)](https://www.page-meeting.org/?abstract=738), repetitions of the study are simulated under the fitted model. The comparison is particularly straightforward here because the samples were scheduled at the same times for everyone.
 
 ~~~sh

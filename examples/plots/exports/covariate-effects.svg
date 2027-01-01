@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="820" viewBox="0 0 1040 820" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Covariate effects</title>
+  <desc id="figure-desc">Covariate effects. analysis covariate-effects. x: ratio to the reference; y: . layers: reference (reference, reference, 0 rows); FREM marginal (estimate, point, 12 rows); FREM adjusted for WT (estimate, point, 4 rows); FREM unadjusted for the categorical covariates (estimate, point, 10 rows). notes: panels by parameter; not estimated by FREM adjusted for WT: WT 50 vs 70 kg, WT 60 vs 70 kg, WT 80 vs 70 kg, WT 90 vs 70 kg, WT 100 vs 70 kg; not estimated by FREM unadjusted for the categorical covariates: SEX M vs F; FREM marginal: FREM under LaplaceContinuous joint observed-data likelihood p(y, c); conditional on the covariate alone; FREM marginal: FREM under LaplaceContinuous joint observed-data likelihood p(y, c); a level contrast unadjusted for the continuous covariates; FREM adjusted for WT: FREM under LaplaceContinuous joint observed-data likelihood p(y, c); FREM unadjusted for the categorical covariates: FREM under LaplaceContinuous joint observed-data likelihood p(y, c); a mixture over the categorical cells; null: 1 (a ratio to the value at the reference); not drawn (no covariate reaches it in this model: every contrast is the null exactly): Ka_i; FREM marginal: 5th to 95th percentile over 300 draws of the fit&#39;s uncertainty report (qualified); FREM adjusted for WT: 5th to 95th percentile over 300 draws of the fit&#39;s uncertainty report (qualified); FREM unadjusted for the categorical covariates: 5th to 95th percentile over 300 draws of the fit&#39;s uncertainty report (qualified)</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:6b95fc6e525de911f8ffbcb6f211ae4cf5bab1f9254dc1a3aa5ee2bba9096481","figure_id":null,"footer":"Covariate effects [covariate-effects] · model oral-one-compartment e87f5142dc00 · run run-20270101194242-9d45","notes":["panels by parameter","not estimated by FREM adjusted for WT: WT 50 vs 70 kg, WT 60 vs 70 kg, WT 80 vs 70 kg, WT 90 vs 70 kg, WT 100 vs 70 kg","not estimated by FREM unadjusted for the categorical covariates: SEX M vs F","FREM marginal: FREM under LaplaceContinuous joint observed-data likelihood p(y, c); conditional on the covariate alone","FREM marginal: FREM under LaplaceContinuous joint observed-data likelihood p(y, c); a level contrast unadjusted for the continuous covariates","FREM adjusted for WT: FREM under LaplaceContinuous joint observed-data likelihood p(y, c)","FREM unadjusted for the categorical covariates: FREM under LaplaceContinuous joint observed-data likelihood p(y, c); a mixture over the categorical cells","null: 1 (a ratio to the value at the reference)","not drawn (no covariate reaches it in this model: every contrast is the null exactly): Ka_i","FREM marginal: 5th to 95th percentile over 300 draws of the fit's uncertainty report (qualified)","FREM adjusted for WT: 5th to 95th percentile over 300 draws of the fit's uncertainty report (qualified)","FREM unadjusted for the categorical covariates: 5th to 95th percentile over 300 draws of the fit's uncertainty report (qualified)"],"provenance":{"builder":{"name":"mantra-plot::covariate-effects","version":"0.1.0"},"bundle_id":"run-20270101194242-9d45","model_id":"oral-one-compartment","model_semantic_hash":"e87f5142dc001075e8e8f69f24feb1c773806424543fdd9657b6ff54812faed5","run_id":"run-20270101194242-9d45","sources":[{"digest":"sha256:46099ae46e5d0563d2a7a7bffe9778cd43f06c6b672eb10024c286719d62b1ce","id":"run-20270101194242-9d45","kind":"run_bundle:frem_report"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":820.0,"width":1040.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="109.98" y="61.35" width="295.65" height="522.25"/></clipPath>
+    <clipPath id="clip-1"><rect x="419.63" y="61.35" width="295.65" height="522.25"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="1040" height="820" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Covariate effects</text>
+  <g id="panel-CL_i" class="panel">
+    <title>panel = CL_i</title>
+    <rect x="109.98" y="61.35" width="295.65" height="522.25" fill="#FFFFFF"/>
+    <path d="M167.14 61.35 L167.14 583.6 M253.89 61.35 L253.89 583.6 M321.17 61.35 L321.17 583.6 M376.15 61.35 L376.15 583.6 M109.98 111.89 L405.63 111.89 M109.98 196.12 L405.63 196.12 M109.98 280.36 L405.63 280.36 M109.98 364.59 L405.63 364.59 M109.98 448.83 L405.63 448.83 M109.98 533.06 L405.63 533.06" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-CL_i" class="data" clip-path="url(#clip-0)">
+      <path d="M253.89 61.35 L253.89 583.6" fill="none" stroke="#5A5A5A" stroke-width="1" stroke-dasharray="1 2" stroke-linejoin="round" stroke-linecap="butt"/>
+      <g id="layer-e0_0-CL_i" class="layer role-estimate" data-layer="e0_0" data-table="s0_0">
+        <title>FREM marginal</title>
+        <path d="M148.62 89.43 L189.54 89.43 M148.62 86.73 L148.62 92.13 M189.54 86.73 L189.54 92.13" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="0" data-part="interval"/>
+        <path d="M168.55 85.98 L171.55 89.43 L168.55 92.88 L165.55 89.43 Z" fill="#0072B2" data-row="0"/>
+        <path d="M205.66 173.66 L224.41 173.66 M205.66 170.96 L205.66 176.36 M224.41 170.96 L224.41 176.36" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="1" data-part="interval"/>
+        <path d="M214.79 170.21 L217.79 173.66 L214.79 177.11 L211.79 173.66 Z" fill="#0072B2" data-row="1"/>
+        <path d="M279.42 257.9 L295.66 257.9 M279.42 255.2 L279.42 260.6 M295.66 255.2 L295.66 260.6" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="2" data-part="interval"/>
+        <path d="M287.75 254.45 L290.75 257.9 L287.75 261.35 L284.75 257.9 Z" fill="#0072B2" data-row="2"/>
+        <path d="M301.95 342.13 L332.51 342.13 M301.95 339.43 L301.95 344.83 M332.51 339.43 L332.51 344.83" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="3" data-part="interval"/>
+        <path d="M317.63 338.68 L320.63 342.13 L317.63 345.58 L314.63 342.13 Z" fill="#0072B2" data-row="3"/>
+        <path d="M322.09 426.36 L365.47 426.36 M322.09 423.66 L322.09 429.06 M365.47 423.66 L365.47 429.06" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="4" data-part="interval"/>
+        <path d="M344.35 422.91 L347.35 426.36 L344.35 429.81 L341.35 426.36 Z" fill="#0072B2" data-row="4"/>
+        <path d="M302.88 510.6 L373.86 510.6 M302.88 507.9 L302.88 513.3 M373.86 507.9 L373.86 513.3" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="10" data-part="interval"/>
+        <path d="M335.26 507.15 L338.26 510.6 L335.26 514.05 L332.26 510.6 Z" fill="#0072B2" data-row="10"/>
+      </g>
+      <g id="layer-e1_0-CL_i" class="layer role-estimate" data-layer="e1_0" data-table="s1_0">
+        <title>FREM adjusted for WT</title>
+        <path d="M318.16 533.06 L377.04 533.06 M318.16 530.36 L318.16 535.76 M377.04 530.36 L377.04 535.76" fill="none" stroke="#D55E00" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="0" data-part="interval"/>
+        <path d="M345.24 529.76 L348.24 535.46 L342.24 535.46 Z" fill="#D55E00" data-row="0"/>
+        <path d="M318.16 533.06 L377.04 533.06 M318.16 530.36 L318.16 535.76 M377.04 530.36 L377.04 535.76" fill="none" stroke="#D55E00" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="1" data-part="interval"/>
+        <path d="M345.24 529.76 L348.24 535.46 L342.24 535.46 Z" fill="#D55E00" data-row="1"/>
+      </g>
+      <g id="layer-e2_0-CL_i" class="layer role-estimate" data-layer="e2_0" data-table="s2_0">
+        <title>FREM unadjusted for the categorical covariates</title>
+        <path d="M152.7 134.35 L203.43 134.35 M152.7 131.65 L152.7 137.05 M203.43 131.65 L203.43 137.05" fill="none" stroke="#009E73" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="0" data-part="interval"/>
+        <path d="M172.54 131.8 L177.64 131.8 L177.64 136.9 L172.54 136.9 Z" fill="#009E73" data-row="0"/>
+        <path d="M207.48 218.59 L230.62 218.59 M207.48 215.89 L207.48 221.29 M230.62 215.89 L230.62 221.29" fill="none" stroke="#009E73" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="1" data-part="interval"/>
+        <path d="M215.18 216.04 L220.28 216.04 L220.28 221.14 L215.18 221.14 Z" fill="#009E73" data-row="1"/>
+        <path d="M274.71 302.82 L294.21 302.82 M274.71 300.12 L274.71 305.52 M294.21 300.12 L294.21 305.52" fill="none" stroke="#009E73" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="2" data-part="interval"/>
+        <path d="M282.76 300.27 L287.86 300.27 L287.86 305.37 L282.76 305.37 Z" fill="#009E73" data-row="2"/>
+        <path d="M294.04 387.05 L329.78 387.05 M294.04 384.35 L294.04 389.75 M329.78 384.35 L329.78 389.75" fill="none" stroke="#009E73" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="3" data-part="interval"/>
+        <path d="M310.56 384.5 L315.66 384.5 L315.66 389.6 L310.56 389.6 Z" fill="#009E73" data-row="3"/>
+        <path d="M312.23 471.29 L361.76 471.29 M312.23 468.59 L312.23 473.99 M361.76 468.59 L361.76 473.99" fill="none" stroke="#009E73" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="4" data-part="interval"/>
+        <path d="M335.5 468.74 L340.6 468.74 L340.6 473.84 L335.5 473.84 Z" fill="#009E73" data-row="4"/>
+      </g>
+    </g>
+    <path d="M109.98 61.35 L109.98 583.6 L405.63 583.6" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="167.14" y="598.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.75</text>
+    <text x="253.89" y="598.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1</text>
+    <text x="321.17" y="598.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.25</text>
+    <text x="376.15" y="598.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.5</text>
+    <text x="102.98" y="115.3" font-size="10.5" fill="#1A1A1A" text-anchor="end">WT 50 vs 70 kg</text>
+    <text x="102.98" y="199.54" font-size="10.5" fill="#1A1A1A" text-anchor="end">WT 60 vs 70 kg</text>
+    <text x="102.98" y="283.77" font-size="10.5" fill="#1A1A1A" text-anchor="end">WT 80 vs 70 kg</text>
+    <text x="102.98" y="368" font-size="10.5" fill="#1A1A1A" text-anchor="end">WT 90 vs 70 kg</text>
+    <text x="102.98" y="452.24" font-size="10.5" fill="#1A1A1A" text-anchor="end">WT 100 vs 70 kg</text>
+    <text x="102.98" y="536.47" font-size="10.5" fill="#1A1A1A" text-anchor="end">SEX M vs F</text>
+    <path d="M167.14 583.6 L167.14 587.6 M253.89 583.6 L253.89 587.6 M321.17 583.6 L321.17 587.6 M376.15 583.6 L376.15 587.6 M105.98 111.89 L109.98 111.89 M105.98 196.12 L109.98 196.12 M105.98 280.36 L109.98 280.36 M105.98 364.59 L109.98 364.59 M105.98 448.83 L109.98 448.83 M105.98 533.06 L109.98 533.06" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="109.98" y="41" width="295.65" height="18.35" fill="#EFEFEF"/>
+    <text x="257.8" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">CL_i</text>
+  </g>
+  <g id="panel-V_i" class="panel">
+    <title>panel = V_i</title>
+    <rect x="419.63" y="61.35" width="295.65" height="522.25" fill="#FFFFFF"/>
+    <path d="M476.79 61.35 L476.79 583.6 M563.54 61.35 L563.54 583.6 M630.82 61.35 L630.82 583.6 M685.8 61.35 L685.8 583.6 M419.63 111.89 L715.28 111.89 M419.63 196.12 L715.28 196.12 M419.63 280.36 L715.28 280.36 M419.63 364.59 L715.28 364.59 M419.63 448.83 L715.28 448.83 M419.63 533.06 L715.28 533.06" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-V_i" class="data" clip-path="url(#clip-1)">
+      <path d="M563.54 61.35 L563.54 583.6" fill="none" stroke="#5A5A5A" stroke-width="1" stroke-dasharray="1 2" stroke-linejoin="round" stroke-linecap="butt"/>
+      <g id="layer-e0_0-V_i" class="layer role-estimate" data-layer="e0_0" data-table="s0_0">
+        <title>FREM marginal</title>
+        <path d="M433.07 89.43 L468.27 89.43 M433.07 86.73 L433.07 92.13 M468.27 86.73 L468.27 92.13" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="5" data-part="interval"/>
+        <path d="M450.07 85.98 L453.07 89.43 L450.07 92.88 L447.07 89.43 Z" fill="#0072B2" data-row="5"/>
+        <path d="M503.76 173.66 L519.89 173.66 M503.76 170.96 L503.76 176.36 M519.89 170.96 L519.89 176.36" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="6" data-part="interval"/>
+        <path d="M511.55 170.21 L514.55 173.66 L511.55 177.11 L508.55 173.66 Z" fill="#0072B2" data-row="6"/>
+        <path d="M601.34 257.9 L615.31 257.9 M601.34 255.2 L601.34 260.6 M615.31 255.2 L615.31 260.6" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="7" data-part="interval"/>
+        <path d="M608.56 254.45 L611.56 257.9 L608.56 261.35 L605.56 257.9 Z" fill="#0072B2" data-row="7"/>
+        <path d="M634.69 342.13 L660.98 342.13 M634.69 339.43 L634.69 344.83 M660.98 339.43 L660.98 344.83" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="8" data-part="interval"/>
+        <path d="M648.28 338.68 L651.28 342.13 L648.28 345.58 L645.28 342.13 Z" fill="#0072B2" data-row="8"/>
+        <path d="M664.52 426.36 L701.84 426.36 M664.52 423.66 L664.52 429.06 M701.84 423.66 L701.84 429.06" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="9" data-part="interval"/>
+        <path d="M683.81 422.91 L686.81 426.36 L683.81 429.81 L680.81 426.36 Z" fill="#0072B2" data-row="9"/>
+        <path d="M512.33 510.6 L584.29 510.6 M512.33 507.9 L512.33 513.3 M584.29 507.9 L584.29 513.3" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="11" data-part="interval"/>
+        <path d="M543.59 507.15 L546.59 510.6 L543.59 514.05 L540.59 510.6 Z" fill="#0072B2" data-row="11"/>
+      </g>
+      <g id="layer-e1_0-V_i" class="layer role-estimate" data-layer="e1_0" data-table="s1_0">
+        <title>FREM adjusted for WT</title>
+        <path d="M535.67 533.06 L583.89 533.06 M535.67 530.36 L535.67 535.76 M583.89 530.36 L583.89 535.76" fill="none" stroke="#D55E00" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="2" data-part="interval"/>
+        <path d="M556.86 529.76 L559.86 535.46 L553.86 535.46 Z" fill="#D55E00" data-row="2"/>
+        <path d="M535.67 533.06 L583.89 533.06 M535.67 530.36 L535.67 535.76 M583.89 530.36 L583.89 535.76" fill="none" stroke="#D55E00" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="3" data-part="interval"/>
+        <path d="M556.86 529.76 L559.86 535.46 L553.86 535.46 Z" fill="#D55E00" data-row="3"/>
+      </g>
+      <g id="layer-e2_0-V_i" class="layer role-estimate" data-layer="e2_0" data-table="s2_0">
+        <title>FREM unadjusted for the categorical covariates</title>
+        <path d="M433.98 134.35 L468.47 134.35 M433.98 131.65 L433.98 137.05 M468.47 131.65 L468.47 137.05" fill="none" stroke="#009E73" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="5" data-part="interval"/>
+        <path d="M447.04 131.8 L452.14 131.8 L452.14 136.9 L447.04 136.9 Z" fill="#009E73" data-row="5"/>
+        <path d="M504.17 218.59 L519.98 218.59 M504.17 215.89 L504.17 221.29 M519.98 215.89 L519.98 221.29" fill="none" stroke="#009E73" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="6" data-part="interval"/>
+        <path d="M508.79 216.04 L513.89 216.04 L513.89 221.14 L508.79 221.14 Z" fill="#009E73" data-row="6"/>
+        <path d="M601.26 302.82 L614.91 302.82 M601.26 300.12 L601.26 305.52 M614.91 300.12 L614.91 305.52" fill="none" stroke="#009E73" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="7" data-part="interval"/>
+        <path d="M606.19 300.27 L611.29 300.27 L611.29 305.37 L606.19 305.37 Z" fill="#009E73" data-row="7"/>
+        <path d="M634.53 387.05 L660.3 387.05 M634.53 384.35 L634.53 389.75 M660.3 384.35 L660.3 389.75" fill="none" stroke="#009E73" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="8" data-part="interval"/>
+        <path d="M646.06 384.5 L651.16 384.5 L651.16 389.6 L646.06 389.6 Z" fill="#009E73" data-row="8"/>
+        <path d="M664.29 471.29 L700.98 471.29 M664.29 468.59 L664.29 473.99 M700.98 468.59 L700.98 473.99" fill="none" stroke="#009E73" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="9" data-part="interval"/>
+        <path d="M681.72 468.74 L686.82 468.74 L686.82 473.84 L681.72 473.84 Z" fill="#009E73" data-row="9"/>
+      </g>
+    </g>
+    <path d="M419.63 61.35 L419.63 583.6 L715.28 583.6" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="476.79" y="598.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.75</text>
+    <text x="563.54" y="598.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1</text>
+    <text x="630.82" y="598.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.25</text>
+    <text x="685.8" y="598.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.5</text>
+    <path d="M476.79 583.6 L476.79 587.6 M563.54 583.6 L563.54 587.6 M630.82 583.6 L630.82 587.6 M685.8 583.6 L685.8 587.6 M415.63 111.89 L419.63 111.89 M415.63 196.12 L419.63 196.12 M415.63 280.36 L419.63 280.36 M415.63 364.59 L419.63 364.59 M415.63 448.83 L419.63 448.83 M415.63 533.06 L419.63 533.06" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="419.63" y="41" width="295.65" height="18.35" fill="#EFEFEF"/>
+    <text x="567.45" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">V_i</text>
+  </g>
+  <text x="412.63" y="616.39" font-size="12" fill="#1A1A1A" text-anchor="middle">ratio to the reference</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <path d="M741.28 64.54 L744.28 67.99 L741.28 71.44 L738.28 67.99 Z" fill="#0072B2"/>
+    <text x="757.28" y="71.56" font-size="11" fill="#1A1A1A">FREM marginal</text>
+    <path d="M741.28 83.39 L744.28 89.09 L738.28 89.09 Z" fill="#D55E00"/>
+    <text x="757.28" y="90.26" font-size="11" fill="#1A1A1A">FREM adjusted for WT</text>
+    <path d="M738.73 102.84 L743.83 102.84 L743.83 107.94 L738.73 107.94 Z" fill="#009E73"/>
+    <text x="757.28" y="108.96" font-size="11" fill="#1A1A1A">FREM unadjusted for the categorical covariates</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="635.73" font-size="10" fill="#555555">panels by parameter</text>
+    <text x="14" y="649.23" font-size="10" fill="#555555">not estimated by FREM adjusted for WT: WT 50 vs 70 kg, WT 60 vs 70 kg, WT 80 vs 70 kg, WT 90 vs 70 kg, WT 100 vs 70 kg</text>
+    <text x="14" y="662.73" font-size="10" fill="#555555">not estimated by FREM unadjusted for the categorical covariates: SEX M vs F</text>
+    <text x="14" y="676.23" font-size="10" fill="#555555">FREM marginal: FREM under LaplaceContinuous joint observed-data likelihood p(y, c); conditional on the covariate alone</text>
+    <text x="14" y="689.73" font-size="10" fill="#555555">FREM marginal: FREM under LaplaceContinuous joint observed-data likelihood p(y, c); a level contrast unadjusted for the continuous covariates</text>
+    <text x="14" y="703.23" font-size="10" fill="#555555">FREM adjusted for WT: FREM under LaplaceContinuous joint observed-data likelihood p(y, c)</text>
+    <text x="14" y="716.73" font-size="10" fill="#555555">FREM unadjusted for the categorical covariates: FREM under LaplaceContinuous joint observed-data likelihood p(y, c); a mixture over the categorical cells</text>
+    <text x="14" y="730.23" font-size="10" fill="#555555">null: 1 (a ratio to the value at the reference)</text>
+    <text x="14" y="743.73" font-size="10" fill="#555555">not drawn (no covariate reaches it in this model: every contrast is the null exactly): Ka_i</text>
+    <text x="14" y="757.23" font-size="10" fill="#555555">FREM marginal: 5th to 95th percentile over 300 draws of the fit&#39;s uncertainty report (qualified)</text>
+    <text x="14" y="770.73" font-size="10" fill="#555555">FREM adjusted for WT: 5th to 95th percentile over 300 draws of the fit&#39;s uncertainty report (qualified)</text>
+    <text x="14" y="784.23" font-size="10" fill="#555555">FREM unadjusted for the categorical covariates: 5th to 95th percentile over 300 draws of the fit&#39;s uncertainty report (qualified)</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="802.2" font-size="9" fill="#555555">Covariate effects [covariate-effects] · model oral-one-compartment e87f5142dc00 · run run-20270101194242-9d45</text>
+  </g>
+</svg>

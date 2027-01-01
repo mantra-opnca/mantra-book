@@ -8,6 +8,7 @@ import atlas
 import language_atlas
 import model_library, library_page
 import recipes
+import plot_gallery
 import method_sources
 import epigraphs
 epigraphs.verify()
@@ -63,6 +64,8 @@ subprocess.run([sys.executable,'examples/shape/occasion/study.py','--offline',
 subprocess.run([sys.executable,'examples/shape/occasion/figures.py'],check=True)
 from catalog import local_binary
 binary=local_binary(source)
+subprocess.run([sys.executable,'examples/plots/check.py','--offline',
+                *(['--source',str(source)] if source.is_dir() else [])],check=True)
 subprocess.run([sys.executable,'examples/methods/check.py','--offline',
                 *(['--source',str(source)] if source.is_dir() else [])],check=True)
 import guides
@@ -113,6 +116,7 @@ for path in (web,pdf):
     if path.exists(): shutil.rmtree(path)
     path.mkdir(parents=True)
     shutil.copytree('assets',path/'assets')
+    plot_gallery.copy_exports(path)
 for file in Path('assets').glob('*'):
     shutil.copy(file,web/file.name)
 notice='MANTRA is a research tool and has not been validated for clinical, diagnostic, or regulatory use.'
@@ -173,8 +177,8 @@ for i,item in enumerate(items):
     note=f"**{stage}** · {human} · {checks}"
     issue=f"https://github.com/{REPO}/issues/{item['issue']}"
     index.append(f"[{code}. {chapter}]({key}.qmd) · [Issue {item['issue']}]({issue})  \n{note}")
-    printed=atlas.link_terms(recipes.chapter(key,False),False)
-    body=atlas.link_terms(recipes.chapter(key))
+    printed=atlas.link_terms(plot_gallery.expand(key,recipes.chapter(key,False),False),False)
+    body=atlas.link_terms(plot_gallery.expand(key,recipes.chapter(key),True))
     if i<count:
         body+=atlas.related(i,body,items,True)
         printed+=atlas.related(i,printed,items,False)
@@ -208,7 +212,8 @@ for i,item in enumerate(items):
             print_chapters.append(f"# {chapter}\n\n> {note}\n\n{printed}")
     else:
         raise ValueError(stage)
-    (web/(key+'.qmd')).write_text(f"# {chapter} {{#sec-{key}}}\n\n> {note}\n\n{body}"+footer)
+    metadata='---\ntoc: false\n---\n\n' if key=='plot-gallery' else ''
+    (web/(key+'.qmd')).write_text(metadata+f"# {chapter} {{#sec-{key}}}\n\n> {note}\n\n{body}"+footer)
 (web/'review.qmd').write_text('\n\n'.join(index)+footer)
 (web/'_quarto.yml').write_text(Path('book.yml').read_text().replace('    # CONTENTS','\n'.join(contents)))
 (pdf/'mantra-book.qmd').write_text(f"""---
@@ -259,5 +264,9 @@ render(web)
 atlas.insert(web/'_book',items)
 language_atlas.insert(web/'_book')
 library_page.insert(web/'_book',library)
+gallery=web/'_book/plot-gallery.html'
+shutil.copy('assets/plot-gallery.js',gallery.parent/'plot-gallery.js')
+shutil.copy('examples/plots/exports/rotate.html',gallery.parent/'plots/rotate.html')
+gallery.write_text(gallery.read_text().replace('</body>','<script src="plot-gallery.js"></script></body>'))
 shutil.copy(pdf/'mantra-book.pdf',web/'_book'/'mantra-book.pdf')
 print('Built',stamp,flush=True)

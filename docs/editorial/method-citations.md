@@ -20,7 +20,7 @@ The registry lists methods, implementation surfaces and roles separately. A sing
 | Chapters 17–21 | Check which step of posterior sampling or variational inference a source describes. Separate the NUTS tree, the trajectory selection rule and chain diagnostics. Distinguish penalty, prior and selection rule. |
 | Chapters 22–25 | Check event likelihoods, delayed entry, recurrence clocks, competing causes and the worked item curves in [the Chapter 22 notes](../../examples/joint/README.md). Distinguish sequential PK/PD methods, propagation of individual uncertainty, aggregate moments, item probabilities, virtual population weights and the design criterion. |
 | Chapters 26–28 | Keep the fixed-band ADS example separate from the search for band boundaries. Distinguish a Pareto comparison from optimization against a reference. Check the estimand, the model averaging scheme and the source of each interval. |
-| Chapters 29–31 and Appendices A–K | Use command references for implementation details, and cite a scientific method when the appendix supplies the derivation or convention. The instructions for running a program or checking files do not require a scientific citation. |
+| Chapters 29–32 and Appendices A–M | Use command references for implementation details, and cite a scientific method when the appendix supplies the derivation or convention. The instructions for running a program or checking files do not require a scientific citation. |
 
 ## Passages checked separately
 

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="540" viewBox="0 0 860 540" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">NCA check · each profile against its simulations · DV</title>
+  <desc id="figure-desc">NCA check · each profile against its simulations · DV. analysis nca_check. x: Percentile of the observed profile among its simulations; y: Density. layers: observed profiles (observed statistic, rect, 10 rows); observed profiles (observed statistic, rect, 10 rows); uniform (reference, reference, 0 rows). notes: panels by metric; Cmax: 30 profiles, 2 with a percentile outside the central 90% of their simulations (expected about 3.0); Tmax: 30 profiles, 1 with a percentile outside the central 90% of their simulations (expected about 3.0); design assumptions: single oral dose and six common sampling times from 0.5 to 12 hours; fixed-estimate check: every replicate simulates the fitted estimates</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:a68026ceb0d4088a6ba53d9e3cc678a847aac73a2aa750333a1b97a6a60d6f62","figure_id":null,"footer":"NCA check · each profile against its simulations · DV [nca_check] · model 56b6e49f1ffa · endpoint DV · 200 replicates, seed 87","notes":["panels by metric","Cmax: 30 profiles, 2 with a percentile outside the central 90% of their simulations (expected about 3.0)","Tmax: 30 profiles, 1 with a percentile outside the central 90% of their simulations (expected about 3.0)","design assumptions: single oral dose and six common sampling times from 0.5 to 12 hours","fixed-estimate check: every replicate simulates the fitted estimates"],"provenance":{"builder":{"name":"mantra-plot::nca_check","version":"0.1.0"},"endpoint":"DV","events_fingerprint":"fb23dc54daf652da29b371ee7ea6492cec646e2d5ea2e2a46a45f140786c90fe","model_semantic_hash":"56b6e49f1ffa687b78bf678bff46cd6f53ca67099d5b808bf20609c39f6ae723","objective":"200 replicates, seed 87","request_digest":"sha256:48463bea61c4cffafa5b558d61a636b8ca0b5f759f6b131bfe62ca29e9b80503","sources":[{"digest":"sha256:23a9c85eef8bf99b99b005d36412849c6abef257c04c66c886561bab08985622","kind":"nca_check_summary"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":540.0,"width":860.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="63.38" y="61.35" width="296.02" height="336.75"/></clipPath>
+    <clipPath id="clip-1"><rect x="404.77" y="61.35" width="296.02" height="336.75"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="860" height="540" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">NCA check · each profile against its simulations · DV</text>
+  <g id="panel-Cmax" class="panel">
+    <title>metric = Cmax</title>
+    <rect x="63.38" y="61.35" width="296.02" height="336.75" fill="#FFFFFF"/>
+    <path d="M76.83 61.35 L76.83 398.1 M144.11 61.35 L144.11 398.1 M211.39 61.35 L211.39 398.1 M278.66 61.35 L278.66 398.1 M345.94 61.35 L345.94 398.1 M63.38 382.79 L359.4 382.79 M63.38 336.87 L359.4 336.87 M63.38 290.95 L359.4 290.95 M63.38 245.03 L359.4 245.03 M63.38 199.11 L359.4 199.11 M63.38 153.19 L359.4 153.19 M63.38 107.27 L359.4 107.27 M63.38 61.35 L359.4 61.35" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-Cmax" class="data" clip-path="url(#clip-0)">
+      <g id="layer-percentiles0-Cmax" class="layer role-observed-statistic" data-layer="percentiles0" data-table="hist0">
+        <title>observed profiles</title>
+        <rect x="76.83" y="137.88" width="26.91" height="244.91" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="0"/>
+        <rect x="103.74" y="137.88" width="26.91" height="244.91" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="1"/>
+        <rect x="130.66" y="382.79" width="26.91" height="0" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="2"/>
+        <rect x="157.57" y="137.88" width="26.91" height="244.91" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="3"/>
+        <rect x="184.48" y="199.11" width="26.91" height="183.68" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="4"/>
+        <rect x="211.39" y="260.34" width="26.91" height="122.45" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="5"/>
+        <rect x="238.3" y="137.88" width="26.91" height="244.91" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="6"/>
+        <rect x="265.21" y="199.11" width="26.91" height="183.68" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="7"/>
+        <rect x="292.12" y="76.66" width="26.91" height="306.14" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="8"/>
+        <rect x="319.03" y="321.57" width="26.91" height="61.23" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="9"/>
+      </g>
+      <g id="layer-percentiles1-Cmax" class="layer role-observed-statistic" data-layer="percentiles1" data-table="hist1">
+        <title>observed profiles</title>
+      </g>
+      <path d="M63.38 199.11 L359.4 199.11" fill="none" stroke="#5A5A5A" stroke-width="1" stroke-dasharray="1 2" stroke-linejoin="round" stroke-linecap="butt"/>
+    </g>
+    <path d="M63.38 61.35 L63.38 398.1 L359.4 398.1" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="76.83" y="412.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="144.11" y="412.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.25</text>
+    <text x="211.39" y="412.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.50</text>
+    <text x="278.66" y="412.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.75</text>
+    <text x="345.94" y="412.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.00</text>
+    <text x="56.38" y="386.2" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="56.38" y="340.28" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.25</text>
+    <text x="56.38" y="294.36" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.50</text>
+    <text x="56.38" y="248.44" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.75</text>
+    <text x="56.38" y="202.52" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.00</text>
+    <text x="56.38" y="156.6" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.25</text>
+    <text x="56.38" y="110.68" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.50</text>
+    <text x="56.38" y="64.76" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.75</text>
+    <path d="M76.83 398.1 L76.83 402.1 M144.11 398.1 L144.11 402.1 M211.39 398.1 L211.39 402.1 M278.66 398.1 L278.66 402.1 M345.94 398.1 L345.94 402.1 M59.38 382.79 L63.38 382.79 M59.38 336.87 L63.38 336.87 M59.38 290.95 L63.38 290.95 M59.38 245.03 L63.38 245.03 M59.38 199.11 L63.38 199.11 M59.38 153.19 L63.38 153.19 M59.38 107.27 L63.38 107.27 M59.38 61.35 L63.38 61.35" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="63.38" y="41" width="296.02" height="18.35" fill="#EFEFEF"/>
+    <text x="211.39" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">Cmax</text>
+  </g>
+  <g id="panel-Tmax" class="panel">
+    <title>metric = Tmax</title>
+    <rect x="404.77" y="61.35" width="296.02" height="336.75" fill="#FFFFFF"/>
+    <path d="M418.23 61.35 L418.23 398.1 M485.51 61.35 L485.51 398.1 M552.78 61.35 L552.78 398.1 M620.06 61.35 L620.06 398.1 M687.34 61.35 L687.34 398.1 M404.77 382.79 L700.79 382.79 M404.77 348.78 L700.79 348.78 M404.77 314.76 L700.79 314.76 M404.77 280.75 L700.79 280.75 M404.77 246.73 L700.79 246.73 M404.77 212.72 L700.79 212.72 M404.77 178.7 L700.79 178.7 M404.77 144.69 L700.79 144.69 M404.77 110.67 L700.79 110.67 M404.77 76.66 L700.79 76.66" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-Tmax" class="data" clip-path="url(#clip-1)">
+      <g id="layer-percentiles0-Tmax" class="layer role-observed-statistic" data-layer="percentiles0" data-table="hist0">
+        <title>observed profiles</title>
+      </g>
+      <g id="layer-percentiles1-Tmax" class="layer role-observed-statistic" data-layer="percentiles1" data-table="hist1">
+        <title>observed profiles</title>
+        <rect x="418.23" y="348.78" width="26.91" height="34.02" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="0"/>
+        <rect x="445.14" y="382.79" width="26.91" height="0" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="1"/>
+        <rect x="472.05" y="382.79" width="26.91" height="0" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="2"/>
+        <rect x="498.96" y="382.79" width="26.91" height="0" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="3"/>
+        <rect x="525.87" y="382.79" width="26.91" height="0" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="4"/>
+        <rect x="552.78" y="76.66" width="26.91" height="306.14" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="5"/>
+        <rect x="579.69" y="382.79" width="26.91" height="0" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="6"/>
+        <rect x="606.6" y="382.79" width="26.91" height="0" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="7"/>
+        <rect x="633.52" y="382.79" width="26.91" height="0" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="8"/>
+        <rect x="660.43" y="382.79" width="26.91" height="0" fill="#000000" fill-opacity="0.6" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt" data-row="9"/>
+      </g>
+      <path d="M404.77 348.78 L700.79 348.78" fill="none" stroke="#5A5A5A" stroke-width="1" stroke-dasharray="1 2" stroke-linejoin="round" stroke-linecap="butt"/>
+    </g>
+    <path d="M404.77 61.35 L404.77 398.1 L700.79 398.1" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="418.23" y="412.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="485.51" y="412.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.25</text>
+    <text x="552.78" y="412.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.50</text>
+    <text x="620.06" y="412.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.75</text>
+    <text x="687.34" y="412.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.00</text>
+    <text x="397.77" y="386.2" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="397.77" y="352.19" font-size="10.5" fill="#1A1A1A" text-anchor="end">1</text>
+    <text x="397.77" y="318.17" font-size="10.5" fill="#1A1A1A" text-anchor="end">2</text>
+    <text x="397.77" y="284.16" font-size="10.5" fill="#1A1A1A" text-anchor="end">3</text>
+    <text x="397.77" y="250.14" font-size="10.5" fill="#1A1A1A" text-anchor="end">4</text>
+    <text x="397.77" y="216.13" font-size="10.5" fill="#1A1A1A" text-anchor="end">5</text>
+    <text x="397.77" y="182.11" font-size="10.5" fill="#1A1A1A" text-anchor="end">6</text>
+    <text x="397.77" y="148.1" font-size="10.5" fill="#1A1A1A" text-anchor="end">7</text>
+    <text x="397.77" y="114.08" font-size="10.5" fill="#1A1A1A" text-anchor="end">8</text>
+    <text x="397.77" y="80.07" font-size="10.5" fill="#1A1A1A" text-anchor="end">9</text>
+    <path d="M418.23 398.1 L418.23 402.1 M485.51 398.1 L485.51 402.1 M552.78 398.1 L552.78 402.1 M620.06 398.1 L620.06 402.1 M687.34 398.1 L687.34 402.1 M400.77 382.79 L404.77 382.79 M400.77 348.78 L404.77 348.78 M400.77 314.76 L404.77 314.76 M400.77 280.75 L404.77 280.75 M400.77 246.73 L404.77 246.73 M400.77 212.72 L404.77 212.72 M400.77 178.7 L404.77 178.7 M400.77 144.69 L404.77 144.69 M400.77 110.67 L404.77 110.67 M400.77 76.66 L404.77 76.66" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="404.77" y="41" width="296.02" height="18.35" fill="#EFEFEF"/>
+    <text x="552.78" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">Tmax</text>
+  </g>
+  <text x="382.09" y="430.89" font-size="12" fill="#1A1A1A" text-anchor="middle">Percentile of the observed profile among its simulations</text>
+  <text x="25.14" y="229.73" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 229.73)">Density</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <rect x="716.79" y="63.04" width="20" height="9.9" fill="#000000" fill-opacity="0.75"/>
+    <text x="742.79" y="71.56" font-size="11" fill="#1A1A1A">observed profiles</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="450.23" font-size="10" fill="#555555">panels by metric</text>
+    <text x="14" y="463.73" font-size="10" fill="#555555">Cmax: 30 profiles, 2 with a percentile outside the central 90% of their simulations (expected about 3.0)</text>
+    <text x="14" y="477.23" font-size="10" fill="#555555">Tmax: 30 profiles, 1 with a percentile outside the central 90% of their simulations (expected about 3.0)</text>
+    <text x="14" y="490.73" font-size="10" fill="#555555">design assumptions: single oral dose and six common sampling times from 0.5 to 12 hours</text>
+    <text x="14" y="504.23" font-size="10" fill="#555555">fixed-estimate check: every replicate simulates the fitted estimates</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="522.2" font-size="9" fill="#555555">NCA check · each profile against its simulations · DV [nca_check] · model 56b6e49f1ffa · endpoint DV · 200 replicates, seed 87</text>
+  </g>
+</svg>

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="540" viewBox="0 0 860 540" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Estimates</title>
+  <desc id="figure-desc">Estimates. analysis forest. x: estimate; y: . layers: run-20270101194239-76f0 (estimate, point, 5 rows). notes: panels by item; run-20270101194239-76f0: 95% Wald interval on the natural scale, SD by the delta method (observed_laplace_hessian; coordinate covariance is the inverse selected metric; natural covariance is its first-order Jacobian delta-method pushforward) (qualified)</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:321a14bf14a491e09616173da049bb4e01a36a6d6c5ddc1cda696a1488f091f2","figure_id":null,"footer":"Estimates [forest] · model 56b6e49f1ffa · run run-20270101194239-76f0 · LaplaceContinuous","notes":["panels by item","run-20270101194239-76f0: 95% Wald interval on the natural scale, SD by the delta method (observed_laplace_hessian; coordinate covariance is the inverse selected metric; natural covariance is its first-order Jacobian delta-method pushforward) (qualified)"],"provenance":{"builder":{"name":"mantra-plot::forest","version":"0.1.0"},"bundle_id":"run-20270101194239-76f0","model_semantic_hash":"56b6e49f1ffa687b78bf678bff46cd6f53ca67099d5b808bf20609c39f6ae723","objective":"LaplaceContinuous","run_id":"run-20270101194239-76f0","sources":[{"digest":"sha256:811423809cd45540d98a76d7a3f51a17c40af219ad84934d41d297ffaa4fdcaa","id":"run-20270101194239-76f0","kind":"run_bundle:parameter_uncertainty_report"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":540.0,"width":860.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="164.47" y="76.2" width="110.07" height="141.03"/></clipPath>
+    <clipPath id="clip-1"><rect x="288.54" y="76.2" width="110.07" height="141.03"/></clipPath>
+    <clipPath id="clip-2"><rect x="412.61" y="76.2" width="110.07" height="141.03"/></clipPath>
+    <clipPath id="clip-3"><rect x="536.68" y="76.2" width="110.07" height="141.03"/></clipPath>
+    <clipPath id="clip-4"><rect x="164.47" y="284.08" width="110.07" height="141.03"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="860" height="540" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Estimates</text>
+  <g id="panel-CL" class="panel">
+    <title>item = CL</title>
+    <rect x="164.47" y="76.2" width="110.07" height="141.03" fill="#FFFFFF"/>
+    <path d="M212.23 76.2 L212.23 217.23 M164.47 146.71 L274.54 146.71" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-CL" class="data" clip-path="url(#clip-0)">
+      <g id="layer-e0_0-CL" class="layer role-estimate" data-layer="e0_0" data-table="s0_0">
+        <title>run-20270101194239-76f0</title>
+        <path d="M169.47 146.71 L269.53 146.71 M169.47 144.01 L169.47 149.41 M269.53 144.01 L269.53 149.41" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="0" data-part="interval"/>
+        <path d="M219.5 143.26 L222.5 146.71 L219.5 150.16 L216.5 146.71 Z" fill="#0072B2" data-row="0"/>
+      </g>
+    </g>
+    <path d="M164.47 76.2 L164.47 217.23 L274.54 217.23" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="212.23" y="231.97" font-size="10.5" fill="#1A1A1A" text-anchor="middle">5</text>
+    <text x="157.47" y="150.12" font-size="10.5" fill="#1A1A1A" text-anchor="end">run-20270101194239-76f0</text>
+    <path d="M212.23 217.23 L212.23 221.23 M160.47 146.71 L164.47 146.71" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="164.47" y="41" width="110.07" height="33.2" fill="#EFEFEF"/>
+    <text x="219.5" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">CL</text>
+  </g>
+  <g id="panel-V" class="panel">
+    <title>item = V</title>
+    <rect x="288.54" y="76.2" width="110.07" height="141.03" fill="#FFFFFF"/>
+    <path d="M298.08 76.2 L298.08 217.23 M342.1 76.2 L342.1 217.23 M386.12 76.2 L386.12 217.23 M288.54 146.71 L398.61 146.71" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-V" class="data" clip-path="url(#clip-1)">
+      <g id="layer-e0_0-V" class="layer role-estimate" data-layer="e0_0" data-table="s0_0">
+        <title>run-20270101194239-76f0</title>
+        <path d="M293.54 146.71 L393.6 146.71 M293.54 144.01 L293.54 149.41 M393.6 144.01 L393.6 149.41" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="1" data-part="interval"/>
+        <path d="M343.57 143.26 L346.57 146.71 L343.57 150.16 L340.57 146.71 Z" fill="#0072B2" data-row="1"/>
+      </g>
+    </g>
+    <path d="M288.54 76.2 L288.54 217.23 L398.61 217.23" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="298.08" y="231.97" font-size="10.5" fill="#1A1A1A" text-anchor="middle">24.75</text>
+    <text x="342.1" y="231.97" font-size="10.5" fill="#1A1A1A" text-anchor="middle">25.00</text>
+    <text x="386.12" y="231.97" font-size="10.5" fill="#1A1A1A" text-anchor="middle">25.25</text>
+    <path d="M298.08 217.23 L298.08 221.23 M342.1 217.23 L342.1 221.23 M386.12 217.23 L386.12 221.23 M284.54 146.71 L288.54 146.71" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="288.54" y="41" width="110.07" height="33.2" fill="#EFEFEF"/>
+    <text x="343.57" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">V</text>
+  </g>
+  <g id="panel-KA" class="panel">
+    <title>item = KA</title>
+    <rect x="412.61" y="76.2" width="110.07" height="141.03" fill="#FFFFFF"/>
+    <path d="M451.76 76.2 L451.76 217.23 M412.61 146.71 L522.68 146.71" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-KA" class="data" clip-path="url(#clip-2)">
+      <g id="layer-e0_0-KA" class="layer role-estimate" data-layer="e0_0" data-table="s0_0">
+        <title>run-20270101194239-76f0</title>
+        <path d="M417.61 146.71 L517.67 146.71 M417.61 144.01 L417.61 149.41 M517.67 144.01 L517.67 149.41" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="2" data-part="interval"/>
+        <path d="M467.64 143.26 L470.64 146.71 L467.64 150.16 L464.64 146.71 Z" fill="#0072B2" data-row="2"/>
+      </g>
+    </g>
+    <path d="M412.61 76.2 L412.61 217.23 L522.68 217.23" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="451.76" y="231.97" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.4</text>
+    <path d="M451.76 217.23 L451.76 221.23 M408.61 146.71 L412.61 146.71" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="412.61" y="41" width="110.07" height="33.2" fill="#EFEFEF"/>
+    <text x="467.64" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">KA</text>
+  </g>
+  <g id="panel-SD" class="panel">
+    <title>item = SD</title>
+    <rect x="536.68" y="76.2" width="110.07" height="141.03" fill="#FFFFFF"/>
+    <path d="M537.86 76.2 L537.86 217.23 M576.69 76.2 L576.69 217.23 M615.53 76.2 L615.53 217.23 M536.68 146.71 L646.75 146.71" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-SD" class="data" clip-path="url(#clip-3)">
+      <g id="layer-e0_0-SD" class="layer role-estimate" data-layer="e0_0" data-table="s0_0">
+        <title>run-20270101194239-76f0</title>
+        <path d="M541.68 146.71 L641.74 146.71 M541.68 144.01 L541.68 149.41 M641.74 144.01 L641.74 149.41" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="3" data-part="interval"/>
+        <path d="M591.71 143.26 L594.71 146.71 L591.71 150.16 L588.71 146.71 Z" fill="#0072B2" data-row="3"/>
+      </g>
+    </g>
+    <path d="M536.68 76.2 L536.68 217.23 L646.75 217.23" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="537.86" y="231.97" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.050</text>
+    <text x="576.69" y="231.97" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.055</text>
+    <text x="615.53" y="231.97" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.060</text>
+    <path d="M537.86 217.23 L537.86 221.23 M576.69 217.23 L576.69 221.23 M615.53 217.23 L615.53 221.23 M532.68 146.71 L536.68 146.71" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="536.68" y="41" width="110.07" height="33.2" fill="#EFEFEF"/>
+    <text x="591.71" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">SD</text>
+  </g>
+  <g id="panel-omega_variance_etaCL_" class="panel">
+    <title>item = omega_variance[etaCL]</title>
+    <rect x="164.47" y="284.08" width="110.07" height="141.03" fill="#FFFFFF"/>
+    <path d="M180.6 284.08 L180.6 425.1 M239.06 284.08 L239.06 425.1 M164.47 354.59 L274.54 354.59" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-omega_variance_etaCL_" class="data" clip-path="url(#clip-4)">
+      <g id="layer-e0_0-omega_variance_etaCL_" class="layer role-estimate" data-layer="e0_0" data-table="s0_0">
+        <title>run-20270101194239-76f0</title>
+        <path d="M169.47 354.59 L269.53 354.59 M169.47 351.89 L169.47 357.29 M269.53 351.89 L269.53 357.29" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="4" data-part="interval"/>
+        <path d="M219.5 351.14 L222.5 354.59 L219.5 358.04 L216.5 354.59 Z" fill="#0072B2" data-row="4"/>
+      </g>
+    </g>
+    <path d="M164.47 284.08 L164.47 425.1 L274.54 425.1" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="180.6" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.025</text>
+    <text x="239.06" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.050</text>
+    <text x="157.47" y="358" font-size="10.5" fill="#1A1A1A" text-anchor="end">run-20270101194239-76f0</text>
+    <path d="M180.6 425.1 L180.6 429.1 M239.06 425.1 L239.06 429.1 M160.47 354.59 L164.47 354.59" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="164.47" y="248.88" width="110.07" height="33.2" fill="#EFEFEF"/>
+    <text x="219.5" y="261.84" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">omega_variance[</text>
+    <text x="219.5" y="276.69" font-size="11" fill="#1A1A1A" text-anchor="middle">etaCL]</text>
+  </g>
+  <text x="405.61" y="457.89" font-size="12" fill="#1A1A1A" text-anchor="middle">estimate</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <path d="M672.75 79.39 L675.75 82.84 L672.75 86.29 L669.75 82.84 Z" fill="#0072B2"/>
+    <text x="688.75" y="86.41" font-size="11" fill="#1A1A1A">run-20270101194239-76f0</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="477.23" font-size="10" fill="#555555">panels by item</text>
+    <text x="14" y="490.73" font-size="10" fill="#555555">run-20270101194239-76f0: 95% Wald interval on the natural scale, SD by the delta method (observed_laplace_hessian; coordinate covariance is the inverse</text>
+    <text x="14" y="504.23" font-size="10" fill="#555555">selected metric; natural covariance is its first-order Jacobian delta-method pushforward) (qualified)</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="522.2" font-size="9" fill="#555555">Estimates [forest] · model 56b6e49f1ffa · run run-20270101194239-76f0 · LaplaceContinuous</text>
+  </g>
+</svg>

@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="990" viewBox="0 0 1020 990" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Model map: single-oral-dose</title>
+  <desc id="figure-desc">Model map: single-oral-dose. analysis model_map. x: target (column); y: source (row). layers: cell (reference, polygon, 324 rows); node (reference, polygon, 36 rows); relation (other, polygon, 32 rows); display id (other, text, 17 rows). notes: row -&gt; column: the row&#39;s node is the source, the column&#39;s node the target; a cell holds the display ids of its relations, the diagonal its node&#39;s role letter; 1 [M] dose_modifier:amount: amount from the dose record; 2 [M] dose_modifier:lag: lag from the dose record (0 where it gives none); 3 [M] dose_modifier:bioavailability: bioavailability from the dose record (1 where it gives none); 4 [I] input:extravascular: accepts: extravascular instantaneous; 5 [S] state:central; 6 [S] state:depot; 7 [A] readout:central_concentration; 8 [E] endpoint:DV; 9 [X] sink:outside; M1 modify: 1 amount -&gt; 4 extravascular; M2 modify: 2 lag -&gt; 4 extravascular; M3 modify: 3 bioavailability -&gt; 4 extravascular; I1 input: 4 extravascular -&gt; 6 depot; D1 derive: 5 central -&gt; 7 central_concentration: central_concentration = central / volume; R1 removal: 5 central -&gt; 9 outside: rate = clearance / volume * central; T1 transfer: 6 depot -&gt; 5 central: rate = absorption * depot; O1 observe: 7 central_concentration -&gt; 8 DV: additive_normal(SD); not drawn: structural_profile: individual parameters, random effects and covariates are not drawn; `--profile dependency` adds them as a second matrix and `mantra model show` lists each with its expression</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:db8bbe74c3fc42e14f8fc9615721317c68d4e2cac5e935e788b9287cd0015156","figure_id":null,"footer":"Model map: single-oral-dose [model_map] · model single-oral-dose bf195934150d","notes":["row -> column: the row's node is the source, the column's node the target; a cell holds the display ids of its relations, the diagonal its node's role letter","1 [M] dose_modifier:amount: amount from the dose record","2 [M] dose_modifier:lag: lag from the dose record (0 where it gives none)","3 [M] dose_modifier:bioavailability: bioavailability from the dose record (1 where it gives none)","4 [I] input:extravascular: accepts: extravascular instantaneous","5 [S] state:central","6 [S] state:depot","7 [A] readout:central_concentration","8 [E] endpoint:DV","9 [X] sink:outside","M1 modify: 1 amount -> 4 extravascular","M2 modify: 2 lag -> 4 extravascular","M3 modify: 3 bioavailability -> 4 extravascular","I1 input: 4 extravascular -> 6 depot","D1 derive: 5 central -> 7 central_concentration: central_concentration = central / volume","R1 removal: 5 central -> 9 outside: rate = clearance / volume * central","T1 transfer: 6 depot -> 5 central: rate = absorption * depot","O1 observe: 7 central_concentration -> 8 DV: additive_normal(SD)","not drawn: structural_profile: individual parameters, random effects and covariates are not drawn; `--profile dependency` adds them as a second matrix and `mantra model show` lists each with its expression"],"provenance":{"builder":{"name":"mantra-plot::model_map","version":"0.1.0"},"model_id":"single-oral-dose","model_semantic_hash":"bf195934150d3b55243d351b8a85e381fc6034198ec9d25f52dc108aba81dce7","sources":[{"digest":"sha256:fbcbfcbad4617521cf0594a7ce9708f84fd4d9ee070180feb8039b17c13a939e","id":"single-oral-dose","kind":"model_package"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":990.0,"width":1020.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="164.66" y="41" width="696.18" height="524.47"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="1020" height="990" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Model map: single-oral-dose</text>
+  <g id="panel-all" class="panel">
+    <rect x="164.66" y="41" width="696.18" height="524.47" fill="#FFFFFF"/>
+    <path d="M210.07 41 L210.07 565.47 M285.74 41 L285.74 565.47 M361.41 41 L361.41 565.47 M437.08 41 L437.08 565.47 M512.75 41 L512.75 565.47 M588.43 41 L588.43 565.47 M664.1 41 L664.1 565.47 M739.77 41 L739.77 565.47 M815.44 41 L815.44 565.47 M164.66 75.2 L860.85 75.2 M164.66 132.21 L860.85 132.21 M164.66 189.22 L860.85 189.22 M164.66 246.23 L860.85 246.23 M164.66 303.23 L860.85 303.23 M164.66 360.24 L860.85 360.24 M164.66 417.25 L860.85 417.25 M164.66 474.26 L860.85 474.26 M164.66 531.26 L860.85 531.26" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-all" class="data" clip-path="url(#clip-0)">
+      <g id="layer-l0-all" class="layer role-reference" data-layer="l0" data-table="grid">
+        <title>cell</title>
+        <path d="M172.23 103.71 L247.9 103.71 L247.9 46.7 L172.23 46.7 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M247.9 103.71 L323.57 103.71 L323.57 46.7 L247.9 46.7 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M323.57 103.71 L399.25 103.71 L399.25 46.7 L323.57 46.7 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M399.25 103.71 L474.92 103.71 L474.92 46.7 L399.25 46.7 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M474.92 103.71 L550.59 103.71 L550.59 46.7 L474.92 46.7 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.59 103.71 L626.26 103.71 L626.26 46.7 L550.59 46.7 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M626.26 103.71 L701.93 103.71 L701.93 46.7 L626.26 46.7 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M701.93 103.71 L777.61 103.71 L777.61 46.7 L701.93 46.7 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M777.61 103.71 L853.28 103.71 L853.28 46.7 L777.61 46.7 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M172.23 160.72 L247.9 160.72 L247.9 103.71 L172.23 103.71 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M247.9 160.72 L323.57 160.72 L323.57 103.71 L247.9 103.71 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M323.57 160.72 L399.25 160.72 L399.25 103.71 L323.57 103.71 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M399.25 160.72 L474.92 160.72 L474.92 103.71 L399.25 103.71 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M474.92 160.72 L550.59 160.72 L550.59 103.71 L474.92 103.71 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.59 160.72 L626.26 160.72 L626.26 103.71 L550.59 103.71 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M626.26 160.72 L701.93 160.72 L701.93 103.71 L626.26 103.71 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M701.93 160.72 L777.61 160.72 L777.61 103.71 L701.93 103.71 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M777.61 160.72 L853.28 160.72 L853.28 103.71 L777.61 103.71 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M172.23 217.72 L247.9 217.72 L247.9 160.72 L172.23 160.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M247.9 217.72 L323.57 217.72 L323.57 160.72 L247.9 160.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M323.57 217.72 L399.25 217.72 L399.25 160.72 L323.57 160.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M399.25 217.72 L474.92 217.72 L474.92 160.72 L399.25 160.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M474.92 217.72 L550.59 217.72 L550.59 160.72 L474.92 160.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.59 217.72 L626.26 217.72 L626.26 160.72 L550.59 160.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M626.26 217.72 L701.93 217.72 L701.93 160.72 L626.26 160.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M701.93 217.72 L777.61 217.72 L777.61 160.72 L701.93 160.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M777.61 217.72 L853.28 217.72 L853.28 160.72 L777.61 160.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M172.23 274.73 L247.9 274.73 L247.9 217.72 L172.23 217.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M247.9 274.73 L323.57 274.73 L323.57 217.72 L247.9 217.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M323.57 274.73 L399.25 274.73 L399.25 217.72 L323.57 217.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M399.25 274.73 L474.92 274.73 L474.92 217.72 L399.25 217.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M474.92 274.73 L550.59 274.73 L550.59 217.72 L474.92 217.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.59 274.73 L626.26 274.73 L626.26 217.72 L550.59 217.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M626.26 274.73 L701.93 274.73 L701.93 217.72 L626.26 217.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M701.93 274.73 L777.61 274.73 L777.61 217.72 L701.93 217.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M777.61 274.73 L853.28 274.73 L853.28 217.72 L777.61 217.72 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M172.23 331.74 L247.9 331.74 L247.9 274.73 L172.23 274.73 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M247.9 331.74 L323.57 331.74 L323.57 274.73 L247.9 274.73 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M323.57 331.74 L399.25 331.74 L399.25 274.73 L323.57 274.73 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M399.25 331.74 L474.92 331.74 L474.92 274.73 L399.25 274.73 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M474.92 331.74 L550.59 331.74 L550.59 274.73 L474.92 274.73 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.59 331.74 L626.26 331.74 L626.26 274.73 L550.59 274.73 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M626.26 331.74 L701.93 331.74 L701.93 274.73 L626.26 274.73 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M701.93 331.74 L777.61 331.74 L777.61 274.73 L701.93 274.73 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M777.61 331.74 L853.28 331.74 L853.28 274.73 L777.61 274.73 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M172.23 388.75 L247.9 388.75 L247.9 331.74 L172.23 331.74 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M247.9 388.75 L323.57 388.75 L323.57 331.74 L247.9 331.74 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M323.57 388.75 L399.25 388.75 L399.25 331.74 L323.57 331.74 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M399.25 388.75 L474.92 388.75 L474.92 331.74 L399.25 331.74 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M474.92 388.75 L550.59 388.75 L550.59 331.74 L474.92 331.74 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.59 388.75 L626.26 388.75 L626.26 331.74 L550.59 331.74 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M626.26 388.75 L701.93 388.75 L701.93 331.74 L626.26 331.74 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M701.93 388.75 L777.61 388.75 L777.61 331.74 L701.93 331.74 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M777.61 388.75 L853.28 388.75 L853.28 331.74 L777.61 331.74 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M172.23 445.75 L247.9 445.75 L247.9 388.75 L172.23 388.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M247.9 445.75 L323.57 445.75 L323.57 388.75 L247.9 388.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M323.57 445.75 L399.25 445.75 L399.25 388.75 L323.57 388.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M399.25 445.75 L474.92 445.75 L474.92 388.75 L399.25 388.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M474.92 445.75 L550.59 445.75 L550.59 388.75 L474.92 388.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.59 445.75 L626.26 445.75 L626.26 388.75 L550.59 388.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M626.26 445.75 L701.93 445.75 L701.93 388.75 L626.26 388.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M701.93 445.75 L777.61 445.75 L777.61 388.75 L701.93 388.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M777.61 445.75 L853.28 445.75 L853.28 388.75 L777.61 388.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M172.23 502.76 L247.9 502.76 L247.9 445.75 L172.23 445.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M247.9 502.76 L323.57 502.76 L323.57 445.75 L247.9 445.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M323.57 502.76 L399.25 502.76 L399.25 445.75 L323.57 445.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M399.25 502.76 L474.92 502.76 L474.92 445.75 L399.25 445.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M474.92 502.76 L550.59 502.76 L550.59 445.75 L474.92 445.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.59 502.76 L626.26 502.76 L626.26 445.75 L550.59 445.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M626.26 502.76 L701.93 502.76 L701.93 445.75 L626.26 445.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M701.93 502.76 L777.61 502.76 L777.61 445.75 L701.93 445.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M777.61 502.76 L853.28 502.76 L853.28 445.75 L777.61 445.75 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M172.23 559.77 L247.9 559.77 L247.9 502.76 L172.23 502.76 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M247.9 559.77 L323.57 559.77 L323.57 502.76 L247.9 502.76 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M323.57 559.77 L399.25 559.77 L399.25 502.76 L323.57 502.76 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M399.25 559.77 L474.92 559.77 L474.92 502.76 L399.25 502.76 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M474.92 559.77 L550.59 559.77 L550.59 502.76 L474.92 502.76 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M550.59 559.77 L626.26 559.77 L626.26 502.76 L550.59 502.76 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M626.26 559.77 L701.93 559.77 L701.93 502.76 L626.26 502.76 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M701.93 559.77 L777.61 559.77 L777.61 502.76 L701.93 502.76 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M777.61 559.77 L853.28 559.77 L853.28 502.76 L777.61 502.76 Z" fill="#FFFFFF" stroke="#5A5A5A" stroke-width="1.28" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-l1-all" class="layer role-reference" data-layer="l1" data-table="nodes">
+        <title>node</title>
+        <path d="M172.23 103.71 L247.9 103.71 L247.9 46.7 L172.23 46.7 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M247.9 160.72 L323.57 160.72 L323.57 103.71 L247.9 103.71 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M323.57 217.72 L399.25 217.72 L399.25 160.72 L323.57 160.72 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M399.25 274.73 L474.92 274.73 L474.92 217.72 L399.25 217.72 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M474.92 331.74 L550.59 331.74 L550.59 274.73 L474.92 274.73 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M550.59 388.75 L626.26 388.75 L626.26 331.74 L550.59 331.74 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M626.26 445.75 L701.93 445.75 L701.93 388.75 L626.26 388.75 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M701.93 502.76 L777.61 502.76 L777.61 445.75 L701.93 445.75 Z" fill="#000000" fill-opacity="0.25"/>
+        <path d="M777.61 559.77 L853.28 559.77 L853.28 502.76 L777.61 502.76 Z" fill="#000000" fill-opacity="0.25"/>
+      </g>
+      <g id="layer-l2-all" class="layer role-other" data-layer="l2" data-table="relations">
+        <title>relation</title>
+        <path d="M399.25 103.71 L474.92 103.71 L474.92 46.7 L399.25 46.7 Z" fill="#5A5A5A" fill-opacity="0.55"/>
+        <path d="M399.25 160.72 L474.92 160.72 L474.92 103.71 L399.25 103.71 Z" fill="#5A5A5A" fill-opacity="0.55"/>
+        <path d="M399.25 217.72 L474.92 217.72 L474.92 160.72 L399.25 160.72 Z" fill="#5A5A5A" fill-opacity="0.55"/>
+        <path d="M550.59 274.73 L626.26 274.73 L626.26 217.72 L550.59 217.72 Z" fill="#0072B2" fill-opacity="0.55"/>
+        <path d="M626.26 331.74 L701.93 331.74 L701.93 274.73 L626.26 274.73 Z" fill="#009E73" fill-opacity="0.55"/>
+        <path d="M777.61 331.74 L853.28 331.74 L853.28 274.73 L777.61 274.73 Z" fill="#5A5A5A" fill-opacity="0.55"/>
+        <path d="M474.92 388.75 L550.59 388.75 L550.59 331.74 L474.92 331.74 Z" fill="#D55E00" fill-opacity="0.55"/>
+        <path d="M701.93 445.75 L777.61 445.75 L777.61 388.75 L701.93 388.75 Z" fill="#CA73A3" fill-opacity="0.55"/>
+      </g>
+      <g id="layer-l3-all" class="layer role-other" data-layer="l3" data-table="labels">
+        <title>display id</title>
+        <text x="210.07" y="78.45" font-size="10" fill="#1A1A1A" text-anchor="middle">[M]</text>
+        <text x="437.08" y="78.45" font-size="10" fill="#FFFFFF" text-anchor="middle">M1</text>
+        <text x="285.74" y="135.46" font-size="10" fill="#1A1A1A" text-anchor="middle">[M]</text>
+        <text x="437.08" y="135.46" font-size="10" fill="#FFFFFF" text-anchor="middle">M2</text>
+        <text x="361.41" y="192.47" font-size="10" fill="#1A1A1A" text-anchor="middle">[M]</text>
+        <text x="437.08" y="192.47" font-size="10" fill="#FFFFFF" text-anchor="middle">M3</text>
+        <text x="437.08" y="249.48" font-size="10" fill="#1A1A1A" text-anchor="middle">[I]</text>
+        <text x="588.43" y="249.48" font-size="10" fill="#FFFFFF" text-anchor="middle">I1</text>
+        <text x="512.75" y="306.48" font-size="10" fill="#1A1A1A" text-anchor="middle">[S]</text>
+        <text x="664.1" y="306.48" font-size="10" fill="#000000" text-anchor="middle">D1</text>
+        <text x="815.44" y="306.48" font-size="10" fill="#FFFFFF" text-anchor="middle">R1</text>
+        <text x="512.75" y="363.49" font-size="10" fill="#000000" text-anchor="middle">T1</text>
+        <text x="588.43" y="363.49" font-size="10" fill="#1A1A1A" text-anchor="middle">[S]</text>
+        <text x="664.1" y="420.5" font-size="10" fill="#1A1A1A" text-anchor="middle">[A]</text>
+        <text x="739.77" y="420.5" font-size="10" fill="#000000" text-anchor="middle">O1</text>
+        <text x="739.77" y="477.51" font-size="10" fill="#1A1A1A" text-anchor="middle">[E]</text>
+        <text x="815.44" y="534.51" font-size="10" fill="#1A1A1A" text-anchor="middle">[X]</text>
+      </g>
+    </g>
+    <path d="M164.66 41 L164.66 565.47 L860.85 565.47" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="212.99" y="575.32" font-size="10.5" fill="#1A1A1A" text-anchor="end" transform="rotate(-40 212.99 575.32)">1 amount</text>
+    <text x="288.66" y="575.32" font-size="10.5" fill="#1A1A1A" text-anchor="end" transform="rotate(-40 288.66 575.32)">2 lag</text>
+    <text x="364.33" y="575.32" font-size="10.5" fill="#1A1A1A" text-anchor="end" transform="rotate(-40 364.33 575.32)">3 bioavailability</text>
+    <text x="440.01" y="575.32" font-size="10.5" fill="#1A1A1A" text-anchor="end" transform="rotate(-40 440.01 575.32)">4 extravascular</text>
+    <text x="515.68" y="575.32" font-size="10.5" fill="#1A1A1A" text-anchor="end" transform="rotate(-40 515.68 575.32)">5 central</text>
+    <text x="591.35" y="575.32" font-size="10.5" fill="#1A1A1A" text-anchor="end" transform="rotate(-40 591.35 575.32)">6 depot</text>
+    <text x="667.02" y="575.32" font-size="10.5" fill="#1A1A1A" text-anchor="end" transform="rotate(-40 667.02 575.32)">7 central_concentration</text>
+    <text x="742.69" y="575.32" font-size="10.5" fill="#1A1A1A" text-anchor="end" transform="rotate(-40 742.69 575.32)">8 DV</text>
+    <text x="818.37" y="575.32" font-size="10.5" fill="#1A1A1A" text-anchor="end" transform="rotate(-40 818.37 575.32)">9 outside</text>
+    <text x="157.66" y="78.62" font-size="10.5" fill="#1A1A1A" text-anchor="end">1 amount</text>
+    <text x="157.66" y="135.62" font-size="10.5" fill="#1A1A1A" text-anchor="end">2 lag</text>
+    <text x="157.66" y="192.63" font-size="10.5" fill="#1A1A1A" text-anchor="end">3 bioavailability</text>
+    <text x="157.66" y="249.64" font-size="10.5" fill="#1A1A1A" text-anchor="end">4 extravascular</text>
+    <text x="157.66" y="306.65" font-size="10.5" fill="#1A1A1A" text-anchor="end">5 central</text>
+    <text x="157.66" y="363.65" font-size="10.5" fill="#1A1A1A" text-anchor="end">6 depot</text>
+    <text x="157.66" y="420.66" font-size="10.5" fill="#1A1A1A" text-anchor="end">7 central_concentration</text>
+    <text x="157.66" y="477.67" font-size="10.5" fill="#1A1A1A" text-anchor="end">8 DV</text>
+    <text x="157.66" y="534.68" font-size="10.5" fill="#1A1A1A" text-anchor="end">9 outside</text>
+    <path d="M210.07 565.47 L210.07 569.47 M285.74 565.47 L285.74 569.47 M361.41 565.47 L361.41 569.47 M437.08 565.47 L437.08 569.47 M512.75 565.47 L512.75 569.47 M588.43 565.47 L588.43 569.47 M664.1 565.47 L664.1 569.47 M739.77 565.47 L739.77 569.47 M815.44 565.47 L815.44 569.47 M160.66 75.2 L164.66 75.2 M160.66 132.21 L164.66 132.21 M160.66 189.22 L164.66 189.22 M160.66 246.23 L164.66 246.23 M160.66 303.23 L164.66 303.23 M160.66 360.24 L164.66 360.24 M160.66 417.25 L164.66 417.25 M160.66 474.26 L164.66 474.26 M160.66 531.26 L164.66 531.26" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+  </g>
+  <text x="512.75" y="678.39" font-size="12" fill="#1A1A1A" text-anchor="middle">target (column)</text>
+  <text x="25.14" y="303.23" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 303.23)">source (row)</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <text x="876.85" y="62.21" font-size="11" fill="#1A1A1A">relation kind</text>
+    <rect x="876.85" y="69.6" width="14" height="11" fill="#0072B2"/>
+    <text x="896.85" y="78.28" font-size="11" fill="#1A1A1A">input</text>
+    <rect x="876.85" y="87.2" width="14" height="11" fill="#D55E00"/>
+    <text x="896.85" y="95.88" font-size="11" fill="#1A1A1A">transfer</text>
+    <rect x="876.85" y="104.8" width="14" height="11" fill="#009E73"/>
+    <text x="896.85" y="113.48" font-size="11" fill="#1A1A1A">derive</text>
+    <rect x="876.85" y="122.4" width="14" height="11" fill="#CA73A3"/>
+    <text x="896.85" y="131.08" font-size="11" fill="#1A1A1A">observe</text>
+    <rect x="876.85" y="140" width="14" height="11" fill="#5A5A5A"/>
+    <text x="896.85" y="148.68" font-size="11" fill="#1A1A1A">removal or modify</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="697.73" font-size="10" fill="#555555">row -&gt; column: the row&#39;s node is the source, the column&#39;s node the target; a cell holds the display ids of its relations, the diagonal its node&#39;s role letter</text>
+    <text x="14" y="711.23" font-size="10" fill="#555555">1 [M] dose_modifier:amount: amount from the dose record</text>
+    <text x="14" y="724.73" font-size="10" fill="#555555">2 [M] dose_modifier:lag: lag from the dose record (0 where it gives none)</text>
+    <text x="14" y="738.23" font-size="10" fill="#555555">3 [M] dose_modifier:bioavailability: bioavailability from the dose record (1 where it gives none)</text>
+    <text x="14" y="751.73" font-size="10" fill="#555555">4 [I] input:extravascular: accepts: extravascular instantaneous</text>
+    <text x="14" y="765.23" font-size="10" fill="#555555">5 [S] state:central</text>
+    <text x="14" y="778.73" font-size="10" fill="#555555">6 [S] state:depot</text>
+    <text x="14" y="792.23" font-size="10" fill="#555555">7 [A] readout:central_concentration</text>
+    <text x="14" y="805.73" font-size="10" fill="#555555">8 [E] endpoint:DV</text>
+    <text x="14" y="819.23" font-size="10" fill="#555555">9 [X] sink:outside</text>
+    <text x="14" y="832.73" font-size="10" fill="#555555">M1 modify: 1 amount -&gt; 4 extravascular</text>
+    <text x="14" y="846.23" font-size="10" fill="#555555">M2 modify: 2 lag -&gt; 4 extravascular</text>
+    <text x="14" y="859.73" font-size="10" fill="#555555">M3 modify: 3 bioavailability -&gt; 4 extravascular</text>
+    <text x="14" y="873.23" font-size="10" fill="#555555">I1 input: 4 extravascular -&gt; 6 depot</text>
+    <text x="14" y="886.73" font-size="10" fill="#555555">D1 derive: 5 central -&gt; 7 central_concentration: central_concentration = central / volume</text>
+    <text x="14" y="900.23" font-size="10" fill="#555555">R1 removal: 5 central -&gt; 9 outside: rate = clearance / volume * central</text>
+    <text x="14" y="913.73" font-size="10" fill="#555555">T1 transfer: 6 depot -&gt; 5 central: rate = absorption * depot</text>
+    <text x="14" y="927.23" font-size="10" fill="#555555">O1 observe: 7 central_concentration -&gt; 8 DV: additive_normal(SD)</text>
+    <text x="14" y="940.73" font-size="10" fill="#555555">not drawn: structural_profile: individual parameters, random effects and covariates are not drawn; `--profile dependency` adds them as a second matrix and `mantra model show` lists each with its</text>
+    <text x="14" y="954.23" font-size="10" fill="#555555">expression</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="972.2" font-size="9" fill="#555555">Model map: single-oral-dose [model_map] · model single-oral-dose bf195934150d</text>
+  </g>
+</svg>

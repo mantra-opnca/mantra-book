@@ -1,0 +1,11 @@
+{
+  "schema_version": "mantra.qsp-calibration-request/v1alpha1",
+  "objective": { "kind": "deterministic_mechanistic_likelihood" },
+  "held": {
+    "schema_version": "mantra.held-parameter-request/v1alpha1",
+    "held": [{ "kind": "parameter", "id": "V" }]
+  },
+  "dependence": "independent_records",
+  "failure_policy": "refuse_trial",
+  "optimizer": "rtr"
+}

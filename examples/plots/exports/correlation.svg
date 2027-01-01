@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="540" viewBox="0 0 860 540" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Correlation of the estimates</title>
+  <desc id="figure-desc">Correlation of the estimates. analysis correlation. x: correlation; y: . layers: correlation (distribution, segment, 3 rows); correlation (observed statistic, point, 3 rows); value (other, text, 3 rows); zero (reference, reference, 0 rows). notes: 5 parameters, 10 pairs, each once (the matrix is symmetric, its diagonal one); 7 pairs with |r| &lt; 0.05 not listed; method: first-order Jacobian delta-method pushforward of inverse selected metric; qualified</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:6a48732d9654947444943319299d903bccbca2fa43e38e8013e10ed43c65700e","figure_id":null,"footer":"Correlation of the estimates [correlation] · model 56b6e49f1ffa · run run-20270101194239-76f0","notes":["5 parameters, 10 pairs, each once (the matrix is symmetric, its diagonal one)","7 pairs with |r| < 0.05 not listed","method: first-order Jacobian delta-method pushforward of inverse selected metric","qualified"],"provenance":{"builder":{"name":"mantra-plot::correlation","version":"0.1.0"},"bundle_id":"run-20270101194239-76f0","model_semantic_hash":"56b6e49f1ffa687b78bf678bff46cd6f53ca67099d5b808bf20609c39f6ae723","run_id":"run-20270101194239-76f0","sources":[{"digest":"sha256:811423809cd45540d98a76d7a3f51a17c40af219ad84934d41d297ffaa4fdcaa","id":"run-20270101194239-76f0","kind":"run_bundle:parameter_uncertainty_report"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":540.0,"width":860.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="59.46" y="41" width="658.54" height="370.6"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="860" height="540" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Correlation of the estimates</text>
+  <g id="panel-all" class="panel">
+    <rect x="59.46" y="41" width="658.54" height="370.6" fill="#FFFFFF"/>
+    <path d="M59.46 41 L59.46 411.6 M224.1 41 L224.1 411.6 M388.73 41 L388.73 411.6 M553.37 41 L553.37 411.6 M718 41 L718 411.6 M59.46 110.49 L718 110.49 M59.46 226.3 L718 226.3 M59.46 342.11 L718 342.11" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-all" class="data" clip-path="url(#clip-0)">
+      <g id="layer-l0-all" class="layer role-distribution" data-layer="l0" data-table="pairs">
+        <title>correlation</title>
+        <path d="M388.73 110.49 L673.74 110.49" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-row="0"/>
+        <path d="M388.73 226.3 L370.38 226.3" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-row="1"/>
+        <path d="M388.73 342.11 L366.65 342.11" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-row="2"/>
+      </g>
+      <g id="layer-l1-all" class="layer role-observed-statistic" data-layer="l1" data-table="pairs">
+        <title>correlation</title>
+        <path d="M 670.74 110.49 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#3478B5" data-row="0"/>
+        <path d="M 670.74 110.49 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#444444" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M 367.38 226.3 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#F6EBE6" data-row="1"/>
+        <path d="M 367.38 226.3 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#444444" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M 363.65 342.11 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#F6E8E3" data-row="2"/>
+        <path d="M 363.65 342.11 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#444444" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-l2-all" class="layer role-other" data-layer="l2" data-table="pairs">
+        <title>value</title>
+        <text x="693.5" y="113.74" font-size="10" fill="#1A1A1A">0.87</text>
+        <text x="350.63" y="229.55" font-size="10" fill="#1A1A1A" text-anchor="end">-0.06</text>
+        <text x="346.89" y="345.36" font-size="10" fill="#1A1A1A" text-anchor="end">-0.07</text>
+      </g>
+      <path d="M388.73 41 L388.73 411.6" fill="none" stroke="#5A5A5A" stroke-width="1" stroke-dasharray="1 2" stroke-linejoin="round" stroke-linecap="butt"/>
+    </g>
+    <path d="M59.46 41 L59.46 411.6 L718 411.6" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="59.46" y="426.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">-1.0</text>
+    <text x="224.1" y="426.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">-0.5</text>
+    <text x="388.73" y="426.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="553.37" y="426.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.5</text>
+    <text x="718" y="426.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.0</text>
+    <text x="52.46" y="113.9" font-size="10.5" fill="#1A1A1A" text-anchor="end">KA / V</text>
+    <text x="52.46" y="229.71" font-size="10.5" fill="#1A1A1A" text-anchor="end">KA / CL</text>
+    <text x="52.46" y="345.52" font-size="10.5" fill="#1A1A1A" text-anchor="end">V / CL</text>
+    <path d="M59.46 411.6 L59.46 415.6 M224.1 411.6 L224.1 415.6 M388.73 411.6 L388.73 415.6 M553.37 411.6 L553.37 415.6 M718 411.6 L718 415.6 M55.46 110.49 L59.46 110.49 M55.46 226.3 L59.46 226.3 M55.46 342.11 L59.46 342.11" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+  </g>
+  <text x="388.73" y="444.39" font-size="12" fill="#1A1A1A" text-anchor="middle">correlation</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <text x="734" y="62.21" font-size="11" fill="#1A1A1A">correlation</text>
+    <rect x="734" y="69.6" width="14" height="2.8" fill="#2469AD"/>
+    <rect x="734" y="72.1" width="14" height="2.8" fill="#2A6EB0"/>
+    <rect x="734" y="74.6" width="14" height="2.8" fill="#3074B3"/>
+    <rect x="734" y="77.1" width="14" height="2.8" fill="#357AB6"/>
+    <rect x="734" y="79.6" width="14" height="2.8" fill="#3B7FB9"/>
+    <rect x="734" y="82.1" width="14" height="2.8" fill="#4185BC"/>
+    <rect x="734" y="84.6" width="14" height="2.8" fill="#478ABF"/>
+    <rect x="734" y="87.1" width="14" height="2.8" fill="#4D90C2"/>
+    <rect x="734" y="89.6" width="14" height="2.8" fill="#5395C5"/>
+    <rect x="734" y="92.1" width="14" height="2.8" fill="#589BC8"/>
+    <rect x="734" y="94.6" width="14" height="2.8" fill="#5EA1CB"/>
+    <rect x="734" y="97.1" width="14" height="2.8" fill="#64A6CE"/>
+    <rect x="734" y="99.6" width="14" height="2.8" fill="#6DACD1"/>
+    <rect x="734" y="102.1" width="14" height="2.8" fill="#79B3D4"/>
+    <rect x="734" y="104.6" width="14" height="2.8" fill="#85B9D7"/>
+    <rect x="734" y="107.1" width="14" height="2.8" fill="#91C0DB"/>
+    <rect x="734" y="109.6" width="14" height="2.8" fill="#9DC6DE"/>
+    <rect x="734" y="112.1" width="14" height="2.8" fill="#A9CDE1"/>
+    <rect x="734" y="114.6" width="14" height="2.8" fill="#B5D3E5"/>
+    <rect x="734" y="117.1" width="14" height="2.8" fill="#C1DAE8"/>
+    <rect x="734" y="119.6" width="14" height="2.8" fill="#CDE0EB"/>
+    <rect x="734" y="122.1" width="14" height="2.8" fill="#D9E7EF"/>
+    <rect x="734" y="124.6" width="14" height="2.8" fill="#E5EDF2"/>
+    <rect x="734" y="127.1" width="14" height="2.8" fill="#F1F4F5"/>
+    <rect x="734" y="129.6" width="14" height="2.8" fill="#F7F2F1"/>
+    <rect x="734" y="132.1" width="14" height="2.8" fill="#F6E9E4"/>
+    <rect x="734" y="134.6" width="14" height="2.8" fill="#F5E0D8"/>
+    <rect x="734" y="137.1" width="14" height="2.8" fill="#F5D7CC"/>
+    <rect x="734" y="139.6" width="14" height="2.8" fill="#F4CEBF"/>
+    <rect x="734" y="142.1" width="14" height="2.8" fill="#F3C5B3"/>
+    <rect x="734" y="144.6" width="14" height="2.8" fill="#F3BCA6"/>
+    <rect x="734" y="147.1" width="14" height="2.8" fill="#F2B39A"/>
+    <rect x="734" y="149.6" width="14" height="2.8" fill="#F1AA8D"/>
+    <rect x="734" y="152.1" width="14" height="2.8" fill="#F1A181"/>
+    <rect x="734" y="154.6" width="14" height="2.8" fill="#F09875"/>
+    <rect x="734" y="157.1" width="14" height="2.8" fill="#EF8F68"/>
+    <rect x="734" y="159.6" width="14" height="2.8" fill="#EC8560"/>
+    <rect x="734" y="162.1" width="14" height="2.8" fill="#E77C5B"/>
+    <rect x="734" y="164.6" width="14" height="2.8" fill="#E27257"/>
+    <rect x="734" y="167.1" width="14" height="2.8" fill="#DD6952"/>
+    <rect x="734" y="169.6" width="14" height="2.8" fill="#D85F4D"/>
+    <rect x="734" y="172.1" width="14" height="2.8" fill="#D35649"/>
+    <rect x="734" y="174.6" width="14" height="2.8" fill="#CE4C44"/>
+    <rect x="734" y="177.1" width="14" height="2.8" fill="#C94340"/>
+    <rect x="734" y="179.6" width="14" height="2.8" fill="#C4393B"/>
+    <rect x="734" y="182.1" width="14" height="2.8" fill="#BF3036"/>
+    <rect x="734" y="184.6" width="14" height="2.8" fill="#BA2632"/>
+    <rect x="734" y="187.1" width="14" height="2.8" fill="#B51D2D"/>
+    <text x="754" y="73.01" font-size="10.5" fill="#1A1A1A">1</text>
+    <text x="754" y="193.01" font-size="10.5" fill="#1A1A1A">-1</text>
+    <text x="754" y="133.01" font-size="10.5" fill="#1A1A1A">0</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="463.73" font-size="10" fill="#555555">5 parameters, 10 pairs, each once (the matrix is symmetric, its diagonal one)</text>
+    <text x="14" y="477.23" font-size="10" fill="#555555">7 pairs with |r| &lt; 0.05 not listed</text>
+    <text x="14" y="490.73" font-size="10" fill="#555555">method: first-order Jacobian delta-method pushforward of inverse selected metric</text>
+    <text x="14" y="504.23" font-size="10" fill="#555555">qualified</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="522.2" font-size="9" fill="#555555">Correlation of the estimates [correlation] · model 56b6e49f1ffa · run run-20270101194239-76f0</text>
+  </g>
+</svg>

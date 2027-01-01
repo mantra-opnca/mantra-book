@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="540" viewBox="0 0 860 540" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Variability explained by covariates</title>
+  <desc id="figure-desc">Variability explained by covariates. analysis frem-variability. x: fraction of the random effect&#39;s variance explained; y: . layers: reference (reference, reference, 0 rows); FREM (estimate, point, 6 rows). notes: panels by parameter; rows: the covariates conditioned on together; each number is conditional on exactly those; fraction explained: 1 - V_S / Omega, of the random effect&#39;s variance on its own scale; FREM: 5th to 95th percentile over 300 draws of the fit&#39;s uncertainty report (qualified)</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:968200076247a5501f3265680764ab2092f5cdbb72ddce30decbf95d69b023a4","figure_id":null,"footer":"Variability explained by covariates [frem-variability] · model 2abfe3e80e45 · run run-20270101194242-9d45","notes":["panels by parameter","rows: the covariates conditioned on together; each number is conditional on exactly those","fraction explained: 1 - V_S / Omega, of the random effect's variance on its own scale","FREM: 5th to 95th percentile over 300 draws of the fit's uncertainty report (qualified)"],"provenance":{"builder":{"name":"mantra-plot::frem-variability","version":"0.1.0"},"bundle_id":"run-20270101194242-9d45","model_semantic_hash":"2abfe3e80e45fff1a61324934839235f41b3563af5332be9ea0463d470fbed34","run_id":"run-20270101194242-9d45","sources":[{"digest":"sha256:46099ae46e5d0563d2a7a7bffe9778cd43f06c6b672eb10024c286719d62b1ce","id":"run-20270101194242-9d45","kind":"run_bundle:frem_report"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":540.0,"width":860.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="87.51" y="61.35" width="372.25" height="157.95"/></clipPath>
+    <clipPath id="clip-1"><rect x="473.75" y="61.35" width="372.25" height="157.95"/></clipPath>
+    <clipPath id="clip-2"><rect x="87.51" y="253.65" width="372.25" height="157.95"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="860" height="540" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Variability explained by covariates</text>
+  <g id="panel-CL_i" class="panel">
+    <title>panel = CL_i</title>
+    <rect x="87.51" y="61.35" width="372.25" height="157.95" fill="#FFFFFF"/>
+    <path d="M104.43 61.35 L104.43 219.3 M193.02 61.35 L193.02 219.3 M281.62 61.35 L281.62 219.3 M370.21 61.35 L370.21 219.3 M458.81 61.35 L458.81 219.3 M87.51 104.43 L459.75 104.43 M87.51 176.22 L459.75 176.22" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-CL_i" class="data" clip-path="url(#clip-0)">
+      <path d="M104.43 61.35 L104.43 219.3" fill="none" stroke="#5A5A5A" stroke-width="1" stroke-dasharray="1 2" stroke-linejoin="round" stroke-linecap="butt"/>
+      <g id="layer-e0_0-CL_i" class="layer role-estimate" data-layer="e0_0" data-table="s0_0">
+        <title>FREM</title>
+        <path d="M104.43 104.43 L104.43 104.43" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="0" data-part="interval"/>
+        <path d="M104.43 100.98 L107.43 104.43 L104.43 107.88 L101.43 104.43 Z" fill="#0072B2" data-row="0"/>
+        <path d="M199.3 176.22 L321.72 176.22 M199.3 173.52 L199.3 178.92 M321.72 173.52 L321.72 178.92" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="3" data-part="interval"/>
+        <path d="M262.08 172.77 L265.08 176.22 L262.08 179.67 L259.08 176.22 Z" fill="#0072B2" data-row="3"/>
+      </g>
+    </g>
+    <path d="M87.51 61.35 L87.51 219.3 L459.75 219.3" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="80.51" y="107.84" font-size="10.5" fill="#1A1A1A" text-anchor="end">no covariate</text>
+    <text x="80.51" y="179.63" font-size="10.5" fill="#1A1A1A" text-anchor="end">WT</text>
+    <path d="M104.43 219.3 L104.43 223.3 M193.02 219.3 L193.02 223.3 M281.62 219.3 L281.62 223.3 M370.21 219.3 L370.21 223.3 M458.81 219.3 L458.81 223.3 M83.51 104.43 L87.51 104.43 M83.51 176.22 L87.51 176.22" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="87.51" y="41" width="372.25" height="18.35" fill="#EFEFEF"/>
+    <text x="273.63" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">CL_i</text>
+  </g>
+  <g id="panel-V_i" class="panel">
+    <title>panel = V_i</title>
+    <rect x="473.75" y="61.35" width="372.25" height="157.95" fill="#FFFFFF"/>
+    <path d="M490.67 61.35 L490.67 219.3 M579.27 61.35 L579.27 219.3 M667.86 61.35 L667.86 219.3 M756.46 61.35 L756.46 219.3 M845.05 61.35 L845.05 219.3 M473.75 104.43 L846 104.43 M473.75 176.22 L846 176.22" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-V_i" class="data" clip-path="url(#clip-1)">
+      <path d="M490.67 61.35 L490.67 219.3" fill="none" stroke="#5A5A5A" stroke-width="1" stroke-dasharray="1 2" stroke-linejoin="round" stroke-linecap="butt"/>
+      <g id="layer-e0_0-V_i" class="layer role-estimate" data-layer="e0_0" data-table="s0_0">
+        <title>FREM</title>
+        <path d="M490.67 104.43 L490.67 104.43" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="1" data-part="interval"/>
+        <path d="M490.67 100.98 L493.67 104.43 L490.67 107.88 L487.67 104.43 Z" fill="#0072B2" data-row="1"/>
+        <path d="M727.11 176.22 L829.08 176.22 M727.11 173.52 L727.11 178.92 M829.08 173.52 L829.08 178.92" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="4" data-part="interval"/>
+        <path d="M786.86 172.77 L789.86 176.22 L786.86 179.67 L783.86 176.22 Z" fill="#0072B2" data-row="4"/>
+      </g>
+    </g>
+    <path d="M473.75 61.35 L473.75 219.3 L846 219.3" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="490.67" y="234.05" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="579.27" y="234.05" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.2</text>
+    <text x="667.86" y="234.05" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.4</text>
+    <text x="756.46" y="234.05" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.6</text>
+    <text x="845.05" y="234.05" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.8</text>
+    <path d="M490.67 219.3 L490.67 223.3 M579.27 219.3 L579.27 223.3 M667.86 219.3 L667.86 223.3 M756.46 219.3 L756.46 223.3 M845.05 219.3 L845.05 223.3 M469.75 104.43 L473.75 104.43 M469.75 176.22 L473.75 176.22" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="473.75" y="41" width="372.25" height="18.35" fill="#EFEFEF"/>
+    <text x="659.88" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">V_i</text>
+  </g>
+  <g id="panel-Ka_i" class="panel">
+    <title>panel = Ka_i</title>
+    <rect x="87.51" y="253.65" width="372.25" height="157.95" fill="#FFFFFF"/>
+    <path d="M104.43 253.65 L104.43 411.6 M193.02 253.65 L193.02 411.6 M281.62 253.65 L281.62 411.6 M370.21 253.65 L370.21 411.6 M458.81 253.65 L458.81 411.6 M87.51 296.73 L459.75 296.73 M87.51 368.52 L459.75 368.52" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-Ka_i" class="data" clip-path="url(#clip-2)">
+      <path d="M104.43 253.65 L104.43 411.6" fill="none" stroke="#5A5A5A" stroke-width="1" stroke-dasharray="1 2" stroke-linejoin="round" stroke-linecap="butt"/>
+      <g id="layer-e0_0-Ka_i" class="layer role-estimate" data-layer="e0_0" data-table="s0_0">
+        <title>FREM</title>
+        <path d="M104.43 296.73 L104.43 296.73" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="2" data-part="interval"/>
+        <path d="M104.43 293.28 L107.43 296.73 L104.43 300.18 L101.43 296.73 Z" fill="#0072B2" data-row="2"/>
+        <path d="M104.43 368.52 L104.43 368.52" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="5" data-part="interval"/>
+        <path d="M104.43 365.07 L107.43 368.52 L104.43 371.97 L101.43 368.52 Z" fill="#0072B2" data-row="5"/>
+      </g>
+    </g>
+    <path d="M87.51 253.65 L87.51 411.6 L459.75 411.6" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="104.43" y="426.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="193.02" y="426.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.2</text>
+    <text x="281.62" y="426.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.4</text>
+    <text x="370.21" y="426.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.6</text>
+    <text x="458.81" y="426.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.8</text>
+    <text x="80.51" y="300.14" font-size="10.5" fill="#1A1A1A" text-anchor="end">no covariate</text>
+    <text x="80.51" y="371.93" font-size="10.5" fill="#1A1A1A" text-anchor="end">WT</text>
+    <path d="M104.43 411.6 L104.43 415.6 M193.02 411.6 L193.02 415.6 M281.62 411.6 L281.62 415.6 M370.21 411.6 L370.21 415.6 M458.81 411.6 L458.81 415.6 M83.51 296.73 L87.51 296.73 M83.51 368.52 L87.51 368.52" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="87.51" y="233.3" width="372.25" height="18.35" fill="#EFEFEF"/>
+    <text x="273.63" y="246.26" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">Ka_i</text>
+  </g>
+  <text x="466.75" y="444.39" font-size="12" fill="#1A1A1A" text-anchor="middle">fraction of the random effect&#39;s variance explained</text>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="463.73" font-size="10" fill="#555555">panels by parameter</text>
+    <text x="14" y="477.23" font-size="10" fill="#555555">rows: the covariates conditioned on together; each number is conditional on exactly those</text>
+    <text x="14" y="490.73" font-size="10" fill="#555555">fraction explained: 1 - V_S / Omega, of the random effect&#39;s variance on its own scale</text>
+    <text x="14" y="504.23" font-size="10" fill="#555555">FREM: 5th to 95th percentile over 300 draws of the fit&#39;s uncertainty report (qualified)</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="522.2" font-size="9" fill="#555555">Variability explained by covariates [frem-variability] · model 2abfe3e80e45 · run run-20270101194242-9d45</text>
+  </g>
+</svg>

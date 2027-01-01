@@ -157,7 +157,7 @@ mantra geometry model.json events.json \
   --request ../investigations/path.json --output paths.json
 ~~~
 
-This [request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/investigations/path.json) starts at the package values, before fitting. In `weak_direction_probes` find direction 2, counting from zero in descending order of eigenvalue, and select `unit_information_distance`. The requested distance is three. The initial velocity $v=u/\sqrt{2186.25}$ is approximately $(-0.00550,0.00924,0.01849)$. Moving in a straight line in the chart gives $x(3)=x(0)+3v$. This changes the absorption rate from 1 to $\exp(3\times0.01849)=1.0570$ per hour.
+This [request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/investigations/path.json) starts at the package values, before fitting. The [tangent display](https://book.mantra.tools/plot-gallery.html#plot-tangents) projects the initial directions onto two coordinates. In `weak_direction_probes` find direction 2, counting from zero in descending order of eigenvalue, and select `unit_information_distance`. The requested distance is three. The initial velocity $v=u/\sqrt{2186.25}$ is approximately $(-0.00550,0.00924,0.01849)$. Moving in a straight line in the chart gives $x(3)=x(0)+3v$. This changes the absorption rate from 1 to $\exp(3\times0.01849)=1.0570$ per hour.
 
 As the absorption rate changes, the derivatives of concentration change. Consequently, a second step in the same direction need not have the same length as the first. The geodesic calculation updates the metric along the path. In local coordinates the equation is
 

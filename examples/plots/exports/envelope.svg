@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="540" viewBox="0 0 860 540" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Simulated envelope by time</title>
+  <desc id="figure-desc">Simulated envelope by time. analysis simulated_envelope. x: Time; y: Simulated observation. layers: 5%–95% of the simulations (simulated statistic, ribbon, 6 rows); median of the simulations (simulated statistic, line, 6 rows). notes: 5%–95% of the simulations: 5th to 95th percentile of the simulated observations at each time (qualification not stated)</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:4e10435424a1e0fb394ba7ce813485a18b25cf079721c2e7af9132957477d527","figure_id":null,"footer":"Simulated envelope by time [simulated_envelope] · model 56b6e49f1ffa","notes":["5%–95% of the simulations: 5th to 95th percentile of the simulated observations at each time (qualification not stated)"],"provenance":{"builder":{"name":"mantra-plot::simulated_envelope","version":"0.1.0"},"model_semantic_hash":"56b6e49f1ffa687b78bf678bff46cd6f53ca67099d5b808bf20609c39f6ae723","sources":[{"digest":"sha256:9ba8f3b1b904e288f09ce008f42ccf603d99e366b89a6447423123f09342acaf","kind":"simulation_report"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":540.0,"width":860.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="56.7" y="41" width="589.68" height="411.1"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="860" height="540" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Simulated envelope by time</text>
+  <g id="panel-all" class="panel">
+    <rect x="56.7" y="41" width="589.68" height="411.1" fill="#FFFFFF"/>
+    <path d="M60.19 41 L60.19 452.1 M153.43 41 L153.43 452.1 M246.66 41 L246.66 452.1 M339.89 41 L339.89 452.1 M433.12 41 L433.12 452.1 M526.35 41 L526.35 452.1 M619.58 41 L619.58 452.1 M56.7 388.84 L646.38 388.84 M56.7 325.29 L646.38 325.29 M56.7 261.73 L646.38 261.73 M56.7 198.18 L646.38 198.18 M56.7 134.62 L646.38 134.62 M56.7 71.07 L646.38 71.07" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-all" class="data" clip-path="url(#clip-0)">
+      <g id="layer-l0-all" class="layer role-simulated-statistic" data-layer="l0" data-table="t0">
+        <title>5%–95% of the simulations</title>
+        <path d="M83.5 222.32 L106.81 132.67 L153.43 130.57 L246.66 251.4 L433.12 387.51 L619.58 433.41 L619.58 351.56 L433.12 273.92 L246.66 135.55 L153.43 59.69 L106.81 95.98 L83.5 197.1 Z" fill="#0072B2" fill-opacity="0.22"/>
+      </g>
+      <g id="layer-l1-all" class="layer role-simulated-statistic" data-layer="l1" data-table="t1">
+        <title>median of the simulations</title>
+        <path d="M83.5 209.54 L106.81 112.85 L153.43 92.22 L246.66 191.13 L433.12 334.6 L619.58 399.96" fill="none" stroke="#D55E00" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+    </g>
+    <path d="M56.7 41 L56.7 452.1 L646.38 452.1" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="60.19" y="466.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="153.43" y="466.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">2</text>
+    <text x="246.66" y="466.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">4</text>
+    <text x="339.89" y="466.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">6</text>
+    <text x="433.12" y="466.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">8</text>
+    <text x="526.35" y="466.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">10</text>
+    <text x="619.58" y="466.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">12</text>
+    <text x="49.7" y="392.25" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.5</text>
+    <text x="49.7" y="328.7" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.0</text>
+    <text x="49.7" y="265.15" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.5</text>
+    <text x="49.7" y="201.59" font-size="10.5" fill="#1A1A1A" text-anchor="end">2.0</text>
+    <text x="49.7" y="138.04" font-size="10.5" fill="#1A1A1A" text-anchor="end">2.5</text>
+    <text x="49.7" y="74.48" font-size="10.5" fill="#1A1A1A" text-anchor="end">3.0</text>
+    <path d="M60.19 452.1 L60.19 456.1 M153.43 452.1 L153.43 456.1 M246.66 452.1 L246.66 456.1 M339.89 452.1 L339.89 456.1 M433.12 452.1 L433.12 456.1 M526.35 452.1 L526.35 456.1 M619.58 452.1 L619.58 456.1 M52.7 388.84 L56.7 388.84 M52.7 325.29 L56.7 325.29 M52.7 261.73 L56.7 261.73 M52.7 198.18 L56.7 198.18 M52.7 134.62 L56.7 134.62 M52.7 71.07 L56.7 71.07" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+  </g>
+  <text x="351.54" y="484.89" font-size="12" fill="#1A1A1A" text-anchor="middle">Time</text>
+  <text x="25.14" y="246.55" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 246.55)">Simulated observation</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <rect x="662.38" y="42.69" width="20" height="9.9" fill="#0072B2" fill-opacity="0.3"/>
+    <text x="688.38" y="51.21" font-size="11" fill="#1A1A1A">5%–95% of the simulations</text>
+    <path d="M662.38 66.34 L682.38 66.34" fill="none" stroke="#D55E00" stroke-width="1.6" stroke-dasharray="6.4 4" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="688.38" y="69.91" font-size="11" fill="#1A1A1A">median of the simulations</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="504.23" font-size="10" fill="#555555">5%–95% of the simulations: 5th to 95th percentile of the simulated observations at each time (qualification not stated)</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="522.2" font-size="9" fill="#555555">Simulated envelope by time [simulated_envelope] · model 56b6e49f1ffa</text>
+  </g>
+</svg>

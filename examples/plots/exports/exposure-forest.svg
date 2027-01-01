@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="540" viewBox="0 0 860 540" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Exposure by scenario</title>
+  <desc id="figure-desc">Exposure by scenario. analysis forest. x: ratio to continuous; y: . layers: reference (reference, reference, 0 rows); area (estimate, point, 2 rows); peak (estimate, point, 2 rows). notes: panels by series; area: median and central 90% of 30 realisations&#39; area over the median of continuous&#39;s (Hyndman-Fan type 7) (qualified); peak: median and central 90% of 30 realisations&#39; peak over the median of continuous&#39;s (Hyndman-Fan type 7) (qualified)</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:866bb9234a691b04d87395bf5fb0e549622f27c696065e8a286bf45331e60309","figure_id":null,"footer":"Exposure by scenario [forest]","notes":["panels by series","area: median and central 90% of 30 realisations' area over the median of continuous's (Hyndman-Fan type 7) (qualified)","peak: median and central 90% of 30 realisations' peak over the median of continuous's (Hyndman-Fan type 7) (qualified)"],"provenance":{"builder":{"name":"mantra-plot::forest","version":"0.1.0"},"sources":[{"digest":"sha256:ec3d328147ab888d14d9317a8ea764681a80c4d69dc74a64c9ef10dad5f11960","kind":"derived_metric_report"},{"digest":"sha256:160915ea3ab3c681a8e10864b685cbd03f5d2e7fd9f7df513ca0a23dceade91b","kind":"derived_metric_report"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":540.0,"width":860.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="79.74" y="61.35" width="337.7" height="363.75"/></clipPath>
+    <clipPath id="clip-1"><rect x="431.44" y="61.35" width="337.7" height="363.75"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="860" height="540" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Exposure by scenario</text>
+  <g id="panel-area" class="panel">
+    <title>series = area</title>
+    <rect x="79.74" y="61.35" width="337.7" height="363.75" fill="#FFFFFF"/>
+    <path d="M94.19 61.35 L94.19 425.1 M171.4 61.35 L171.4 425.1 M248.45 61.35 L248.45 425.1 M325.35 61.35 L325.35 425.1 M402.09 61.35 L402.09 425.1 M79.74 160.55 L417.44 160.55 M79.74 325.9 L417.44 325.9" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-area" class="data" clip-path="url(#clip-0)">
+      <path d="M402.09 61.35 L402.09 425.1" fill="none" stroke="#5A5A5A" stroke-width="1" stroke-dasharray="1 2" stroke-linejoin="round" stroke-linecap="butt"/>
+      <g id="layer-e0_0-area" class="layer role-estimate" data-layer="e0_0" data-table="s0_0">
+        <title>area</title>
+        <path d="M402.09 160.55 L402.09 160.55" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="0" data-part="interval"/>
+        <path d="M402.09 157.1 L405.09 160.55 L402.09 164 L399.09 160.55 Z" fill="#0072B2" data-row="0"/>
+        <path d="M318.29 325.9 L318.29 325.9" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="1" data-part="interval"/>
+        <path d="M318.29 322.45 L321.29 325.9 L318.29 329.35 L315.29 325.9 Z" fill="#0072B2" data-row="1"/>
+      </g>
+      <g id="layer-e1_0-area" class="layer role-estimate" data-layer="e1_0" data-table="s1_0">
+        <title>peak</title>
+      </g>
+    </g>
+    <path d="M79.74 61.35 L79.74 425.1 L417.44 425.1" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="94.19" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.992</text>
+    <text x="171.4" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.994</text>
+    <text x="248.45" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.996</text>
+    <text x="325.35" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.998</text>
+    <text x="402.09" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1</text>
+    <text x="72.74" y="163.97" font-size="10.5" fill="#1A1A1A" text-anchor="end">continuous</text>
+    <text x="72.74" y="329.31" font-size="10.5" fill="#1A1A1A" text-anchor="end">sampled</text>
+    <path d="M94.19 425.1 L94.19 429.1 M171.4 425.1 L171.4 429.1 M248.45 425.1 L248.45 429.1 M325.35 425.1 L325.35 429.1 M402.09 425.1 L402.09 429.1 M75.74 160.55 L79.74 160.55 M75.74 325.9 L79.74 325.9" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="79.74" y="41" width="337.7" height="18.35" fill="#EFEFEF"/>
+    <text x="248.59" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">area</text>
+  </g>
+  <g id="panel-peak" class="panel">
+    <title>series = peak</title>
+    <rect x="431.44" y="61.35" width="337.7" height="363.75" fill="#FFFFFF"/>
+    <path d="M445.89 61.35 L445.89 425.1 M523.1 61.35 L523.1 425.1 M600.15 61.35 L600.15 425.1 M677.05 61.35 L677.05 425.1 M753.79 61.35 L753.79 425.1 M431.44 160.55 L769.14 160.55 M431.44 325.9 L769.14 325.9" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-peak" class="data" clip-path="url(#clip-1)">
+      <path d="M753.79 61.35 L753.79 425.1" fill="none" stroke="#5A5A5A" stroke-width="1" stroke-dasharray="1 2" stroke-linejoin="round" stroke-linecap="butt"/>
+      <g id="layer-e0_0-peak" class="layer role-estimate" data-layer="e0_0" data-table="s0_0">
+        <title>area</title>
+      </g>
+      <g id="layer-e1_0-peak" class="layer role-estimate" data-layer="e1_0" data-table="s1_0">
+        <title>peak</title>
+        <path d="M753.79 160.55 L753.79 160.55" fill="none" stroke="#D55E00" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="0" data-part="interval"/>
+        <path d="M753.79 157.25 L756.79 162.95 L750.79 162.95 Z" fill="#D55E00" data-row="0"/>
+        <path d="M446.79 325.9 L446.79 325.9" fill="none" stroke="#D55E00" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="1" data-part="interval"/>
+        <path d="M446.79 322.6 L449.79 328.3 L443.79 328.3 Z" fill="#D55E00" data-row="1"/>
+      </g>
+    </g>
+    <path d="M431.44 61.35 L431.44 425.1 L769.14 425.1" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="445.89" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.992</text>
+    <text x="523.1" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.994</text>
+    <text x="600.15" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.996</text>
+    <text x="677.05" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.998</text>
+    <text x="753.79" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1</text>
+    <path d="M445.89 425.1 L445.89 429.1 M523.1 425.1 L523.1 429.1 M600.15 425.1 L600.15 429.1 M677.05 425.1 L677.05 429.1 M753.79 425.1 L753.79 429.1 M427.44 160.55 L431.44 160.55 M427.44 325.9 L431.44 325.9" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="431.44" y="41" width="337.7" height="18.35" fill="#EFEFEF"/>
+    <text x="600.29" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">peak</text>
+  </g>
+  <text x="424.44" y="457.89" font-size="12" fill="#1A1A1A" text-anchor="middle">ratio to continuous</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <path d="M795.14 64.54 L798.14 67.99 L795.14 71.44 L792.14 67.99 Z" fill="#0072B2"/>
+    <text x="811.14" y="71.56" font-size="11" fill="#1A1A1A">area</text>
+    <path d="M795.14 83.39 L798.14 89.09 L792.14 89.09 Z" fill="#D55E00"/>
+    <text x="811.14" y="90.26" font-size="11" fill="#1A1A1A">peak</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="477.23" font-size="10" fill="#555555">panels by series</text>
+    <text x="14" y="490.73" font-size="10" fill="#555555">area: median and central 90% of 30 realisations&#39; area over the median of continuous&#39;s (Hyndman-Fan type 7) (qualified)</text>
+    <text x="14" y="504.23" font-size="10" fill="#555555">peak: median and central 90% of 30 realisations&#39; peak over the median of continuous&#39;s (Hyndman-Fan type 7) (qualified)</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="522.2" font-size="9" fill="#555555">Exposure by scenario [forest]</text>
+  </g>
+</svg>

@@ -49,6 +49,7 @@ GUIDANCE={
     'bioequivalence': ('mie-be', 'cases'),
     'projects': ('project find', 'artifacts'),
     'execution': ('job status', 'troubleshooting'),
+    'plotting': ('plot observations', 'plot-gallery'),
     'figures': ('project starter-plotset', 'cases'),
 }
 MAIN,EXTRA=zip(*(GUIDANCE[item['key']] for item in CONTENTS if item['part']!='Appendices'))
@@ -79,7 +80,8 @@ BY_CHAPTER={
     'bioequivalence': 'mie-be design-mie-be',
     'projects': 'project verify-bundle',
     'execution': 'global job site status',
-    'figures': 'plot mmf',
+    'plotting': 'plot',
+    'figures': 'mmf',
     'artifacts': 'schema document',
     'interchange': 'exchange',
     'interfaces': 'ui',
@@ -100,7 +102,9 @@ def chapter(name):
     if name.startswith('model '):
         return NUMBER['random-effects' if 'effect' in name or 'covariance' in name or 'iov-lumped' in name
                       else 'observation-models' if 'residual' in name else 'structural-models']
-    if name.startswith('project ') and any(t in name for t in ('figure','theme','plotset','starter')):
+    if name.startswith('project ') and any(t in name for t in ('theme','plotset','starter')):
+        return NUMBER['plotting']
+    if name.startswith('project ') and 'figure' in name:
         return NUMBER['figures']
     return PARENTS[name.split()[0]]
 
@@ -150,6 +154,12 @@ def example_links(items):
             names=dict.fromkeys(re.findall(r'^\s*mantra ('+COMMAND.pattern+r')',body,re.M))
             for name in names:
                 links.setdefault(name,[]).append(href(item['key']+'.html#'+key,number+' · '+title))
+    from plot_gallery import ROWS
+    for key,group,builder,title,note in ROWS:
+        links.setdefault('plot '+key,[]).append(href('plot-gallery.html#plot-'+key,'Gallery · '+title))
+    for key,section in [('theme','plot-style'),('validate','build-plot'),('render','plot-style'),
+                        ('frames','plot-frames'),('migrate','plot-export')]:
+        links.setdefault('plot '+key,[]).append(href('plotting.html#sec-'+section,'Plotting lesson'))
     return links
 
 

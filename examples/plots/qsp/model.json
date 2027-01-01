@@ -1,0 +1,492 @@
+{
+  "capability_requirements": [
+    "covariate.time_invariant",
+    "pk.generic_ode"
+  ],
+  "data_bindings": [],
+  "extensions": {},
+  "schema_version": "mantra.model-package/v1alpha5",
+  "scientific_model": {
+    "components": [
+      {
+        "compartments": [
+          "L",
+          "R",
+          "C",
+          "S"
+        ],
+        "derivatives": [
+          {
+            "args": [
+              {
+                "denominator": {
+                  "id": "V",
+                  "op": "fixed"
+                },
+                "numerator": {
+                  "args": [
+                    {
+                      "arg": {
+                        "id": "KON",
+                        "op": "fixed"
+                      },
+                      "op": "negate"
+                    },
+                    {
+                      "id": "L",
+                      "op": "state"
+                    },
+                    {
+                      "id": "R",
+                      "op": "state"
+                    }
+                  ],
+                  "op": "multiply"
+                },
+                "op": "divide"
+              },
+              {
+                "args": [
+                  {
+                    "id": "KOFF",
+                    "op": "fixed"
+                  },
+                  {
+                    "id": "C",
+                    "op": "state"
+                  }
+                ],
+                "op": "multiply"
+              }
+            ],
+            "op": "add"
+          },
+          {
+            "args": [
+              {
+                "left": {
+                  "left": {
+                    "args": [
+                      {
+                        "id": "KSYN",
+                        "op": "fixed"
+                      },
+                      {
+                        "id": "V",
+                        "op": "fixed"
+                      }
+                    ],
+                    "op": "multiply"
+                  },
+                  "op": "subtract",
+                  "right": {
+                    "args": [
+                      {
+                        "id": "KDEG",
+                        "op": "fixed"
+                      },
+                      {
+                        "id": "R",
+                        "op": "state"
+                      }
+                    ],
+                    "op": "multiply"
+                  }
+                },
+                "op": "subtract",
+                "right": {
+                  "denominator": {
+                    "id": "V",
+                    "op": "fixed"
+                  },
+                  "numerator": {
+                    "args": [
+                      {
+                        "id": "KON",
+                        "op": "fixed"
+                      },
+                      {
+                        "id": "L",
+                        "op": "state"
+                      },
+                      {
+                        "id": "R",
+                        "op": "state"
+                      }
+                    ],
+                    "op": "multiply"
+                  },
+                  "op": "divide"
+                }
+              },
+              {
+                "args": [
+                  {
+                    "id": "KOFF",
+                    "op": "fixed"
+                  },
+                  {
+                    "id": "C",
+                    "op": "state"
+                  }
+                ],
+                "op": "multiply"
+              }
+            ],
+            "op": "add"
+          },
+          {
+            "left": {
+              "denominator": {
+                "id": "V",
+                "op": "fixed"
+              },
+              "numerator": {
+                "args": [
+                  {
+                    "id": "KON",
+                    "op": "fixed"
+                  },
+                  {
+                    "id": "L",
+                    "op": "state"
+                  },
+                  {
+                    "id": "R",
+                    "op": "state"
+                  }
+                ],
+                "op": "multiply"
+              },
+              "op": "divide"
+            },
+            "op": "subtract",
+            "right": {
+              "args": [
+                {
+                  "args": [
+                    {
+                      "id": "KOFF",
+                      "op": "fixed"
+                    },
+                    {
+                      "id": "KINT",
+                      "op": "fixed"
+                    }
+                  ],
+                  "op": "add"
+                },
+                {
+                  "id": "C",
+                  "op": "state"
+                }
+              ],
+              "op": "multiply"
+            }
+          },
+          {
+            "left": {
+              "denominator": {
+                "id": "V",
+                "op": "fixed"
+              },
+              "numerator": {
+                "args": [
+                  {
+                    "id": "KACT_i",
+                    "op": "individual"
+                  },
+                  {
+                    "id": "C",
+                    "op": "state"
+                  }
+                ],
+                "op": "multiply"
+              },
+              "op": "divide"
+            },
+            "op": "subtract",
+            "right": {
+              "args": [
+                {
+                  "id": "KS",
+                  "op": "fixed"
+                },
+                {
+                  "id": "S",
+                  "op": "state"
+                }
+              ],
+              "op": "multiply"
+            }
+          }
+        ],
+        "dosing": {
+          "dose_compartment": "L",
+          "mode": "direct"
+        },
+        "id": "LRS",
+        "initial_state": {
+          "L": {
+            "id": "L0_i",
+            "source": "individual"
+          },
+          "R": {
+            "id": "R0_i",
+            "source": "individual"
+          }
+        },
+        "kind": "generic_ode"
+      }
+    ],
+    "endpoints": [
+      {
+        "component": "LRS",
+        "id": "COMPLEX",
+        "likelihood": {
+          "kind": "proportional_normal",
+          "sigma_prop": "PROP_C"
+        },
+        "prediction": {
+          "output": {
+            "id": "COMPLEX"
+          }
+        },
+        "unit": {
+          "symbol": "nmol/L"
+        }
+      },
+      {
+        "component": "LRS",
+        "id": "SIGNAL",
+        "likelihood": {
+          "kind": "proportional_normal",
+          "sigma_prop": "PROP_S"
+        },
+        "prediction": {
+          "output": {
+            "id": "SIGNAL"
+          }
+        },
+        "unit": {
+          "symbol": "1"
+        }
+      }
+    ],
+    "id": "qsp-ligand-receptor-signal",
+    "individual_parameters": [
+      {
+        "expression": {
+          "args": [
+            {
+              "id": "L0",
+              "op": "covariate"
+            },
+            {
+              "id": "V",
+              "op": "fixed"
+            }
+          ],
+          "op": "multiply"
+        },
+        "id": "L0_i",
+        "unit": {
+          "symbol": "nmol"
+        }
+      },
+      {
+        "expression": {
+          "args": [
+            {
+              "denominator": {
+                "id": "KDEG",
+                "op": "fixed"
+              },
+              "numerator": {
+                "id": "KSYN",
+                "op": "fixed"
+              },
+              "op": "divide"
+            },
+            {
+              "id": "V",
+              "op": "fixed"
+            }
+          ],
+          "op": "multiply"
+        },
+        "id": "R0_i",
+        "unit": {
+          "symbol": "nmol"
+        }
+      },
+      {
+        "expression": {
+          "args": [
+            {
+              "id": "KACT",
+              "op": "fixed"
+            },
+            {
+              "left": {
+                "op": "constant",
+                "value": 1.0
+              },
+              "op": "subtract",
+              "right": {
+                "args": [
+                  {
+                    "id": "INHIB",
+                    "op": "covariate"
+                  },
+                  {
+                    "id": "FI",
+                    "op": "fixed"
+                  }
+                ],
+                "op": "multiply"
+              }
+            }
+          ],
+          "op": "multiply"
+        },
+        "id": "KACT_i",
+        "unit": {
+          "symbol": "L/(nmol.h)"
+        }
+      }
+    ],
+    "interface": {
+      "outputs": [
+        {
+          "expression": {
+            "denominator": {
+              "id": "V",
+              "op": "fixed"
+            },
+            "numerator": {
+              "id": "C",
+              "op": "state"
+            },
+            "op": "divide"
+          },
+          "id": "COMPLEX"
+        },
+        {
+          "expression": {
+            "id": "S",
+            "op": "state"
+          },
+          "id": "SIGNAL"
+        }
+      ]
+    },
+    "parameters": [
+      {
+        "domain": "positive",
+        "id": "V",
+        "role": "structural",
+        "unit": {
+          "symbol": "L"
+        },
+        "value": 1.0
+      },
+      {
+        "domain": "positive",
+        "id": "KON",
+        "role": "structural",
+        "unit": {
+          "symbol": "L/(nmol.h)"
+        },
+        "value": 0.5
+      },
+      {
+        "domain": "positive",
+        "id": "KOFF",
+        "role": "structural",
+        "unit": {
+          "symbol": "1/h"
+        },
+        "value": 0.5
+      },
+      {
+        "domain": "positive",
+        "id": "KINT",
+        "role": "structural",
+        "unit": {
+          "symbol": "1/h"
+        },
+        "value": 0.1
+      },
+      {
+        "domain": "positive",
+        "id": "KSYN",
+        "role": "structural",
+        "unit": {
+          "symbol": "nmol/(L.h)"
+        },
+        "value": 0.2
+      },
+      {
+        "domain": "positive",
+        "id": "KDEG",
+        "role": "structural",
+        "unit": {
+          "symbol": "1/h"
+        },
+        "value": 0.1
+      },
+      {
+        "domain": "positive",
+        "id": "KACT",
+        "role": "structural",
+        "unit": {
+          "symbol": "L/(nmol.h)"
+        },
+        "value": 1.0
+      },
+      {
+        "domain": "positive",
+        "id": "KS",
+        "role": "structural",
+        "unit": {
+          "symbol": "1/h"
+        },
+        "value": 0.3
+      },
+      {
+        "domain": {
+          "bounded": {
+            "lower": 0.0,
+            "upper": 1.0
+          }
+        },
+        "id": "FI",
+        "role": "structural",
+        "unit": {
+          "symbol": "1"
+        },
+        "value": 0.8
+      },
+      {
+        "domain": "nonnegative",
+        "id": "PROP_C",
+        "role": "residual",
+        "unit": {
+          "symbol": "1"
+        },
+        "value": 0.1
+      },
+      {
+        "domain": "nonnegative",
+        "id": "PROP_S",
+        "role": "residual",
+        "unit": {
+          "symbol": "1"
+        },
+        "value": 0.1
+      }
+    ],
+    "random_effects": []
+  }
+}

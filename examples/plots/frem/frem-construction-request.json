@@ -1,0 +1,22 @@
+{
+  "schema_version": "mantra.frem-construction-request/v1alpha1",
+  "covariates": [
+    {
+      "covariate": "WT",
+      "transform": {
+        "kind": "log",
+        "reference": 70.0
+      }
+    }
+  ],
+  "categorical": [
+    {
+      "covariate": "SEX",
+      "reference": "F"
+    }
+  ],
+  "targets": [
+    "ETA_CL",
+    "ETA_V"
+  ]
+}

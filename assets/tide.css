@@ -228,3 +228,26 @@ main .intended-use {margin-top:3rem;border-top:1px solid var(--bs-border-color);
 .artifact .schema-command {margin-top:1.3rem;font-size:.91em}
 .artifact dt:target {scroll-margin-top:7.5rem}
 @media (max-width:560px){.artifact-filters {grid-template-columns:minmax(0,1fr)}.artifact .field-section dl {padding:0 .65rem}}
+
+/* Native plot gallery */
+.plot-picker {
+  display: flex; flex-wrap: wrap; gap: .6rem; align-items: center;
+  margin: 1.5rem 0; padding-block: 1rem; border-block: 1px solid var(--bs-border-color);
+}
+.plot-picker label { font-weight: 600; font-size: .9em; }
+.plot-picker input, .plot-picker select, .plot-picker button {
+  background: var(--bs-body-bg); color: var(--bs-body-color);
+  border: 1px solid var(--bs-secondary-color); padding: .38rem .55rem; border-radius: .4rem;
+}
+.plot-picker button:hover { color: var(--bs-link-color); }
+.plot-picker input { flex: 1 1 15rem; min-width: 0; }
+.plot-picker output { width: 100%; font-size: .9em; }
+.plot-entry[hidden] { display: none !important; }
+.plot-entry details { margin-bottom: 2rem; }
+.plot-entry summary { color: var(--bs-link-color); cursor: pointer; }
+.plot-entry .quarto-figure img, figure[id^="fig-lesson-"] img { border-radius: .35rem; }
+@media (max-width: 620px) {
+  .plot-picker { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .plot-picker input, .plot-picker select { width: 100%; }
+  .plot-picker output { width: auto; }
+}

@@ -1,0 +1,607 @@
+{
+  "commands": {
+    "project add-theme": "0adc6ad758375e16aad803adb1497394b3d54e50ed256a07b3ffd1df3bc10754",
+    "project validate-plotset": "22d147c27fe473030d91d4a545c044c6f0c6d92dc1bf7f6fe559db0d568e6069",
+    "project add-plotset": "6d5ce9ae22319315ca9531430453a31c5adbefef007451bba15e870cbf96b344",
+    "project render-plotset": "c705203ab0c84447e75aca13c378a546c6ab773c2ea255f4bb09311bb3922acf",
+    "project starter-kinds": "ca8a6e18a6d11cc20e357d25cd568ac71012380da4ebd5e8989cc63505611eb5",
+    "project starter-plotset": "57cb99eb8f988bd748785a5639f06a4fa82cd8328e44af9012fe2cacf18c6a75",
+    "project figures": "b8c4ed6fdab5c8029101da84c22f427426f25b32329c382491430305f1506e9b",
+    "project figure-status": "6a284ab09f4aba8f624b2ee367ec235ba261aca9a2fc32f0fe293d04923ba17f",
+    "project verify-figure": "5a3926e8ad5e151795b472b792d77f20051d1d147b890a1ac4374a699a258493",
+    "project resolve-figure": "422854bae1910f0d9f9c62a3a99c1d1e04f8cda092410b59b72892b18a8cf4cd",
+    "project export-figure": "099d3e1909352d34bc7caa384aab93086a2927eef7e59dc130a7aed2c996b8b5",
+    "plot timeline": "8bb28e8600a0b0f43a2d74d53b8f527b663b86929533f70e15c769e1f4c07aec",
+    "plot observations": "8777154055b78a48927f6ba96b33e12b3f6611273e6052cad09096813f491e61",
+    "plot residuals": "d65210434589d75073c360e30b497fc856f3bb06215dfeca13590c3f6b1bc85e",
+    "plot goodness-of-fit": "207a053a6b5e4bb266e6e0c74cab77da6b2bb2b42980314ffcb6a0d058729651",
+    "plot random-effects": "738bb372d5b908b83f58ad06d0325851761e7c9a4983343229073c33d5dc1404",
+    "plot shrinkage": "49331cb670a9df9b3efa0613872d28952d3e4004ac982dd9f81acb8d1eb1ea2c",
+    "plot simulation": "c5093a1299a7e6a83132f2353fd582928937ca19952818f18ad0df83ea45b1ec",
+    "plot trace": "a9d5d66b15106c2aed15d798d39c05c293d34e1dec1f0f8c7ec4be423c7c518b",
+    "plot posterior-trace": "79fd3abb6c2c2186127c39e516070d3c65e97ad682177b44601f71c18eb69282",
+    "plot residual-histogram": "953f433b1e6c4f6a1168c15bfa9a070d7664ac7bd9c25e09d0b326b1e6505de8",
+    "plot residual-qq": "176d0af6b16498549d088afd32e6e250f7ee420e626029bbe67c034c7281b60e",
+    "plot forest": "167f6bc7ac11edb4801d0813acbfe3c95db7080559f2702842f5d18a7e8867d8",
+    "plot exposure-forest": "a3fde7ed045efb4c7eb49663733a56dd62c6b5af480f4f202d59f52f12a42bec",
+    "plot correlation": "2ff10ba3fbe368df9be92199deae2ee177650494a26cf1378473c1d0afb40d3b",
+    "plot spectrum": "4ea1cbf7724cd49465198031a66ddb09a8ce22b0129338cb1de98e5915962270",
+    "plot comparison": "3605a2d7aa196f4ebcb506ca7ae5aca3daa32b74daf9e453221805a5e9abd111",
+    "plot slice": "8d1249445c1be4570f0d1400df4f31b1016b39088e974b23e89272dbed4b3a43",
+    "plot vectors": "25338845c593c6354f58c9314367e12e1dc17840c7c6f1e0a45c6cda29063017",
+    "plot covariate-effects": "8239c97cb0a52f60243cc0a97a5ccef25446221abf43a9f0da8854c9c82679c2",
+    "plot frem-variability": "cc38b34b6daa18dc9f7190e92dac7ab12bbc6c6c24ef2d35f8fcc9586514641a",
+    "plot covariate-search": "a36c3c7b09b8b61cde0414f90d6f3dcb7a327efdab26a00ff7f95e311e8e6288",
+    "plot decision": "a1f8f04bc60314fc541a3198317c69154d6712b7b16bec9baf35b563b779f72d",
+    "plot covariate-correlation": "d5d130e1ab790f9a5ef83d597b0158abc9b77c903c474279ee621400d287f368",
+    "plot surface": "ef3cbc1a21085b68f3929fd12d3421a9fe074d6470a0bc2089236053b4914667",
+    "plot frames": "d6294b8f2213ad873a79661232916d3add4ac54b5db831a43f51cc5484716745",
+    "plot sensitivity": "cb133c82b98eb615b449458864906f3c1aa95283892a58c755ac642b888386b8",
+    "plot qsp-fit": "334cc373d10bade67ff4edf2d8d29225c5f14051e5910e7d1e126cd5ede5865a",
+    "plot trajectories": "e5245a6fb59d7cb572a309629f1fbce29b2ab044c2a1e9882613a8235612dbd3",
+    "plot envelope": "f868fd8fd9e0567e48e59ba17033808d2328c7458b4c75ec375db09d87069b93",
+    "plot ridgeline": "b5b9048b53626401930af0a00c36fa45b0771b87fdb6536e94e530be71f4f869",
+    "plot vpc": "51f34eecdcc2b753bfc0021148f96b7b94e4e4ab53a3f00194c5d6b469481187",
+    "plot nca-check": "74bbd7f0f6c226836d501296d5d897526385d02553a6f86671822eecb34dd724",
+    "plot model-map": "b9afdf7873f2c74e7fe8f940c8c6fabc73c3cd9cd85d1b8f909a69ae460c6b80",
+    "plot render": "fccb2d30ae613be8b82058617a6f4514dc8617918f1ad4f4a13057772a48729b",
+    "plot validate": "f091767f363497df22cd600f470b57b186f88bf8832aea1a8a84fd212db99dbe",
+    "plot migrate": "7bd1ec3809bdb0a195c96798440f0b903a785ce9049d525c8c202d0c5a6ac2dc",
+    "plot theme": "18908d80b445cf0cc727732b4e9c78ed69e3423e5119a4211957d2c99720f65f"
+  },
+  "figures": {
+    "timeline": {
+      "sha256": "006d2667aa8e98d77ce694be7bd0d2da9915e3b1a0801742093e2f6f987b86bb",
+      "layers": [
+        "tick",
+        "point"
+      ],
+      "rows": [
+        1,
+        6
+      ]
+    },
+    "observations": {
+      "sha256": "2a19f87de53a82a5bb528c144e8271b938d5a5f9f1ca4928228aa60a1e9e30db",
+      "layers": [
+        "point",
+        "line",
+        "line"
+      ],
+      "rows": [
+        6,
+        6,
+        6
+      ]
+    },
+    "goodness-of-fit": {
+      "sha256": "f0587c885e44c2def318fff31aae89016b763ef218163a07aaca29e4b8ea3ae9",
+      "layers": [
+        "point",
+        "reference"
+      ],
+      "rows": [
+        180
+      ]
+    },
+    "residuals": {
+      "sha256": "95c94a72cddaf11f3c90523f7abc6cd6a551e90ea622983f59df218d56999fdb",
+      "layers": [
+        "point",
+        "reference"
+      ],
+      "rows": [
+        180
+      ]
+    },
+    "residual-histogram": {
+      "sha256": "445d52bfaaed1e95851e19c858c77ff860b3583006351df3258e14eacabad875",
+      "layers": [
+        "rect",
+        "line"
+      ],
+      "rows": [
+        12,
+        201
+      ]
+    },
+    "residual-qq": {
+      "sha256": "29731779466aae9e83fe946815925c9b1ff1dff9d6422da9c8e31daecccfeb0f",
+      "layers": [
+        "point",
+        "reference"
+      ],
+      "rows": [
+        180
+      ]
+    },
+    "random-effects": {
+      "sha256": "bb3bc4ba29f6f498b71add257f0c65a16c29f53b655846a0dba25659538bb22f",
+      "layers": [
+        "rect",
+        "line"
+      ],
+      "rows": [
+        5,
+        201
+      ]
+    },
+    "shrinkage": {
+      "sha256": "6096a773c364e8b706a0b52a78005da53f722b77bf7e423e933ecf8fd92f6769",
+      "layers": [
+        "bar"
+      ],
+      "rows": [
+        1
+      ]
+    },
+    "trace": {
+      "sha256": "93a446c26e8c81025210489d42a36c1812f5451e36c1cd36839f8997c274eb5d",
+      "layers": [
+        "line",
+        "line",
+        "point"
+      ],
+      "rows": [
+        17,
+        17,
+        2
+      ]
+    },
+    "posterior-trace": {
+      "sha256": "f81905ad198f1eb969dd5b2dc8dd6b6ca9550ad6010fc6ec830ec8f156948000",
+      "layers": [
+        "line"
+      ],
+      "rows": [
+        200
+      ]
+    },
+    "forest": {
+      "sha256": "3297c03f58c7cae060517562ef0abd1761b6ee618de5b21ce1a46bb5a7034446",
+      "layers": [
+        "point"
+      ],
+      "rows": [
+        5
+      ]
+    },
+    "correlation": {
+      "sha256": "cda3d6aa1e2cd3006953e1c26352075f2c91da81bce4947ee9bed797cdf14586",
+      "layers": [
+        "segment",
+        "point",
+        "text",
+        "reference"
+      ],
+      "rows": [
+        3
+      ]
+    },
+    "spectrum": {
+      "sha256": "38ed9c0f40678a8f5e553da2059bbfc75e096713f5f41900d0aeee0cb44727e6",
+      "layers": [
+        "point",
+        "line"
+      ],
+      "rows": [
+        5,
+        2
+      ]
+    },
+    "comparison": {
+      "sha256": "da489be4780a1f61d7bef9280c751bc5782095fc5f110e49695f27359bfdbb64",
+      "layers": [
+        "point",
+        "point",
+        "point"
+      ],
+      "rows": [
+        5,
+        5,
+        5
+      ]
+    },
+    "simulation": {
+      "sha256": "3f5f4e2e4b4f5c5c2436349a36e23e6eeabe7ccbb1e41d254ab28ecf79e54d75",
+      "layers": [
+        "point"
+      ],
+      "rows": [
+        180
+      ]
+    },
+    "trajectories": {
+      "sha256": "6f56fbe14f3e555f9fbc16f1ce40fdcff25d1ca8187c5ba7b6d3d57ae9c0ad70",
+      "layers": [
+        "line"
+      ],
+      "rows": [
+        144
+      ]
+    },
+    "envelope": {
+      "sha256": "336bae699e287fe7086978a9f45f104a3fc4a79543434f8d44844b7c7b35c1f7",
+      "layers": [
+        "ribbon",
+        "line"
+      ],
+      "rows": [
+        6,
+        6
+      ]
+    },
+    "ridgeline": {
+      "sha256": "428f5fde4f2f7788b5164c8075cb4c9ccb01d5c2c42e8ca5aa4f109f070a93bb",
+      "layers": [
+        "polygon"
+      ],
+      "rows": [
+        396
+      ]
+    },
+    "vpc": {
+      "sha256": "a4268db85867ea11942d0c1dcdf45a67c13dfed0857f58648916793645248296",
+      "layers": [
+        "point",
+        "ribbon",
+        "ribbon",
+        "ribbon",
+        "line",
+        "line",
+        "line",
+        "line",
+        "point",
+        "line",
+        "point",
+        "line",
+        "point"
+      ],
+      "rows": [
+        6,
+        6,
+        6,
+        180
+      ]
+    },
+    "nca-check": {
+      "sha256": "282c5538e12353ee03e5e98d6f843f3dbcb0d0c5e4024ae7302a904b15e239b6",
+      "layers": [
+        "rect",
+        "rect",
+        "reference"
+      ],
+      "rows": [
+        10,
+        10
+      ]
+    },
+    "exposure-forest": {
+      "sha256": "cc171242aafe3ab129394aa23d3cae1f1d1eb32b4ee53c992e9bac361c50cffd",
+      "layers": [
+        "reference",
+        "point",
+        "point"
+      ],
+      "rows": [
+        2,
+        2
+      ]
+    },
+    "sensitivity": {
+      "sha256": "65089f38192b198571ab86d402e5e01c0cc69c05783b6815cb8bcd549d9f23ae",
+      "layers": [
+        "line",
+        "reference"
+      ],
+      "rows": [
+        51
+      ]
+    },
+    "slice": {
+      "sha256": "aed2ab6da724116edd77d6b7ff65eb07ec6574b47ff4f69d3d9721657f378e78",
+      "layers": [
+        "rect",
+        "line",
+        "reference",
+        "reference"
+      ],
+      "rows": [
+        25,
+        25,
+        25
+      ]
+    },
+    "surface": {
+      "sha256": "c4c5ea30badfc81f7ef7bb947c99b1412bbeb10e08e9a01c25785e3103fe3906",
+      "layers": [
+        "surface"
+      ],
+      "rows": [
+        25
+      ]
+    },
+    "vectors": {
+      "sha256": "c4bc7b3d72a45903a1f5dd0a53f4d7087894a06ee6b02bff9b5e0e8bb38d137e",
+      "layers": [
+        "vector"
+      ],
+      "rows": [
+        25,
+        25
+      ]
+    },
+    "decision": {
+      "sha256": "0a0acce3078a0d0247f7d3b60031e8050efe4404fc50df340758663a22cfeae8",
+      "layers": [
+        "point",
+        "point"
+      ],
+      "rows": [
+        45,
+        15
+      ]
+    },
+    "covariate-search": {
+      "sha256": "7f6d7b35f05b3ec1f3032fd73367c2f8a252aecaf3ec98e000809fdc8207091b",
+      "layers": [
+        "point",
+        "reference"
+      ],
+      "rows": [
+        3
+      ]
+    },
+    "covariate-effects": {
+      "sha256": "bfdba3f30ea3c5712034a092ce031188e69961dc949ebd2d7b52fd2123688f05",
+      "layers": [
+        "reference",
+        "point",
+        "point",
+        "point"
+      ],
+      "rows": [
+        12,
+        4,
+        10
+      ]
+    },
+    "frem-variability": {
+      "sha256": "601a833ec0262a4ab1f5e5250f55832d2a563a85d417352659f2e4dc96baef5b",
+      "layers": [
+        "reference",
+        "point"
+      ],
+      "rows": [
+        6
+      ]
+    },
+    "covariate-correlation": {
+      "sha256": "10c27d53ef8fcab2e5e08d5e20cc7fbf35b7ad88d3ae9ea3f202ba19316d2766",
+      "layers": [
+        "polygon",
+        "text"
+      ],
+      "rows": [
+        40,
+        10
+      ]
+    },
+    "qsp-fit": {
+      "sha256": "dad701ec145e4b95d71ff9e0b9cc69c59ab1ddb1cfa48e09c5e3c302367e0e87",
+      "layers": [
+        "line",
+        "error_bar",
+        "point",
+        "point",
+        "point",
+        "point"
+      ],
+      "rows": [
+        110,
+        198,
+        174,
+        22,
+        1,
+        1
+      ]
+    },
+    "model-map": {
+      "sha256": "99ae9afc43dea2974e78effd2a09518be0cb4094f3edba9eb5aa36eede1812a2",
+      "layers": [
+        "polygon",
+        "polygon",
+        "polygon",
+        "text"
+      ],
+      "rows": [
+        324,
+        36,
+        32,
+        17
+      ]
+    },
+    "curves": {
+      "sha256": "f59539f3a8666150fa8a57e7b04b1379d13d5c5c1d3fb508956b4d57966c6744",
+      "layers": [
+        "point",
+        "point",
+        "point",
+        "line",
+        "line",
+        "point"
+      ],
+      "rows": [
+        6,
+        6,
+        6,
+        241,
+        241,
+        2
+      ]
+    },
+    "groups": {
+      "sha256": "05d9dc6d777f1108ed13ad1268459cec39f8ebe7bf036eefedc9194bb24b28b9",
+      "layers": [
+        "point"
+      ],
+      "rows": [
+        560
+      ]
+    },
+    "gradient": {
+      "sha256": "ecf76160fa66d2e0d0b27b16cf5bcb743684cc4789c1e62be3e74961645a649a",
+      "layers": [
+        "point"
+      ],
+      "rows": [
+        560
+      ]
+    },
+    "field": {
+      "sha256": "0c31d3641a4ada897300d1791731f6c4b490105a26fba47d31857f8f324bb9a6",
+      "layers": [
+        "field",
+        "line",
+        "reference",
+        "reference"
+      ],
+      "rows": [
+        25,
+        25
+      ]
+    },
+    "tangents": {
+      "sha256": "7a6bf0bd4cb36a8b2050529a9d6d571687688580e6483f5d98de705751448ee6",
+      "layers": [
+        "vector"
+      ],
+      "rows": [
+        2,
+        2
+      ]
+    },
+    "lift": {
+      "sha256": "678fee231e6e4eab3642b7629ec7490679cc7a61bf6ac6dd576418b0eb47e63a",
+      "layers": [
+        "surface",
+        "vector"
+      ],
+      "rows": [
+        25,
+        25,
+        25
+      ]
+    },
+    "movie": {
+      "sha256": "63c458ae495ce1340fb8b345a11286b498623e5e2531d3d0d05d1b35f655bbf8",
+      "layers": [
+        "surface"
+      ],
+      "rows": [
+        75
+      ]
+    },
+    "open-ridges": {
+      "sha256": "b108a5a39fab7e9af268f2bcf06e24f9e0d817268caf20301fc9db092f76ddb8",
+      "layers": [
+        "polygon"
+      ],
+      "rows": [
+        396
+      ]
+    },
+    "paper": {
+      "sha256": "272bf14398f0cab913d836c03c5660ad6ea6f7b3271efbce127f56222d9e651d",
+      "layers": [
+        "point",
+        "line",
+        "line"
+      ],
+      "rows": [
+        6,
+        6,
+        6
+      ]
+    },
+    "night": {
+      "sha256": "0979f16a630407647a4c80ffd3f413013679ad41562d65452c4f92cf9de5e63b",
+      "layers": [
+        "point",
+        "line",
+        "line"
+      ],
+      "rows": [
+        6,
+        6,
+        6
+      ]
+    },
+    "print": {
+      "sha256": "88d9d820ed84728d67976b15a7489bec2e68cba8a34e4d9f8211f3511176e2c7",
+      "layers": [
+        "point",
+        "line",
+        "line"
+      ],
+      "rows": [
+        6,
+        6,
+        6
+      ]
+    },
+    "proof": {
+      "sha256": "af713a4c490783ecf58ed17bb205a950151d327922dc6bf5e831ce9c75e1680a",
+      "layers": [
+        "ribbon",
+        "line"
+      ],
+      "rows": [
+        6,
+        6
+      ]
+    },
+    "plan": {
+      "sha256": "0d2757f8ca6077377e41042edf841b36b6bf28dceba49a9167632f0c34165f2b",
+      "layers": [
+        "surface"
+      ],
+      "rows": [
+        25
+      ]
+    },
+    "markers": {
+      "sha256": "d7dfb9a6147bd9f95dcb4699d39649f9a3d68b113b0c6b70996606eabf1666fe",
+      "layers": [
+        "point",
+        "point",
+        "line",
+        "line"
+      ],
+      "rows": [
+        6,
+        6,
+        6
+      ]
+    },
+    "steps": {
+      "sha256": "cc82e18eac4159a932deb3c63441c412748d3a3cabeabc78bde95b67d32ade4e",
+      "layers": [
+        "step"
+      ],
+      "rows": [
+        31
+      ]
+    },
+    "area": {
+      "sha256": "a93e7d422b9eb0870560e213cb6fe55b9a79d5dfeb3cb4254bdd020bfa031944",
+      "layers": [
+        "area"
+      ],
+      "rows": [
+        181
+      ]
+    }
+  },
+  "viewer": "9b60aecffaca9679dffdbac9b7252209a5feaccd67d397e3f8f5e043793451bb"
+}

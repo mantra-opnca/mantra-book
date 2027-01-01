@@ -22,6 +22,7 @@ subprocess.run([sys.executable,'scripts/method_sources.py',
                 *(['--source',str(source)] if source.is_dir() else [])],check=True)
 import language_atlas
 language_atlas.verify(os.environ.get('MANTRA_BIN','mantra'),source if source.is_dir() else None)
+subprocess.run([sys.executable,'examples/plots/check.py',*(['--source',str(source)] if source.is_dir() else [])],check=True)
 if not appendices_only:
     subprocess.run([sys.executable,'examples/shape/check.py',
                     *(['--source',str(source)] if source.is_dir() else [])],check=True)
@@ -81,5 +82,6 @@ for directory, keys in [
         else:
             entry['version'] = version
         config["examples"][key] = entry
+config["examples"]["plotting"]=dict(digest=fingerprint('plotting'),version=version)
 if '--record' in sys.argv:
     path.write_text(json.dumps(config,indent=2)+'\n')

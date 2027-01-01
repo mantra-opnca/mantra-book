@@ -1,0 +1,49 @@
+{
+  "schema_version": "mantra.surface-exploration-request/v1alpha1",
+  "anchor": {
+    "kind": "model"
+  },
+  "axes": [
+    {
+      "target": {
+        "kind": "parameter",
+        "id": "CL"
+      },
+      "range": {
+        "kind": "chart_offset_from_anchor",
+        "min": -0.1,
+        "max": 0.1
+      }
+    },
+    {
+      "target": {
+        "kind": "parameter",
+        "id": "V"
+      },
+      "range": {
+        "kind": "chart_offset_from_anchor",
+        "min": -0.1,
+        "max": 0.1
+      }
+    }
+  ],
+  "nuisance_treatment": {
+    "kind": "held_at_anchor"
+  },
+  "evaluands": [
+    {
+      "id": "nll",
+      "kind": "laplace_continuous_observed_nll"
+    }
+  ],
+  "design": {
+    "kind": "tensor_grid",
+    "points_per_axis": 5
+  },
+  "summaries": [
+    {
+      "kind": "grid_differential",
+      "evaluand": "nll"
+    }
+  ]
+}

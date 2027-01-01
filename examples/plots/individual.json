@@ -1,0 +1,23 @@
+{
+  "schema_version": "mantra.output-trace-request/v1alpha1",
+  "context": {
+    "kind": "conditional_modes",
+    "source": "population_evaluation"
+  },
+  "schedule": {
+    "kind": "grid",
+    "start": 0,
+    "end": 12,
+    "step": 0.05,
+    "event_side": "after"
+  },
+  "row_quantities": [
+    {
+      "id": "conc",
+      "source": {
+        "kind": "endpoint_prediction",
+        "endpoint": "DV"
+      }
+    }
+  ]
+}

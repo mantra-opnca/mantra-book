@@ -72,7 +72,7 @@ for item in items:
     assert sum(label in page for label in labels)==1,item['key']
     for asset in item.get('evidence',[]):
         if asset.startswith('assets/'):
-            target=Path(asset).name if asset in ('assets/atlas.js','assets/tide.css') else asset
+            target=Path(asset).name if asset in ('assets/atlas.js','assets/tide.css','assets/plot-gallery.js') else asset
             assert (base/target).read_bytes()==Path(asset).read_bytes(),asset
     rendered=pages[item['key']+'.html']
     chapter=Path('chapters',item['key']+'.qmd').read_text()
@@ -164,10 +164,10 @@ for item in items:
         assert url in pages[item['key']+'.html'].targets and unquote(url) in pdf_targets,url
 # The text available to the copy button must match the published source exactly.
 from atlas import COMMAND
-import recipes
+import recipes, plot_gallery
 for item in items:
     key=item['key']
-    original=recipes.chapter(key)
+    original=plot_gallery.expand(key,recipes.chapter(key),True)
     if key==model_library.KEY:
         original=library_page.worked_iv(original,library)
     expected=re.findall(r'~~~(?:sh|bash)\n(.*?)\n~~~',original,re.S)
@@ -217,6 +217,24 @@ for item in (x for x in items if x["part"]!="Appendices"):
     assert any('commands.html#cmd-' in t for t in pages[item['key']+'.html'].targets),item['key']
 for item in (x for x in items if x["part"]=="Appendices"):
     assert any(row['href'].split('#')[0]==item['key']+'.html' for row in search)
+gallery=pages['plot-gallery.html']
+lesson=pages['plotting.html']
+assert {'plot-filter','plot-geom','plot-clear','plot-count'} <= gallery.ids
+assert 'plot-gallery.js' in gallery.targets
+assert (base/'plots/rotate.html').read_bytes()==Path('examples/plots/exports/rotate.html').read_bytes()
+assert ROOT+'plots/rotate.html' in gallery.targets & lesson.targets
+for name,(_,title,note,commands) in plot_gallery.ITEMS.items():
+    url='plot-gallery.html#plot-'+name
+    image='plots/'+name+'.svg'
+    assert url in entries and 'plot-'+name in gallery.ids,name
+    assert title in entries[url]['section'] or title in entries[url]['text'],name
+    assert (base/image).read_bytes()==(plot_gallery.DIRECTORY/'exports'/(name+'.svg')).read_bytes()
+    assert image in gallery.enlargements and gallery.images[image],name
+    assert ROOT+url in pdf_targets,name
+    if image in lesson.images:
+        assert image in lesson.enlargements and ROOT+url in lesson.targets,name
+for name,*_ in plot_gallery.ROWS:
+    assert 'plot-gallery.html#plot-'+name in atlas.targets,name
 import language_atlas
 language_page=pages['language-atlas.html']
 assert 'language-search' in language_page.ids and 'assets/language.js' in language_page.targets

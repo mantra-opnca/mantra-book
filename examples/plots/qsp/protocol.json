@@ -1,0 +1,300 @@
+{
+  "schema_version": "mantra.qsp-protocol/v1alpha1",
+  "id": "ligand-inhibitor-panel",
+  "context_of_use": {
+    "question": "How do ligand level and a downstream inhibitor shape receptor occupancy and signalling over 48 h?",
+    "intended_outputs": [
+      "complex concentration time course",
+      "signal time course",
+      "signal under inhibition"
+    ]
+  },
+  "units": {
+    "time": "h",
+    "amount": "nmol",
+    "concentration": "nmol/L"
+  },
+  "covariates": [
+    {
+      "id": "L0",
+      "value": {
+        "type": "numeric",
+        "unit": "nmol/L",
+        "lower": 0.0
+      },
+      "missingness": {
+        "policy": "forbidden"
+      }
+    },
+    {
+      "id": "INHIB",
+      "value": {
+        "type": "numeric",
+        "unit": "1",
+        "lower": 0.0,
+        "upper": 1.0
+      },
+      "missingness": {
+        "policy": "forbidden"
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "id": "low_ligand",
+      "description": "1 nmol/L ligand, no inhibitor",
+      "values": {
+        "L0": 1.0,
+        "INHIB": 0.0
+      }
+    },
+    {
+      "id": "high_ligand",
+      "description": "10 nmol/L ligand, no inhibitor",
+      "values": {
+        "L0": 10.0,
+        "INHIB": 0.0
+      }
+    },
+    {
+      "id": "high_ligand_inhibited",
+      "description": "10 nmol/L ligand with the inhibitor",
+      "values": {
+        "L0": 10.0,
+        "INHIB": 1.0
+      }
+    },
+    {
+      "id": "mid_ligand",
+      "description": "3 nmol/L ligand, no inhibitor",
+      "values": {
+        "L0": 3.0,
+        "INHIB": 0.0
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "id": "low",
+      "condition": "low_ligand",
+      "split": "calibration",
+      "initial_state": {
+        "policy": "declared"
+      },
+      "outputs": [
+        {
+          "endpoint": "COMPLEX",
+          "times": [
+            0.25,
+            0.5,
+            1,
+            2,
+            4,
+            6,
+            8,
+            12,
+            24,
+            36,
+            48
+          ]
+        },
+        {
+          "endpoint": "SIGNAL",
+          "times": [
+            0.25,
+            0.5,
+            1,
+            2,
+            4,
+            6,
+            8,
+            12,
+            24,
+            36,
+            48
+          ]
+        }
+      ]
+    },
+    {
+      "id": "high",
+      "condition": "high_ligand",
+      "split": "calibration",
+      "initial_state": {
+        "policy": "declared"
+      },
+      "outputs": [
+        {
+          "endpoint": "COMPLEX",
+          "times": [
+            0.25,
+            0.5,
+            1,
+            2,
+            4,
+            6,
+            8,
+            12,
+            24,
+            36,
+            48
+          ]
+        },
+        {
+          "endpoint": "SIGNAL",
+          "times": [
+            0.25,
+            0.5,
+            1,
+            2,
+            4,
+            6,
+            8,
+            12,
+            24,
+            36,
+            48
+          ]
+        }
+      ]
+    },
+    {
+      "id": "high_inhibited",
+      "condition": "high_ligand_inhibited",
+      "split": "calibration",
+      "initial_state": {
+        "policy": "declared"
+      },
+      "outputs": [
+        {
+          "endpoint": "COMPLEX",
+          "times": [
+            0.25,
+            0.5,
+            1,
+            2,
+            4,
+            6,
+            8,
+            12,
+            24,
+            36,
+            48
+          ]
+        },
+        {
+          "endpoint": "SIGNAL",
+          "times": [
+            0.25,
+            0.5,
+            1,
+            2,
+            4,
+            6,
+            8,
+            12,
+            24,
+            36,
+            48
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rechallenge",
+      "condition": "low_ligand",
+      "split": "calibration",
+      "initial_state": {
+        "policy": "declared"
+      },
+      "description": "low ligand, then a 5 nmol ligand bolus at 24 h",
+      "interventions": [
+        {
+          "time": 24.0,
+          "action": {
+            "kind": "dose",
+            "administration": "iv",
+            "amount": 5.0
+          },
+          "order": 10
+        }
+      ],
+      "outputs": [
+        {
+          "endpoint": "COMPLEX",
+          "times": [
+            0.25,
+            0.5,
+            1,
+            2,
+            4,
+            6,
+            8,
+            12,
+            24,
+            36,
+            48
+          ]
+        },
+        {
+          "endpoint": "SIGNAL",
+          "times": [
+            0.25,
+            0.5,
+            1,
+            2,
+            4,
+            6,
+            8,
+            12,
+            24,
+            36,
+            48
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mid",
+      "condition": "mid_ligand",
+      "split": "validation",
+      "initial_state": {
+        "policy": "declared"
+      },
+      "outputs": [
+        {
+          "endpoint": "COMPLEX",
+          "times": [
+            0.25,
+            0.5,
+            1,
+            2,
+            4,
+            6,
+            8,
+            12,
+            24,
+            36,
+            48
+          ]
+        },
+        {
+          "endpoint": "SIGNAL",
+          "times": [
+            0.25,
+            0.5,
+            1,
+            2,
+            4,
+            6,
+            8,
+            12,
+            24,
+            36,
+            48
+          ]
+        }
+      ]
+    }
+  ]
+}

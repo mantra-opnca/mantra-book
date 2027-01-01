@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="540" viewBox="0 0 860 540" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Covariate search</title>
+  <desc id="figure-desc">Covariate search. analysis covariate-search. x: step; y: change in 2 x the objective. layers: chosen (estimate, point, 3 rows); threshold (reference, reference, 0 rows). notes: 2 forward: chose V_i~WT:linear; 4 forward: chose CL_i~WT:linear; 6 forward: chose CL_i~SEX:contrasts; each mark is one candidate; `--view candidates` names them; line: the threshold every candidate was read against, 3.8415; cossac on LaplaceContinuous; 2 forward: not queued by the test on the conditional samples: V_i~SEX; 3 backward: not queued by the test on the conditional samples: V_i~WT; 4 forward: not queued by the test on the conditional samples: V_i~SEX; 5 backward: not queued by the test on the conditional samples: CL_i~WT, V_i~WT; 6 forward: not queued by the test on the conditional samples: V_i~SEX; 7 backward: not queued by the test on the conditional samples: CL_i~WT, V_i~WT, CL_i~SEX; 8 forward: not queued by the test on the conditional samples: V_i~SEX; steps that fitted no candidate: 1 backward, 3 backward, 5 backward, 7 backward, 8 forward; 4 distinct structures fitted, 0 with no fit; forward: a candidate meets its threshold where adding it lowers 2 x the objective by at least that much; backward: where removing it raises it by less; stop: a forward and a backward pass accepted nothing; selected: CL_i~WT:linear + V_i~WT:linear + CL_i~SEX:contrasts</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:d943ad6bf71a8889658a6c2b3e0d49604afc3da382472fe68e81364f62246441","figure_id":null,"footer":"Covariate search [covariate-search]","notes":["2 forward: chose V_i~WT:linear","4 forward: chose CL_i~WT:linear","6 forward: chose CL_i~SEX:contrasts","each mark is one candidate; `--view candidates` names them","line: the threshold every candidate was read against, 3.8415","cossac on LaplaceContinuous","2 forward: not queued by the test on the conditional samples: V_i~SEX","3 backward: not queued by the test on the conditional samples: V_i~WT","4 forward: not queued by the test on the conditional samples: V_i~SEX","5 backward: not queued by the test on the conditional samples: CL_i~WT, V_i~WT","6 forward: not queued by the test on the conditional samples: V_i~SEX","7 backward: not queued by the test on the conditional samples: CL_i~WT, V_i~WT, CL_i~SEX","8 forward: not queued by the test on the conditional samples: V_i~SEX","steps that fitted no candidate: 1 backward, 3 backward, 5 backward, 7 backward, 8 forward","4 distinct structures fitted, 0 with no fit","forward: a candidate meets its threshold where adding it lowers 2 x the objective by at least that much; backward: where removing it raises it by less","stop: a forward and a backward pass accepted nothing","selected: CL_i~WT:linear + V_i~WT:linear + CL_i~SEX:contrasts"],"provenance":{"builder":{"name":"mantra-plot::covariate-search","version":"0.1.0"},"sources":[{"digest":"sha256:bd24269ca592e7f46531febfe1470c6cb8937fd0b501e74c8bc7309ed15d15ad","kind":"covariate_search_report"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":540.0,"width":860.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="53.36" y="41" width="703.42" height="181.6"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="860" height="540" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Covariate search</text>
+  <g id="panel-all" class="panel">
+    <rect x="53.36" y="41" width="703.42" height="181.6" fill="#FFFFFF"/>
+    <path d="M185.25 41 L185.25 222.6 M405.07 41 L405.07 222.6 M624.89 41 L624.89 222.6 M53.36 169.17 L756.78 169.17 M53.36 113.25 L756.78 113.25 M53.36 57.33 L756.78 57.33" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-all" class="data" clip-path="url(#clip-0)">
+      <g id="layer-status0-all" class="layer role-estimate" data-layer="status0" data-table="status0">
+        <title>chosen</title>
+        <path d="M185.25 45.8 L188.25 49.25 L185.25 52.7 L182.25 49.25 Z" fill="#0072B2" data-row="0"/>
+        <path d="M405.07 153.76 L408.07 157.21 L405.07 160.66 L402.07 157.21 Z" fill="#0072B2" data-row="1"/>
+        <path d="M624.89 156.15 L627.89 159.6 L624.89 163.05 L621.89 159.6 Z" fill="#0072B2" data-row="2"/>
+      </g>
+      <path d="M53.36 214.35 L756.78 214.35" fill="none" stroke="#5A5A5A" stroke-width="1" stroke-dasharray="1 2" stroke-linejoin="round" stroke-linecap="butt"/>
+    </g>
+    <path d="M53.36 41 L53.36 222.6 L756.78 222.6" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="185.25" y="237.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">2 forward</text>
+    <text x="405.07" y="237.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">4 forward</text>
+    <text x="624.89" y="237.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">6 forward</text>
+    <text x="46.36" y="172.58" font-size="10.5" fill="#1A1A1A" text-anchor="end">20</text>
+    <text x="46.36" y="116.66" font-size="10.5" fill="#1A1A1A" text-anchor="end">40</text>
+    <text x="46.36" y="60.74" font-size="10.5" fill="#1A1A1A" text-anchor="end">60</text>
+    <path d="M185.25 222.6 L185.25 226.6 M405.07 222.6 L405.07 226.6 M624.89 222.6 L624.89 226.6 M49.36 169.17 L53.36 169.17 M49.36 113.25 L53.36 113.25 M49.36 57.33 L53.36 57.33" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+  </g>
+  <text x="405.07" y="255.39" font-size="12" fill="#1A1A1A" text-anchor="middle">step</text>
+  <text x="25.14" y="131.8" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 131.8)">change in 2 x the objective</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <path d="M782.78 44.19 L785.78 47.64 L782.78 51.09 L779.78 47.64 Z" fill="#0072B2"/>
+    <text x="798.78" y="51.21" font-size="11" fill="#1A1A1A">chosen</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="274.73" font-size="10" fill="#555555">2 forward: chose V_i~WT:linear</text>
+    <text x="14" y="288.23" font-size="10" fill="#555555">4 forward: chose CL_i~WT:linear</text>
+    <text x="14" y="301.73" font-size="10" fill="#555555">6 forward: chose CL_i~SEX:contrasts</text>
+    <text x="14" y="315.23" font-size="10" fill="#555555">each mark is one candidate; `--view candidates` names them</text>
+    <text x="14" y="328.73" font-size="10" fill="#555555">line: the threshold every candidate was read against, 3.8415</text>
+    <text x="14" y="342.23" font-size="10" fill="#555555">cossac on LaplaceContinuous</text>
+    <text x="14" y="355.73" font-size="10" fill="#555555">2 forward: not queued by the test on the conditional samples: V_i~SEX</text>
+    <text x="14" y="369.23" font-size="10" fill="#555555">3 backward: not queued by the test on the conditional samples: V_i~WT</text>
+    <text x="14" y="382.73" font-size="10" fill="#555555">4 forward: not queued by the test on the conditional samples: V_i~SEX</text>
+    <text x="14" y="396.23" font-size="10" fill="#555555">5 backward: not queued by the test on the conditional samples: CL_i~WT, V_i~WT</text>
+    <text x="14" y="409.73" font-size="10" fill="#555555">6 forward: not queued by the test on the conditional samples: V_i~SEX</text>
+    <text x="14" y="423.23" font-size="10" fill="#555555">7 backward: not queued by the test on the conditional samples: CL_i~WT, V_i~WT, CL_i~SEX</text>
+    <text x="14" y="436.73" font-size="10" fill="#555555">8 forward: not queued by the test on the conditional samples: V_i~SEX</text>
+    <text x="14" y="450.23" font-size="10" fill="#555555">steps that fitted no candidate: 1 backward, 3 backward, 5 backward, 7 backward, 8 forward</text>
+    <text x="14" y="463.73" font-size="10" fill="#555555">4 distinct structures fitted, 0 with no fit</text>
+    <text x="14" y="477.23" font-size="10" fill="#555555">forward: a candidate meets its threshold where adding it lowers 2 x the objective by at least that much; backward: where removing it raises it by less</text>
+    <text x="14" y="490.73" font-size="10" fill="#555555">stop: a forward and a backward pass accepted nothing</text>
+    <text x="14" y="504.23" font-size="10" fill="#555555">selected: CL_i~WT:linear + V_i~WT:linear + CL_i~SEX:contrasts</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="522.2" font-size="9" fill="#555555">Covariate search [covariate-search]</text>
+  </g>
+</svg>

@@ -1,0 +1,64 @@
+{
+  "schema_version": "mantra.covariate-search-request/v1alpha1",
+  "candidates": {
+    "groups": [
+      {
+        "individual_parameter": "CL_i",
+        "covariate": "WT",
+        "entry": "multiplicative",
+        "chart": {
+          "kind": "log"
+        },
+        "forms": [
+          {
+            "kind": "linear",
+            "reference": 70.0
+          }
+        ]
+      },
+      {
+        "individual_parameter": "V_i",
+        "covariate": "WT",
+        "entry": "multiplicative",
+        "chart": {
+          "kind": "log"
+        },
+        "forms": [
+          {
+            "kind": "linear",
+            "reference": 70.0
+          }
+        ]
+      },
+      {
+        "individual_parameter": "CL_i",
+        "covariate": "SEX",
+        "entry": "multiplicative",
+        "forms": [
+          {
+            "kind": "treatment_contrasts",
+            "reference_level": "F"
+          }
+        ]
+      },
+      {
+        "individual_parameter": "V_i",
+        "covariate": "SEX",
+        "entry": "multiplicative",
+        "forms": [
+          {
+            "kind": "treatment_contrasts",
+            "reference_level": "F"
+          }
+        ]
+      }
+    ]
+  },
+  "backend": {
+    "estimator": "laplace"
+  },
+  "search": {
+    "method": "cossac",
+    "seed": 380
+  }
+}

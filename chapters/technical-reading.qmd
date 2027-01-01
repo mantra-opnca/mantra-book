@@ -194,7 +194,7 @@ To plot an individual profile, supply the matching event document and diagnostic
 
 For the [PBPK concentration profiles](https://book.mantra.tools/systems-pharmacology.html#sec-pbpk-trial), `mantra pbpk trial` supplies the values in `samples` and the bolus peak in `metrics`. The book script draws separate minute and hour panels from those values.
 
-A plot builder writes a specification. To preserve the data and change the presentation, render the same specification at two sizes. To change the analysis, regenerate the report before building the specification. [Chapter 31](https://book.mantra.tools/figures.html#sec-figures-1) works through both steps.
+A plot builder writes a specification. To preserve the data and change the presentation, render the same specification at two sizes. To change the analysis, regenerate the report before building the specification. [Chapter 31](https://book.mantra.tools/plotting.html#sec-build-plot) works through both steps. The [plot gallery](https://book.mantra.tools/plot-gallery.html) includes complete recipes by layer and builder.
 
 ### Reproducing the illustration
 
@@ -205,6 +205,6 @@ python3 examples/inference/check.py
 python3 examples/redraw.py predictive copy.svg
 ~~~
 
-The first command repeats the example with MANTRA. The second draws from the checked numerical record in a temporary directory and verifies the result against the published SVG. For a diagram of assumptions, the generator defines the relationships directly. For the native project export in Chapter 31, a fresh run has a new identifier. The check compares the graphical elements and verifies the new export against the project record.
+The first command repeats the example with MANTRA. The second draws from the checked numerical record in a temporary directory and verifies the result against the published SVG. For a diagram of assumptions, the generator defines the relationships directly. For the native project export in Chapter 32, a fresh run has a new identifier. The check compares the graphical elements and verifies the new export against the project record.
 
 When adapting a plot, keep a separate copy of the generator. Change the source records, labels and units together. Recalculate derived values such as ranks or within-participant differences before drawing. The reproduction checks deliberately detect a changed figure. A successful comparison with the published illustration establishes agreement for the book example alone.

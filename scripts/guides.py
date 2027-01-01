@@ -36,7 +36,8 @@ ROUTES = {
     'bioequivalence': 'mie-bioequivalence',
     'projects': 'project-contract project-guide',
     'execution': 'execution-contract job-contract remote-execution',
-    'figures': 'mmf plotting',
+    'plotting': 'plotting',
+    'figures': 'mmf',
     'commands': 'cli-output',
     'artifacts': 'document-authoring',
     'notation': 'references/README',
@@ -148,6 +149,10 @@ if __name__=='__main__':
     binary=local_binary(args.source)
     import language_atlas
     language_atlas.verify(binary,args.source)
+    subprocess.run([sys.executable,ROOT/'examples/plots/check.py','--source',args.source,
+                    *([] if binary else ['--offline'])],check=True,
+                   env={**os.environ,**({'MANTRA_BIN':str(Path(binary).resolve()),
+                        'PATH':str(Path(binary).resolve().parent)+os.pathsep+os.environ['PATH']} if binary else {})})
     subprocess.run([sys.executable,ROOT/'examples/shape/figures.py'],check=True)
     subprocess.run([sys.executable,ROOT/'examples/shape/occasion/figures.py'],check=True)
     subprocess.run([sys.executable,ROOT/'examples/shape/occasion/study.py','--source',args.source,

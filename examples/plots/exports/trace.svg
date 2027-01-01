@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="540" viewBox="0 0 860 540" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Fit trace</title>
+  <desc id="figure-desc">Fit trace. analysis fit_trace. x: iteration; y: value. layers: objective (iteration, line, 17 rows); gradient norm (other, line, 17 rows); rejected step (rejected step, point, 2 rows)</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:ad269a814c12197ef2c9b0636c4cd6758870136800a6bb9afa30dd9477b81c9e","figure_id":null,"footer":"Fit trace [fit_trace] · model single-oral-dose bf195934150d · run run-20270101194239-76f0","notes":[],"provenance":{"builder":{"name":"mantra-plot::fit_trace","version":"0.1.0"},"bundle_id":"run-20270101194239-76f0","model_id":"single-oral-dose","model_semantic_hash":"bf195934150d3b55243d351b8a85e381fc6034198ec9d25f52dc108aba81dce7","run_id":"run-20270101194239-76f0","sources":[{"digest":"sha256:966a80202f74cfe929216b8e410c4b43d31be2848c9459a65b160943f91ddef8","id":"run-20270101194239-76f0","kind":"run_bundle:fit_estimates"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":540.0,"width":860.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="66.72" y="41" width="650.51" height="430.6"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="860" height="540" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Fit trace</text>
+  <g id="panel-all" class="panel">
+    <rect x="66.72" y="41" width="650.51" height="430.6" fill="#FFFFFF"/>
+    <path d="M96.29 41 L96.29 471.6 M170.21 41 L170.21 471.6 M244.13 41 L244.13 471.6 M318.05 41 L318.05 471.6 M391.97 41 L391.97 471.6 M465.9 41 L465.9 471.6 M539.82 41 L539.82 471.6 M613.74 41 L613.74 471.6 M687.66 41 L687.66 471.6 M66.72 423.69 L717.23 423.69 M66.72 351.87 L717.23 351.87 M66.72 280.06 L717.23 280.06 M66.72 208.25 L717.23 208.25 M66.72 136.43 L717.23 136.43 M66.72 64.62 L717.23 64.62" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-all" class="data" clip-path="url(#clip-0)">
+      <g id="layer-l0-all" class="layer role-iteration" data-layer="l0" data-table="t0">
+        <title>objective</title>
+        <path d="M96.29 60.57 L133.25 141 L170.21 253.79 L207.17 363.07 L244.13 418.19 L281.09 418.19 L318.05 429.52 L355.01 436.73 L391.97 443.2 L428.94 443.2 L465.9 447.05 L502.86 451.36 L539.82 451.84 L576.78 452.02 L613.74 452.03 L650.7 452.03 L687.66 452.03" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-l1-all" class="layer role-other" data-layer="l1" data-table="t1">
+        <title>gradient norm</title>
+        <path d="M96.29 378.38 L133.25 387.94 L170.21 401.51 L207.17 415.15 L244.13 421.35 L281.09 421.35 L318.05 422.44 L355.01 422.28 L391.97 422.61 L428.94 422.61 L465.9 422.84 L502.86 423.33 L539.82 423.55 L576.78 423.65 L613.74 423.68 L650.7 423.69 L687.66 423.69" fill="none" stroke="#009E73" stroke-width="1.6" stroke-dasharray="6.4 3.2 1.6 3.2" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-l2-all" class="layer role-rejected-step" data-layer="l2" data-table="t2">
+        <title>rejected step</title>
+        <path d="M278.69 415.79 L283.49 420.59 M278.69 420.59 L283.49 415.79" fill="none" stroke="#D55E00" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="0"/>
+        <path d="M426.54 440.8 L431.34 445.6 M426.54 445.6 L431.34 440.8" fill="none" stroke="#D55E00" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="1"/>
+      </g>
+    </g>
+    <path d="M66.72 41 L66.72 471.6 L717.23 471.6" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="96.29" y="486.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="170.21" y="486.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">2</text>
+    <text x="244.13" y="486.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">4</text>
+    <text x="318.05" y="486.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">6</text>
+    <text x="391.97" y="486.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">8</text>
+    <text x="465.9" y="486.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">10</text>
+    <text x="539.82" y="486.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">12</text>
+    <text x="613.74" y="486.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">14</text>
+    <text x="687.66" y="486.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">16</text>
+    <text x="59.72" y="427.1" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="59.72" y="355.28" font-size="10.5" fill="#1A1A1A" text-anchor="end">500</text>
+    <text x="59.72" y="283.47" font-size="10.5" fill="#1A1A1A" text-anchor="end">1000</text>
+    <text x="59.72" y="211.66" font-size="10.5" fill="#1A1A1A" text-anchor="end">1500</text>
+    <text x="59.72" y="139.84" font-size="10.5" fill="#1A1A1A" text-anchor="end">2000</text>
+    <text x="59.72" y="68.03" font-size="10.5" fill="#1A1A1A" text-anchor="end">2500</text>
+    <path d="M96.29 471.6 L96.29 475.6 M170.21 471.6 L170.21 475.6 M244.13 471.6 L244.13 475.6 M318.05 471.6 L318.05 475.6 M391.97 471.6 L391.97 475.6 M465.9 471.6 L465.9 475.6 M539.82 471.6 L539.82 475.6 M613.74 471.6 L613.74 475.6 M687.66 471.6 L687.66 475.6 M62.72 423.69 L66.72 423.69 M62.72 351.87 L66.72 351.87 M62.72 280.06 L66.72 280.06 M62.72 208.25 L66.72 208.25 M62.72 136.43 L66.72 136.43 M62.72 64.62 L66.72 64.62" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+  </g>
+  <text x="391.97" y="504.39" font-size="12" fill="#1A1A1A" text-anchor="middle">iteration</text>
+  <text x="25.14" y="256.3" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 256.3)">value</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <path d="M733.23 47.64 L753.23 47.64" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="759.23" y="51.21" font-size="11" fill="#1A1A1A">objective</text>
+    <path d="M733.23 66.34 L753.23 66.34" fill="none" stroke="#009E73" stroke-width="1.6" stroke-dasharray="6.4 3.2 1.6 3.2" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="759.23" y="69.91" font-size="11" fill="#1A1A1A">gradient norm</text>
+    <path d="M740.83 82.64 L745.63 87.44 M740.83 87.44 L745.63 82.64" fill="none" stroke="#D55E00" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="759.23" y="88.61" font-size="11" fill="#1A1A1A">rejected step</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="522.2" font-size="9" fill="#555555">Fit trace [fit_trace] · model single-oral-dose bf195934150d · run run-20270101194239-76f0</text>
+  </g>
+</svg>

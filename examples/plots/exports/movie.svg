@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="540" viewBox="0 0 860 540" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">The laplace continuous observed nll over log_CL and log_V</title>
+  <desc id="figure-desc">The laplace continuous observed nll over log_CL and log_V. analysis surface. x: log_CL (log_positive); y: log_V (log_positive). layers: laplace_continuous_observed_nll (distribution, surface, 25 rows). notes: log_KA (log_positive) = -0.1 (1 of 3); laplace_continuous_observed_nll: 75 samples in 3 frames of log_KA (log_positive), 75 finite; held_at_anchor nuisance coordinates; conditional eta modes solved per subject at each candidate (no reuse of anchor modes); Laplace log-determinant included exactly; observed-data LaplaceContinuous population negative log likelihood; subject conditional modes re-solved for every point under the runtime policy</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:511fc7fe54239d19dfa14cd48befe4922aaab534dba4a0bdd0c21b69cfb57582","figure_id":null,"footer":"The laplace continuous observed nll over log_CL and log_V [surface] · model single-oral-dose bf195934150d · run run-20270101194241-f16c · laplace_continuous_observed_nll","notes":["log_KA (log_positive) = -0.1 (1 of 3)","laplace_continuous_observed_nll: 75 samples in 3 frames of log_KA (log_positive), 75 finite","held_at_anchor nuisance coordinates; conditional eta modes solved per subject at each candidate (no reuse of anchor modes); Laplace log-determinant included exactly","observed-data LaplaceContinuous population negative log likelihood; subject conditional modes re-solved for every point under the runtime policy"],"provenance":{"builder":{"name":"mantra-plot::surface","version":"0.1.0"},"bundle_id":"run-20270101194241-f16c","model_id":"single-oral-dose","model_semantic_hash":"bf195934150d3b55243d351b8a85e381fc6034198ec9d25f52dc108aba81dce7","objective":"laplace_continuous_observed_nll","run_id":"run-20270101194241-f16c","sources":[{"digest":"sha256:7ab6472c06e1c620c565f8b854b2b179381ced7cda6f8b050c338c526b4fa048","id":"run-20270101194241-f16c","kind":"run_bundle:surface_exploration_report"},{"digest":"sha256:6ad44d4b57f6123465dabd3bac94287947d5c99fa5f38a741ba6b0b12b9c9280","kind":"surface_exploration_points"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":540.0,"width":860.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <rect x="0" y="0" width="860" height="540" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">The laplace continuous observed nll over log_CL and log_V</text>
+  <g id="panel-all" class="panel scene" data-projection="orthographic" data-azimuth="-60" data-elevation="30">
+    <g id="scene-panes" class="panes">
+      <g class="pane" data-face="-x">
+        <path d="M198.12 314.93 L298.16 228.29 L298.16 107 L198.12 193.64 Z" fill="#FFFFFF" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M222.53 293.79 L222.53 172.5 M247.54 272.13 L247.54 150.84 M272.55 250.47 L272.55 129.18 M297.56 228.81 L297.56 107.52 M198.12 312.9 L298.16 226.26 M198.12 286.34 L298.16 199.71 M198.12 259.79 L298.16 173.15 M198.12 233.24 L298.16 146.6 M198.12 206.68 L298.16 120.05" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g class="pane" data-face="+y">
+        <path d="M298.16 228.29 L298.16 107 L471.43 157.02 L471.43 278.31 Z" fill="#FFFFFF" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M298.16 226.26 L471.43 276.28 M298.16 199.71 L471.43 249.73 M298.16 173.15 L471.43 223.17 M298.16 146.6 L471.43 196.62 M298.16 120.05 L471.43 170.07 M310.03 231.72 L310.03 110.43 M353.35 244.23 L353.35 122.93 M396.67 256.73 L396.67 135.44 M439.99 269.24 L439.99 147.94" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g class="pane" data-face="-z">
+        <path d="M198.12 314.93 L371.39 364.95 L471.43 278.31 L298.16 228.29 Z" fill="#FFFFFF" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+        <path d="M209.99 318.36 L310.03 231.72 M253.31 330.86 L353.35 244.23 M296.63 343.37 L396.67 256.73 M339.95 355.87 L439.99 269.24 M222.53 293.79 L395.8 343.81 M247.54 272.13 L420.81 322.15 M272.55 250.47 L445.82 300.49 M297.56 228.81 L470.83 278.83" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+    </g>
+    <g id="surface-surface" class="surface" data-layer="surface" data-tessellation="quad_split_v1" data-depth="height_field_painter_v1" data-projection="orthographic" data-shading="flat_v1">
+      <title>laplace_continuous_observed_nll</title>
+      <path d="M273.15 152.11 L298.16 107 L341.47 119.6 Z" fill="#083978" stroke="#083978" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="0,3" data-tri="upper"/>
+      <path d="M273.15 152.11 L316.46 164.71 L341.47 119.6 Z" fill="#084184" stroke="#084184" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="0,3" data-tri="lower"/>
+      <path d="M248.14 195.69 L273.15 152.11 L316.46 164.71 Z" fill="#09529D" stroke="#09529D" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="0,2" data-tri="upper"/>
+      <path d="M248.14 195.69 L291.45 208.3 L316.46 164.71 Z" fill="#1762A7" stroke="#1762A7" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="0,2" data-tri="lower"/>
+      <path d="M223.13 237.55 L248.14 195.69 L291.45 208.3 Z" fill="#3280BA" stroke="#3280BA" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="0,1" data-tri="upper"/>
+      <path d="M223.13 237.55 L266.44 250.16 L291.45 208.3 Z" fill="#3F8EC4" stroke="#3F8EC4" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="0,1" data-tri="lower"/>
+      <path d="M198.12 277.45 L223.13 237.55 L266.44 250.16 Z" fill="#63A6D0" stroke="#63A6D0" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="0,0" data-tri="upper"/>
+      <path d="M198.12 277.45 L241.43 290.07 L266.44 250.16 Z" fill="#76B2D5" stroke="#76B2D5" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="0,0" data-tri="lower"/>
+      <path d="M316.46 164.71 L341.47 119.6 L384.79 132.17 Z" fill="#083978" stroke="#083978" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="1,3" data-tri="upper"/>
+      <path d="M316.46 164.71 L359.78 177.3 L384.79 132.17 Z" fill="#084184" stroke="#084184" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="1,3" data-tri="lower"/>
+      <path d="M291.45 208.3 L316.46 164.71 L359.78 177.3 Z" fill="#09529D" stroke="#09529D" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="1,2" data-tri="upper"/>
+      <path d="M291.45 208.3 L334.77 220.89 L359.78 177.3 Z" fill="#1762A7" stroke="#1762A7" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="1,2" data-tri="lower"/>
+      <path d="M266.44 250.16 L291.45 208.3 L334.77 220.89 Z" fill="#3280BA" stroke="#3280BA" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="1,1" data-tri="upper"/>
+      <path d="M266.44 250.16 L309.76 262.76 L334.77 220.89 Z" fill="#3F8EC4" stroke="#3F8EC4" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="1,1" data-tri="lower"/>
+      <path d="M241.43 290.07 L266.44 250.16 L309.76 262.76 Z" fill="#64A7D0" stroke="#64A7D0" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="1,0" data-tri="upper"/>
+      <path d="M241.43 290.07 L284.75 302.68 L309.76 262.76 Z" fill="#76B2D5" stroke="#76B2D5" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="1,0" data-tri="lower"/>
+      <path d="M359.78 177.3 L384.79 132.17 L428.11 144.73 Z" fill="#083978" stroke="#083978" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="2,3" data-tri="upper"/>
+      <path d="M359.78 177.3 L403.1 189.86 L428.11 144.73 Z" fill="#084185" stroke="#084185" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="2,3" data-tri="lower"/>
+      <path d="M334.77 220.89 L359.78 177.3 L403.1 189.86 Z" fill="#09529D" stroke="#09529D" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="2,2" data-tri="upper"/>
+      <path d="M334.77 220.89 L378.09 233.46 L403.1 189.86 Z" fill="#1762A7" stroke="#1762A7" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="2,2" data-tri="lower"/>
+      <path d="M309.76 262.76 L334.77 220.89 L378.09 233.46 Z" fill="#3280BA" stroke="#3280BA" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="2,1" data-tri="upper"/>
+      <path d="M309.76 262.76 L353.08 275.33 L378.09 233.46 Z" fill="#3F8FC4" stroke="#3F8FC4" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="2,1" data-tri="lower"/>
+      <path d="M284.75 302.68 L309.76 262.76 L353.08 275.33 Z" fill="#64A7D0" stroke="#64A7D0" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="2,0" data-tri="upper"/>
+      <path d="M284.75 302.68 L328.07 315.26 L353.08 275.33 Z" fill="#77B2D5" stroke="#77B2D5" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="2,0" data-tri="lower"/>
+      <path d="M403.1 189.86 L428.11 144.73 L471.43 157.26 Z" fill="#083978" stroke="#083978" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="3,3" data-tri="upper"/>
+      <path d="M403.1 189.86 L446.42 202.4 L471.43 157.26 Z" fill="#084185" stroke="#084185" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="3,3" data-tri="lower"/>
+      <path d="M378.09 233.46 L403.1 189.86 L446.42 202.4 Z" fill="#09529D" stroke="#09529D" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="3,2" data-tri="upper"/>
+      <path d="M378.09 233.46 L421.41 246.01 L446.42 202.4 Z" fill="#1762A7" stroke="#1762A7" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="3,2" data-tri="lower"/>
+      <path d="M353.08 275.33 L378.09 233.46 L421.41 246.01 Z" fill="#3280BB" stroke="#3280BB" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="3,1" data-tri="upper"/>
+      <path d="M353.08 275.33 L396.4 287.88 L421.41 246.01 Z" fill="#3F8FC4" stroke="#3F8FC4" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="3,1" data-tri="lower"/>
+      <path d="M328.07 315.26 L353.08 275.33 L396.4 287.88 Z" fill="#64A7D0" stroke="#64A7D0" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="3,0" data-tri="upper"/>
+      <path d="M328.07 315.26 L371.39 327.82 L396.4 287.88 Z" fill="#77B2D5" stroke="#77B2D5" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="butt" data-cell="3,0" data-tri="lower"/>
+    </g>
+    <g id="scene-axes" class="axes">
+      <path d="M198.12 314.93 L371.39 364.95" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt" data-axis="x"/>
+      <text x="206.09" y="335.73" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.30</text>
+      <text x="249.41" y="348.24" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.35</text>
+      <text x="292.73" y="360.74" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.40</text>
+      <text x="336.04" y="373.25" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.45</text>
+      <path d="M209.99 318.36 L208.26 321.96 M253.31 330.86 L251.57 334.47 M296.63 343.37 L294.89 346.97 M339.95 355.87 L338.21 359.48" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+      <text x="269.54" y="382.16" font-size="12" fill="#1A1A1A" text-anchor="end">log_CL (log_positive)</text>
+      <path d="M371.39 364.95 L471.43 278.31" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt" data-axis="y"/>
+      <text x="402.2" y="358.44" font-size="10.5" fill="#1A1A1A">3.35</text>
+      <text x="427.21" y="336.78" font-size="10.5" fill="#1A1A1A">3.40</text>
+      <text x="452.22" y="315.12" font-size="10.5" fill="#1A1A1A">3.45</text>
+      <text x="477.23" y="293.46" font-size="10.5" fill="#1A1A1A">3.50</text>
+      <path d="M395.8 343.81 L398.65 346.62 M420.81 322.15 L423.66 324.96 M445.82 300.49 L448.67 303.3 M470.83 278.83 L473.68 281.64" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+      <text x="446.37" y="355.79" font-size="12" fill="#1A1A1A">log_V (log_positive)</text>
+      <path d="M198.12 314.93 L198.12 193.64" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt" data-axis="z"/>
+      <text x="189.2" y="319.61" font-size="10.5" fill="#1A1A1A" text-anchor="end">1000</text>
+      <text x="189.2" y="293.06" font-size="10.5" fill="#1A1A1A" text-anchor="end">2000</text>
+      <text x="189.2" y="266.51" font-size="10.5" fill="#1A1A1A" text-anchor="end">3000</text>
+      <text x="189.2" y="239.95" font-size="10.5" fill="#1A1A1A" text-anchor="end">4000</text>
+      <text x="189.2" y="213.4" font-size="10.5" fill="#1A1A1A" text-anchor="end">5000</text>
+      <path d="M198.12 312.9 L194.15 313.43 M198.12 286.34 L194.15 286.87 M198.12 259.79 L194.15 260.32 M198.12 233.24 L194.15 233.77 M198.12 206.68 L194.15 207.21" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+      <text x="293.27" y="97.4" font-size="12" fill="#1A1A1A" text-anchor="middle">laplace continuous observed nll</text>
+    </g>
+  </g>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <text x="663.55" y="62.21" font-size="11" fill="#1A1A1A">laplace continuous observed nll</text>
+    <rect x="663.55" y="69.6" width="14" height="2.8" fill="#08316D"/>
+    <rect x="663.55" y="72.1" width="14" height="2.8" fill="#083471"/>
+    <rect x="663.55" y="74.6" width="14" height="2.8" fill="#083775"/>
+    <rect x="663.55" y="77.1" width="14" height="2.8" fill="#083A79"/>
+    <rect x="663.55" y="79.6" width="14" height="2.8" fill="#083C7D"/>
+    <rect x="663.55" y="82.1" width="14" height="2.8" fill="#083F81"/>
+    <rect x="663.55" y="84.6" width="14" height="2.8" fill="#084286"/>
+    <rect x="663.55" y="87.1" width="14" height="2.8" fill="#08458A"/>
+    <rect x="663.55" y="89.6" width="14" height="2.8" fill="#08478E"/>
+    <rect x="663.55" y="92.1" width="14" height="2.8" fill="#084A92"/>
+    <rect x="663.55" y="94.6" width="14" height="2.8" fill="#084D96"/>
+    <rect x="663.55" y="97.1" width="14" height="2.8" fill="#08509A"/>
+    <rect x="663.55" y="99.6" width="14" height="2.8" fill="#0A549E"/>
+    <rect x="663.55" y="102.1" width="14" height="2.8" fill="#0F59A1"/>
+    <rect x="663.55" y="104.6" width="14" height="2.8" fill="#145FA5"/>
+    <rect x="663.55" y="107.1" width="14" height="2.8" fill="#1964A8"/>
+    <rect x="663.55" y="109.6" width="14" height="2.8" fill="#1E69AC"/>
+    <rect x="663.55" y="112.1" width="14" height="2.8" fill="#236FAF"/>
+    <rect x="663.55" y="114.6" width="14" height="2.8" fill="#2774B3"/>
+    <rect x="663.55" y="117.1" width="14" height="2.8" fill="#2C7AB6"/>
+    <rect x="663.55" y="119.6" width="14" height="2.8" fill="#317FBA"/>
+    <rect x="663.55" y="122.1" width="14" height="2.8" fill="#3684BD"/>
+    <rect x="663.55" y="124.6" width="14" height="2.8" fill="#3B8AC1"/>
+    <rect x="663.55" y="127.1" width="14" height="2.8" fill="#408FC4"/>
+    <rect x="663.55" y="129.6" width="14" height="2.8" fill="#4694C7"/>
+    <rect x="663.55" y="132.1" width="14" height="2.8" fill="#4E99C9"/>
+    <rect x="663.55" y="134.6" width="14" height="2.8" fill="#559ECC"/>
+    <rect x="663.55" y="137.1" width="14" height="2.8" fill="#5DA2CE"/>
+    <rect x="663.55" y="139.6" width="14" height="2.8" fill="#65A7D0"/>
+    <rect x="663.55" y="142.1" width="14" height="2.8" fill="#6CACD2"/>
+    <rect x="663.55" y="144.6" width="14" height="2.8" fill="#74B0D5"/>
+    <rect x="663.55" y="147.1" width="14" height="2.8" fill="#7CB5D7"/>
+    <rect x="663.55" y="149.6" width="14" height="2.8" fill="#83BAD9"/>
+    <rect x="663.55" y="152.1" width="14" height="2.8" fill="#8BBEDB"/>
+    <rect x="663.55" y="154.6" width="14" height="2.8" fill="#93C3DE"/>
+    <rect x="663.55" y="157.1" width="14" height="2.8" fill="#9AC8E0"/>
+    <rect x="663.55" y="159.6" width="14" height="2.8" fill="#A2CCE2"/>
+    <rect x="663.55" y="162.1" width="14" height="2.8" fill="#A9D0E5"/>
+    <rect x="663.55" y="164.6" width="14" height="2.8" fill="#B1D4E7"/>
+    <rect x="663.55" y="167.1" width="14" height="2.8" fill="#B8D8EA"/>
+    <rect x="663.55" y="169.6" width="14" height="2.8" fill="#BFDCEC"/>
+    <rect x="663.55" y="172.1" width="14" height="2.8" fill="#C7E0EF"/>
+    <rect x="663.55" y="174.6" width="14" height="2.8" fill="#CEE5F1"/>
+    <rect x="663.55" y="177.1" width="14" height="2.8" fill="#D6E9F4"/>
+    <rect x="663.55" y="179.6" width="14" height="2.8" fill="#DDEDF6"/>
+    <rect x="663.55" y="182.1" width="14" height="2.8" fill="#E4F1F9"/>
+    <rect x="663.55" y="184.6" width="14" height="2.8" fill="#ECF5FB"/>
+    <rect x="663.55" y="187.1" width="14" height="2.8" fill="#F3F9FE"/>
+    <text x="683.55" y="73.01" font-size="10.5" fill="#1A1A1A">5491.281821</text>
+    <text x="683.55" y="193.01" font-size="10.5" fill="#1A1A1A">923.435599</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="450.23" font-size="10" fill="#555555">log_KA (log_positive) = -0.1 (1 of 3)</text>
+    <text x="14" y="463.73" font-size="10" fill="#555555">laplace_continuous_observed_nll: 75 samples in 3 frames of log_KA (log_positive), 75 finite</text>
+    <text x="14" y="477.23" font-size="10" fill="#555555">held_at_anchor nuisance coordinates; conditional eta modes solved per subject at each candidate (no reuse of anchor modes); Laplace log-determinant included</text>
+    <text x="14" y="490.73" font-size="10" fill="#555555">exactly</text>
+    <text x="14" y="504.23" font-size="10" fill="#555555">observed-data LaplaceContinuous population negative log likelihood; subject conditional modes re-solved for every point under the runtime policy</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="522.2" font-size="9" fill="#555555">The laplace continuous observed nll over log_CL and log_V [surface] · model single-oral-dose bf195934150d · run run-20270101194241-f16c · laplace_continuous_observed_nll</text>
+  </g>
+</svg>

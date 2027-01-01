@@ -1,6 +1,6 @@
 # Visual evidence in the book
 
-The survey covers the preface, six part openings, 31 chapters and eleven appendices. It asks what a reader would have difficulty finding in an equation, table or command listing alone. The first group below records the resulting additions. The second explains where the existing treatment already serves the purpose.
+The survey covers the preface, six part openings, 32 chapters and thirteen appendices. It asks what a reader would have difficulty finding in an equation, table or command listing alone. The first group below records the resulting additions. The second explains where the existing treatment already serves the purpose.
 
 The most useful subjects were dependencies across visits or participants, competing interpretations of the same observation, differences small enough to be concealed by plotting scale, and changes in a denominator. No example depends on identifying a physical specimen, apparatus or clinical procedure by sight. A stock photograph of a laboratory or patient would add little and could suggest that the simulated studies document actual participants. The tube and dose symbols in Chapter 2 identify record types.
 
@@ -41,7 +41,8 @@ The [illustration directory](../../examples/illustrations) contains the Python g
 | 11, 12 | The boundary slice and sensitivity curves already show the relevant shapes. The new paired forecast comparison in Appendix D addresses a distinct prediction problem. |
 | 17, 19 | A chain trace and distribution functions show sampling behavior and the discrete support directly. |
 | 24–26 | Occupancy over time, alternative schedules and the area within an interval already illustrate the contrasts readers must make. |
-| 31 | The native MANTRA predictive check preserves the link between the rendered plot and the report exercise. |
+| 31 and M | Reuse a table across layers, compare renderings of one specification and trace 48 examples to the [gallery checks](../../examples/plots). |
+| 32 | The native MANTRA predictive check preserves the link between the rendered plot and the report exercise. |
 | A, B | The command and artifact atlases are searchable lookups. A static map would duplicate generated navigation and obscure exact names. |
 | C | The troubleshooting table keeps the diagnostic, check and recovery side by side. Multiple conditions can hold at once, making a single decision tree misleading. |
 | E, H | Migration and interchange depend on precise declarations and the scope of a certificate. A generic conversion diagram could imply unsupported equivalence. |

@@ -1,0 +1,789 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="930" viewBox="0 0 1040 930" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">ligand-inhibitor-panel: fitted trajectories</title>
+  <desc id="figure-desc">ligand-inhibitor-panel: fitted trajectories. analysis qsp_fit. x: Time; y: Value. layers: fitted trajectory (individual prediction, line, 110 rows); 90% band under the measurement law (simulated statistic, error_bar, 198 rows); observed (calibration) (observed, point, 174 rows); observed (held-out protocol prediction) (observed statistic, point, 22 rows); missing record (at its prediction) (missing, point, 1 rows); excluded record (at its prediction) (excluded, point, 1 rows). notes: panels by experiment and endpoint; objective DeterministicMechanisticLikelihood; residuals on the scale y - h, on the observation&#39;s scale; 90% band under the measurement law: Hyndman-Fan type 7 quantiles of 200 keyed draws (seed 329) from each endpoint&#39;s declared residual law at the record&#39;s prediction (qualification not stated)</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:a8ca1cd444dab78a248fd9ec53aabab874d75aa10500a6dd27a968c20e98b020","figure_id":null,"footer":"ligand-inhibitor-panel: fitted trajectories [qsp_fit] · model 53e6f756e852","notes":["panels by experiment and endpoint","objective DeterministicMechanisticLikelihood; residuals on the scale y - h, on the observation's scale","90% band under the measurement law: Hyndman-Fan type 7 quantiles of 200 keyed draws (seed 329) from each endpoint's declared residual law at the record's prediction (qualification not stated)"],"provenance":{"builder":{"name":"mantra-plot::qsp_fit","version":"0.1.0"},"model_semantic_hash":"53e6f756e85287eb79e019d6fc3ede16a3f52ca4b1064f748099f13da827ea55"},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":930.0,"width":1040.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="63.38" y="61.35" width="325.44" height="123.27"/></clipPath>
+    <clipPath id="clip-1"><rect x="434.19" y="61.35" width="325.44" height="123.27"/></clipPath>
+    <clipPath id="clip-2"><rect x="63.38" y="218.97" width="325.44" height="123.27"/></clipPath>
+    <clipPath id="clip-3"><rect x="434.19" y="218.97" width="325.44" height="123.27"/></clipPath>
+    <clipPath id="clip-4"><rect x="63.38" y="376.59" width="325.44" height="123.27"/></clipPath>
+    <clipPath id="clip-5"><rect x="434.19" y="376.59" width="325.44" height="123.27"/></clipPath>
+    <clipPath id="clip-6"><rect x="63.38" y="534.21" width="325.44" height="123.27"/></clipPath>
+    <clipPath id="clip-7"><rect x="434.19" y="534.21" width="325.44" height="123.27"/></clipPath>
+    <clipPath id="clip-8"><rect x="63.38" y="691.83" width="325.44" height="123.27"/></clipPath>
+    <clipPath id="clip-9"><rect x="434.19" y="691.83" width="325.44" height="123.27"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="1040" height="930" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">ligand-inhibitor-panel: fitted trajectories</text>
+  <g id="panel-low-COMPLEX" class="panel">
+    <title>subject = low, endpoint = COMPLEX</title>
+    <rect x="63.38" y="61.35" width="325.44" height="123.27" fill="#FFFFFF"/>
+    <path d="M76.62 61.35 L76.62 184.62 M138.58 61.35 L138.58 184.62 M200.54 61.35 L200.54 184.62 M262.5 61.35 L262.5 184.62 M324.46 61.35 L324.46 184.62 M386.41 61.35 L386.41 184.62 M63.38 179.46 L388.82 179.46 M63.38 139.35 L388.82 139.35 M63.38 99.24 L388.82 99.24" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-low-COMPLEX" class="data" clip-path="url(#clip-0)">
+      <g id="layer-l0-low-COMPLEX" class="layer role-individual-prediction" data-layer="l0" data-table="t0">
+        <title>fitted trajectory</title>
+        <path d="M78.17 131.77 L79.72 107.19 L82.82 87.08 L89.01 83.63 L101.41 98.84 L113.8 113.7 L126.19 126.11 L150.97 144.77 L225.32 170.52 L299.67 177.26 L374.02 178.93" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-l1-low-COMPLEX" class="layer role-simulated-statistic" data-layer="l1" data-table="t1">
+        <title>90% band under the measurement law</title>
+        <path d="M78.17 140.53 L78.17 123.54 M75.47 140.53 L80.87 140.53 M75.47 123.54 L80.87 123.54" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="0" data-part="interval"/>
+        <path d="M79.72 119.96 L79.72 94.42 M77.02 119.96 L82.42 119.96 M77.02 94.42 L82.42 94.42" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="1" data-part="interval"/>
+        <path d="M82.82 102.9 L82.82 70.93 M80.12 102.9 L85.52 102.9 M80.12 70.93 L85.52 70.93" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="2" data-part="interval"/>
+        <path d="M89.01 101.01 L89.01 67.52 M86.31 101.01 L91.71 101.01 M86.31 67.52 L91.71 67.52" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="3" data-part="interval"/>
+        <path d="M101.41 112.34 L101.41 85.47 M98.71 112.34 L104.11 112.34 M98.71 85.47 L104.11 85.47" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="4" data-part="interval"/>
+        <path d="M113.8 123.99 L113.8 103.66 M111.1 123.99 L116.5 123.99 M111.1 103.66 L116.5 103.66" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="5" data-part="interval"/>
+        <path d="M126.19 134.87 L126.19 117.91 M123.49 134.87 L128.89 134.87 M123.49 117.91 L128.89 117.91" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="6" data-part="interval"/>
+        <path d="M150.97 150.68 L150.97 139.17 M148.27 150.68 L153.67 150.68 M148.27 139.17 L153.67 139.17" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="7" data-part="interval"/>
+        <path d="M225.32 172.03 L225.32 169.04 M222.62 172.03 L228.02 172.03 M222.62 169.04 L228.02 169.04" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="8" data-part="interval"/>
+        <path d="M299.67 177.62 L299.67 176.89 M296.97 177.62 L302.37 177.62 M296.97 176.89 L302.37 176.89" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="9" data-part="interval"/>
+        <path d="M374.02 179.01 L374.02 178.83 M371.32 179.01 L376.72 179.01 M371.32 178.83 L376.72 178.83" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="10" data-part="interval"/>
+        <path d="M78.17 139.68 L78.17 123.76 M75.47 139.68 L80.87 139.68 M75.47 123.76 L80.87 123.76" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="22" data-part="interval"/>
+        <path d="M79.72 119.43 L79.72 93.86 M77.02 119.43 L82.42 119.43 M77.02 93.86 L82.42 93.86" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="23" data-part="interval"/>
+        <path d="M82.82 102.55 L82.82 71.39 M80.12 102.55 L85.52 102.55 M80.12 71.39 L85.52 71.39" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="24" data-part="interval"/>
+        <path d="M89.01 100.19 L89.01 66.95 M86.31 100.19 L91.71 100.19 M86.31 66.95 L91.71 66.95" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="25" data-part="interval"/>
+        <path d="M101.41 113.98 L101.41 87.53 M98.71 113.98 L104.11 113.98 M98.71 87.53 L104.11 87.53" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="26" data-part="interval"/>
+        <path d="M113.8 125.45 L113.8 102.19 M111.1 125.45 L116.5 125.45 M111.1 102.19 L116.5 102.19" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="27" data-part="interval"/>
+        <path d="M126.19 135.96 L126.19 116.64 M123.49 135.96 L128.89 135.96 M123.49 116.64 L128.89 116.64" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="28" data-part="interval"/>
+        <path d="M150.97 150.44 L150.97 139.05 M148.27 150.44 L153.67 150.44 M148.27 139.05 L153.67 139.05" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="29" data-part="interval"/>
+        <path d="M225.32 171.75 L225.32 169.11 M222.62 171.75 L228.02 171.75 M222.62 169.11 L228.02 169.11" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="30" data-part="interval"/>
+        <path d="M299.67 177.7 L299.67 176.88 M296.97 177.7 L302.37 177.7 M296.97 176.88 L302.37 176.88" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="31" data-part="interval"/>
+        <path d="M374.02 179.02 L374.02 178.83 M371.32 179.02 L376.72 179.02 M371.32 178.83 L376.72 178.83" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="32" data-part="interval"/>
+      </g>
+      <g id="layer-l2-low-COMPLEX" class="layer role-observed" data-layer="l2" data-table="t2">
+        <title>observed (calibration)</title>
+        <path d="M 75.17 129.2 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="0"/>
+        <path d="M 76.72 110.67 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="1"/>
+        <path d="M 79.82 97.82 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="2"/>
+        <path d="M 98.41 111.49 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="3"/>
+        <path d="M 110.8 120.34 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="4"/>
+        <path d="M 123.19 124.68 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="5"/>
+        <path d="M 147.97 148.88 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="6"/>
+        <path d="M 222.32 170.49 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="7"/>
+        <path d="M 296.67 177.48 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="8"/>
+        <path d="M 371.02 178.92 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="9"/>
+        <path d="M 75.17 141.47 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="21"/>
+        <path d="M 76.72 94.11 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="22"/>
+        <path d="M 79.82 69.24 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="23"/>
+        <path d="M 86.01 80.77 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="24"/>
+        <path d="M 98.41 92.88 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="25"/>
+        <path d="M 110.8 105.01 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="26"/>
+        <path d="M 123.19 122.26 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="27"/>
+        <path d="M 147.97 143.76 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="28"/>
+        <path d="M 296.67 176.87 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="29"/>
+        <path d="M 371.02 178.92 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="30"/>
+      </g>
+      <g id="layer-l3-low-COMPLEX" class="layer role-observed-statistic" data-layer="l3" data-table="t3">
+        <title>observed (held-out protocol prediction)</title>
+      </g>
+      <g id="layer-l4-low-COMPLEX" class="layer role-missing" data-layer="l4" data-table="t4">
+        <title>missing record (at its prediction)</title>
+        <path d="M86.46 81.08 L91.56 81.08 L91.56 86.18 L86.46 86.18 Z" fill="none" stroke="#5A5A5A" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="0"/>
+      </g>
+      <g id="layer-l5-low-COMPLEX" class="layer role-excluded" data-layer="l5" data-table="t5">
+        <title>excluded record (at its prediction)</title>
+        <path d="M222.92 168.12 L227.72 172.92 M222.92 172.92 L227.72 168.12" fill="none" stroke="#D55E00" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="0"/>
+      </g>
+    </g>
+    <path d="M63.38 61.35 L63.38 184.62 L388.82 184.62" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="56.38" y="182.87" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="56.38" y="142.76" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.25</text>
+    <text x="56.38" y="102.66" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.50</text>
+    <path d="M76.62 184.62 L76.62 188.62 M138.58 184.62 L138.58 188.62 M200.54 184.62 L200.54 188.62 M262.5 184.62 L262.5 188.62 M324.46 184.62 L324.46 188.62 M386.41 184.62 L386.41 188.62 M59.38 179.46 L63.38 179.46 M59.38 139.35 L63.38 139.35 M59.38 99.24 L63.38 99.24" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="63.38" y="41" width="325.44" height="18.35" fill="#EFEFEF"/>
+    <text x="226.1" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">low · COMPLEX</text>
+  </g>
+  <g id="panel-low-SIGNAL" class="panel">
+    <title>subject = low, endpoint = SIGNAL</title>
+    <rect x="434.19" y="61.35" width="325.44" height="123.27" fill="#FFFFFF"/>
+    <path d="M447.44 61.35 L447.44 184.62 M509.4 61.35 L509.4 184.62 M571.35 61.35 L571.35 184.62 M633.31 61.35 L633.31 184.62 M695.27 61.35 L695.27 184.62 M757.23 61.35 L757.23 184.62 M434.19 180.29 L759.63 180.29 M434.19 138.45 L759.63 138.45 M434.19 96.61 L759.63 96.61" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-low-SIGNAL" class="data" clip-path="url(#clip-1)">
+      <g id="layer-l0-low-SIGNAL" class="layer role-individual-prediction" data-layer="l0" data-table="t0">
+        <title>fitted trajectory</title>
+        <path d="M448.99 177.77 L450.54 172.16 L453.63 157.72 L459.83 129.78 L472.22 95.95 L484.61 84.91 L497 86.44 L521.79 104.56 L596.14 155.88 L670.49 173.92 L744.84 178.72" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-l1-low-SIGNAL" class="layer role-simulated-statistic" data-layer="l1" data-table="t1">
+        <title>90% band under the measurement law</title>
+        <path d="M448.99 178.33 L448.99 177.33 M446.29 178.33 L451.69 178.33 M446.29 177.33 L451.69 177.33" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="11" data-part="interval"/>
+        <path d="M450.54 173.83 L450.54 170.64 M447.84 173.83 L453.24 173.83 M447.84 170.64 L453.24 170.64" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="12" data-part="interval"/>
+        <path d="M453.63 161.59 L453.63 153.59 M450.93 161.59 L456.33 161.59 M450.93 153.59 L456.33 153.59" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="13" data-part="interval"/>
+        <path d="M459.83 138.99 L459.83 121.36 M457.13 138.99 L462.53 138.99 M457.13 121.36 L462.53 121.36" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="14" data-part="interval"/>
+        <path d="M472.22 110.03 L472.22 82.63 M469.52 110.03 L474.92 110.03 M469.52 82.63 L474.92 82.63" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="15" data-part="interval"/>
+        <path d="M484.61 102.55 L484.61 69 M481.91 102.55 L487.31 102.55 M481.91 69 L487.31 69" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="16" data-part="interval"/>
+        <path d="M497 102.25 L497 67.69 M494.3 102.25 L499.7 102.25 M494.3 67.69 L499.7 67.69" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="17" data-part="interval"/>
+        <path d="M521.79 117.69 L521.79 89.6 M519.09 117.69 L524.49 117.69 M519.09 89.6 L524.49 89.6" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="18" data-part="interval"/>
+        <path d="M596.14 160.27 L596.14 151.7 M593.44 160.27 L598.84 160.27 M593.44 151.7 L598.84 151.7" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="19" data-part="interval"/>
+        <path d="M670.49 174.99 L670.49 172.66 M667.79 174.99 L673.19 174.99 M667.79 172.66 L673.19 172.66" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="20" data-part="interval"/>
+        <path d="M744.84 179.01 L744.84 178.42 M742.14 179.01 L747.54 179.01 M742.14 178.42 L747.54 178.42" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="21" data-part="interval"/>
+        <path d="M448.99 178.17 L448.99 177.39 M446.29 178.17 L451.69 178.17 M446.29 177.39 L451.69 177.39" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="33" data-part="interval"/>
+        <path d="M450.54 173.6 L450.54 170.79 M447.84 173.6 L453.24 173.6 M447.84 170.79 L453.24 170.79" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="34" data-part="interval"/>
+        <path d="M453.63 162.09 L453.63 153.38 M450.93 162.09 L456.33 162.09 M450.93 153.38 L456.33 153.38" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="35" data-part="interval"/>
+        <path d="M459.83 137.49 L459.83 120.24 M457.13 137.49 L462.53 137.49 M457.13 120.24 L462.53 120.24" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="36" data-part="interval"/>
+        <path d="M472.22 112.82 L472.22 81.66 M469.52 112.82 L474.92 112.82 M469.52 81.66 L474.92 81.66" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="37" data-part="interval"/>
+        <path d="M484.61 100.12 L484.61 66.95 M481.91 100.12 L487.31 100.12 M481.91 66.95 L487.31 66.95" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="38" data-part="interval"/>
+        <path d="M497 103.06 L497 68.61 M494.3 103.06 L499.7 103.06 M494.3 68.61 L499.7 68.61" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="39" data-part="interval"/>
+        <path d="M521.79 117.19 L521.79 90.81 M519.09 117.19 L524.49 117.19 M519.09 90.81 L524.49 90.81" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="40" data-part="interval"/>
+        <path d="M596.14 159.78 L596.14 151.69 M593.44 159.78 L598.84 159.78 M593.44 151.69 L598.84 151.69" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="41" data-part="interval"/>
+        <path d="M670.49 175.17 L670.49 172.86 M667.79 175.17 L673.19 175.17 M667.79 172.86 L673.19 172.86" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="42" data-part="interval"/>
+        <path d="M744.84 179.02 L744.84 178.45 M742.14 179.02 L747.54 179.02 M742.14 178.45 L747.54 178.45" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="43" data-part="interval"/>
+      </g>
+      <g id="layer-l2-low-SIGNAL" class="layer role-observed" data-layer="l2" data-table="t2">
+        <title>observed (calibration)</title>
+        <path d="M 445.99 177.93 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="10"/>
+        <path d="M 447.54 173.49 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="11"/>
+        <path d="M 450.63 155.77 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="12"/>
+        <path d="M 456.83 135.33 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="13"/>
+        <path d="M 469.22 88.26 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="14"/>
+        <path d="M 481.61 88.39 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="15"/>
+        <path d="M 494 81.52 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="16"/>
+        <path d="M 518.79 99.37 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="17"/>
+        <path d="M 593.14 159.48 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="18"/>
+        <path d="M 667.49 174.91 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="19"/>
+        <path d="M 741.84 178.67 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="20"/>
+        <path d="M 445.99 178.04 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="31"/>
+        <path d="M 447.54 173.13 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="32"/>
+        <path d="M 450.63 156.39 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="33"/>
+        <path d="M 456.83 142.53 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="34"/>
+        <path d="M 469.22 93.59 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="35"/>
+        <path d="M 481.61 78.89 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="36"/>
+        <path d="M 494 94.15 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="37"/>
+        <path d="M 518.79 102.41 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="38"/>
+        <path d="M 593.14 150.79 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="39"/>
+        <path d="M 667.49 174.16 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="40"/>
+        <path d="M 741.84 178.8 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="41"/>
+      </g>
+      <g id="layer-l3-low-SIGNAL" class="layer role-observed-statistic" data-layer="l3" data-table="t3">
+        <title>observed (held-out protocol prediction)</title>
+      </g>
+      <g id="layer-l4-low-SIGNAL" class="layer role-missing" data-layer="l4" data-table="t4">
+        <title>missing record (at its prediction)</title>
+      </g>
+      <g id="layer-l5-low-SIGNAL" class="layer role-excluded" data-layer="l5" data-table="t5">
+        <title>excluded record (at its prediction)</title>
+      </g>
+    </g>
+    <path d="M434.19 61.35 L434.19 184.62 L759.63 184.62" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="427.19" y="183.7" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="427.19" y="141.86" font-size="10.5" fill="#1A1A1A" text-anchor="end">1</text>
+    <text x="427.19" y="100.02" font-size="10.5" fill="#1A1A1A" text-anchor="end">2</text>
+    <path d="M447.44 184.62 L447.44 188.62 M509.4 184.62 L509.4 188.62 M571.35 184.62 L571.35 188.62 M633.31 184.62 L633.31 188.62 M695.27 184.62 L695.27 188.62 M757.23 184.62 L757.23 188.62 M430.19 180.29 L434.19 180.29 M430.19 138.45 L434.19 138.45 M430.19 96.61 L434.19 96.61" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="434.19" y="41" width="325.44" height="18.35" fill="#EFEFEF"/>
+    <text x="596.91" y="53.96" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">low · SIGNAL</text>
+  </g>
+  <g id="panel-high-COMPLEX" class="panel">
+    <title>subject = high, endpoint = COMPLEX</title>
+    <rect x="63.38" y="218.97" width="325.44" height="123.27" fill="#FFFFFF"/>
+    <path d="M76.62 218.97 L76.62 342.24 M138.58 218.97 L138.58 342.24 M200.54 218.97 L200.54 342.24 M262.5 218.97 L262.5 342.24 M324.46 218.97 L324.46 342.24 M386.41 218.97 L386.41 342.24 M63.38 306.58 L388.82 306.58 M63.38 270.24 L388.82 270.24 M63.38 233.89 L388.82 233.89" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-high-COMPLEX" class="data" clip-path="url(#clip-2)">
+      <g id="layer-l0-high-COMPLEX" class="layer role-individual-prediction" data-layer="l0" data-table="t0">
+        <title>fitted trajectory</title>
+        <path d="M78.17 262.63 L79.72 248.61 L82.82 248.84 L89.01 254.26 L101.41 263.18 L113.8 269.92 L126.19 275.05 L150.97 282.03 L225.32 291.99 L299.67 301.39 L374.02 324.25" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-l1-high-COMPLEX" class="layer role-simulated-statistic" data-layer="l1" data-table="t1">
+        <title>90% band under the measurement law</title>
+        <path d="M78.17 283 L78.17 242.3 M75.47 283 L80.87 283 M75.47 242.3 L80.87 242.3" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="44" data-part="interval"/>
+        <path d="M79.72 269.34 L79.72 226.89 M77.02 269.34 L82.42 269.34 M77.02 226.89 L82.42 226.89" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="45" data-part="interval"/>
+        <path d="M82.82 270.28 L82.82 226.62 M80.12 270.28 L85.52 270.28 M80.12 226.62 L85.52 226.62" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="46" data-part="interval"/>
+        <path d="M89.01 276.11 L89.01 230.73 M86.31 276.11 L91.71 276.11 M86.31 230.73 L91.71 230.73" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="47" data-part="interval"/>
+        <path d="M101.41 282.59 L101.41 238.77 M98.71 282.59 L104.11 282.59 M98.71 238.77 L104.11 238.77" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="48" data-part="interval"/>
+        <path d="M113.8 287.08 L113.8 250.69 M111.1 287.08 L116.5 287.08 M111.1 250.69 L116.5 250.69" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="49" data-part="interval"/>
+        <path d="M126.19 290.56 L126.19 251.46 M123.49 290.56 L128.89 290.56 M123.49 251.46 L128.89 251.46" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="50" data-part="interval"/>
+        <path d="M150.97 296.47 L150.97 266.24 M148.27 296.47 L153.67 296.47 M148.27 266.24 L153.67 266.24" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="51" data-part="interval"/>
+        <path d="M225.32 304.99 L225.32 278.41 M222.62 304.99 L228.02 304.99 M222.62 278.41 L228.02 278.41" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="52" data-part="interval"/>
+        <path d="M299.67 314.89 L299.67 289.11 M296.97 314.89 L302.37 314.89 M296.97 289.11 L302.37 289.11" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="53" data-part="interval"/>
+        <path d="M374.02 332.73 L374.02 313.86 M371.32 332.73 L376.72 332.73 M371.32 313.86 L376.72 313.86" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="54" data-part="interval"/>
+        <path d="M78.17 279.66 L78.17 242.35 M75.47 279.66 L80.87 279.66 M75.47 242.35 L80.87 242.35" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="66" data-part="interval"/>
+        <path d="M79.72 271.71 L79.72 224.8 M77.02 271.71 L82.42 271.71 M77.02 224.8 L82.42 224.8" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="67" data-part="interval"/>
+        <path d="M82.82 272.83 L82.82 224.57 M80.12 272.83 L85.52 272.83 M80.12 224.57 L85.52 224.57" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="68" data-part="interval"/>
+        <path d="M89.01 275.92 L89.01 233.72 M86.31 275.92 L91.71 275.92 M86.31 233.72 L91.71 233.72" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="69" data-part="interval"/>
+        <path d="M101.41 282.96 L101.41 245.95 M98.71 282.96 L104.11 282.96 M98.71 245.95 L104.11 245.95" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="70" data-part="interval"/>
+        <path d="M113.8 289.91 L113.8 250.52 M111.1 289.91 L116.5 289.91 M111.1 250.52 L116.5 250.52" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="71" data-part="interval"/>
+        <path d="M126.19 292.79 L126.19 256.83 M123.49 292.79 L128.89 292.79 M123.49 256.83 L128.89 256.83" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="72" data-part="interval"/>
+        <path d="M150.97 299.19 L150.97 263.41 M148.27 299.19 L153.67 299.19 M148.27 263.41 L153.67 263.41" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="73" data-part="interval"/>
+        <path d="M225.32 307.82 L225.32 277.78 M222.62 307.82 L228.02 307.82 M222.62 277.78 L228.02 277.78" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="74" data-part="interval"/>
+        <path d="M299.67 314.93 L299.67 287.31 M296.97 314.93 L302.37 314.93 M296.97 287.31 L302.37 287.31" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="75" data-part="interval"/>
+        <path d="M374.02 333.44 L374.02 314.39 M371.32 333.44 L376.72 333.44 M371.32 314.39 L376.72 314.39" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="76" data-part="interval"/>
+      </g>
+      <g id="layer-l2-high-COMPLEX" class="layer role-observed" data-layer="l2" data-table="t2">
+        <title>observed (calibration)</title>
+        <path d="M 75.17 264.28 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="42"/>
+        <path d="M 76.72 247.99 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="43"/>
+        <path d="M 79.82 251.03 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="44"/>
+        <path d="M 86.01 247.71 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="45"/>
+        <path d="M 98.41 268.89 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="46"/>
+        <path d="M 110.8 265.76 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="47"/>
+        <path d="M 123.19 292.62 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="48"/>
+        <path d="M 147.97 278.7 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="49"/>
+        <path d="M 222.32 289.89 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="50"/>
+        <path d="M 296.67 309.43 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="51"/>
+        <path d="M 371.02 323.2 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="52"/>
+        <path d="M 75.17 267.93 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="64"/>
+        <path d="M 76.72 269.14 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="65"/>
+        <path d="M 79.82 255.56 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="66"/>
+        <path d="M 86.01 275.19 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="67"/>
+        <path d="M 98.41 288.97 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="68"/>
+        <path d="M 110.8 275.8 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="69"/>
+        <path d="M 123.19 264.34 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="70"/>
+        <path d="M 147.97 274.02 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="71"/>
+        <path d="M 222.32 290.23 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="72"/>
+        <path d="M 296.67 294.76 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="73"/>
+        <path d="M 371.02 336.64 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="74"/>
+      </g>
+      <g id="layer-l3-high-COMPLEX" class="layer role-observed-statistic" data-layer="l3" data-table="t3">
+        <title>observed (held-out protocol prediction)</title>
+      </g>
+      <g id="layer-l4-high-COMPLEX" class="layer role-missing" data-layer="l4" data-table="t4">
+        <title>missing record (at its prediction)</title>
+      </g>
+      <g id="layer-l5-high-COMPLEX" class="layer role-excluded" data-layer="l5" data-table="t5">
+        <title>excluded record (at its prediction)</title>
+      </g>
+    </g>
+    <path d="M63.38 218.97 L63.38 342.24 L388.82 342.24" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="56.38" y="310" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.0</text>
+    <text x="56.38" y="273.65" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.5</text>
+    <text x="56.38" y="237.31" font-size="10.5" fill="#1A1A1A" text-anchor="end">2.0</text>
+    <path d="M76.62 342.24 L76.62 346.24 M138.58 342.24 L138.58 346.24 M200.54 342.24 L200.54 346.24 M262.5 342.24 L262.5 346.24 M324.46 342.24 L324.46 346.24 M386.41 342.24 L386.41 346.24 M59.38 306.58 L63.38 306.58 M59.38 270.24 L63.38 270.24 M59.38 233.89 L63.38 233.89" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="63.38" y="198.62" width="325.44" height="18.35" fill="#EFEFEF"/>
+    <text x="226.1" y="211.58" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">high · COMPLEX</text>
+  </g>
+  <g id="panel-high-SIGNAL" class="panel">
+    <title>subject = high, endpoint = SIGNAL</title>
+    <rect x="434.19" y="218.97" width="325.44" height="123.27" fill="#FFFFFF"/>
+    <path d="M447.44 218.97 L447.44 342.24 M509.4 218.97 L509.4 342.24 M571.35 218.97 L571.35 342.24 M633.31 218.97 L633.31 342.24 M695.27 218.97 L695.27 342.24 M757.23 218.97 L757.23 342.24 M434.19 340.48 L759.63 340.48 M434.19 310.19 L759.63 310.19 M434.19 279.89 L759.63 279.89 M434.19 249.59 L759.63 249.59 M434.19 219.3 L759.63 219.3" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-high-SIGNAL" class="data" clip-path="url(#clip-3)">
+      <g id="layer-l0-high-SIGNAL" class="layer role-individual-prediction" data-layer="l0" data-table="t0">
+        <title>fitted trajectory</title>
+        <path d="M448.99 335.75 L450.54 328.48 L453.63 314.61 L459.83 292.37 L472.22 264.48 L484.61 250.52 L497 244.31 L521.79 242.37 L596.14 251.03 L670.49 259.52 L744.84 276.99" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-l1-high-SIGNAL" class="layer role-simulated-statistic" data-layer="l1" data-table="t1">
+        <title>90% band under the measurement law</title>
+        <path d="M448.99 336.52 L448.99 334.97 M446.29 336.52 L451.69 336.52 M446.29 334.97 L451.69 334.97" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="55" data-part="interval"/>
+        <path d="M450.54 330.83 L450.54 326.35 M447.84 330.83 L453.24 330.83 M447.84 326.35 L453.24 326.35" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="56" data-part="interval"/>
+        <path d="M453.63 318.43 L453.63 310.18 M450.93 318.43 L456.33 318.43 M450.93 310.18 L456.33 310.18" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="57" data-part="interval"/>
+        <path d="M459.83 300.46 L459.83 283.49 M457.13 300.46 L462.53 300.46 M457.13 283.49 L462.53 283.49" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="58" data-part="interval"/>
+        <path d="M472.22 276.83 L472.22 251.67 M469.52 276.83 L474.92 276.83 M469.52 251.67 L474.92 251.67" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="59" data-part="interval"/>
+        <path d="M484.61 263.92 L484.61 232.96 M481.91 263.92 L487.31 263.92 M481.91 232.96 L487.31 232.96" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="60" data-part="interval"/>
+        <path d="M497 263.8 L497 225.32 M494.3 263.8 L499.7 263.8 M494.3 225.32 L499.7 225.32" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="61" data-part="interval"/>
+        <path d="M521.79 258.58 L521.79 226.36 M519.09 258.58 L524.49 258.58 M519.09 226.36 L524.49 226.36" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="62" data-part="interval"/>
+        <path d="M596.14 267.43 L596.14 235.17 M593.44 267.43 L598.84 267.43 M593.44 235.17 L598.84 235.17" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="63" data-part="interval"/>
+        <path d="M670.49 275.19 L670.49 246.01 M667.79 275.19 L673.19 275.19 M667.79 246.01 L673.19 246.01" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="64" data-part="interval"/>
+        <path d="M744.84 288.43 L744.84 265.43 M742.14 288.43 L747.54 288.43 M742.14 265.43 L747.54 265.43" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="65" data-part="interval"/>
+        <path d="M448.99 336.64 L448.99 334.86 M446.29 336.64 L451.69 336.64 M446.29 334.86 L451.69 334.86" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="77" data-part="interval"/>
+        <path d="M450.54 330.58 L450.54 326.57 M447.84 330.58 L453.24 330.58 M447.84 326.57 L453.24 326.57" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="78" data-part="interval"/>
+        <path d="M453.63 317.9 L453.63 310.32 M450.93 317.9 L456.33 317.9 M450.93 310.32 L456.33 310.32" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="79" data-part="interval"/>
+        <path d="M459.83 300.22 L459.83 283.57 M457.13 300.22 L462.53 300.22 M457.13 283.57 L462.53 283.57" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="80" data-part="interval"/>
+        <path d="M472.22 276.43 L472.22 249.91 M469.52 276.43 L474.92 276.43 M469.52 249.91 L474.92 249.91" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="81" data-part="interval"/>
+        <path d="M484.61 267.48 L484.61 233.26 M481.91 267.48 L487.31 267.48 M481.91 233.26 L487.31 233.26" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="82" data-part="interval"/>
+        <path d="M497 264.1 L497 226.89 M494.3 264.1 L499.7 264.1 M494.3 226.89 L499.7 226.89" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="83" data-part="interval"/>
+        <path d="M521.79 262.77 L521.79 225.16 M519.09 262.77 L524.49 262.77 M519.09 225.16 L524.49 225.16" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="84" data-part="interval"/>
+        <path d="M596.14 269.84 L596.14 236.49 M593.44 269.84 L598.84 269.84 M593.44 236.49 L598.84 236.49" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="85" data-part="interval"/>
+        <path d="M670.49 274.1 L670.49 244.46 M667.79 274.1 L673.19 274.1 M667.79 244.46 L673.19 244.46" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="86" data-part="interval"/>
+        <path d="M744.84 287.9 L744.84 264.55 M742.14 287.9 L747.54 287.9 M742.14 264.55 L747.54 264.55" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="87" data-part="interval"/>
+      </g>
+      <g id="layer-l2-high-SIGNAL" class="layer role-observed" data-layer="l2" data-table="t2">
+        <title>observed (calibration)</title>
+        <path d="M 445.99 335.6 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="53"/>
+        <path d="M 447.54 329.15 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="54"/>
+        <path d="M 450.63 310.29 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="55"/>
+        <path d="M 456.83 301.38 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="56"/>
+        <path d="M 469.22 269.7 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="57"/>
+        <path d="M 481.61 241.01 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="58"/>
+        <path d="M 494 225.4 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="59"/>
+        <path d="M 518.79 224.57 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="60"/>
+        <path d="M 593.14 264.79 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="61"/>
+        <path d="M 667.49 251.98 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="62"/>
+        <path d="M 741.84 273.83 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="63"/>
+        <path d="M 445.99 335.98 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="75"/>
+        <path d="M 447.54 329.95 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="76"/>
+        <path d="M 450.63 317.96 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="77"/>
+        <path d="M 456.83 285.66 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="78"/>
+        <path d="M 469.22 269.89 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="79"/>
+        <path d="M 481.61 249.06 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="80"/>
+        <path d="M 494 250.86 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="81"/>
+        <path d="M 518.79 228.82 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="82"/>
+        <path d="M 593.14 254.52 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="83"/>
+        <path d="M 667.49 259.52 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="84"/>
+        <path d="M 741.84 264.75 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="85"/>
+      </g>
+      <g id="layer-l3-high-SIGNAL" class="layer role-observed-statistic" data-layer="l3" data-table="t3">
+        <title>observed (held-out protocol prediction)</title>
+      </g>
+      <g id="layer-l4-high-SIGNAL" class="layer role-missing" data-layer="l4" data-table="t4">
+        <title>missing record (at its prediction)</title>
+      </g>
+      <g id="layer-l5-high-SIGNAL" class="layer role-excluded" data-layer="l5" data-table="t5">
+        <title>excluded record (at its prediction)</title>
+      </g>
+    </g>
+    <path d="M434.19 218.97 L434.19 342.24 L759.63 342.24" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="427.19" y="343.89" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="427.19" y="313.6" font-size="10.5" fill="#1A1A1A" text-anchor="end">2.5</text>
+    <text x="427.19" y="283.3" font-size="10.5" fill="#1A1A1A" text-anchor="end">5.0</text>
+    <text x="427.19" y="253" font-size="10.5" fill="#1A1A1A" text-anchor="end">7.5</text>
+    <text x="427.19" y="222.71" font-size="10.5" fill="#1A1A1A" text-anchor="end">10.0</text>
+    <path d="M447.44 342.24 L447.44 346.24 M509.4 342.24 L509.4 346.24 M571.35 342.24 L571.35 346.24 M633.31 342.24 L633.31 346.24 M695.27 342.24 L695.27 346.24 M757.23 342.24 L757.23 346.24 M430.19 340.48 L434.19 340.48 M430.19 310.19 L434.19 310.19 M430.19 279.89 L434.19 279.89 M430.19 249.59 L434.19 249.59 M430.19 219.3 L434.19 219.3" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="434.19" y="198.62" width="325.44" height="18.35" fill="#EFEFEF"/>
+    <text x="596.91" y="211.58" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">high · SIGNAL</text>
+  </g>
+  <g id="panel-high_inhibited-COMPLEX" class="panel">
+    <title>subject = high_inhibited, endpoint = COMPLEX</title>
+    <rect x="63.38" y="376.59" width="325.44" height="123.27" fill="#FFFFFF"/>
+    <path d="M76.62 376.59 L76.62 499.86 M138.58 376.59 L138.58 499.86 M200.54 376.59 L200.54 499.86 M262.5 376.59 L262.5 499.86 M324.46 376.59 L324.46 499.86 M386.41 376.59 L386.41 499.86 M63.38 465.08 L388.82 465.08 M63.38 428.07 L388.82 428.07 M63.38 391.06 L388.82 391.06" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-high_inhibited-COMPLEX" class="data" clip-path="url(#clip-4)">
+      <g id="layer-l0-high_inhibited-COMPLEX" class="layer role-individual-prediction" data-layer="l0" data-table="t0">
+        <title>fitted trajectory</title>
+        <path d="M78.17 420.32 L79.72 406.05 L82.82 406.28 L89.01 411.81 L101.41 420.89 L113.8 427.75 L126.19 432.97 L150.97 440.08 L225.32 450.22 L299.67 459.8 L374.02 483.07" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-l1-high_inhibited-COMPLEX" class="layer role-simulated-statistic" data-layer="l1" data-table="t1">
+        <title>90% band under the measurement law</title>
+        <path d="M78.17 440.95 L78.17 398.36 M75.47 440.95 L80.87 440.95 M75.47 398.36 L80.87 398.36" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="88" data-part="interval"/>
+        <path d="M79.72 427.71 L79.72 382.19 M77.02 427.71 L82.42 427.71 M77.02 382.19 L82.42 382.19" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="89" data-part="interval"/>
+        <path d="M82.82 426.17 L82.82 385.2 M80.12 426.17 L85.52 426.17 M80.12 385.2 L85.52 385.2" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="90" data-part="interval"/>
+        <path d="M89.01 432.46 L89.01 386.69 M86.31 432.46 L91.71 432.46 M86.31 386.69 L91.71 386.69" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="91" data-part="interval"/>
+        <path d="M101.41 442.45 L101.41 404.59 M98.71 442.45 L104.11 442.45 M98.71 404.59 L104.11 404.59" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="92" data-part="interval"/>
+        <path d="M113.8 446.98 L113.8 410.09 M111.1 446.98 L116.5 446.98 M111.1 410.09 L116.5 410.09" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="93" data-part="interval"/>
+        <path d="M126.19 450.79 L126.19 415.69 M123.49 450.79 L128.89 450.79 M123.49 415.69 L128.89 415.69" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="94" data-part="interval"/>
+        <path d="M150.97 455.58 L150.97 421.24 M148.27 455.58 L153.67 455.58 M148.27 421.24 L153.67 421.24" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="95" data-part="interval"/>
+        <path d="M225.32 466.16 L225.32 434.74 M222.62 466.16 L228.02 466.16 M222.62 434.74 L228.02 434.74" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="96" data-part="interval"/>
+        <path d="M299.67 471.62 L299.67 445.42 M296.97 471.62 L302.37 471.62 M296.97 445.42 L302.37 445.42" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="97" data-part="interval"/>
+        <path d="M374.02 493.43 L374.02 473.01 M371.32 493.43 L376.72 493.43 M371.32 473.01 L376.72 473.01" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="98" data-part="interval"/>
+        <path d="M78.17 443.84 L78.17 401.19 M75.47 443.84 L80.87 443.84 M75.47 401.19 L80.87 401.19" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="110" data-part="interval"/>
+        <path d="M79.72 425.69 L79.72 382.64 M77.02 425.69 L82.42 425.69 M77.02 382.64 L82.42 382.64" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="111" data-part="interval"/>
+        <path d="M82.82 425.92 L82.82 384.19 M80.12 425.92 L85.52 425.92 M80.12 384.19 L85.52 384.19" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="112" data-part="interval"/>
+        <path d="M89.01 437.55 L89.01 391.21 M86.31 437.55 L91.71 437.55 M86.31 391.21 L91.71 391.21" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="113" data-part="interval"/>
+        <path d="M101.41 441.81 L101.41 404.64 M98.71 441.81 L104.11 441.81 M98.71 404.64 L104.11 404.64" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="114" data-part="interval"/>
+        <path d="M113.8 446.4 L113.8 406.76 M111.1 446.4 L116.5 446.4 M111.1 406.76 L116.5 406.76" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="115" data-part="interval"/>
+        <path d="M126.19 452.58 L126.19 418.45 M123.49 452.58 L128.89 452.58 M123.49 418.45 L128.89 418.45" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="116" data-part="interval"/>
+        <path d="M150.97 454.97 L150.97 423.01 M148.27 454.97 L153.67 454.97 M148.27 423.01 L153.67 423.01" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="117" data-part="interval"/>
+        <path d="M225.32 466.53 L225.32 435.58 M222.62 466.53 L228.02 466.53 M222.62 435.58 L228.02 435.58" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="118" data-part="interval"/>
+        <path d="M299.67 471.79 L299.67 445.49 M296.97 471.79 L302.37 471.79 M296.97 445.49 L302.37 445.49" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="119" data-part="interval"/>
+        <path d="M374.02 494.26 L374.02 475.23 M371.32 494.26 L376.72 494.26 M371.32 475.23 L376.72 475.23" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="120" data-part="interval"/>
+      </g>
+      <g id="layer-l2-high_inhibited-COMPLEX" class="layer role-observed" data-layer="l2" data-table="t2">
+        <title>observed (calibration)</title>
+        <path d="M 75.17 415.52 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="86"/>
+        <path d="M 76.72 388.42 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="87"/>
+        <path d="M 79.82 390.83 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="88"/>
+        <path d="M 86.01 406.39 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="89"/>
+        <path d="M 98.41 410 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="90"/>
+        <path d="M 110.8 412.63 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="91"/>
+        <path d="M 123.19 444.14 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="92"/>
+        <path d="M 147.97 430.6 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="93"/>
+        <path d="M 222.32 462.45 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="94"/>
+        <path d="M 296.67 451.84 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="95"/>
+        <path d="M 371.02 481.42 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="96"/>
+        <path d="M 75.17 419.16 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="108"/>
+        <path d="M 76.72 414.63 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="109"/>
+        <path d="M 79.82 432.95 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="110"/>
+        <path d="M 86.01 390.44 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="111"/>
+        <path d="M 98.41 422.28 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="112"/>
+        <path d="M 110.8 433.27 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="113"/>
+        <path d="M 123.19 429.57 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="114"/>
+        <path d="M 147.97 435.68 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="115"/>
+        <path d="M 222.32 439.6 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="116"/>
+        <path d="M 296.67 451.08 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="117"/>
+        <path d="M 371.02 483.71 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="118"/>
+      </g>
+      <g id="layer-l3-high_inhibited-COMPLEX" class="layer role-observed-statistic" data-layer="l3" data-table="t3">
+        <title>observed (held-out protocol prediction)</title>
+      </g>
+      <g id="layer-l4-high_inhibited-COMPLEX" class="layer role-missing" data-layer="l4" data-table="t4">
+        <title>missing record (at its prediction)</title>
+      </g>
+      <g id="layer-l5-high_inhibited-COMPLEX" class="layer role-excluded" data-layer="l5" data-table="t5">
+        <title>excluded record (at its prediction)</title>
+      </g>
+    </g>
+    <path d="M63.38 376.59 L63.38 499.86 L388.82 499.86" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="56.38" y="468.49" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.0</text>
+    <text x="56.38" y="431.49" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.5</text>
+    <text x="56.38" y="394.48" font-size="10.5" fill="#1A1A1A" text-anchor="end">2.0</text>
+    <path d="M76.62 499.86 L76.62 503.86 M138.58 499.86 L138.58 503.86 M200.54 499.86 L200.54 503.86 M262.5 499.86 L262.5 503.86 M324.46 499.86 L324.46 503.86 M386.41 499.86 L386.41 503.86 M59.38 465.08 L63.38 465.08 M59.38 428.07 L63.38 428.07 M59.38 391.06 L63.38 391.06" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="63.38" y="356.24" width="325.44" height="18.35" fill="#EFEFEF"/>
+    <text x="226.1" y="369.2" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">high_inhibited · COMPLEX</text>
+  </g>
+  <g id="panel-high_inhibited-SIGNAL" class="panel">
+    <title>subject = high_inhibited, endpoint = SIGNAL</title>
+    <rect x="434.19" y="376.59" width="325.44" height="123.27" fill="#FFFFFF"/>
+    <path d="M447.44 376.59 L447.44 499.86 M509.4 376.59 L509.4 499.86 M571.35 376.59 L571.35 499.86 M633.31 376.59 L633.31 499.86 M695.27 376.59 L695.27 499.86 M757.23 376.59 L757.23 499.86 M434.19 497.97 L759.63 497.97 M434.19 456.5 L759.63 456.5 M434.19 415.03 L759.63 415.03" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-high_inhibited-SIGNAL" class="data" clip-path="url(#clip-5)">
+      <g id="layer-l0-high_inhibited-SIGNAL" class="layer role-individual-prediction" data-layer="l0" data-table="t0">
+        <title>fitted trajectory</title>
+        <path d="M448.99 493.3 L450.54 486.12 L453.63 472.44 L459.83 450.5 L472.22 422.98 L484.61 409.21 L497 403.08 L521.79 401.16 L596.14 409.71 L670.49 418.08 L744.84 435.32" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-l1-high_inhibited-SIGNAL" class="layer role-simulated-statistic" data-layer="l1" data-table="t1">
+        <title>90% band under the measurement law</title>
+        <path d="M448.99 494.26 L448.99 492.56 M446.29 494.26 L451.69 494.26 M446.29 492.56 L451.69 492.56" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="99" data-part="interval"/>
+        <path d="M450.54 488 L450.54 484.03 M447.84 488 L453.24 488 M447.84 484.03 L453.24 484.03" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="100" data-part="interval"/>
+        <path d="M453.63 477.29 L453.63 467.78 M450.93 477.29 L456.33 477.29 M450.93 467.78 L456.33 467.78" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="101" data-part="interval"/>
+        <path d="M459.83 458.11 L459.83 441.71 M457.13 458.11 L462.53 458.11 M457.13 441.71 L462.53 441.71" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="102" data-part="interval"/>
+        <path d="M472.22 436.42 L472.22 409.28 M469.52 436.42 L474.92 436.42 M469.52 409.28 L474.92 409.28" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="103" data-part="interval"/>
+        <path d="M484.61 427.74 L484.61 393.42 M481.91 427.74 L487.31 427.74 M481.91 393.42 L487.31 393.42" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="104" data-part="interval"/>
+        <path d="M497 417.85 L497 385.26 M494.3 417.85 L499.7 417.85 M494.3 385.26 L499.7 385.26" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="105" data-part="interval"/>
+        <path d="M521.79 418.97 L521.79 385.63 M519.09 418.97 L524.49 418.97 M519.09 385.63 L524.49 385.63" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="106" data-part="interval"/>
+        <path d="M596.14 424.6 L596.14 394.19 M593.44 424.6 L598.84 424.6 M593.44 394.19 L598.84 394.19" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="107" data-part="interval"/>
+        <path d="M670.49 430.49 L670.49 402.94 M667.79 430.49 L673.19 430.49 M667.79 402.94 L673.19 402.94" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="108" data-part="interval"/>
+        <path d="M744.84 446.12 L744.84 422.74 M742.14 446.12 L747.54 446.12 M742.14 422.74 L747.54 422.74" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="109" data-part="interval"/>
+        <path d="M448.99 494.11 L448.99 492.39 M446.29 494.11 L451.69 494.11 M446.29 492.39 L451.69 492.39" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="121" data-part="interval"/>
+        <path d="M450.54 488.61 L450.54 484.05 M447.84 488.61 L453.24 488.61 M447.84 484.05 L453.24 484.05" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="122" data-part="interval"/>
+        <path d="M453.63 477.08 L453.63 468.28 M450.93 477.08 L456.33 477.08 M450.93 468.28 L456.33 468.28" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="123" data-part="interval"/>
+        <path d="M459.83 459.19 L459.83 441.67 M457.13 459.19 L462.53 459.19 M457.13 441.67 L462.53 441.67" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="124" data-part="interval"/>
+        <path d="M472.22 436.56 L472.22 410.12 M469.52 436.56 L474.92 436.56 M469.52 410.12 L474.92 410.12" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="125" data-part="interval"/>
+        <path d="M484.61 424.35 L484.61 393.1 M481.91 424.35 L487.31 424.35 M481.91 393.1 L487.31 393.1" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="126" data-part="interval"/>
+        <path d="M497 418.47 L497 385.69 M494.3 418.47 L499.7 418.47 M494.3 385.69 L499.7 385.69" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="127" data-part="interval"/>
+        <path d="M521.79 419.35 L521.79 382.19 M519.09 419.35 L524.49 419.35 M519.09 382.19 L524.49 382.19" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="128" data-part="interval"/>
+        <path d="M596.14 424.26 L596.14 394.56 M593.44 424.26 L598.84 424.26 M593.44 394.56 L598.84 394.56" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="129" data-part="interval"/>
+        <path d="M670.49 432.27 L670.49 404.39 M667.79 432.27 L673.19 432.27 M667.79 404.39 L673.19 404.39" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="130" data-part="interval"/>
+        <path d="M744.84 446.17 L744.84 425.11 M742.14 446.17 L747.54 446.17 M742.14 425.11 L747.54 425.11" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="131" data-part="interval"/>
+      </g>
+      <g id="layer-l2-high_inhibited-SIGNAL" class="layer role-observed" data-layer="l2" data-table="t2">
+        <title>observed (calibration)</title>
+        <path d="M 445.99 492.89 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="97"/>
+        <path d="M 447.54 486.56 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="98"/>
+        <path d="M 450.63 469.81 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="99"/>
+        <path d="M 456.83 443.72 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="100"/>
+        <path d="M 469.22 427.45 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="101"/>
+        <path d="M 481.61 400.13 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="102"/>
+        <path d="M 494 427.36 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="103"/>
+        <path d="M 518.79 408.67 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="104"/>
+        <path d="M 593.14 414.73 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="105"/>
+        <path d="M 667.49 420.89 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="106"/>
+        <path d="M 741.84 429.96 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="107"/>
+        <path d="M 445.99 492.84 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="119"/>
+        <path d="M 447.54 484.43 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="120"/>
+        <path d="M 450.63 473.12 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="121"/>
+        <path d="M 456.83 454.83 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="122"/>
+        <path d="M 469.22 415.99 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="123"/>
+        <path d="M 481.61 417.65 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="124"/>
+        <path d="M 494 389.89 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="125"/>
+        <path d="M 518.79 394.2 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="126"/>
+        <path d="M 593.14 413.86 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="127"/>
+        <path d="M 667.49 429.5 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="128"/>
+        <path d="M 741.84 443.68 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="129"/>
+      </g>
+      <g id="layer-l3-high_inhibited-SIGNAL" class="layer role-observed-statistic" data-layer="l3" data-table="t3">
+        <title>observed (held-out protocol prediction)</title>
+      </g>
+      <g id="layer-l4-high_inhibited-SIGNAL" class="layer role-missing" data-layer="l4" data-table="t4">
+        <title>missing record (at its prediction)</title>
+      </g>
+      <g id="layer-l5-high_inhibited-SIGNAL" class="layer role-excluded" data-layer="l5" data-table="t5">
+        <title>excluded record (at its prediction)</title>
+      </g>
+    </g>
+    <path d="M434.19 376.59 L434.19 499.86 L759.63 499.86" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="427.19" y="501.38" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="427.19" y="459.91" font-size="10.5" fill="#1A1A1A" text-anchor="end">1</text>
+    <text x="427.19" y="418.44" font-size="10.5" fill="#1A1A1A" text-anchor="end">2</text>
+    <path d="M447.44 499.86 L447.44 503.86 M509.4 499.86 L509.4 503.86 M571.35 499.86 L571.35 503.86 M633.31 499.86 L633.31 503.86 M695.27 499.86 L695.27 503.86 M757.23 499.86 L757.23 503.86 M430.19 497.97 L434.19 497.97 M430.19 456.5 L434.19 456.5 M430.19 415.03 L434.19 415.03" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="434.19" y="356.24" width="325.44" height="18.35" fill="#EFEFEF"/>
+    <text x="596.91" y="369.2" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">high_inhibited · SIGNAL</text>
+  </g>
+  <g id="panel-rechallenge-COMPLEX" class="panel">
+    <title>subject = rechallenge, endpoint = COMPLEX</title>
+    <rect x="63.38" y="534.21" width="325.44" height="123.27" fill="#FFFFFF"/>
+    <path d="M76.62 534.21 L76.62 657.48 M138.58 534.21 L138.58 657.48 M200.54 534.21 L200.54 657.48 M262.5 534.21 L262.5 657.48 M324.46 534.21 L324.46 657.48 M386.41 534.21 L386.41 657.48 M63.38 656.11 L388.82 656.11 M63.38 611.26 L388.82 611.26 M63.38 566.4 L388.82 566.4" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-rechallenge-COMPLEX" class="data" clip-path="url(#clip-6)">
+      <g id="layer-l0-rechallenge-COMPLEX" class="layer role-individual-prediction" data-layer="l0" data-table="t0">
+        <title>fitted trajectory</title>
+        <path d="M78.17 629.44 L79.72 615.7 L82.82 604.46 L89.01 602.53 L101.41 611.03 L113.8 619.34 L126.19 626.28 L150.97 636.71 L225.32 651.11 L299.67 556.38 L374.02 595.2" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-l1-rechallenge-COMPLEX" class="layer role-simulated-statistic" data-layer="l1" data-table="t1">
+        <title>90% band under the measurement law</title>
+        <path d="M78.17 634.21 L78.17 624.96 M75.47 634.21 L80.87 634.21 M75.47 624.96 L80.87 624.96" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="132" data-part="interval"/>
+        <path d="M79.72 622.6 L79.72 609.1 M77.02 622.6 L82.42 622.6 M77.02 609.1 L82.42 609.1" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="133" data-part="interval"/>
+        <path d="M82.82 612.66 L82.82 596.71 M80.12 612.66 L85.52 612.66 M80.12 596.71 L85.52 596.71" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="134" data-part="interval"/>
+        <path d="M89.01 611.19 L89.01 593.92 M86.31 611.19 L91.71 611.19 M86.31 593.92 L91.71 593.92" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="135" data-part="interval"/>
+        <path d="M101.41 619.73 L101.41 604.12 M98.71 619.73 L104.11 619.73 M98.71 604.12 L104.11 604.12" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="136" data-part="interval"/>
+        <path d="M113.8 626.16 L113.8 612.87 M111.1 626.16 L116.5 626.16 M111.1 612.87 L116.5 612.87" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="137" data-part="interval"/>
+        <path d="M126.19 630.67 L126.19 621.83 M123.49 630.67 L128.89 630.67 M123.49 621.83 L128.89 621.83" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="138" data-part="interval"/>
+        <path d="M150.97 639.74 L150.97 633.43 M148.27 639.74 L153.67 639.74 M148.27 633.43 L153.67 633.43" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="139" data-part="interval"/>
+        <path d="M225.32 651.88 L225.32 650.27 M222.62 651.88 L228.02 651.88 M222.62 650.27 L228.02 650.27" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="140" data-part="interval"/>
+        <path d="M299.67 574.75 L299.67 539.81 M296.97 574.75 L302.37 574.75 M296.97 539.81 L302.37 539.81" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="141" data-part="interval"/>
+        <path d="M374.02 605.71 L374.02 585.65 M371.32 605.71 L376.72 605.71 M371.32 585.65 L376.72 585.65" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="142" data-part="interval"/>
+        <path d="M78.17 634.01 L78.17 625.13 M75.47 634.01 L80.87 634.01 M75.47 625.13 L80.87 625.13" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="154" data-part="interval"/>
+        <path d="M79.72 622.45 L79.72 608.96 M77.02 622.45 L82.42 622.45 M77.02 608.96 L82.42 608.96" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="155" data-part="interval"/>
+        <path d="M82.82 613.2 L82.82 595.28 M80.12 613.2 L85.52 613.2 M80.12 595.28 L85.52 595.28" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="156" data-part="interval"/>
+        <path d="M89.01 612.04 L89.01 592.75 M86.31 612.04 L91.71 612.04 M86.31 592.75 L91.71 592.75" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="157" data-part="interval"/>
+        <path d="M101.41 617.88 L101.41 603.86 M98.71 617.88 L104.11 617.88 M98.71 603.86 L104.11 603.86" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="158" data-part="interval"/>
+        <path d="M113.8 625.42 L113.8 612.24 M111.1 625.42 L116.5 625.42 M111.1 612.24 L116.5 612.24" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="159" data-part="interval"/>
+        <path d="M126.19 631.61 L126.19 621.32 M123.49 631.61 L128.89 631.61 M123.49 621.32 L128.89 621.32" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="160" data-part="interval"/>
+        <path d="M150.97 639.87 L150.97 633.61 M148.27 639.87 L153.67 639.87 M148.27 633.61 L153.67 633.61" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="161" data-part="interval"/>
+        <path d="M225.32 651.83 L225.32 650.18 M222.62 651.83 L228.02 651.83 M222.62 650.18 L228.02 650.18" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="162" data-part="interval"/>
+        <path d="M299.67 572.92 L299.67 542.02 M296.97 572.92 L302.37 572.92 M296.97 542.02 L302.37 542.02" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="163" data-part="interval"/>
+        <path d="M374.02 605.12 L374.02 585.64 M371.32 605.12 L376.72 605.12 M371.32 585.64 L376.72 585.64" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="164" data-part="interval"/>
+      </g>
+      <g id="layer-l2-rechallenge-COMPLEX" class="layer role-observed" data-layer="l2" data-table="t2">
+        <title>observed (calibration)</title>
+        <path d="M 75.17 623.61 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="130"/>
+        <path d="M 76.72 617.5 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="131"/>
+        <path d="M 79.82 601.49 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="132"/>
+        <path d="M 86.01 606.43 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="133"/>
+        <path d="M 98.41 608.96 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="134"/>
+        <path d="M 110.8 619.55 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="135"/>
+        <path d="M 123.19 626.05 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="136"/>
+        <path d="M 147.97 635.77 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="137"/>
+        <path d="M 222.32 651.33 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="138"/>
+        <path d="M 296.67 570.89 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="139"/>
+        <path d="M 371.02 593.93 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="140"/>
+        <path d="M 75.17 628.35 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="152"/>
+        <path d="M 76.72 612.91 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="153"/>
+        <path d="M 79.82 605.15 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="154"/>
+        <path d="M 86.01 606.85 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="155"/>
+        <path d="M 98.41 605.98 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="156"/>
+        <path d="M 110.8 623.99 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="157"/>
+        <path d="M 123.19 622.69 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="158"/>
+        <path d="M 147.97 637.01 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="159"/>
+        <path d="M 222.32 650.64 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="160"/>
+        <path d="M 296.67 581.15 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="161"/>
+        <path d="M 371.02 596.35 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="162"/>
+      </g>
+      <g id="layer-l3-rechallenge-COMPLEX" class="layer role-observed-statistic" data-layer="l3" data-table="t3">
+        <title>observed (held-out protocol prediction)</title>
+      </g>
+      <g id="layer-l4-rechallenge-COMPLEX" class="layer role-missing" data-layer="l4" data-table="t4">
+        <title>missing record (at its prediction)</title>
+      </g>
+      <g id="layer-l5-rechallenge-COMPLEX" class="layer role-excluded" data-layer="l5" data-table="t5">
+        <title>excluded record (at its prediction)</title>
+      </g>
+    </g>
+    <path d="M63.38 534.21 L63.38 657.48 L388.82 657.48" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="56.38" y="659.53" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="56.38" y="614.67" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.5</text>
+    <text x="56.38" y="569.82" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.0</text>
+    <path d="M76.62 657.48 L76.62 661.48 M138.58 657.48 L138.58 661.48 M200.54 657.48 L200.54 661.48 M262.5 657.48 L262.5 661.48 M324.46 657.48 L324.46 661.48 M386.41 657.48 L386.41 661.48 M59.38 656.11 L63.38 656.11 M59.38 611.26 L63.38 611.26 M59.38 566.4 L63.38 566.4" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="63.38" y="513.86" width="325.44" height="18.35" fill="#EFEFEF"/>
+    <text x="226.1" y="526.82" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">rechallenge · COMPLEX</text>
+  </g>
+  <g id="panel-rechallenge-SIGNAL" class="panel">
+    <title>subject = rechallenge, endpoint = SIGNAL</title>
+    <rect x="434.19" y="534.21" width="325.44" height="123.27" fill="#FFFFFF"/>
+    <path d="M447.44 534.21 L447.44 657.48 M509.4 534.21 L509.4 657.48 M571.35 534.21 L571.35 657.48 M633.31 534.21 L633.31 657.48 M695.27 534.21 L695.27 657.48 M757.23 534.21 L757.23 657.48 M434.19 652.54 L759.63 652.54 M434.19 617.96 L759.63 617.96 M434.19 583.37 L759.63 583.37 M434.19 548.79 L759.63 548.79" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-rechallenge-SIGNAL" class="data" clip-path="url(#clip-7)">
+      <g id="layer-l0-rechallenge-SIGNAL" class="layer role-individual-prediction" data-layer="l0" data-table="t0">
+        <title>fitted trajectory</title>
+        <path d="M448.99 651.71 L450.54 649.86 L453.63 645.08 L459.83 635.84 L472.22 624.66 L484.61 621 L497 621.51 L521.79 627.5 L596.14 644.47 L670.49 556.12 L744.84 584.06" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-l1-rechallenge-SIGNAL" class="layer role-simulated-statistic" data-layer="l1" data-table="t1">
+        <title>90% band under the measurement law</title>
+        <path d="M448.99 651.86 L448.99 651.57 M446.29 651.86 L451.69 651.86 M446.29 651.57 L451.69 651.57" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="143" data-part="interval"/>
+        <path d="M450.54 650.32 L450.54 649.34 M447.84 650.32 L453.24 650.32 M447.84 649.34 L453.24 649.34" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="144" data-part="interval"/>
+        <path d="M453.63 646.55 L453.63 643.86 M450.93 646.55 L456.33 646.55 M450.93 643.86 L456.33 643.86" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="145" data-part="interval"/>
+        <path d="M459.83 638.41 L459.83 633.09 M457.13 638.41 L462.53 638.41 M457.13 633.09 L462.53 633.09" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="146" data-part="interval"/>
+        <path d="M472.22 630.52 L472.22 619.88 M469.52 630.52 L474.92 630.52 M469.52 619.88 L474.92 619.88" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="147" data-part="interval"/>
+        <path d="M484.61 627.09 L484.61 614.35 M481.91 627.09 L487.31 627.09 M481.91 614.35 L487.31 614.35" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="148" data-part="interval"/>
+        <path d="M497 626.54 L497 615.97 M494.3 626.54 L499.7 626.54 M494.3 615.97 L499.7 615.97" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="149" data-part="interval"/>
+        <path d="M521.79 631.78 L521.79 622.92 M519.09 631.78 L524.49 631.78 M519.09 622.92 L524.49 622.92" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="150" data-part="interval"/>
+        <path d="M596.14 645.89 L596.14 643.06 M593.44 645.89 L598.84 645.89 M593.44 643.06 L598.84 643.06" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="151" data-part="interval"/>
+        <path d="M670.49 570.71 L670.49 539.81 M667.79 570.71 L673.19 570.71 M667.79 539.81 L673.19 539.81" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="152" data-part="interval"/>
+        <path d="M744.84 598.92 L744.84 572.73 M742.14 598.92 L747.54 598.92 M742.14 572.73 L747.54 572.73" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="153" data-part="interval"/>
+        <path d="M448.99 651.87 L448.99 651.57 M446.29 651.87 L451.69 651.87 M446.29 651.57 L451.69 651.57" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="165" data-part="interval"/>
+        <path d="M450.54 650.32 L450.54 649.36 M447.84 650.32 L453.24 650.32 M447.84 649.36 L453.24 649.36" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="166" data-part="interval"/>
+        <path d="M453.63 646.39 L453.63 643.53 M450.93 646.39 L456.33 646.39 M450.93 643.53 L456.33 643.53" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="167" data-part="interval"/>
+        <path d="M459.83 638.76 L459.83 632.95 M457.13 638.76 L462.53 638.76 M457.13 632.95 L462.53 632.95" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="168" data-part="interval"/>
+        <path d="M472.22 629.02 L472.22 620.59 M469.52 629.02 L474.92 629.02 M469.52 620.59 L474.92 620.59" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="169" data-part="interval"/>
+        <path d="M484.61 627.03 L484.61 615.93 M481.91 627.03 L487.31 627.03 M481.91 615.93 L487.31 615.93" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="170" data-part="interval"/>
+        <path d="M497 627.47 L497 616.06 M494.3 627.47 L499.7 627.47 M494.3 616.06 L499.7 616.06" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="171" data-part="interval"/>
+        <path d="M521.79 632.54 L521.79 622.82 M519.09 632.54 L524.49 632.54 M519.09 622.82 L524.49 622.82" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="172" data-part="interval"/>
+        <path d="M596.14 645.87 L596.14 643.16 M593.44 645.87 L598.84 645.87 M593.44 643.16 L598.84 643.16" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="173" data-part="interval"/>
+        <path d="M670.49 572.62 L670.49 540.35 M667.79 572.62 L673.19 572.62 M667.79 540.35 L673.19 540.35" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="174" data-part="interval"/>
+        <path d="M744.84 597.5 L744.84 571.48 M742.14 597.5 L747.54 597.5 M742.14 571.48 L747.54 571.48" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="175" data-part="interval"/>
+      </g>
+      <g id="layer-l2-rechallenge-SIGNAL" class="layer role-observed" data-layer="l2" data-table="t2">
+        <title>observed (calibration)</title>
+        <path d="M 445.99 651.88 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="141"/>
+        <path d="M 447.54 650.18 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="142"/>
+        <path d="M 450.63 644.68 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="143"/>
+        <path d="M 456.83 633.94 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="144"/>
+        <path d="M 469.22 622.87 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="145"/>
+        <path d="M 481.61 626.98 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="146"/>
+        <path d="M 494 617.83 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="147"/>
+        <path d="M 518.79 626.72 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="148"/>
+        <path d="M 593.14 643.88 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="149"/>
+        <path d="M 667.49 564.51 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="150"/>
+        <path d="M 741.84 586.55 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="151"/>
+        <path d="M 445.99 651.55 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="163"/>
+        <path d="M 447.54 649.81 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="164"/>
+        <path d="M 450.63 644.63 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="165"/>
+        <path d="M 456.83 634.97 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="166"/>
+        <path d="M 469.22 622.5 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="167"/>
+        <path d="M 481.61 618.03 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="168"/>
+        <path d="M 494 624.31 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="169"/>
+        <path d="M 518.79 625.78 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="170"/>
+        <path d="M 593.14 644.69 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="171"/>
+        <path d="M 667.49 563.91 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="172"/>
+        <path d="M 741.84 579.94 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt" data-row="173"/>
+      </g>
+      <g id="layer-l3-rechallenge-SIGNAL" class="layer role-observed-statistic" data-layer="l3" data-table="t3">
+        <title>observed (held-out protocol prediction)</title>
+      </g>
+      <g id="layer-l4-rechallenge-SIGNAL" class="layer role-missing" data-layer="l4" data-table="t4">
+        <title>missing record (at its prediction)</title>
+      </g>
+      <g id="layer-l5-rechallenge-SIGNAL" class="layer role-excluded" data-layer="l5" data-table="t5">
+        <title>excluded record (at its prediction)</title>
+      </g>
+    </g>
+    <path d="M434.19 534.21 L434.19 657.48 L759.63 657.48" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="427.19" y="655.95" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="427.19" y="621.37" font-size="10.5" fill="#1A1A1A" text-anchor="end">2.5</text>
+    <text x="427.19" y="586.78" font-size="10.5" fill="#1A1A1A" text-anchor="end">5.0</text>
+    <text x="427.19" y="552.2" font-size="10.5" fill="#1A1A1A" text-anchor="end">7.5</text>
+    <path d="M447.44 657.48 L447.44 661.48 M509.4 657.48 L509.4 661.48 M571.35 657.48 L571.35 661.48 M633.31 657.48 L633.31 661.48 M695.27 657.48 L695.27 661.48 M757.23 657.48 L757.23 661.48 M430.19 652.54 L434.19 652.54 M430.19 617.96 L434.19 617.96 M430.19 583.37 L434.19 583.37 M430.19 548.79 L434.19 548.79" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="434.19" y="513.86" width="325.44" height="18.35" fill="#EFEFEF"/>
+    <text x="596.91" y="526.82" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">rechallenge · SIGNAL</text>
+  </g>
+  <g id="panel-mid-COMPLEX" class="panel">
+    <title>subject = mid, endpoint = COMPLEX</title>
+    <rect x="63.38" y="691.83" width="325.44" height="123.27" fill="#FFFFFF"/>
+    <path d="M76.62 691.83 L76.62 815.1 M138.58 691.83 L138.58 815.1 M200.54 691.83 L200.54 815.1 M262.5 691.83 L262.5 815.1 M324.46 691.83 L324.46 815.1 M386.41 691.83 L386.41 815.1 M63.38 810.51 L388.82 810.51 M63.38 774.68 L388.82 774.68 M63.38 738.84 L388.82 738.84 M63.38 703.01 L388.82 703.01" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-mid-COMPLEX" class="data" clip-path="url(#clip-8)">
+      <g id="layer-l0-mid-COMPLEX" class="layer role-individual-prediction" data-layer="l0" data-table="t0">
+        <title>fitted trajectory</title>
+        <path d="M78.17 755.19 L79.72 732.74 L82.82 717.71 L89.01 716.21 L101.41 725.49 L113.8 734.55 L126.19 742.9 L150.97 758.32 L225.32 792.43 L299.67 805.64 L374.02 809.3" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-l1-mid-COMPLEX" class="layer role-simulated-statistic" data-layer="l1" data-table="t1">
+        <title>90% band under the measurement law</title>
+        <path d="M78.17 764.45 L78.17 745.82 M75.47 764.45 L80.87 764.45 M75.47 745.82 L80.87 745.82" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="176" data-part="interval"/>
+        <path d="M79.72 747.56 L79.72 720.83 M77.02 747.56 L82.42 747.56 M77.02 720.83 L82.42 720.83" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="177" data-part="interval"/>
+        <path d="M82.82 734.05 L82.82 703.28 M80.12 734.05 L85.52 734.05 M80.12 703.28 L85.52 703.28" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="178" data-part="interval"/>
+        <path d="M89.01 731.12 L89.01 700.84 M86.31 731.12 L91.71 731.12 M86.31 700.84 L91.71 700.84" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="179" data-part="interval"/>
+        <path d="M101.41 743.65 L101.41 711.1 M98.71 743.65 L104.11 743.65 M98.71 711.1 L104.11 711.1" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="180" data-part="interval"/>
+        <path d="M113.8 747.47 L113.8 723.6 M111.1 747.47 L116.5 747.47 M111.1 723.6 L116.5 723.6" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="181" data-part="interval"/>
+        <path d="M126.19 754.18 L126.19 731.49 M123.49 754.18 L128.89 754.18 M123.49 731.49 L128.89 731.49" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="182" data-part="interval"/>
+        <path d="M150.97 767.43 L150.97 749.45 M148.27 767.43 L153.67 767.43 M148.27 749.45 L153.67 749.45" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="183" data-part="interval"/>
+        <path d="M225.32 795.59 L225.32 789.39 M222.62 795.59 L228.02 795.59 M222.62 789.39 L228.02 789.39" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="184" data-part="interval"/>
+        <path d="M299.67 806.41 L299.67 804.78 M296.97 806.41 L302.37 806.41 M296.97 804.78 L302.37 804.78" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="185" data-part="interval"/>
+        <path d="M374.02 809.5 L374.02 809.11 M371.32 809.5 L376.72 809.5 M371.32 809.11 L376.72 809.11" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="186" data-part="interval"/>
+      </g>
+      <g id="layer-l2-mid-COMPLEX" class="layer role-observed" data-layer="l2" data-table="t2">
+        <title>observed (calibration)</title>
+      </g>
+      <g id="layer-l3-mid-COMPLEX" class="layer role-observed-statistic" data-layer="l3" data-table="t3">
+        <title>observed (held-out protocol prediction)</title>
+        <path d="M 75.17 760.01 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="0"/>
+        <path d="M 76.72 734.31 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="1"/>
+        <path d="M 79.82 723.9 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="2"/>
+        <path d="M 86.01 697.43 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="3"/>
+        <path d="M 98.41 734.37 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="4"/>
+        <path d="M 110.8 743.18 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="5"/>
+        <path d="M 123.19 745.01 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="6"/>
+        <path d="M 147.97 761 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="7"/>
+        <path d="M 222.32 789.93 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="8"/>
+        <path d="M 296.67 805.53 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="9"/>
+        <path d="M 371.02 809.11 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="10"/>
+      </g>
+      <g id="layer-l4-mid-COMPLEX" class="layer role-missing" data-layer="l4" data-table="t4">
+        <title>missing record (at its prediction)</title>
+      </g>
+      <g id="layer-l5-mid-COMPLEX" class="layer role-excluded" data-layer="l5" data-table="t5">
+        <title>excluded record (at its prediction)</title>
+      </g>
+    </g>
+    <path d="M63.38 691.83 L63.38 815.1 L388.82 815.1" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="76.62" y="829.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="138.58" y="829.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">10</text>
+    <text x="200.54" y="829.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">20</text>
+    <text x="262.5" y="829.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">30</text>
+    <text x="324.46" y="829.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">40</text>
+    <text x="386.41" y="829.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">50</text>
+    <text x="56.38" y="813.92" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="56.38" y="778.09" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.5</text>
+    <text x="56.38" y="742.25" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.0</text>
+    <text x="56.38" y="706.42" font-size="10.5" fill="#1A1A1A" text-anchor="end">1.5</text>
+    <path d="M76.62 815.1 L76.62 819.1 M138.58 815.1 L138.58 819.1 M200.54 815.1 L200.54 819.1 M262.5 815.1 L262.5 819.1 M324.46 815.1 L324.46 819.1 M386.41 815.1 L386.41 819.1 M59.38 810.51 L63.38 810.51 M59.38 774.68 L63.38 774.68 M59.38 738.84 L63.38 738.84 M59.38 703.01 L63.38 703.01" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="63.38" y="671.48" width="325.44" height="18.35" fill="#EFEFEF"/>
+    <text x="226.1" y="684.44" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">mid · COMPLEX</text>
+  </g>
+  <g id="panel-mid-SIGNAL" class="panel">
+    <title>subject = mid, endpoint = SIGNAL</title>
+    <rect x="434.19" y="691.83" width="325.44" height="123.27" fill="#FFFFFF"/>
+    <path d="M447.44 691.83 L447.44 815.1 M509.4 691.83 L509.4 815.1 M571.35 691.83 L571.35 815.1 M633.31 691.83 L633.31 815.1 M695.27 691.83 L695.27 815.1 M757.23 691.83 L757.23 815.1 M434.19 811.8 L759.63 811.8 M434.19 769.21 L759.63 769.21 M434.19 726.62 L759.63 726.62" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-mid-SIGNAL" class="data" clip-path="url(#clip-9)">
+      <g id="layer-l0-mid-SIGNAL" class="layer role-individual-prediction" data-layer="l0" data-table="t0">
+        <title>fitted trajectory</title>
+        <path d="M448.99 809.02 L450.54 803.36 L453.63 789.87 L459.83 765.11 L472.22 733.73 L484.61 719.87 L497 716.26 L521.79 724.22 L596.14 772.42 L670.49 799.72 L744.84 808.62" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+      <g id="layer-l1-mid-SIGNAL" class="layer role-simulated-statistic" data-layer="l1" data-table="t1">
+        <title>90% band under the measurement law</title>
+        <path d="M448.99 809.5 L448.99 808.51 M446.29 809.5 L451.69 809.5 M446.29 808.51 L451.69 808.51" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="187" data-part="interval"/>
+        <path d="M450.54 804.9 L450.54 801.74 M447.84 804.9 L453.24 804.9 M447.84 801.74 L453.24 801.74" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="188" data-part="interval"/>
+        <path d="M453.63 793.71 L453.63 786.08 M450.93 793.71 L456.33 793.71 M450.93 786.08 L456.33 786.08" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="189" data-part="interval"/>
+        <path d="M459.83 772.91 L459.83 755.86 M457.13 772.91 L462.53 772.91 M457.13 755.86 L462.53 755.86" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="190" data-part="interval"/>
+        <path d="M472.22 748.63 L472.22 720.21 M469.52 748.63 L474.92 748.63 M469.52 720.21 L474.92 720.21" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="191" data-part="interval"/>
+        <path d="M484.61 735.57 L484.61 703.23 M481.91 735.57 L487.31 735.57 M481.91 703.23 L487.31 703.23" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="192" data-part="interval"/>
+        <path d="M497 734.11 L497 697.43 M494.3 734.11 L499.7 734.11 M494.3 697.43 L499.7 697.43" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="193" data-part="interval"/>
+        <path d="M521.79 738.76 L521.79 710.1 M519.09 738.76 L524.49 738.76 M519.09 710.1 L524.49 710.1" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="194" data-part="interval"/>
+        <path d="M596.14 779.49 L596.14 765.55 M593.44 779.49 L598.84 779.49 M593.44 765.55 L598.84 765.55" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="195" data-part="interval"/>
+        <path d="M670.49 802 L670.49 797.62 M667.79 802 L673.19 802 M667.79 797.62 L673.19 797.62" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="196" data-part="interval"/>
+        <path d="M744.84 809.21 L744.84 808.09 M742.14 809.21 L747.54 809.21 M742.14 808.09 L747.54 808.09" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt" data-row="197" data-part="interval"/>
+      </g>
+      <g id="layer-l2-mid-SIGNAL" class="layer role-observed" data-layer="l2" data-table="t2">
+        <title>observed (calibration)</title>
+      </g>
+      <g id="layer-l3-mid-SIGNAL" class="layer role-observed-statistic" data-layer="l3" data-table="t3">
+        <title>observed (held-out protocol prediction)</title>
+        <path d="M 445.99 808.89 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="11"/>
+        <path d="M 447.54 803.72 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="12"/>
+        <path d="M 450.63 793.18 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="13"/>
+        <path d="M 456.83 768.6 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="14"/>
+        <path d="M 469.22 737.74 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="15"/>
+        <path d="M 481.61 723.45 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="16"/>
+        <path d="M 494 717.61 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="17"/>
+        <path d="M 518.79 727.04 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="18"/>
+        <path d="M 593.14 768.36 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="19"/>
+        <path d="M 667.49 800.54 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="20"/>
+        <path d="M 741.84 808.77 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000" data-row="21"/>
+      </g>
+      <g id="layer-l4-mid-SIGNAL" class="layer role-missing" data-layer="l4" data-table="t4">
+        <title>missing record (at its prediction)</title>
+      </g>
+      <g id="layer-l5-mid-SIGNAL" class="layer role-excluded" data-layer="l5" data-table="t5">
+        <title>excluded record (at its prediction)</title>
+      </g>
+    </g>
+    <path d="M434.19 691.83 L434.19 815.1 L759.63 815.1" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="447.44" y="829.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="509.4" y="829.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">10</text>
+    <text x="571.35" y="829.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">20</text>
+    <text x="633.31" y="829.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">30</text>
+    <text x="695.27" y="829.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">40</text>
+    <text x="757.23" y="829.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">50</text>
+    <text x="427.19" y="815.21" font-size="10.5" fill="#1A1A1A" text-anchor="end">0</text>
+    <text x="427.19" y="772.62" font-size="10.5" fill="#1A1A1A" text-anchor="end">2.5</text>
+    <text x="427.19" y="730.04" font-size="10.5" fill="#1A1A1A" text-anchor="end">5.0</text>
+    <path d="M447.44 815.1 L447.44 819.1 M509.4 815.1 L509.4 819.1 M571.35 815.1 L571.35 819.1 M633.31 815.1 L633.31 819.1 M695.27 815.1 L695.27 819.1 M757.23 815.1 L757.23 819.1 M430.19 811.8 L434.19 811.8 M430.19 769.21 L434.19 769.21 M430.19 726.62 L434.19 726.62" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <rect x="434.19" y="671.48" width="325.44" height="18.35" fill="#EFEFEF"/>
+    <text x="596.91" y="684.44" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">mid · SIGNAL</text>
+  </g>
+  <text x="411.5" y="847.89" font-size="12" fill="#1A1A1A" text-anchor="middle">Time</text>
+  <text x="25.14" y="438.23" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 438.23)">Value</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <path d="M775.63 67.99 L795.63 67.99" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="801.63" y="71.56" font-size="11" fill="#1A1A1A">fitted trajectory</text>
+    <path d="M785.63 80.69 L785.63 92.69 M788.33 80.69 L782.93 80.69 M788.33 92.69 L782.93 92.69" fill="none" stroke="#0072B2" stroke-width="1.2" stroke-dasharray="4.8 3" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="801.63" y="90.26" font-size="11" fill="#1A1A1A">90% band under the measurement law</text>
+    <path d="M 782.63 105.39 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="801.63" y="108.96" font-size="11" fill="#1A1A1A">observed (calibration)</text>
+    <path d="M 782.63 124.09 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#000000"/>
+    <text x="801.63" y="127.66" font-size="11" fill="#1A1A1A">observed (held-out protocol prediction)</text>
+    <path d="M783.08 140.24 L788.18 140.24 L788.18 145.34 L783.08 145.34 Z" fill="none" stroke="#5A5A5A" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="801.63" y="146.36" font-size="11" fill="#1A1A1A">missing record (at its prediction)</text>
+    <path d="M783.23 159.09 L788.03 163.89 M783.23 163.89 L788.03 159.09" fill="none" stroke="#D55E00" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="801.63" y="165.06" font-size="11" fill="#1A1A1A">excluded record (at its prediction)</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="867.23" font-size="10" fill="#555555">panels by experiment and endpoint</text>
+    <text x="14" y="880.73" font-size="10" fill="#555555">objective DeterministicMechanisticLikelihood; residuals on the scale y - h, on the observation&#39;s scale</text>
+    <text x="14" y="894.23" font-size="10" fill="#555555">90% band under the measurement law: Hyndman-Fan type 7 quantiles of 200 keyed draws (seed 329) from each endpoint&#39;s declared residual law at the record&#39;s prediction (qualification not stated)</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="912.2" font-size="9" fill="#555555">ligand-inhibitor-panel: fitted trajectories [qsp_fit] · model 53e6f756e852</text>
+  </g>
+</svg>

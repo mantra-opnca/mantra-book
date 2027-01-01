@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="540" viewBox="0 0 860 540" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Differentials over log_CL and log_V</title>
+  <desc id="figure-desc">Differentials over log_CL and log_V. analysis vectors. x: log_CL (log_positive); y: log_V (log_positive). layers: differential (estimate, vector, 25 rows). notes: differential: 25 vectors supplied, 25 valid, 25 drawn; differential: direction only, every arrow drawn the same length; the components are in the figure&#39;s table; held_at_anchor nuisance coordinates; conditional eta modes solved per subject at each candidate (no reuse of anchor modes); Laplace log-determinant included exactly; exact implicit-adjoint chart gradient of the observed LaplaceContinuous objective at held-at-anchor nuisance coordinates, restricted to the scanned axes; design tensor_grid:5_per_axis; the arrows are the differential&#39;s components read in this chart as if it were Euclidean (declared by the request): not a gradient, and not invariant under a change of chart; differential: 5 of 25 vectors cut by the panel&#39;s edge</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:427b8cd35d07523dbff451073689ee1e418969edddfb6415d40ecc930664e3d7","figure_id":null,"footer":"Differentials over log_CL and log_V [vectors] · model single-oral-dose bf195934150d · run run-20270101194241-f37b · laplace_continuous_observed_nll","notes":["differential: 25 vectors supplied, 25 valid, 25 drawn","differential: direction only, every arrow drawn the same length; the components are in the figure's table","held_at_anchor nuisance coordinates; conditional eta modes solved per subject at each candidate (no reuse of anchor modes); Laplace log-determinant included exactly","exact implicit-adjoint chart gradient of the observed LaplaceContinuous objective at held-at-anchor nuisance coordinates, restricted to the scanned axes","design tensor_grid:5_per_axis","the arrows are the differential's components read in this chart as if it were Euclidean (declared by the request): not a gradient, and not invariant under a change of chart","differential: 5 of 25 vectors cut by the panel's edge"],"provenance":{"builder":{"name":"mantra-plot::vectors","version":"0.1.0"},"bundle_id":"run-20270101194241-f37b","model_id":"single-oral-dose","model_semantic_hash":"bf195934150d3b55243d351b8a85e381fc6034198ec9d25f52dc108aba81dce7","objective":"laplace_continuous_observed_nll","run_id":"run-20270101194241-f37b","sources":[{"digest":"sha256:e08e899e893e803b50f48060f70e48c0eb6934128b9e4bea0be987ae37d91a4a","id":"run-20270101194241-f37b","kind":"run_bundle:surface_exploration_report"},{"digest":"sha256:64e58dd7eba542420e6daab10c69f42fd6a53953462bf9733299cadef0674044","kind":"surface_exploration_points"}]},"rendered_notes":["differential: 5 of 25 vectors cut by the panel's edge"],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":540.0,"width":860.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="70.06" y="41" width="578.67" height="316.6"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="860" height="540" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Differentials over log_CL and log_V</text>
+  <g id="panel-all" class="panel">
+    <rect x="70.06" y="41" width="578.67" height="316.6" fill="#FFFFFF"/>
+    <path d="M132.41 41 L132.41 357.6 M198.17 41 L198.17 357.6 M263.93 41 L263.93 357.6 M329.69 41 L329.69 357.6 M395.44 41 L395.44 357.6 M461.2 41 L461.2 357.6 M526.96 41 L526.96 357.6 M592.72 41 L592.72 357.6 M70.06 344.93 L648.73 344.93 M70.06 308.95 L648.73 308.95 M70.06 272.98 L648.73 272.98 M70.06 237 L648.73 237 M70.06 201.02 L648.73 201.02 M70.06 165.05 L648.73 165.05 M70.06 129.07 L648.73 129.07 M70.06 93.09 L648.73 93.09 M70.06 57.11 L648.73 57.11" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-all" class="data" clip-path="url(#clip-0)">
+      <g id="layer-vector-all" class="layer role-estimate" data-layer="vector" data-table="arrows">
+        <title>differential</title>
+        <g class="vector" data-row="0" data-id="00" data-outcome="drawn">
+          <path d="M96.36 343.21 L96.03 322.21" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M95.92 315.21 L98.48 322.17 L93.58 322.25 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="1" data-id="01" data-outcome="drawn">
+          <path d="M96.36 271.25 L96.09 250.26" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M96 243.26 L98.54 250.22 L93.64 250.29 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="2" data-id="02" data-outcome="drawn">
+          <path d="M96.36 199.3 L96.14 178.3" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M96.06 171.3 L98.59 178.27 L93.69 178.33 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="3" data-id="03" data-outcome="drawn">
+          <path d="M96.36 127.35 L96.17 106.35" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M96.1 99.35 L98.62 106.32 L93.72 106.37 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="4" data-id="04" data-outcome="clipped">
+          <path d="M96.36 55.39 L96.2 34.39" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M96.14 27.39 L98.65 34.37 L93.75 34.41 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="5" data-id="05" data-outcome="drawn">
+          <path d="M227.88 343.21 L227.6 322.21" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M227.51 315.21 L230.05 322.18 L225.15 322.24 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="6" data-id="06" data-outcome="drawn">
+          <path d="M227.88 271.25 L227.66 250.26" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M227.58 243.26 L230.11 250.23 L225.21 250.28 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="7" data-id="07" data-outcome="drawn">
+          <path d="M227.88 199.3 L227.7 178.3" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M227.63 171.3 L230.15 178.28 L225.25 178.32 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="8" data-id="08" data-outcome="drawn">
+          <path d="M227.88 127.35 L227.72 106.35" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M227.67 99.35 L230.17 106.33 L225.27 106.36 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="9" data-id="09" data-outcome="clipped">
+          <path d="M227.88 55.39 L227.75 34.39" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M227.7 27.39 L230.2 34.38 L225.3 34.41 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="10" data-id="10" data-outcome="drawn">
+          <path d="M359.39 343.21 L359.18 322.21" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M359.1 315.21 L361.63 322.18 L356.73 322.24 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="11" data-id="11" data-outcome="drawn">
+          <path d="M359.39 271.25 L359.22 250.26" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M359.16 243.26 L361.67 250.24 L356.77 250.28 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="12" data-id="12" data-outcome="drawn">
+          <path d="M359.39 199.3 L359.25 178.3" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M359.21 171.3 L361.7 178.28 L356.8 178.32 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="13" data-id="13" data-outcome="drawn">
+          <path d="M359.39 127.35 L359.28 106.35" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M359.24 99.35 L361.73 106.33 L356.83 106.36 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="14" data-id="14" data-outcome="clipped">
+          <path d="M359.39 55.39 L359.3 34.39" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M359.27 27.39 L361.75 34.38 L356.85 34.4 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="15" data-id="15" data-outcome="drawn">
+          <path d="M490.91 343.21 L490.75 322.21" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M490.69 315.21 L493.2 322.19 L488.3 322.23 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="16" data-id="16" data-outcome="drawn">
+          <path d="M490.91 271.25 L490.79 250.25" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M490.74 243.26 L493.24 250.24 L488.34 250.27 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="17" data-id="17" data-outcome="drawn">
+          <path d="M490.91 199.3 L490.81 178.3" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M490.78 171.3 L493.26 178.29 L488.36 178.31 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="18" data-id="18" data-outcome="drawn">
+          <path d="M490.91 127.35 L490.83 106.35" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M490.81 99.35 L493.28 106.34 L488.38 106.35 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="19" data-id="19" data-outcome="clipped">
+          <path d="M490.91 55.39 L490.85 34.39" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M490.83 27.39 L493.3 34.38 L488.4 34.4 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="20" data-id="20" data-outcome="drawn">
+          <path d="M622.43 343.21 L622.32 322.21" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M622.28 315.21 L624.77 322.2 L619.87 322.22 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="21" data-id="21" data-outcome="drawn">
+          <path d="M622.43 271.25 L622.35 250.25" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M622.32 243.25 L624.8 250.25 L619.9 250.26 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="22" data-id="22" data-outcome="drawn">
+          <path d="M622.43 199.3 L622.37 178.3" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M622.35 171.3 L624.82 178.29 L619.92 178.31 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="23" data-id="23" data-outcome="drawn">
+          <path d="M622.43 127.35 L622.39 106.35" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M622.38 99.35 L624.84 106.34 L619.94 106.35 Z" fill="#0072B2" data-part="head"/>
+        </g>
+        <g class="vector" data-row="24" data-id="24" data-outcome="clipped">
+          <path d="M622.43 55.39 L622.4 34.39" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt" data-part="shaft"/>
+          <path d="M622.4 27.39 L624.85 34.39 L619.95 34.39 Z" fill="#0072B2" data-part="head"/>
+        </g>
+      </g>
+    </g>
+    <path d="M70.06 41 L70.06 357.6 L648.73 357.6" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="132.41" y="372.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.300</text>
+    <text x="198.17" y="372.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.325</text>
+    <text x="263.93" y="372.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.350</text>
+    <text x="329.69" y="372.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.375</text>
+    <text x="395.44" y="372.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.400</text>
+    <text x="461.2" y="372.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.425</text>
+    <text x="526.96" y="372.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.450</text>
+    <text x="592.72" y="372.35" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.475</text>
+    <text x="63.06" y="348.34" font-size="10.5" fill="#1A1A1A" text-anchor="end">3.300</text>
+    <text x="63.06" y="312.37" font-size="10.5" fill="#1A1A1A" text-anchor="end">3.325</text>
+    <text x="63.06" y="276.39" font-size="10.5" fill="#1A1A1A" text-anchor="end">3.350</text>
+    <text x="63.06" y="240.41" font-size="10.5" fill="#1A1A1A" text-anchor="end">3.375</text>
+    <text x="63.06" y="204.43" font-size="10.5" fill="#1A1A1A" text-anchor="end">3.400</text>
+    <text x="63.06" y="168.46" font-size="10.5" fill="#1A1A1A" text-anchor="end">3.425</text>
+    <text x="63.06" y="132.48" font-size="10.5" fill="#1A1A1A" text-anchor="end">3.450</text>
+    <text x="63.06" y="96.5" font-size="10.5" fill="#1A1A1A" text-anchor="end">3.475</text>
+    <text x="63.06" y="60.53" font-size="10.5" fill="#1A1A1A" text-anchor="end">3.500</text>
+    <path d="M132.41 357.6 L132.41 361.6 M198.17 357.6 L198.17 361.6 M263.93 357.6 L263.93 361.6 M329.69 357.6 L329.69 361.6 M395.44 357.6 L395.44 361.6 M461.2 357.6 L461.2 361.6 M526.96 357.6 L526.96 361.6 M592.72 357.6 L592.72 361.6 M66.06 344.93 L70.06 344.93 M66.06 308.95 L70.06 308.95 M66.06 272.98 L70.06 272.98 M66.06 237 L70.06 237 M66.06 201.02 L70.06 201.02 M66.06 165.05 L70.06 165.05 M66.06 129.07 L70.06 129.07 M66.06 93.09 L70.06 93.09 M66.06 57.11 L70.06 57.11" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+  </g>
+  <text x="359.39" y="390.39" font-size="12" fill="#1A1A1A" text-anchor="middle">log_CL (log_positive)</text>
+  <text x="25.14" y="199.3" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 199.3)">log_V (log_positive)</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <path d="M664.73 47.64 L678.13 47.64" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <path d="M684.73 47.64 L678.13 49.95 L678.13 45.33 Z" fill="#0072B2"/>
+    <text x="690.73" y="51.21" font-size="11" fill="#1A1A1A">differential (direction only)</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="409.73" font-size="10" fill="#555555">differential: 25 vectors supplied, 25 valid, 25 drawn</text>
+    <text x="14" y="423.23" font-size="10" fill="#555555">differential: direction only, every arrow drawn the same length; the components are in the figure&#39;s table</text>
+    <text x="14" y="436.73" font-size="10" fill="#555555">held_at_anchor nuisance coordinates; conditional eta modes solved per subject at each candidate (no reuse of anchor modes); Laplace log-determinant included</text>
+    <text x="14" y="450.23" font-size="10" fill="#555555">exactly</text>
+    <text x="14" y="463.73" font-size="10" fill="#555555">exact implicit-adjoint chart gradient of the observed LaplaceContinuous objective at held-at-anchor nuisance coordinates, restricted to the scanned axes</text>
+    <text x="14" y="477.23" font-size="10" fill="#555555">design tensor_grid:5_per_axis</text>
+    <text x="14" y="490.73" font-size="10" fill="#555555">the arrows are the differential&#39;s components read in this chart as if it were Euclidean (declared by the request): not a gradient, and not invariant under a change of</text>
+    <text x="14" y="504.23" font-size="10" fill="#555555">2 more note lines in the figure&#39;s metadata</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="522.2" font-size="9" fill="#555555">Differentials over log_CL and log_V [vectors] · model single-oral-dose bf195934150d · run run-20270101194241-f37b · laplace_continuous_observed_nll</text>
+  </g>
+</svg>

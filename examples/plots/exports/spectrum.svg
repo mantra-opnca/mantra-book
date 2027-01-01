@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="540" viewBox="0 0 860 540" role="img" aria-labelledby="figure-title figure-desc" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+  <title id="figure-title">Metric spectrum</title>
+  <desc id="figure-desc">Metric spectrum. analysis metric_spectrum. x: index (sorted); y: eigenvalue. layers: run-20270101194239-76f0 (eigenvalue, point, 5 rows); run-20270101194239-76f0 null cutoff (other, line, 2 rows). notes: full observed Laplace Hessian · declared fixed-effect domains; declared residual domains; Omega row-major log-Cholesky; null cutoff 1e-10 of the largest eigenvalue; run-20270101194239-76f0: 0 of 5 directions null at the cutoff 1.423e-5; positive definite</desc>
+  <metadata id="mantra-provenance"><![CDATA[{"figure_digest":"sha256:796b72a66a63f5288ffab69532c1e1818c7055a87690f23929579e22b45d35c8","figure_id":null,"footer":"Metric spectrum [metric_spectrum] · model 56b6e49f1ffa · run run-20270101194239-76f0","notes":["full observed Laplace Hessian · declared fixed-effect domains; declared residual domains; Omega row-major log-Cholesky","null cutoff 1e-10 of the largest eigenvalue","run-20270101194239-76f0: 0 of 5 directions null at the cutoff 1.423e-5; positive definite"],"provenance":{"builder":{"name":"mantra-plot::metric_spectrum","version":"0.1.0"},"bundle_id":"run-20270101194239-76f0","model_semantic_hash":"56b6e49f1ffa687b78bf678bff46cd6f53ca67099d5b808bf20609c39f6ae723","run_id":"run-20270101194239-76f0","sources":[{"digest":"sha256:811423809cd45540d98a76d7a3f51a17c40af219ad84934d41d297ffaa4fdcaa","id":"run-20270101194239-76f0","kind":"run_bundle:parameter_uncertainty_report"}]},"rendered_notes":[],"renderer":{"name":"mantra-plot-render","version":"0.1.0"},"schema":"mantra.rendered-figure/v1alpha1","settings":{"dpi":192.0,"font":"DejaVu Sans","height":540.0,"width":860.0},"status":null,"theme":{"base":"light","digest":"sha256:2dc2c8f9965d774c2c38b0ca35a34ed7f7d9f0cc4ae10bfc452701e51fb8b6b4","name":"light","patches":[]}}]]></metadata>
+  <defs>
+    <clipPath id="clip-0"><rect x="73.4" y="41" width="514.49" height="384.1"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="860" height="540" fill="#FFFFFF"/>
+  <text x="14" y="27.92" font-size="15" fill="#1A1A1A" font-weight="bold">Metric spectrum</text>
+  <g id="panel-all" class="panel">
+    <rect x="73.4" y="41" width="514.49" height="384.1" fill="#FFFFFF"/>
+    <path d="M96.79 41 L96.79 425.1 M155.25 41 L155.25 425.1 M213.72 41 L213.72 425.1 M272.18 41 L272.18 425.1 M330.65 41 L330.65 425.1 M389.11 41 L389.11 425.1 M447.58 41 L447.58 425.1 M506.04 41 L506.04 425.1 M564.51 41 L564.51 425.1 M73.4 378.07 L587.89 378.07 M73.4 308.23 L587.89 308.23 M73.4 238.4 L587.89 238.4 M73.4 168.56 L587.89 168.56 M73.4 98.72 L587.89 98.72" fill="none" stroke="#E3E3E3" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="butt"/>
+    <g id="data-all" class="data" clip-path="url(#clip-0)">
+      <g id="layer-l0-all" class="layer role-eigenvalue" data-layer="l0" data-table="t0">
+        <title>run-20270101194239-76f0</title>
+        <path d="M 93.79 58.46 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#0072B2" data-row="0"/>
+        <path d="M 210.72 105.89 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#0072B2" data-row="1"/>
+        <path d="M 327.65 138.92 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#0072B2" data-row="2"/>
+        <path d="M 444.58 151.9 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#0072B2" data-row="3"/>
+        <path d="M 561.51 176.77 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#0072B2" data-row="4"/>
+      </g>
+      <g id="layer-l1-all" class="layer role-other" data-layer="l1" data-table="t1">
+        <title>run-20270101194239-76f0 null cutoff</title>
+        <path d="M96.79 407.64 L564.51 407.64" fill="none" stroke="#009E73" stroke-width="1.6" stroke-dasharray="6.4 3.2 1.6 3.2" stroke-linejoin="round" stroke-linecap="butt"/>
+      </g>
+    </g>
+    <path d="M73.4 41 L73.4 425.1 L587.89 425.1" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="96.79" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0</text>
+    <text x="155.25" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">0.5</text>
+    <text x="213.72" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.0</text>
+    <text x="272.18" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">1.5</text>
+    <text x="330.65" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">2.0</text>
+    <text x="389.11" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">2.5</text>
+    <text x="447.58" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">3.0</text>
+    <text x="506.04" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">3.5</text>
+    <text x="564.51" y="439.85" font-size="10.5" fill="#1A1A1A" text-anchor="middle">4.0</text>
+    <text x="66.4" y="381.48" font-size="10.5" fill="#1A1A1A" text-anchor="end">1e-4</text>
+    <text x="66.4" y="311.64" font-size="10.5" fill="#1A1A1A" text-anchor="end">0.01</text>
+    <text x="66.4" y="241.81" font-size="10.5" fill="#1A1A1A" text-anchor="end">1</text>
+    <text x="66.4" y="171.97" font-size="10.5" fill="#1A1A1A" text-anchor="end">100</text>
+    <text x="66.4" y="102.13" font-size="10.5" fill="#1A1A1A" text-anchor="end">10000</text>
+    <path d="M96.79 425.1 L96.79 429.1 M155.25 425.1 L155.25 429.1 M213.72 425.1 L213.72 429.1 M272.18 425.1 L272.18 429.1 M330.65 425.1 L330.65 429.1 M389.11 425.1 L389.11 429.1 M447.58 425.1 L447.58 429.1 M506.04 425.1 L506.04 429.1 M564.51 425.1 L564.51 429.1 M69.4 378.07 L73.4 378.07 M69.4 308.23 L73.4 308.23 M69.4 238.4 L73.4 238.4 M69.4 168.56 L73.4 168.56 M69.4 98.72 L73.4 98.72" fill="none" stroke="#444444" stroke-width="1" stroke-linejoin="round" stroke-linecap="butt"/>
+  </g>
+  <text x="330.65" y="457.89" font-size="12" fill="#1A1A1A" text-anchor="middle">index (sorted)</text>
+  <text x="25.14" y="233.05" font-size="12" fill="#1A1A1A" text-anchor="middle" transform="rotate(-90 25.14 233.05)">eigenvalue</text>
+  <g id="legend" class="legend">
+    <title>legend</title>
+    <path d="M 610.89 47.64 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 Z" fill="#0072B2"/>
+    <text x="629.89" y="51.21" font-size="11" fill="#1A1A1A">run-20270101194239-76f0</text>
+    <path d="M603.89 66.34 L623.89 66.34" fill="none" stroke="#009E73" stroke-width="1.6" stroke-dasharray="6.4 3.2 1.6 3.2" stroke-linejoin="round" stroke-linecap="butt"/>
+    <text x="629.89" y="69.91" font-size="11" fill="#1A1A1A">run-20270101194239-76f0 null cutoff</text>
+  </g>
+  <g id="notes" class="notes">
+    <title>notes</title>
+    <text x="14" y="477.23" font-size="10" fill="#555555">full observed Laplace Hessian · declared fixed-effect domains; declared residual domains; Omega row-major log-Cholesky</text>
+    <text x="14" y="490.73" font-size="10" fill="#555555">null cutoff 1e-10 of the largest eigenvalue</text>
+    <text x="14" y="504.23" font-size="10" fill="#555555">run-20270101194239-76f0: 0 of 5 directions null at the cutoff 1.423e-5; positive definite</text>
+  </g>
+  <g id="footer" class="footer">
+    <title>figure provenance</title>
+    <text x="14" y="522.2" font-size="9" fill="#555555">Metric spectrum [metric_spectrum] · model 56b6e49f1ffa · run run-20270101194239-76f0</text>
+  </g>
+</svg>
