@@ -102,6 +102,8 @@ def excerpt(path,key):
     assert matches,(path,key)
     if key=='build':
         return '\n\n'.join(matches)
+    if key=='units':
+        return matches[0].split('    Description =')[0].rstrip()
     if key=='aggregate':
         return matches[0].split('    Term reported_quartiles')[0].rstrip()
     return matches[0]
@@ -154,7 +156,12 @@ def verify_examples(binary,source):
                 continue
             extra=['--events',Path(source)/'examples/models/frem-covariates/events.json'] if build=='frem' else []
             cli('build',ATLAS/(name+'.mantra'),'--build',build,'--out-dir',out/build,*extra)
-        # Keep the distinction between an arbitrary list and a pair executable.
+        renal=(ROOT/'examples/library/dsl/time-varying-renal-function.mantra').read_text()
+        alternative=out/'renal.mantra'
+        for form in ('step backward','smooth(curve = linear)','smooth(curve = log)'):
+            assert 'step forward' in renal and form in VALUES.read_text()
+            alternative.write_text(renal.replace('step forward',form))
+            cli('check',alternative)
         text=(ATLAS/'requests.mantra').read_text()
         probe=out/'probe.mantra'
         opening=text.split('Held parameters fixed',1)[1].split('Population prior joint',1)[0]
@@ -165,6 +172,7 @@ def verify_examples(binary,source):
         probe.write_text(renamed.replace('Parameter = CL, V, absorptionRate','Parameter = CL, V, absorptionrate'))
         report=json.loads(cli('check',probe,'--format','json',status=1))
         assert 'held' in {d['code'] for d in report['diagnostics']}
+        # A covariance takes exactly two effects even though the reader prints a list.
         for pair in ['ETA_CL','ETA_CL, ETA_V, ETA_KA']:
             probe.write_text(text.replace('Covariance = ETA_CL, ETA_V','Covariance = '+pair))
             report=json.loads(cli('check',probe,'--format','json',status=1))

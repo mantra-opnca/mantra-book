@@ -18,7 +18,8 @@ Shared spelling | Where a fixed and an individual declaration both use `CL`, wri
 @inputs
 Each row | The left side names the input. In `covariate(WT)`, `WT` names the subject covariate. Write the input unit after the closing parenthesis. Repeat the row with a different input name for another covariate.
 @covariates
-Imputation | Write the covariate name followed by `imputation`. With `step forward` a measurement applies from the measurement time until the next value. Declare the series in the subject data and use the same covariate name in the model.
+Imputation | Write the covariate name followed by `imputation`. With `step forward` a measurement applies from the measurement time until the next value. Use `step backward` to take the next measurement between observations.
+Interpolation | Choose `smooth(curve = linear)` to interpolate on the measured scale or `smooth(curve = log)` for positive values interpolated on the log scale. Declare the series in the subject data and use the same covariate name in the model.
 @outputs
 Each row | Name one output on the left. Write the calculation on the right. In this model `A` names an amount and `V_i` a volume. To observe the resulting concentration use `Prediction = output(CONC)`.
 @subject
@@ -31,10 +32,11 @@ Dependent and Source | Give a single parameter name in each field. With `Kind = 
 @bounded
 Parameter | Name one individual parameter. In the example `CL_i` identifies the whole individual expression.
 Effects | List the random effects that enter the bounded relation, separated by commas. A single effect such as `ETA_CL` needs no comma.
-Form | Match the form to the individual expression. `exponential` describes an exponential link and `inverse logit` an inverse logit link.
+Form | Match the form to the individual expression. `additive` applies to an unrestricted parameter, `exponential` to a lower bound, `reflected exponential` to an upper bound and `inverse logit` to two finite bounds.
 @transform
 Effect | Name one effect already declared in a variability block. The name after `Random effect transform` identifies the transformation.
-Transform | In `shash(...)` supply the two named arguments `delta` and `epsilon`. Their values are parameter identifiers. The example refers to an estimated tail parameter and an asymmetry parameter.
+Transform | In `shash(...)` supply the two named arguments `delta` and `epsilon`. Each argument takes one parameter name. Here `delta` controls the tails and `epsilon` controls asymmetry. Optional `mu` and `sigma` identify location and scale parameters.
+Other transforms | `box_cox` takes `lambda`. `heavy_tail_t_dist` takes `df`. For a random effect the Tukey spelling is `tukey_g_h` with `g`, `h` and optional `s`. The observation transformation uses a different spelling, `tukey_gh`.
 @residual-effect
 Scale | Give one residual scale parameter of a supported error model. Here `SIGMA_PROP` is the coefficient of proportional error.
 Effect | Give one random effect declared in a variability block. With `noise` the individual scale is the population scale multiplied by `exp(noise)`.
@@ -57,8 +59,8 @@ Copies | For a one-effect source, separate the copies with commas. The example m
 Level | Choose `subject`, `occasion`, `period`, `inferred occasion` or a group. `group SITE` names one grouping variable. In `group WARD within SITE` the second name identifies the parent.
 Recorded occasions | For `occasion` supply the boundary, the handling of earlier records and the sharing rule below. For `inferred occasion` use the count and location rows instead.
 +boundary
-Inferred occasions | `Max breakpoints` is an integer. For a maximum of two, supply three probabilities in order for zero, one and two changes. Use `fixed at` for specified probabilities or `estimated from` for starting values. The probabilities sum to one.
-Locations | `uniform over admissible cut sets` distributes probability over allowed locations for a given count. `Inadmissible count = renormalize` redistributes probability across feasible counts.
+Inferred occasions | `Max breakpoints` is an integer of at least one. For a maximum of two, supply three probabilities in order for zero, one and two changes. Use `fixed at` for specified probabilities or `estimated from` for starting values. The probabilities sum to one.
+Locations | `uniform over admissible cut sets` distributes probability over allowed locations for a given count. `Inadmissible count = renormalize` redistributes probability across feasible counts. Choose `error` to refuse a subject with an impossible count assigned positive probability.
 @lumped
 Parameter | Give one individual parameter. Here `CL_i` includes the effects listed below.
 Occasion effects | Give exactly as many names as the integer in `Max occasions`, in occasion group order. The three names in the example are declared in the subject block. Use `Same as` there to share a variance.
@@ -82,7 +84,7 @@ Available | After `after window,` write `refused before` or give a fallback such
 Regimen | Repeat `Dose` for each dose. Give an amount and time, as in `IV 100 at 0`, or copy a selected dose, as in `first dose record at 0`. `Period` takes a time. For `Burn in` use an integer followed by `cycles` or `until periodic`. The latter uses `Maximum cycles`, `Consecutive cycles` and absolute and relative tolerances.
 @event
 When | Choose a time such as `state start`, an occurrence such as `first dose record` or a crossing. Follow the expression with `rises above` or `falls below` and a threshold. A comma and `hysteresis` followed by a number specify the return margin.
-If | A condition such as `A > B` compares two expressions. Here the event has no additional condition.
+If | For a comparison such as `A > B`, replace both sides with the quantities to compare. Here the event has no additional condition.
 Then | Supply one action, `after`, a delay given as a number or name and a bracketed unit. In the example the action gives an IV dose one hour after the crossing.
 Repeats | Append a repeat count and interval as in `, 3 times every 8`. The interval can also name a parameter. Use `state read at trigger` or `state read before application` to choose when an action reads the state.
 @spatial
@@ -139,6 +141,7 @@ Disposition | Give one central clearance and volume. Each `Peripheral` row gives
 @tbs
 Error | Write a complete error specification on the transformed scale. The argument `sigma_add` identifies one residual parameter.
 Transform | For Box–Cox use `box_cox` with one named argument, `lambda`. The right side of that argument is the parameter name, here `LAMBDA`. The function and argument names have underscores where shown.
+Other transforms | For an observation use `tukey_gh` with `g`, `h` and optional `s`, or `heavy_tail_t_dist` with `df`. Each argument identifies a model parameter. The random effect declaration spells the Tukey transform `tukey_g_h`.
 @additive
 sigma_add | Supply one declared residual parameter name. With the same additive SD, doubling the prediction leaves the residual SD unchanged.
 @proportional
@@ -153,7 +156,7 @@ when | Supply a condition for including the term. Here `has_summary(sd)` tests f
 +chain
 Emissions | Give one row per state using the same spelling throughout. Each right side gives the law for an observation in that state. The example changes the mean and retains the same SD.
 @member
-Chain | Give one declared chain name. Its `States` row supplies the list of names for `Emissions`.
+Chain | Give one declared chain name. The `States` row of the chain supplies the list of names for `Emissions`.
 Emissions | Give one law for every state, even if two states share the same law. Repeat the observation section for another endpoint on the same chain.
 @order
 Quantile | Supply a probability strictly between zero and one. Use `0.25` for the 25th percentile. Repeat in increasing order. One probability takes the observed value. For each other quantile add `from` and one summary name.
@@ -171,7 +174,7 @@ After | Give one previous outcome per row. `After 1` selects a law when the prev
 N | The capital `N` here is the field name for sample size. After `summary` give one column name, here the lower-case `n`. Each record supplies the sample size through that field.
 Error | Supply the underlying error law. The example names the additive SD in the model.
 @tte
-Follow-up | Name the end of follow-up field, here `FU`. A recurrent process takes `recurrent on total clock` or `recurrent on gap clock`. An optional `from` identifies a named origin.
+Follow-up | Name the end of follow-up field, here `FU`. A recurrent process takes `recurrent on total clock` or `recurrent on gap clock`. For a gap clock with delayed entry, `from` gives the name of the series identifying the event from which the first gap runs.
 Risk gaps | Supply two names, one after `suspended at` and one after `resumed at`. These locate the interruptions in the risk period.
 Causes | `Cause recorded as` names the field carrying a cause. Repeat `Cause` with a distinct name, integer code and hazard name for each cause.
 @held
@@ -207,7 +210,7 @@ Selection | Give one existing request or recipe name on each row. The example se
 Inheritance | `none` removes the inherited request. To replace an unnamed request, append `instead of base` to the selected name. With generated holds use `and generated` to combine or `instead of base and generated` to replace both sets.
 Recipes | Add rows named `Add lumped occasion variability`, `Create network`, `Expand model` or `Construct FREM` followed by the equals sign and the recipe name. The order is the execution order.
 @anchor
-Occurrence | Write an event phrase inside a row such as `Window`. The example selects the first matching record. Depending on the row, choose `first`, `last`, `next` or `each`, or follow the phrase with `index` and an integer.
+Occurrence | Write an event phrase inside a row such as `Window`. The example selects the first matching record. For a model event, `dose record index 1` selects the first dose record. Depending on the row, choose `first`, `last`, `next` or `each`, or follow the phrase with `index` and an integer.
 Dose | Choose `dose record`, `dose administration`, `infusion start` or `infusion end`. Optional `IV` or `extravascular` before the phrase restricts the route. Append `with tag` and a tag name to require the tag. Add an equals sign and a value to match that value.
 Other events | Use `reset of every compartment` or `reset of` with a comma-separated list of compartments. Other anchors include `marker` with one name, `state start`, `occasion start`, `period start`, `previous record`, `previous observation` optionally followed by `of` and the endpoint, and `event of` with an endpoint.
 @action
