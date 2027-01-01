@@ -1,4 +1,4 @@
-"""Run the three Chapter 2 bindings without modifying the inputs."""
+"""Run the Chapter 2 bindings without modifying the inputs."""
 import json
 import re
 import sys
@@ -8,12 +8,16 @@ from tempfile import TemporaryDirectory
 
 root=Path(__file__).parent.resolve()
 script=root/'build-binding.sh'
-part=(root.parents[1]/'chapters/study-data.qmd').read_text().split('{#sec-build-binding}')[1].split('### Reconciling')[0]
+chapter=(root.parents[1]/'chapters/study-data.qmd').read_text()
+part=chapter.split('{#sec-build-binding}')[1].split('### Reconciling')[0]
 commands='\n\n'.join(re.findall(r'^~{3}sh\n(.*?)\n~{3}$',part,re.M|re.S))
 setup='mkdir oral-binding\ncd oral-binding\ncp ../examples/records/corrected.csv .\n'
 expected=re.sub(' >>? edits.log','',script.read_text().split('set -eu\n\n')[1].strip())
 assert commands==setup+expected,'Check the printed binding commands against build-binding.sh'
-assert '\n'.join((root/'corrected.csv').read_text().splitlines()[:3]) in (root.parents[1]/'chapters/study-data.qmd').read_text()
+assert '\n'.join((root/'corrected.csv').read_text().splitlines()[:3]) in chapter
+assert (root/'visit.csv').read_text() in chapter
+assert 'sh ../examples/records/visit.sh' in chapter
+assert '88.75' in chapter and '90.5' in chapter
 if '--offline' in sys.argv:
     print('Checked the printed binding and CSV excerpts.')
     sys.exit(0)
@@ -33,8 +37,52 @@ def write_profile(work):
     print('Built the binding from scratch and verified the failed context check.')
 
 
+def check_visit(work):
+    run(['sh',root/'visit.sh'],cwd=work,check=True,capture_output=True)
+    report=json.loads((work/'visit.report.json').read_text())
+    assert report['source_record_count']==5 and report['canonical_record_count']==8
+    assert [row['canonical_indices'] for row in report['lineage']]==[[0,1,2],[3],[4],[5,6],[7]]
+    rows=json.loads((work/'visit.json').read_text())['records']
+    assert [(r['order'],r['source_row'],r['kind']) for r in rows if r['time']==8]==[
+        (0,1,'observation'),(1,2,'observation'),(2,3,'series_event'),(2,3,'dose')]
+    assert [(r['endpoint'],r['value'],r['record_values']['assay_sd'])
+            for r in rows if r['kind']=='observation']==[('parent',1.072,0.040),('metabolite',0.315,0.015)]
+    assert [(r['time'],r['administration'],r['amount'],r['tags']['formulation'])
+            for r in rows if r['kind']=='dose']==[
+        (0,'extravascular',100,'tablet'),(8,'extravascular',100,'solution'),(24,'iv',20,'injection')]
+    assert [(r['covariate'],r['value']) for r in rows if r['kind']=='covariate_value']==[('WT',71)]
+    assert [(r['series'],r['time'],r['value']) for r in rows if r['kind']=='series_event']==[
+        ('CRCL',0,94),('CRCL',8,87)]
+    print('Checked visit endpoints, assay SDs, dose tags and event order.')
+
+
+def check_interpolation(work):
+    # A repeated value survives as an independent point only in the second history.
+    doc=json.loads((work/'study.json').read_text())
+    rows=doc['records']
+    assert [(r['source_row'],r['kind']) for r in rows if r['time']==8]==[
+        (6,'series_event'),(6,'observation')]
+    def at_six():
+        points=[(r['time'],r['value']) for r in rows if r.get('series')=='CRCL']
+        (t0,v0),(t1,v1)=points[-2:]
+        assert t0<6<t1
+        return v0+(v1-v0)*(6-t0)/(t1-t0)
+    assert at_six()==88.75
+    i=next(i for i,r in enumerate(rows) if r['time']==4)
+    sample=rows[i]
+    first=next(r for r in rows if r.get('series')=='CRCL')
+    rows.insert(i,dict(first,time=4,source_row=sample['source_row'],order=sample['order']))
+    repeated=work/'repeat.json'
+    repeated.write_text(json.dumps(doc))
+    run(['mantra','validate-data',repeated],check=True,capture_output=True)
+    assert at_six()==90.5
+    print('Checked interpolation with and without a separate 4-hour determination.')
+
+
 with TemporaryDirectory() as tmp:
     write_profile(Path(tmp))
+    check_visit(Path(tmp))
+    check_interpolation(Path(tmp))
     cuts=[]
     for case in ("received","corrected","tied"):
         out=Path(tmp)/f"{case}.json"

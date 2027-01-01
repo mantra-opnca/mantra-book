@@ -1,12 +1,34 @@
-An analysis supplied as a NONMEM control stream, an nlmixr2 model or a Pumas program can be compared with an analysis in MANTRA in several steps. The comparison below assumes that the original analyst can supply the equations and reference predictions. It makes no assumption that a file in one of these languages is a MANTRA input. When moving from a table of standard deviations and correlations, [Appendix L](https://book.mantra.tools/language-atlas.html#sec-pair-translation) shows how to reproduce the covariance matrix in a MANTRA package.
+An analysis supplied as a NONMEM control stream, an nlmixr2 model, a Monolix project or a Pumas program can be compared with an analysis in MANTRA in several steps. The comparison below assumes that the original analyst can supply the equations and reference predictions. It makes no assumption that a file in one of these languages is a MANTRA input. When moving from a table of standard deviations and correlations, [Appendix L](https://book.mantra.tools/language-atlas.html#sec-pair-translation) shows how to reproduce the covariance matrix in a MANTRA package.
 
 ## Model, data and event semantics {#sec-migration-1}
 
 Start with one individual at fixed parameter values. Record amounts immediately before and after each dose, time units, compartment assignments, bioavailability, lag, duration and the scale of each response. For the oral model in Chapter 1, the first check is an increase of 100 mg in the depot and no instantaneous increase in the central compartment.
 
-In the new event document, specify the meaning of the missingness and censoring fields for each endpoint. Retain excluded observations and reasons. Compare the number and identity of scored observations after binding. Two systems can both report 180 observations even when one scores an excluded value and omits an observed one.
+In the binding, specify the meaning of the missingness and censoring codes. Retain excluded observations and reasons. Compare the number and identity of scored observations after binding. Two systems can both report 180 observations even when one scores an excluded value and omits an observed one.
 
 Write the equation for each individual parameter including the centering of covariates. Check one participant away from the reference weight and one nonzero deviation. At the reference weight with all effects zero, a missing weight exponent and a missing random effect can both be invisible. Compare the variance of an individual deviation and the covariance of a pair of deviations in the same units.
+
+### Reading an analysis table {#sec-table-conventions}
+
+For a study supplied with a NONMEM, nlmixr2, Monolix or Pumas analysis, read the table alongside the column assignments, data preparation code and model equations. A field called `CMT` might identify the destination of a dose on one row and the source of a prediction on another. Copying the column name alone would leave both decisions open.
+
+The [visit in Chapter 2](https://book.mantra.tools/study-data.html#sec-visit-binding) uses separate columns for the two roles. The names below refer to that file. The [binding reference](https://book.mantra.tools/artifacts.html#sec-binding-fields) lists the fields for other layouts.
+
+| Table entry | Interpretation in the binding |
+|:--|:--|
+| `ID`, `MIN`, `SEQ` | Group by participant, convert elapsed minutes to hours and order records within a time. |
+| `EVID` | `event_codes` distinguishes an observation from a dose. A blank result on a dose row is expected. |
+| `AMT`, `CMT` | `columns.amt` supplies the amount. `compartment_mappings` translates a dose code into a route. |
+| `FORM` | `dose_tag_columns` assigns a product to each dose, including the two products with the same route. |
+| `DVID`, `DV` | `endpoint_mappings` selects the model endpoint. `columns.dv` supplies the measurement. |
+| `SD` | `record_value_columns` supplies a number to the likelihood for that observation. |
+| `WT`, `CRCL` | `covariate_columns` gives one weight per participant. `series_columns` gives the initial renal value and subsequent changes. |
+
+If a single column serves both dosing and observation purposes, separate the codes by record type during data preparation. Map the dose codes to routes and the observation codes to endpoint identifiers. A separate administration column can supply the route through `columns.route` and `route_mappings`. When both a compartment and a route code specify the route on a dose, the two mappings have to agree. Check the amount entering each compartment in the model, particularly when two products have the same route.
+
+A flag such as `MDV` may occur on several kinds of row. In the [oral example](https://book.mantra.tools/study-data.html#sec-binding-codes), both the missing predose sample and the dose have `MISS` equal to 1. Classify the row first. For each endpoint, compare the actual results and limits that enter the likelihood. Counting rows with a value in `DV` would include the damaged tube and omit the result below the limit.
+
+For a time-varying covariate, compare the value used midway between visits and immediately before and after a change. Check whether repeated values represent additional measurements or copies of the last one. The [6-hour calculation](https://book.mantra.tools/study-data.html#sec-renal-between) shows how the distinction affects a prediction even when all the entries in the table agree.
 
 ## Estimation targets and algorithms {#sec-migration-2}
 

@@ -49,6 +49,16 @@ P01,0,D,100,,1,0,,1,,71,94
 
 A **binding** gives the correspondence between the source table and the quantities in an event history. The participant identifier is in `PT`, time is in `MIN` and the record type is in `TYPE`. The meaning of `S` and `D` comes from the study coding conventions. A second study could use the same header and reverse the codes.
 
+### From a row to a participant history {#sec-row-history}
+
+Consider the row for P01 at 480 minutes. In a model that reads the data one record at a time, the concentration, weight and creatinine clearance are available together as `CONC`, `WT` and `CRCL`. A clearance equation evaluated at that record might use both 71 kg and 87 mL/min. To reproduce the concentration prediction we also need to know which values governed elimination over the preceding eight hours.
+
+In MANTRA, `mantra bind-data` constructs a history for each participant. The model reads the resulting events and participant values. The source table can have the same layout in both analyses. For P01 the dose at time zero supplies the drug still present at 8 hours. The weight of 71 kg comes from a single participant measurement. The concentration of 1.072 mg/L belongs to the sample at 8 hours. The same source row supplies a change in creatinine clearance, which can affect predictions long after the sample was collected.
+
+Suppose clearance depends on renal function and we apply each value from the time recorded until the next change. Elimination up to the sample depends on 94 mL/min. At the sample the value is 87 mL/min. The change can alter the rate of elimination immediately, although the amount of drug in the body is continuous across the change. An analysis that applies 87 mL/min over the interval *ending* at the sample answers a different question. Both analyses can print exactly the same covariate column beside the observed concentrations.
+
+The distinction matters whenever a table is prepared for use with another model. For each column, establish where the value is read and how long it applies. The [comparison in the migration appendix](https://book.mantra.tools/migration.html#sec-table-conventions) gives the corresponding binding fields.
+
 ### Building the binding at the command line {#sec-build-binding}
 
 Start with `mantra document new` and supply the field values at the command line. No JSON editing is necessary. A draft holds the work in progress. Export writes the profile that `mantra bind-data` reads. Keep the two files separate. A change to the draft leaves an exported profile unchanged.
@@ -167,6 +177,47 @@ Before fitting, compare `report.json` with `study.json`. The nine source rows gi
 
 To check the ordering rule, run the same binding on `tied.csv` in `examples/records`. Use new filenames for both outputs. The report identifies a duplicate explicit event order and the conversion fails. If an earlier event document remains in the analysis directory, the existence of that file says nothing about whether the new conversion succeeded.
 
+### Two assays and a dose at the same visit {#sec-visit-binding}
+
+In a second, constructed example, participant A takes a tablet at time zero. At 8 hours the laboratory measures the parent drug and a metabolite in one predose sample. The participant then takes an oral solution. An intravenous bolus follows at 24 hours. The [five source rows](https://github.com/mantra-opnca/mantra-book/blob/main/examples/records/visit.csv) give time in minutes, dose in mg and both the concentration and the assay SD in ng/mL.
+
+~~~text
+ID,MIN,SEQ,EVID,AMT,CMT,FORM,DVID,DV,SD,WT,CRCL
+A,0,0,1,100,1,T,,,,71,94
+A,480,0,0,,,,1,1072,40,71,94
+A,480,1,0,,,,2,315,15,71,94
+A,480,2,1,100,1,S,,,,71,87
+A,1440,0,1,20,2,I,,,,71,87
+~~~
+
+The codes are local to this example. An `EVID` of 1 identifies a dose and 0 identifies an observation. Read `CMT` on the three dose rows. The first two doses have the same code even though the formulations differ. The binding maps 1 to `extravascular` and 2 to `bolus`. In the event file the last administration is `iv`, with an amount of 20 mg. The model specifies where the drug enters the system.
+
+The formulation belongs to each administration. A dose tag, `formulation`, translates `T`, `S` and `I` into `tablet`, `solution` and `injection`. A sample drawn just before the solution was given can contain drug absorbed from the tablet. Assigning the formulation of the dose at that visit to the sample would associate the concentration with the wrong product. Any difference in absorption between products requires a model for that difference.
+
+Read `DVID` on the observation rows. A value of 1 assigns the result to the `parent` endpoint and 2 to `metabolite`. Each endpoint specifies a prediction and an observation distribution in the model. Whether a result was reported, censored, missing or excluded is a separate question for each assay. For example, a limit on the metabolite concentration can accompany a measured parent concentration from the same tube.
+
+The binding also attaches the assay SD to each observation as a record value called `assay_sd`. A likelihood that uses this value can read 0.040 mg/L for the parent and 0.015 mg/L for the metabolite. Neither SD applies to the next blood draw. Weight, in contrast, is available throughout the study.
+
+Run the [binding script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/records/visit.sh) from the book repository in a fresh working directory as follows. This exercise stops at data validation. The script opens the oral profile and reuses the unit conversions and the declarations for weight and creatinine clearance.
+
+~~~sh
+mkdir visit
+cd visit
+sh ../examples/records/visit.sh
+cd ..
+~~~
+
+Of the eight records in `visit/visit.json`, four occur at 8 hours. The source row numbers in `visit/visit.report.json` start at zero, excluding the header.
+
+| Source row | Order | Record at 8 hours |
+|--:|--:|:--|
+| 1 | 0 | Parent concentration 1.072 mg/L |
+| 2 | 1 | Metabolite concentration 0.315 mg/L |
+| 3 | 2 | Creatinine clearance changes to 87 mL/min |
+| 3 | 2 | Oral solution, 100 mg |
+
+The series change takes the order of the dose and occurs immediately before it. With each value in force from the recorded change onward, creatinine clearance is 94 mL/min at both assays and 87 mL/min at dosing. For P01 the change came from the sample row, so 87 mL/min applied at the sample itself. The distinction between these examples disappears if we look up creatinine clearance by participant and clock time alone.
+
 ## Doses, infusions, sampling times, resets and simultaneous events {#sec-study-data-3}
 
 The predose sample was assigned order 0 and the dose order 1. For the first oral dose in this study the predicted central concentration immediately before and immediately after administration is zero. This makes the error of reversing the order particularly easy to overlook. For an intravenous bolus of amount $D$ into a volume $V$, the corresponding difference would be $D/V$.
@@ -213,7 +264,17 @@ Body weight (`WT`) is repeated on every row of the source table. In the binding 
 
 Creatinine clearance (`CRCL`) was recorded as 94 mL/min through 4 hours and 87 mL/min from 8 hours onward. This column was declared as a numeric series. Two events were generated, one at zero and one at 8 hours. At 8 hours the value of 87 mL/min applies to the sample on the same row.
 
-There is some latitude in the interpretation of a laboratory measurement made every few hours. If the change is assumed to have occurred gradually between 4 and 8 hours, linear interpolation would give 90.5 mL/min at 6 hours. Using the last recorded value would give 94 mL/min. The interpolation rule has to be specified if the model requires it. Estimating a trajectory from measurements subject to error is a further modeling decision, since the shape of the trajectory then contributes to the uncertainty in the analysis.
+### Creatinine clearance between samples {#sec-renal-between}
+
+There is no row at 6 hours. To calculate clearance then, we need a rule for reading the series and the times of the measurements to which the rule applies. In `report.json`, `series_lowering` lists an initial value and each change. The row at 4 hours repeats 94 mL/min. Only the points at 0 and 8 hours appear in `study.json`.
+
+With `step_forward`, the default for a numeric series used as a covariate, the value at 6 hours is 94 mL/min. With `step_backward` the next value governs the interval, giving 87 mL/min. A model specifying `smooth` with a linear curve gives
+
+$$
+94 + (87-94)\frac{6-0}{8-0} = 88.75\ \mathrm{mL/min}.
+$$
+
+Suppose instead that a fresh determination at 4 hours also gave 94 mL/min. Interpolating between that determination and the one at 8 hours gives 90.5 mL/min at 6 hours. To reproduce that calculation, include a separate `series_event` at 4 hours in the event document. Repeating 94 in the CSV column produces the same history whether the value was copied down or measured again. The laboratory sampling times settle which history is appropriate.
 
 ## Validation and correction of a data cut {#sec-study-data-6}
 

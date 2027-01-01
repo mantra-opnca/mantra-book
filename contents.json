@@ -97,7 +97,9 @@
       "examples/worked/results.json",
       "examples/worked/run.py",
       "scripts/recipes.py",
-      "examples/records/build-binding.sh"
+      "examples/records/build-binding.sh",
+      "examples/records/visit.csv",
+      "examples/records/visit.sh"
     ]
   },
   {
@@ -2212,7 +2214,7 @@
   },
   {
     "key": "migration",
-    "title": "Moving from NONMEM, nlmixr2 or Pumas",
+    "title": "Moving from NONMEM, nlmixr2, Monolix or Pumas",
     "part": "Appendices",
     "stage": "Draft",
     "issue": 36,
@@ -2227,7 +2229,11 @@
       "reference/methods.json",
       "scripts/atlas.py",
       "scripts/catalog.py",
-      "scripts/method_sources.py"
+      "scripts/method_sources.py",
+      "examples/records/visit.csv",
+      "examples/records/visit.sh",
+      "examples/records/binding.json",
+      "examples/records/check.py"
     ]
   },
   {
