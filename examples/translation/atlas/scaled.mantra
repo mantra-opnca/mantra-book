@@ -1,0 +1,33 @@
+# MANTRA source validation/mbma/fixtures/biomarker_meta_analysis.naive.model.json
+Model mbma-biomarker-meta-analysis
+    Requires = nothing
+
+Structural parameters
+    R0   = 135 [ng/mL] positive
+    KOUT = 0.7 [1/d]   positive
+    IC50 = 20  [mg]    positive
+
+Residual parameters
+    SIGMA_ADD = 22 [ng/mL] positive
+
+Subject variability BTV
+    variance ETA_R0 = 0.0484
+
+Individual parameters
+    R0_i   = R0 * exp(ETA_R0) [ng/mL]
+    KOUT_i = KOUT [1/d]
+    IC50_i = IC50 [mg]
+
+Differential equations PD
+    State Drug, Biomarker
+    Dose into Drug
+    Initial Biomarker = R0_i
+
+    d(Drug)/dt      = -(0.15 * Drug)
+    d(Biomarker)/dt = KOUT_i * (R0_i * IC50_i / (IC50_i + Drug) - Biomarker)
+
+Observe biomarker from PD
+    Prediction = compartment(Biomarker)
+    Likelihood = sample size scaled
+    N = summary n
+    Error = additive_normal(sigma_add = SIGMA_ADD)

@@ -1,0 +1,57 @@
+# MANTRA source validation/units/fixtures/definitions/parent_metabolite/mass.model.json
+Model morphine-m6g-mass
+    Requires = nothing
+
+Structural parameters
+    KA     = 1.2 [1/h]                      positive
+    CL     = 30  [L/h]                      positive
+    CLM    = 15  [L/h]                      positive
+    V      = 200 [L]                        positive
+    CLMET  = 6   [L/h]                      positive
+    VM     = 25  [L]                        positive
+    STOICH = 1   [nmol{M6G}/nmol{morphine}] positive
+
+Residual parameters
+    SIGMA_P = 0.002 [mg{morphine}/L] positive
+    SIGMA_M = 5     [nmol{M6G}/L]    positive
+
+Unit definitions
+    Substance morphine molar mass = 285.34 [g/mol]
+    Substance morphine source = "C17H19NO3, standard atomic weights"
+    Substance M6G molar mass = 461.46 [g/mol]
+    Substance M6G source = "C23H27NO9, standard atomic weights"
+    Schema version = "mantra.unit-definitions/v1alpha1"
+    Description = "Morphine and morphine-6-glucuronide for the issue #240 parent/metabolite example."
+
+Subject variability IIV
+    variance ETA_CL = 0.09
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/h]
+
+Differential equations PKM
+    State Gut, Central [mg{morphine}]
+    State Met [nmol{M6G}]
+    Extravascular dose = into Gut
+
+    d(Gut)/dt     = -(KA * Gut)
+    d(Central)/dt = KA * Gut - ((CL_i + CLM) / V) * Central
+    d(Met)/dt     = (CLM / V) * Central *
+        conversion_factor("mg{morphine}", "nmol{morphine}") * STOICH - (CLMET / VM) *
+        Met
+
+Outputs
+    CP = Central / V [mg{morphine}/L]
+    CM = Met / VM [nmol{M6G}/L]
+
+Observe PARENT from PKM
+    Prediction = output(CP)
+    Unit = mg{morphine}/L
+    Likelihood = additive normal
+    sigma_add = SIGMA_P
+
+Observe METABOLITE from PKM
+    Prediction = output(CM)
+    Unit = nmol{M6G}/L
+    Likelihood = additive normal
+    sigma_add = SIGMA_M

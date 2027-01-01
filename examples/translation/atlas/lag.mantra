@@ -1,0 +1,30 @@
+# MANTRA source validation/observed_lag_likelihoods/fixtures/binary_markov.model.json
+Model binary-markov-fixture
+    Requires = nothing
+
+Structural parameters
+    CL = 4  [L/h] positive
+    V  = 20 [L]   positive
+
+Residual parameters
+    BETA = 1.2 [1] real
+
+Subject variability IIV
+    variance ETA_CL = 0.09
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/h]
+    V_i  = V [L]
+
+Component PK
+    Type = one compartment linear
+    Clearance = CL_i
+    Volume = V_i
+    Administration = IV bolus
+
+Observe Y from PK
+    Prediction = central concentration
+    Likelihood = observed lag likelihood
+    Initial = bernoulli(theta = expit(prediction))
+    After 0 = bernoulli(theta = expit(prediction))
+    After 1 = bernoulli(theta = expit(prediction + BETA * lag))

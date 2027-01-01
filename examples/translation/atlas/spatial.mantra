@@ -1,0 +1,32 @@
+# MANTRA source validation/differential_classes/slices/pde/tissue.model.json
+Model tissue-reaction-diffusion-1d
+    Requires = pk.generic_ode
+
+Structural parameters
+    D = 0.05 [cm2/h] positive
+    K = 0.2  [1/h]   positive
+    H = 0.3  [cm/h]  positive
+
+Residual parameters
+    SD = 0.05 [mg/L] nonnegative
+
+Spatial field TISSUE
+    Domain = planar, length 1 [cm]
+    Mesh = 32 uniform cells
+    Initial = 0
+    Left boundary = exchange with 2 at H
+    Right boundary = zero flux
+    Sensor output = C_TISSUE
+    Sensor selector = sensor
+    Sensor SURFACE = code 1 at 0
+    Sensor MIDDLE = code 2 at 0.4
+    Sensor CORE = code 3 over 0.5 to 1
+    Diffusivity = fixed(D)
+    Unit = mg/L
+    Reaction = -(K * TISSUE)
+
+Observe C from TISSUE
+    Prediction = output(C_TISSUE)
+    Unit = mg/L
+    Likelihood = additive normal
+    sigma_add = SD

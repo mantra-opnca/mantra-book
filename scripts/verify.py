@@ -207,7 +207,12 @@ for k,r in language_atlas.entries().items():
     key='lang-'+k
     url='language-atlas.html#'+key
     assert key in language_page.ids and r['label'] in entries[url]['text'],k
-    assert all(form in entries[url]['text'] for form in r['forms']),k
+    if r['group']!='Diagnostics':
+        assert r['guide'] and r['samples'],k
+        for _,sample,link in r['samples']:
+            assert sample in entries[url]['text'] and link in language_page.targets,k
+        for name,detail in r['guide']:
+            assert name+' '+detail.replace('`','') in entries[url]['text'],k
     assert ROOT+url in pdf_targets,k
     if r['example']!='-':
         assert 'model-library.html#dsl-'+r['example'] in language_page.targets,k

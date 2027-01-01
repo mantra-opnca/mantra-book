@@ -1,0 +1,31 @@
+# MANTRA source validation/nonparametric/fixtures/iv_bolus_cl.model.json
+Model npag_iv_bolus_cl
+    Requires = pk.one_compartment, route.iv_bolus, iiv.lognormal
+
+Structural parameters
+    CL = 4  [L/h] positive
+    V  = 20 [L]   positive
+
+Residual parameters
+    SIGMA_PROP = 0.1 [1] nonnegative
+
+Subject variability IIV
+    variance ETA_CL = 0.1
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/h]
+    V_i  = V [L]
+
+Component PK
+    Type = one compartment linear
+    Clearance = CL_i
+    Volume = V_i
+    Administration = IV bolus
+
+Observe DV from PK
+    Prediction = central concentration
+    Likelihood = proportional normal
+    sigma_prop = SIGMA_PROP
+
+Package metadata
+    validation_role = "simple-population-initial"

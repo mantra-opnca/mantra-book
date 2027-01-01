@@ -1,0 +1,45 @@
+# MANTRA source validation/mbma/fixtures/biomarker_meta_analysis.model.json
+Model mbma-biomarker-meta-analysis
+    Requires = nothing
+
+Structural parameters
+    R0   = 135 [ng/mL] positive
+    KOUT = 0.7 [1/d]   positive
+    IC50 = 20  [mg]    positive
+
+Residual parameters
+    SIGMA_ADD = 22 [ng/mL] positive
+
+Subject variability BTV
+    variance ETA_R0 = 0.0484
+
+Individual parameters
+    R0_i   = R0 * exp(ETA_R0) [ng/mL]
+    KOUT_i = KOUT [1/d]
+    IC50_i = IC50 [mg]
+
+Differential equations PD
+    State Drug, Biomarker
+    Dose into Drug
+    Initial Biomarker = R0_i
+
+    d(Drug)/dt      = -(0.15 * Drug)
+    d(Biomarker)/dt = KOUT_i * (R0_i * IC50_i / (IC50_i + Drug) - Biomarker)
+
+Observe biomarker from PD
+    Prediction = compartment(Biomarker)
+    Likelihood = aggregate likelihood
+    Term reported_mean = mbma_truncated_summary(censoring = {count = n_blq,
+        threshold = lloq}, error = additive_normal(sigma_add = SIGMA_ADD),
+        sample_size = n)
+    Term reported_mean observes = value
+    Term reported_mean when = has_summary(sd)
+    Term reported_quartiles = mbma_order_statistic_summary(error = additive_normal(sigma_add = SIGMA_ADD),
+        quantiles = [{probability = 0.25, statistic = q1}, {probability = 0.5},
+        {probability = 0.75, statistic = q3}], sample_size = n)
+    Term reported_quartiles observes = value
+    Term reported_quartiles when = has_summary(q1)
+    Term quartile_trial_blq_count = custom(observed_nll = -((lgamma((0.25 * (summary(n) + 1) - 1) + 1) - lgamma(observation + 1) - lgamma((0.25 * (summary(n) + 1) - 1 - observation) + 1)) + observation * (log_ndtr((summary(lloq) - prediction) / SIGMA_ADD) - log_ndtr((summary(q1) - prediction) / SIGMA_ADD)) + (0.25 * (summary(n) + 1) - 1 - observation) * (log(exp(log_ndtr((summary(q1) - prediction) / SIGMA_ADD)) - exp(log_ndtr((summary(lloq) - prediction) / SIGMA_ADD))) - log_ndtr((summary(q1) - prediction) / SIGMA_ADD))),
+        parameters = [SIGMA_ADD])
+    Term quartile_trial_blq_count observes = summary n_blq
+    Term quartile_trial_blq_count when = has_summary(q1)

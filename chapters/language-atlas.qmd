@@ -1,6 +1,16 @@
-A clearance of 5 L/h can appear as a starting value, an individual prediction or the value at which a fit holds a parameter. In a `.mantra` document the heading and the row together distinguish these uses. The [language index](https://book.mantra.tools/language-atlas.html#language-search) gives the accepted forms, the corresponding package fields and the diagnostics for a document that fails to build.
+Suppose a fit should hold clearance, volume and the absorption rate at the starting values. In the [oral model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/translation/atlas/requests.mantra) the three parameters are named `CL`, `V` and `Ka`. The same fit should hold the covariance between the effects on clearance and volume.
+
+```text
+Held parameters fixed
+    Parameter = CL, V, Ka
+    Covariance = ETA_CL, ETA_V
+```
+
+The commas have two different jobs. Each name in the first row adds a hold. To hold only the absorption rate, write `Parameter = Ka`. The second row identifies **one covariance**. It takes exactly two effect names. To hold another covariance, add a second `Covariance` row with the other pair.
 
 ## Index by declaration and diagnostic {#sec-lookup-language}
+
+Each entry starts with an excerpt from a model or analysis. The link beside the excerpt opens the complete source. Keep the field names and use the identifiers declared in your model. For example, `Parameter` is a field name, `Ka` is the spelling chosen for this model, and `fixed` is the name given to this particular request.
 
 <!-- LANGUAGE INDEX -->
 
@@ -8,25 +18,27 @@ A clearance of 5 L/h can appear as a starting value, an individual prediction or
 
 A heading opens a section. Indentation helps the reader follow the calculation. It has no effect on the scope of a row. A subheading such as `Emissions` opens a table within a section. Place the other fields of that section above the table. A formula continues across an open bracket or after a trailing operator, comma or equals sign. A new heading or a new assignment ends the preceding row.
 
-Headings and field names ignore case. Preserve the case of identifiers and units. Quote a name containing spaces. A plain name may contain letters, digits, underscores and periods and must start with a character other than a digit. A model id also allows hyphens. Outside quotes and unit brackets, `#` starts a comment.
+### Names, numbers and punctuation
 
-A name can precede the declaration. When two classes share the name `CL`, use `fixed(CL)` for the population parameter or `individual(CL)` for the individual value. The spelling `CL_i` has no special meaning. The distinction matters in a component, where assigning population clearance directly would omit the individual expression.
+MANTRA ignores case in headings and field names. **Identifiers are case-sensitive.** `clearance`, `Ka` and `CL` are all valid names. If the declaration reads `Ka`, use `Ka` at every reference. A plain name starts with an English letter or underscore. Further characters can include digits and periods. Use double quotes for names containing spaces and for the reserved spellings `true` and `false`. A model identifier also allows hyphens. Outside quotes and unit brackets, `#` starts a comment.
 
-### Reading a row in the index
-
-In the [occasion example](https://book.mantra.tools/model-library.html#dsl-iov-occasions), `Starts at = each dose` opens an occasion and `Sharing = independent` assigns a new deviation. The same boundary can also accompany a rule for sharing effects by route. Search for `Sharing` to see the choices in each section that accepts that row.
-
-| In the index | What to supply |
+| Example | How to read it |
 |:---|:---|
-| `NAME`, `A, B` | An identifier or a list of identifiers |
-| `N`, `[UNIT]` | A number or a unit in brackets, for example `[mg/L]` |
-| `EXPRESSION`, `LOGIT` | A formula, or for a logit a number, residual parameter or expression |
-| `VALUE` | A value in the field grammar, for example `output(CONC)` |
-| `ANCHOR`, `ACTION`, `LAW` | An instant, an event action or an emission law from the phrase index |
-| `[NAME]` in a heading | An optional request name |
-| `a / b` in a list of alternatives | Choose one form. A slash in a unit or formula retains the ordinary meaning. |
+| `CL = 5 [L/h] positive` | Choose the name and starting value. Keep the brackets around the unit. The slash means “per”. The domain requires a value above zero. |
+| `Unit = mg/L` | A separate unit field takes the unit without brackets. |
+| `Max occasions = 3` | Supply a whole number. In the lumped model this fixes the length of the occasion effect list. |
+| `N = summary n` | Keep `N = summary` and replace `n` with the name of the sample-size summary. |
+| `Measure = chart` | Choose one of the two words `natural` and `chart`. Write only the chosen word. |
+| `Mean = 1.4, 3` | Give one mean per target in the order of the targets. |
+| `Covariance = [[0.09, 0.03], [0.03, 0.04]]` | In a multivariate prior the brackets are literal. Each inner pair encloses a row. The same field in a hold takes two names instead. |
 
-The index lists alternatives. They do not form a single document. In particular, `Level = occasion` and `Level = group SITE` belong to different blocks. A section also accepts fields from the model schema by name. A nested value can take the form `tag(field = value)`, a record `{field = value}` or a list `[...]`. For example, the [transit model](https://book.mantra.tools/model-library.html#dsl-transit-absorption) uses `Absorption = transit(n = NN_i, rate = KTR_i)`. Use `mantra model kinds` to locate a declaration and `mantra model explain` to inspect the fields.
+A name can precede the declaration. When two classes share the name `CL`, use `fixed(CL)` for the population parameter or `individual(CL)` for the individual value. The spelling `CL_i` has no special meaning. Assigning population clearance directly to a component would omit the individual expression.
+
+### Following a reference
+
+In the [transit model](https://book.mantra.tools/model-library.html#dsl-transit-absorption), `Absorption = transit(n = NN_i, rate = KTR_i)` supplies two named arguments. Keep `transit`, `n` and `rate`. Look up `NN_i` and `KTR_i` in the individual parameters. Changing the names in those declarations also requires changing both references here.
+
+The index covers the reader’s shorthand and common model fields. For another field from the model schema use `mantra model kinds` to locate the declaration and `mantra model explain` to inspect the fields.
 
 ## Translating an IV bolus model {#sec-pair-translation}
 

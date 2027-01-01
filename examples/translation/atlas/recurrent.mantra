@@ -1,0 +1,29 @@
+# MANTRA source validation/tte_processes/fixtures/recurrent_gap.model.json
+Model tte-process-recurrent-gap
+    Requires = nothing
+
+Structural parameters
+    H0 = 0.08 [1/h] positive
+    G  = 0.1  [1/h] positive
+
+Subject variability IIV
+    variance ETA_H = 0.6
+
+Individual parameters
+    H_i = H0 * exp(ETA_H) [1/h]
+
+Differential equations PK
+    State A
+    Dose into A
+
+    d(A)/dt = -A
+
+Outputs
+    HAZ = H_i + H_i * G *
+        time_since(event(endpoint = EVENT), select = last, side = before, unit = h)
+
+Observe EVENT from PK
+    Prediction = output(HAZ)
+    Likelihood = time to event
+    Process = recurrent on gap clock
+    End of follow up = FU

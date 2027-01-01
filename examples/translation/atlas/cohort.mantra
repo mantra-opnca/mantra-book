@@ -1,0 +1,34 @@
+# MANTRA source validation/population_mixture/fixtures/study1_cohort.model.json
+Model population-mixture-study1-cohort
+    Requires = nothing
+
+Structural parameters
+    LOG_CL   = -0.8039728043259361 [1] real
+    OMEGA_CL = 0.3                 [1] positive
+    LOG_V    = 0.7986122886681097  [1] real
+    OMEGA_V  = 0.4                 [1] positive
+
+Residual parameters
+    SIGMA_PROP = 0.15 [1] nonnegative
+
+Subject variability UNUSED
+    variance ETA_UNUSED = 1e-8
+
+Individual parameters
+    CL_i = exp(LOG_CL) [L/h]
+    V_i  = exp(LOG_V) [L]
+
+Component PK
+    Type = one compartment linear
+    Clearance = CL_i
+    Volume = V_i
+    Administration = IV bolus
+
+Observe DV from PK
+    Prediction = central concentration
+    Likelihood = proportional normal
+    sigma_prop = SIGMA_PROP
+
+Gauss-Hermite cohort COHORT
+    Parameter = LOG_CL with spread OMEGA_CL, 2 nodes
+    Parameter = LOG_V with spread OMEGA_V, 2 nodes

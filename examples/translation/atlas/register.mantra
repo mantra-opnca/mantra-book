@@ -1,0 +1,51 @@
+# MANTRA source validation/model_events/fixtures/guard_recovery_start.model.json
+Model model-events-guard-recovery-start
+    Requires = pk.generic_ode, iiv.lognormal
+
+Structural parameters
+    K = 0.04 [1/h] positive
+
+Residual parameters
+    SIGMA_PROP = 0.15 [1] nonnegative
+
+Subject variability IIV
+    variance ETA_K = 0.03
+
+Individual parameters
+    K_i     = K * exp(ETA_K) [1/h]
+    DOSE_i  = 10 * (1 - 0.25 * register(count)) [mg]
+    GIVEN_i = 1 - register(hold) [1]
+
+Differential equations PK
+    State A [mg]
+    Dose into A
+
+    d(A)/dt = -(K_i * A)
+
+Dose values
+    Amount = DOSE_i
+    Bioavailability = GIVEN_i
+
+Model event register hold
+    Initial = 0
+
+Model event register count
+    Initial = 0
+
+Model event resume
+    When = each marker VISIT
+    If = register(hold) = 1
+    Then = set hold to 0 after 0 [h]
+    Then = set count to register(count) + 1 after 0 [h]
+    Priority = 0
+
+Model event hold
+    When = each marker VISIT
+    If = assessed(DV) > 4.25 and register(hold) = 0
+    Then = set hold to 1 after 0 [h]
+    Priority = 1
+
+Observe DV from PK
+    Prediction = compartment(A)
+    Likelihood = proportional normal
+    sigma_prop = SIGMA_PROP

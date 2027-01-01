@@ -1,0 +1,41 @@
+# MANTRA source validation/mbma/fixtures/one_compartment_mbma_order_statistic_summary.model.json
+Model mbma-order-statistic-summary
+    Requires = pk.one_compartment, route.extravascular_first_order, iiv.lognormal
+
+Structural parameters
+    CL = 4   [L/h] positive
+    V  = 20  [L]   positive
+    Ka = 1.2 [1/h] positive
+
+Residual parameters
+    SIGMA_ADD = 0.25 [mg/L] nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CL           = 0.09
+    variance ETA_V            = 0.09
+    variance ETA_KA           = 0.16
+    covariance ETA_CL, ETA_V  = 0.01
+    covariance ETA_CL, ETA_KA = 0
+    covariance ETA_V, ETA_KA  = 0
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/h]
+    V_i  = V * exp(ETA_V) [L]
+    Ka_i = Ka * exp(ETA_KA) [1/h]
+
+Component PK
+    Type = one compartment linear
+    Clearance = CL_i
+    Volume = V_i
+    Absorption rate = Ka_i
+    Administration = extravascular first order
+
+Observe DV from PK
+    Prediction = central concentration
+    Likelihood = mbma order statistic summary
+    Quantile = 0.25 from q1
+    Quantile = 0.5
+    Quantile = 0.75 from q3
+    Error = additive_normal(sigma_add = SIGMA_ADD)
+    Sample size = n

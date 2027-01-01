@@ -147,7 +147,7 @@ if __name__=='__main__':
     from catalog import local_binary
     binary=local_binary(args.source)
     import language_atlas
-    language_atlas.verify(binary)
+    language_atlas.verify(binary,args.source)
     subprocess.run([sys.executable,ROOT/'examples/shape/figures.py'],check=True)
     subprocess.run([sys.executable,ROOT/'examples/shape/occasion/figures.py'],check=True)
     subprocess.run([sys.executable,ROOT/'examples/shape/occasion/study.py','--source',args.source,

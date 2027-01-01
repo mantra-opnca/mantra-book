@@ -21,7 +21,7 @@ else:
 subprocess.run([sys.executable,'scripts/method_sources.py',
                 *(['--source',str(source)] if source.is_dir() else [])],check=True)
 import language_atlas
-language_atlas.verify(os.environ.get('MANTRA_BIN','mantra'))
+language_atlas.verify(os.environ.get('MANTRA_BIN','mantra'),source if source.is_dir() else None)
 if not appendices_only:
     subprocess.run([sys.executable,'examples/shape/check.py',
                     *(['--source',str(source)] if source.is_dir() else [])],check=True)

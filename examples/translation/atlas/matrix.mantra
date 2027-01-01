@@ -1,0 +1,44 @@
+# MANTRA source fixtures/two_compartment_depot_matrix_exponential_multi_route.model.json
+Model two-compartment-depot-multi-route-matrix
+    Requires = pk.matrix_exponential, route.iv_bolus, iiv.lognormal
+
+Structural parameters
+    CL = 4   [L/h] positive
+    V1 = 20  [L]   positive
+    Q  = 8   [L/h] positive
+    V2 = 40  [L]   positive
+    Ka = 1.2 [1/h] positive
+
+Residual parameters
+    SIGMA_ADD = 0.5 [mg/L] nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CL           = 0.09
+    variance ETA_KA           = 0.16
+    covariance ETA_CL, ETA_KA = 0
+
+Individual parameters
+    CL_i  = CL * exp(ETA_CL) [L/h]
+    V1_i  = V1 [L]
+    Q_i   = Q [L/h]
+    V2_i  = V2 [L]
+    k10_i = CL_i / V1_i [1/h]
+    k12_i = Q_i / V1_i [1/h]
+    k21_i = Q_i / V2_i [1/h]
+    Ka_i  = Ka * exp(ETA_KA) [1/h]
+
+Component PK
+    Type = matrix exponential
+    Transfer = Depot -> Central at Ka_i
+    Transfer = Central -> Peripheral at k12_i
+    Transfer = Peripheral -> Central at k21_i
+    Elimination = Central at k10_i
+    IV dose = into Central
+    Extravascular dose = into Depot
+    Compartments = Depot, Central, Peripheral
+
+Observe DV from PK
+    Prediction = compartment(Central)
+    Likelihood = additive normal
+    sigma_add = SIGMA_ADD

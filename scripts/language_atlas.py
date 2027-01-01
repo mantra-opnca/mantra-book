@@ -54,16 +54,131 @@ def spellings():
 SPELLINGS = spellings()
 
 
-def excerpt(k,example):
-    if example=='-' or k in ('add-iov','create-network','construct-frem'):
-        return ''
-    source=(ROOT/'examples/library/dsl'/(example+'.mantra')).read_text()
+ATLAS = EXAMPLE/'atlas'
+VALUES = ROOT/'reference/language-values.txt'
+RULES = ROOT/'reference/language-rules.json'
+EXTRA = {
+    'same':('iov-lumped','subject'), 'variability':('inferred','variability'),
+    'prior':('requests','prior'), 'held':('requests','held'), 'build':('requests','build'),
+    'add-iov':('recipes','add-iov'), 'create-network':('recipes','create-network'),
+    'construct-frem':('recipes','construct-frem'), 'expand':('volume','expand'),
+    'anchor':('processed','processed'), 'tte':('recurrent','tte'),
+}
+LABELS = {'same':'Same as', 'observe':'Observe', 'anchor':'Time anchors',
+          'action':'Event actions', 'law':'Emission laws', 'family':'Likelihood family calls'}
+
+
+def guidance():
+    """Keep the choices next to the field. Reuse fields with identical semantics."""
+    sections={}
+    for line in VALUES.read_text().splitlines():
+        if not line or line.startswith('#'):
+            continue
+        if line.startswith('@'):
+            name=line[1:]
+            assert name not in sections, name
+            sections[name]=[]
+        else:
+            sections[name].append(line)
+    result={}
+    for key,lines in sections.items():
+        if key.startswith('+'):
+            continue
+        rows=[]
+        for item in lines:
+            for line in sections[item] if item.startswith('+') else [item]:
+                field,description=line.split(' | ')
+                assert field and description and description.count('`')%2==0, line
+                rows.append((field,description))
+        assert rows, key
+        result[key]=rows
+    return result
+
+
+def excerpt(path,key):
+    source=path.read_text()
     blocks=re.split(r'\n(?=[^\s])',source)
-    key={'action':'event','law':'hmm','same':'subject'}.get(k,k)
-    for block in blocks:
-        if any(source_key(line)==key for line in block.splitlines()):
-            return block.strip()
-    raise ValueError(f'No {k} in {example}')
+    matches=[b.strip() for b in blocks if any(source_key(line)==key for line in b.splitlines())]
+    assert matches,(path,key)
+    if key=='build':
+        return '\n\n'.join(matches)
+    if key=='aggregate':
+        return matches[0].split('    Term reported_quartiles')[0].rstrip()
+    return matches[0]
+
+
+def examples(key,library):
+    pieces=[]
+    if library!='-' and key not in ('add-iov','create-network','construct-frem'):
+        path=ROOT/'examples/library/dsl'/(library+'.mantra')
+        part={'law':'hmm','action':'event'}.get(key,key)
+        block=excerpt(path,part)
+        if key=='law':
+            block='    Emissions'+block.split('    Emissions',1)[1]
+        pieces.append(('Example',block,'model-library.html#dsl-'+library))
+    if not pieces or key in EXTRA:
+        name,part=EXTRA.get(key,(key,key))
+        path=({'iov-lumped':ROOT/'examples/library/dsl/iov-lumped.mantra',
+               'volume':ROOT/'examples/language/volume.mantra'}).get(name,ATLAS/(name+'.mantra'))
+        title={'variability':'Inferred occasions','tte':'Recurrent events',
+               'aggregate':'First term of the observation model'}.get(key,'Example')
+        pieces.append((title,excerpt(path,part),file_url(path)))
+    if key in ('held','prior'):
+        title='One parameter on the natural scale' if key=='prior' else 'A single parameter'
+        path=ROOT/'examples/language/oral.mantra'
+        pieces.append((title,excerpt(path,key),file_url(path)))
+    return pieces
+
+
+def file_url(path):
+    return 'https://github.com/mantra-opnca/mantra-book/blob/main/'+path.relative_to(ROOT).as_posix()
+
+
+def verify_examples(binary,source):
+    """Compile complete sources. A successful parse alone does not check requests."""
+    def cli(*args,status=0):
+        result=subprocess.run([binary,'dsl',*args],text=True,capture_output=True)
+        assert result.returncode==status,(args,result.stdout,result.stderr)
+        return result.stdout
+    with tempfile.TemporaryDirectory() as directory:
+        out=Path(directory)
+        for doc in sorted(ATLAS.glob('*.mantra')):
+            header,body=doc.read_text().split('\n',1)
+            if source and header.startswith('# MANTRA source '):
+                fixture=Path(source)/header.split(' ',3)[3]
+                assert cli('export',fixture).rstrip()==body.rstrip(),f'Review {doc.name} against {fixture}'
+            cli('check',doc,'--format','json')
+        for name,build in [('requests','constrained'),('requests','informed'),
+                           ('recipes','iov'),('recipes','learned'),('recipes','frem')]:
+            if build=='frem' and not source:
+                continue
+            extra=['--events',Path(source)/'examples/models/frem-covariates/events.json'] if build=='frem' else []
+            cli('build',ATLAS/(name+'.mantra'),'--build',build,'--out-dir',out/build,*extra)
+        # Keep the distinction between an arbitrary list and a pair executable.
+        text=(ATLAS/'requests.mantra').read_text()
+        probe=out/'probe.mantra'
+        opening=text.split('Held parameters fixed',1)[1].split('Population prior joint',1)[0]
+        assert 'Held parameters fixed'+opening.rstrip() in (ROOT/'chapters/language-atlas.qmd').read_text()
+        renamed=text.replace('Ka','absorptionRate')
+        probe.write_text(renamed)
+        cli('check',probe)
+        probe.write_text(renamed.replace('Parameter = CL, V, absorptionRate','Parameter = CL, V, absorptionrate'))
+        report=json.loads(cli('check',probe,'--format','json',status=1))
+        assert 'held' in {d['code'] for d in report['diagnostics']}
+        for pair in ['ETA_CL','ETA_CL, ETA_V, ETA_KA']:
+            probe.write_text(text.replace('Covariance = ETA_CL, ETA_V','Covariance = '+pair))
+            report=json.loads(cli('check',probe,'--format','json',status=1))
+            assert 'covariance' in {d['code'] for d in report['diagnostics']}
+        probe.write_text(text.replace('Parameter = CL, V, Ka','Parameter = Ka'))
+        cli('check',probe)
+        recipe=(ATLAS/'recipes.mantra').read_text()
+        probe.write_text(recipe.replace('Max occasions = 3','Max occasions = 3\n    Occasion effects = first, second'))
+        report=json.loads(cli('check',probe,'--format','json',status=1))
+        assert 'missing_field' in {d['code'] for d in report['diagnostics']}
+
+
+def rule_hash(label,forms):
+    return sha256('\n'.join([label,*forms]).encode()).hexdigest()
 
 
 def entries():
@@ -93,6 +208,8 @@ def entries():
     for code,meaning in diagnostics:
         rows.append(('Diagnostics','diagnostic-'+code,code,'',meaning,'-',[]))
     index={}
+    notes=guidance()
+    rules={}
     order=['Writing a model',*GROUPS.values()]
     rows.sort(key=lambda row:order.index(row[0]))
     library=json.loads((ROOT/'reference/construction.json').read_text())
@@ -103,12 +220,25 @@ def entries():
         path=field
         if field and field!='extensions' and not field.endswith('.json') and not field.startswith('scientific_model.'):
             path='scientific_model.'+field
+        samples=[]
+        guide=[]
+        if group!='Diagnostics':
+            rules[key]=rule_hash(label,forms)
+            guide=notes.pop(key)
+            samples=examples(key,example)
+            label=LABELS.get(key,label.removesuffix(' [NAME]').removesuffix(' NAME'))
         index[key]=dict(group=group,key=key,label=label,field=path,meaning=meaning,
-                        example=example,forms=forms,sample=excerpt(key,example))
+                        example=example,guide=guide,samples=samples)
+    assert not notes, notes
+    reviewed=json.loads(RULES.read_text())
+    changes={k:d for k,d in rules.items() if reviewed.get(k)!=d}
+    assert not changes and rules.keys()==reviewed.keys(), (
+        'Review changed forms in language-values.txt and their examples before updating '
+        'language-rules.json',changes,reviewed.keys()-rules.keys())
     return index
 
 
-def verify(binary=None):
+def verify(binary=None,source_root=None):
     data=entries()
     catalog=json.loads((ROOT/'reference/catalog.json').read_text())
     assert {name[4:] for name in catalog['commands'] if name.startswith('dsl ')}==set(DSL)
@@ -125,7 +255,11 @@ def verify(binary=None):
     assert [round(x,8) for row in block['covariance'] for x in row]==[.09,.03,.03,.04]
     assert model['components'][0]['clearance']=='CL_i'
     assert model['endpoints'][0]['likelihood']==dict(kind='proportional_normal',sigma_prop='SIGMA_PROP')
+    files={file_url(p) for p in ATLAS.glob('*.mantra')}
+    used={link for row in data.values() for _,_,link in row['samples']}
+    assert files<=used,files-used
     if binary:
+        verify_examples(binary,source_root)
         with tempfile.TemporaryDirectory() as tmp:
             def run(*args,status=0):
                 r=subprocess.run([binary,'dsl',*args],cwd=tmp,capture_output=True,text=True)
@@ -186,23 +320,24 @@ def printed():
         if last=='Diagnostics':
             out.append(f'[`{label}`]({url})  '+r['meaning'])
             continue
-        out.append(f'### [{label.replace("[NAME]","(optional name)")}]({url})')
+        out.append(f'### [{label}]({url})')
         out.append('`'+r['field']+'`')
         out.append(r['meaning'])
-        if r['example']!='-':
-            out.append('[Example source]('+BOOK+'model-library.html#dsl-'+r['example']+')')
-        # Typst keeps code listings together. Break long groups between rows.
-        parts=[]
-        for form in r['forms']:
-            lines=textwrap.wrap(form,63,subsequent_indent='      ',break_long_words=False,
-                                replace_whitespace=False) or ['']
-            if len(parts)+len(lines)>10 and not form.startswith(' '):
-                out.append('~~~text\n'+'\n'.join(parts)+'\n~~~')
-                parts=[]
-            parts+=lines
-        if parts:
-            out.append('~~~text\n'+'\n'.join(parts)+'\n~~~')
+        for title,sample,link in r['samples']:
+            dest=link if link.startswith('https:') else BOOK+link
+            out.append(f'[{title} · complete source]({dest})')
+            lines=[]
+            for line in sample.splitlines():
+                lines.extend(textwrap.wrap(line,65,subsequent_indent='      ',break_long_words=False,
+                                          break_on_hyphens=False,replace_whitespace=False) or [''])
+            out.append('```text\n'+'\n'.join(lines)+'\n```')
+        for name,detail in r['guide']:
+            out.append(f'**{name}**  {detail}')
     return '\n\n'.join(out)
+
+
+def formatted(detail):
+    return re.sub(r'`([^`]+)`',r'<code>\1</code>',escape(detail))
 
 
 def insert(base):
@@ -234,10 +369,15 @@ def insert(base):
             if field:
                 out.append('<span>'+escape(field)+'</span>')
             out.append('</summary><div class="atlas-content"><p>'+escape(meaning)+'</p>')
-            if r['forms']:
-                out.append('<pre><code>'+'\n'.join('<span>'+escape(v)+'</span>' for v in r['forms'])+'</code></pre>')
-            if r['sample']:
-                out.append('<p><strong>In the example model</strong></p><pre><code>'+escape(r['sample'])+'</code></pre>')
+            for title,sample,url in r['samples']:
+                out.append(f'<p class="lang-example"><strong>{title}</strong> · '
+                           f'<a href="{url}">Complete source</a></p>'
+                           f'<pre><code>{escape(sample)}</code></pre>')
+            if r['guide']:
+                out.append('<dl class="lang-values">')
+                for name,detail in r['guide']:
+                    out.append(f'<dt>{escape(name)}</dt><dd>{formatted(detail)}</dd>')
+                out.append('</dl>')
             dest,txt=target(r)
             links=[f'<a href="#{anchor}">Permalink</a>',f'<a href="{dest}">{txt}</a>']
             if example!='-':
@@ -245,7 +385,9 @@ def insert(base):
             if k=='expand':
                 links.append('<a href="model-language.html#sec-language-recipes">Worked Lua expansion</a>')
             out.append('<p>'+' · '.join(links)+'</p></div></details>')
-            content=' '.join([g,label,field,meaning,*r['forms'],example,r['sample']])
+            content=' '.join([g,label,field,meaning,example,
+                              *(sample for _,sample,_ in r['samples']),
+                              *(name+' '+detail.replace('`','') for name,detail in r['guide'])])
             records.append(search(KEY,anchor,TITLE,label,content))
         out.append('</section>')
     out.append('</div><script defer src="assets/language.js"></script>')

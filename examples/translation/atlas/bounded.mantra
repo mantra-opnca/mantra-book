@@ -1,0 +1,54 @@
+# MANTRA source fixtures/one_compartment_oral_bounded_iiv.model.json
+Model oral-one-compartment-bounded-iiv
+    Requires = pk.one_compartment, route.extravascular_first_order, iiv.lognormal
+
+Structural parameters
+    CL = 4   [L/h] positive
+    V  = 20  [L]   positive
+    Ka = 1.2 [1/h] between 0.01 and 10
+
+Residual parameters
+    SIGMA_ADD  = 0.05 [mg/L] nonnegative
+    SIGMA_PROP = 0.1  [1]    nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CL           = 0.09
+    variance ETA_V            = 0.09
+    variance ETA_KA           = 0.16
+    covariance ETA_CL, ETA_V  = 0.01
+    covariance ETA_CL, ETA_KA = 0
+    covariance ETA_V, ETA_KA  = 0
+
+Bounded variability BV_CL
+    Effects = ETA_CL
+    Form = exponential
+    Parameter = CL_i
+
+Bounded variability BV_V
+    Effects = ETA_V
+    Form = exponential
+    Parameter = V_i
+
+Bounded variability BV_KA
+    Effects = ETA_KA
+    Form = inverse logit
+    Parameter = Ka_i
+
+Individual parameters
+    CL_i = CL [L/h]
+    V_i  = V [L]
+    Ka_i = Ka [1/h]
+
+Component PK
+    Type = one compartment linear
+    Clearance = CL_i
+    Volume = V_i
+    Absorption rate = Ka_i
+    Administration = extravascular first order
+
+Observe DV from PK
+    Prediction = central concentration
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP

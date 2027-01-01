@@ -1,0 +1,74 @@
+# MANTRA source validation/model_composition/fixtures/cmax_driven_monolith.model.json
+Model cmax-driven
+    Requires = pk.generic_ode
+
+Structural parameters
+    pk.CL = 4   [L/h] positive
+    pk.V  = 30  [L]   positive
+    pk.KA = 1.1 [1/h] positive
+
+Residual parameters
+    pk.SIGMA_CONC = 0.1 [1] positive
+
+Structural parameters
+    er.KR    = 0.25 [1/h]  positive
+    er.E0R   = 10   [1]    positive
+    er.EMAXR = 30   [1]    positive
+    er.EC50R = 2    [mg/L] positive
+
+Residual parameters
+    er.SIGMA_R = 1 [1] positive
+
+Subject variability IIV
+    Structure = blocks (pk.ETA_CL, pk.ETA_V), (er.ETA_EC50R)
+    variance pk.ETA_CL             = 0.09
+    variance pk.ETA_V              = 0.06
+    variance er.ETA_EC50R          = 0.08
+    covariance pk.ETA_CL, pk.ETA_V = 0.03
+
+Individual parameters
+    pk.CL_i    = pk.CL * exp(pk.ETA_CL) [L/h]
+    pk.V_i     = pk.V * exp(pk.ETA_V) [L]
+    pk.KA_i    = pk.KA [1/h]
+    er.EC50R_i = er.EC50R * exp(er.ETA_EC50R) [mg/L]
+    er.R0_i    = er.E0R [1]
+
+Differential equations "cmax-driven"
+    State pk.central, pk.depot, er.R
+    Initial er.R = er.R0_i
+    Extravascular dose = into pk.depot
+    Extravascular dose shape = bolus
+
+    d(pk.central)/dt = pk.KA_i * pk.depot - (pk.CL_i / pk.V_i) * pk.central
+    d(pk.depot)/dt   = -(pk.KA_i * pk.depot)
+    d(er.R)/dt       = er.KR *
+        (er.E0R + er.EMAXR *
+        select(cmp = gt, lhs = has_processed(processing.CMAX1), rhs = 0.5,
+        then = processed(processing.CMAX1), otherwise = 0) /
+        (er.EC50R_i +
+        select(cmp = gt, lhs = has_processed(processing.CMAX1), rhs = 0.5,
+        then = processed(processing.CMAX1), otherwise = 0)) - er.R)
+
+Processed value processing.CMAX1
+    Source = pk.central / pk.V_i [mg/L]
+    Source label = pk.CP
+    Estimand = continuous prediction
+    Window = after first dose record to before the next
+    Available = after window, 0 before
+    Metric = maximum
+    Unit = mg/L
+
+Outputs
+    pk.CP            = pk.central / pk.V_i [mg/L]
+    er.RESPONSE      = er.R [1]
+    processing.CMAX1 = processed(processing.CMAX1) [mg/L]
+
+Observe pk.CONC from "cmax-driven"
+    Prediction = output(pk.CP)
+    Likelihood = proportional normal
+    sigma_prop = pk.SIGMA_CONC
+
+Observe er.RESPONSE from "cmax-driven"
+    Prediction = compartment(er.R)
+    Likelihood = additive normal
+    sigma_add = er.SIGMA_R
