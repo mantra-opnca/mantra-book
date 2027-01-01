@@ -33,15 +33,15 @@ mantra document show --schema model-package \
 
 The schema specifies an array of strings with an empty default. There is no enumeration of permitted strings. A package can carry a project label alongside a MANTRA label. An unknown spelling passes the string check. To establish whether a dose can be simulated, inspect the component and the dose event.
 
-For example, in a one-compartment linear component, `administration` takes one of three values. Alternatively, `routes` contains one or both route entries. Choose one representation. The rightmost column shows the summary the language derives when the author omits `Requires`.
+For example, in a one-compartment linear component, `administration` takes one of three values. Alternatively, `routes` contains one or both route entries. Choose one representation. The first column shows the summary the language derives when the author omits `Requires`.
 
-| Component field in JSON | Accepted dose for this component | Derived label |
-|:---|:---|:---|
-| `administration` set to `iv_bolus` | IV bolus | `route.iv_bolus` |
-| `administration` set to `infusion` | IV bolus or finite IV infusion | `route.infusion` |
-| `administration` set to `extravascular_first_order` | Instantaneous extravascular dose with `absorption_rate` on the component | `route.extravascular_first_order` |
-| `routes.iv` | IV bolus or finite IV infusion into the central compartment | `route.iv` |
-| `routes.extravascular` | Instantaneous dose into the depot with `absorption_rate` on the route | `route.extravascular` |
+| Derived label | Component declaration and accepted dose |
+|:---|:---|
+| `route.iv_bolus` | `administration` set to `iv_bolus` accepts an IV bolus. |
+| `route.infusion` | `administration` set to `infusion` accepts an IV bolus or a finite IV infusion. |
+| `route.extravascular_first_order` | Set `administration` to `extravascular_first_order` and give `absorption_rate` on the component for an instantaneous extravascular dose. |
+| `route.iv` | `routes.iv` accepts an IV bolus or a finite IV infusion into the central compartment. |
+| `route.extravascular` | `routes.extravascular` accepts an instantaneous dose into the depot. Give `absorption_rate` on this route. |
 
 The JSON component kind `one_compartment_linear` gives the summary label `pk.one_compartment`. The prefix `pk.` describes a structural capability here. It does not select a child model. A composition link specifies the child and port separately, for example `{"child": "pk", "port": "CP"}` in the `from` field.
 

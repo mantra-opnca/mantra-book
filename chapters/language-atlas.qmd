@@ -115,7 +115,7 @@ Parameter relation compare
     Form = difference
 ~~~
 
-Read the middle three rows as **CL_B is greater than CL**. The difference is `gap`. The package stores all three values and MANTRA checks that $6 = 5 + 1$. Changing the initial gap to 2 requires changing the initial value of `CL_B` to 7. A gap of zero requires a different declaration, `Kind = ge` and a `nonnegative` gap.
+Read the first three rows below the heading as **CL_B is greater than CL**. The difference is `gap`. The package stores all three values and MANTRA checks that $6 = 5 + 1$. Changing the initial gap to 2 requires changing the initial value of `CL_B` to 7. A gap of zero requires a different declaration, `Kind = ge` and a `nonnegative` gap.
 
 ### Choosing a kind
 
