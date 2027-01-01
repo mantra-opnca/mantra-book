@@ -112,3 +112,9 @@ Run `python3 scripts/construction.py --source ../mantra` from the book root with
 Use `python3 scripts/model_library.py --refresh --source ../mantra` to refresh the sources and evidence after reviewing changes. Check the diff under `examples/library/dsl` and `reference/construction.json`. Remove obsolete listings only after accounting for the corresponding packages. An unrecognized export error stops the check. When MANTRA explicitly refuses a representation, record the exact diagnostic fragment and a short explanation under the pair of library slug and package filename in `construction.UNAVAILABLE`. A successful export or a different error then requires review. The site and PDF name any such limitation. Never grant an exception for a successful build with a different hash.
 
 The source checks use temporary working directories. Public CI validates the inventory, file digests, rendered sources, search records, PDF links and downloads without needing a MANTRA checkout.
+
+## Maintaining the model language atlas
+
+Compare `mantra dsl reference` with `reference/language.md` and the MANTRA guide `docs/model-text-reference.md`. All three must agree. Review changes to the reader before updating the snapshot and running `python3 scripts/guides.py ../mantra --refresh`. Map each grammar group in `reference/language-topics.tsv` and each diagnostic in `reference/language-diagnostics.tsv`. Put common schema forms outside the generated vocabulary in `reference/language-basics.tsv`. Keep entry keys stable so links from saved searches and library listings continue to work.
+
+Choose a library example that uses the declaration. The atlas takes excerpts directly from the checked sources. Check the covariance example in `examples/translation` against the printed explanation and run `python3 scripts/check_examples.py --appendices --record` after reviewing the results. Build and verify both editions to check the links and search records.

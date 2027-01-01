@@ -5,6 +5,7 @@ from reviews import review, fingerprint, REPO
 from figure import plot
 from evergreen import check
 import atlas
+import language_atlas
 import model_library, library_page
 import recipes
 import method_sources
@@ -127,7 +128,7 @@ toc: false
 Population Modeling and Inference *with MANTRA*
 :::
 
-[Download the working PDF](mantra-book.pdf) · [Part I](part-1.qmd) · [Chapter 1](introduction.qmd) · [Command atlas](commands.qmd) · [Example models](model-library.qmd) · [Review status](review.qmd)
+[Download the working PDF](mantra-book.pdf) · [Part I](part-1.qmd) · [Chapter 1](introduction.qmd) · [Command atlas](commands.qmd) · [Language atlas](language-atlas.qmd) · [Example models](model-library.qmd) · [Review status](review.qmd)
 
 {preface}
 """)
@@ -181,6 +182,9 @@ for i,item in enumerate(items):
         body='::: {.appendix-links}\n'+nav+'\n:::\n\n'+body
         if key in ('commands','artifacts'):
             body=body.replace(':::\n\n',':::\n\n<!-- INSERT ATLAS -->\n\n',1)
+        if key==language_atlas.KEY:
+            language_atlas.verify()
+            printed=printed.replace(language_atlas.MARKER,'[Search the online index](https://book.mantra.tools/language-atlas.html#language-search). The printed entries follow the worked translations and link to the corresponding online entries.')+'\n\n'+language_atlas.printed()
         if key==method_sources.INDEX:
             bibliography=method_sources.markdown(sources)
             body+=bibliography
@@ -250,6 +254,7 @@ render(pdf,'mantra-book.qmd')
 shutil.copy(pdf/'mantra-book.pdf',web/'mantra-book.pdf')
 render(web)
 atlas.insert(web/'_book',items)
+language_atlas.insert(web/'_book')
 library_page.insert(web/'_book',library)
 shutil.copy(pdf/'mantra-book.pdf',web/'_book'/'mantra-book.pdf')
 print('Built',stamp,flush=True)

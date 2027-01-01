@@ -1,0 +1,115 @@
+A clearance of 5 L/h can appear as a starting value, an individual prediction or the value at which a fit holds a parameter. In a `.mantra` document the heading and the row together distinguish these uses. The [language index](https://book.mantra.tools/language-atlas.html#language-search) gives the accepted forms, the corresponding package fields and the diagnostics for a document that fails to build.
+
+## Index by declaration and diagnostic {#sec-lookup-language}
+
+<!-- LANGUAGE INDEX -->
+
+## Reading a document {#sec-reading-language}
+
+A heading opens a section. Indentation helps the reader follow the calculation. It has no effect on the scope of a row. A subheading such as `Emissions` opens a table within a section. Place the other fields of that section above the table. A formula continues across an open bracket or after a trailing operator, comma or equals sign. A new heading or a new assignment ends the preceding row.
+
+Headings and field names ignore case. Preserve the case of identifiers and units. Quote a name containing spaces. A plain name may contain letters, digits, underscores and periods and must start with a character other than a digit. A model id also allows hyphens. Outside quotes and unit brackets, `#` starts a comment.
+
+A name can precede the declaration. When two classes share the name `CL`, use `fixed(CL)` for the population parameter or `individual(CL)` for the individual value. The spelling `CL_i` has no special meaning. The distinction matters in a component, where assigning population clearance directly would omit the individual expression.
+
+### Reading a row in the index
+
+In the [occasion example](https://book.mantra.tools/model-library.html#dsl-iov-occasions), `Starts at = each dose` opens an occasion and `Sharing = independent` assigns a new deviation. The same boundary can also accompany a rule for sharing effects by route. Search for `Sharing` to see the choices in each section that accepts that row.
+
+| In the index | What to supply |
+|:---|:---|
+| `NAME`, `A, B` | An identifier or a list of identifiers |
+| `N`, `[UNIT]` | A number or a unit in brackets, for example `[mg/L]` |
+| `EXPRESSION`, `LOGIT` | A formula, or for a logit a number, residual parameter or expression |
+| `VALUE` | A value in the field grammar, for example `output(CONC)` |
+| `ANCHOR`, `ACTION`, `LAW` | An instant, an event action or an emission law from the phrase index |
+| `[NAME]` in a heading | An optional request name |
+| `a / b` in a list of alternatives | Choose one form. A slash in a unit or formula retains the ordinary meaning. |
+
+The index lists alternatives. They do not form a single document. In particular, `Level = occasion` and `Level = group SITE` belong to different blocks. A section also accepts fields from the model schema by name. A nested value can take the form `tag(field = value)`, a record `{field = value}` or a list `[...]`. For example, the [transit model](https://book.mantra.tools/model-library.html#dsl-transit-absorption) uses `Absorption = transit(n = NN_i, rate = KTR_i)`. Use `mantra model kinds` to locate a declaration and `mantra model explain` to inspect the fields.
+
+## Translating an IV bolus model {#sec-pair-translation}
+
+The [library bolus model](https://book.mantra.tools/model-library.html#dsl-one-compartment-iv-bolus) starts the covariance of the two deviations at zero. In [pair.mantra](https://github.com/mantra-opnca/mantra-book/blob/main/examples/translation/pair.mantra) we keep the two SDs and start the correlation at 0.5.
+
+~~~text
+Subject variability IIV
+    Structure = dense
+    sd ETA_CL = 0.3
+    sd ETA_V = 0.2
+    correlation ETA_CL, ETA_V = 0.5
+~~~
+
+From the book root, write the package to an unused file and export the model again.
+
+~~~sh
+mantra dsl check examples/translation/pair.mantra --format json
+mantra dsl build examples/translation/pair.mantra -o built.json
+mantra dsl export built.json -o recovered.mantra
+mantra dsl check recovered.mantra --format json
+~~~
+
+The first check reports `resolved_value` three times. In the [built package](https://github.com/mantra-opnca/mantra-book/blob/main/examples/translation/pair.json), the covariance in effect order `ETA_CL`, `ETA_V` has diagonal entries $0.3^2$ and $0.2^2$. Both off-diagonal entries are $0.5(0.3)(0.2)=0.03$. To two decimal places, the block reads
+
+~~~json
+{
+  "id": "IIV",
+  "effects": ["ETA_CL", "ETA_V"],
+  "covariance": [[0.09, 0.03], [0.03, 0.04]]
+}
+~~~
+
+The export gives variances and a covariance. The checks agree on `semantic_hash` and `canonical_digest`. Removing the correlation row while keeping a dense structure gives `covariance_not_stated`. To start a free covariance at zero, write `covariance ETA_CL, ETA_V = 0`. To keep it at zero, declare `Structure = blocks (ETA_CL), (ETA_V)` and omit the pair.
+
+### Following a value through the package
+
+All paths below start at `scientific_model`. The array indices refer to this example.
+
+| Source | Where to look in the package |
+|:---|:---|
+| `CL = 5 [L/h] positive` | `parameters[0]` gives the value, unit, domain and structural role |
+| `CL_i = CL * exp(ETA_CL) [L/h]` | `individual_parameters[0].expression` multiplies a fixed parameter by the exponential of a random effect |
+| `Clearance = CL_i` | `components[0].clearance` refers to the individual declaration |
+| `Observe DV from PK` | `endpoints[0]` associates the observation id with component `PK` |
+| `sigma_prop = SIGMA_PROP` | `endpoints[0].likelihood.sigma_prop` identifies the residual parameter |
+
+When translating another analysis, compare the individual predictions with a nonzero deviation. Matching the prediction at zero can conceal a missing effect. [Appendix E](https://book.mantra.tools/migration.html) describes comparisons across programs.
+
+## Builds and separate requests {#sec-language-requests}
+
+In [the oral example](https://book.mantra.tools/model-language.html#sec-language-builds), one build holds the absorption rate and another supplies a prior. The following rows select different combinations of files.
+
+| Row inside a build | Consequence |
+|:---|:---|
+| `Held parameters = fixedAbsorption` | Select the named request when there is no unnamed hold |
+| `Held parameters = none` | Omit the inherited hold |
+| `Held parameters = theory instead of base` | Replace the unnamed request with the named request |
+| `Held parameters = theory and generated` | Combine the named holds with those added by a recipe |
+
+Use `mantra dsl builds` to list the choices without running a recipe. An explicit `--build` takes precedence over `Default build = NAME` above the first heading. Otherwise the model as written gives `base`. A document consisting solely of a recipe and a build has no base model in the document. Select a build by name if several are available.
+
+Use `mantra dsl build` with `--out-dir` to retain the requests and recipe reports alongside the model. In `manifest.json`, check the build name and the files supplied to the fit. The fit reads holds through `--held-request` and a prior through `--population-prior`. A package written with `-o` alone cannot recover those choices. The [artifact atlas](https://book.mantra.tools/artifacts.html#doc-model-package) identifies the separate documents.
+
+### Lua model expansion {#sec-atlas-lua}
+
+The [volume example](https://book.mantra.tools/model-language.html#sec-language-recipes) names a recipe and selects it in a build.
+
+~~~text
+Expand model variation
+    Source = "source.json"
+
+Build volume
+    Expand model = variation
+~~~
+
+Resolve `source.json` relative to the language document. The [model source](https://book.mantra.tools/artifacts.html#doc-model-source) identifies the package, module and call. The [Lua module](https://book.mantra.tools/structural-models.html#sec-lua-model) adds a deviation on volume with SD 0.2. A check gives `not_run`. After building, inspect `report-1.json` and the variance of 0.04 in the new block row. An export of the expanded model preserves the result of the call. Keep the module and source to reproduce the edit.
+
+## Checking a document while editing {#sec-atlas-editing}
+
+~~~sh
+mantra dsl check examples/translation/pair.mantra --watch --format json
+~~~
+
+Each revision gives a report. Match the revision to the text on screen before interpreting a location. The diagnostic code identifies the problem, the range locates it and the related locations may point to the original declaration. A suggestion leaves the source unchanged. For example, `wrong_class` means MANTRA found the identifier but the field requires a different kind of declaration. With `undeclared_name`, first check spelling and case.
+
+Use `mantra dsl fmt` with `--diff` to inspect the layout and `--write` to apply it. Formatting works on the document and preserves comments. An exported package has no source comments. For the vocabulary of the installed reader run `mantra dsl reference`.

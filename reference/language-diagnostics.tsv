@@ -1,0 +1,57 @@
+ambiguous_name	Qualify the reference, for example fixed(CL) or individual(CL), when two declarations share the name.
+compiler	Read the compiler message at the indicated declaration. A syntactically complete row can still describe an invalid model.
+covariance	Name exactly two effects in a covariance row. Only zero can serve as the value of Other covariances.
+covariance_not_stated	Give the missing pair a starting covariance, or use Other covariances = 0 to start the remaining free pairs at zero.
+covariate	Check the imputation rule under Covariates. A time series and a rule for values between measurements convey different information.
+duplicate_declaration	Compare the two reported locations. Rename one declaration in the same class or remove the duplicate.
+duplicate_derivative	Combine all contributions to the rate of change of a state in one equation.
+duplicate_field	Find the two spellings that assign the same field and keep one assignment.
+duplicate_model	Keep a single Model heading. Use separate builds to vary requests on one model.
+duplicate_section	Merge the rows of the section that is allowed only once.
+factor	Count the entries through the diagonal for this row of the lower triangular Cholesky factor.
+generated	Check whether a recipe adds holds. Use and generated when the build combines those holds with a named request.
+grammar	Inspect the assembled declaration against the schema. Check the field types as well as the individual rows.
+heading_name	Check whether this section takes a name. Quote a name that contains spaces.
+held	Check the id in the built model. To hold a variance supply the effect id.
+held_prior	Remove either the hold or the prior on this parameter in the selected build.
+incomplete_heading	Supply the section name or complete Observe with from and the component id.
+inherited	Use instead of base to replace an unnamed request explicitly.
+initial	Give a numeric initial value or name an individual parameter.
+input	Use a named covariate input such as WT_IN = covariate(WT) [kg].
+language_version	Check the language number declared in the document against the reader.
+metadata	Supply valid JSON in Package metadata and keep each key unique.
+missing_derivative	Supply a rate equation for the named state, including an explicit zero rate where intended.
+missing_domain	Add the admissible domain after the parameter unit.
+missing_field	Use the row identified in the message to complete this section.
+missing_unit	Include the unit in brackets. Use [1] for a dimensionless parameter.
+missing_value	Place the numeric starting value before the unit.
+name	Quote identifiers with spaces or punctuation outside the plain name alphabet.
+no_component	Add a component or a differential equation system to define the structural model.
+no_endpoint	Declare what is measured with Observe and identify the source component.
+no_heading	Move the row below the heading that owns it.
+no_model	Give the model an id with Model or supply the complete expansion recipe for a document built from a source.
+not_run	The check identified a recipe. Execute the selected build to inspect the resulting package and recipe report.
+not_a_number	Check the numeric field for a parameter name or a misplaced unit.
+not_a_row	Check the preceding heading, the assignment and any continued expression.
+prior	Compare the prior target, measure, support and distribution with the built model.
+recipe	Read the diagnostic from the operation that failed and check the inputs to that recipe.
+reserved_name	Choose a section name other than base or none. Both have special meanings in Build.
+resolved_value	Compare the two representations. For example, an SD of 0.3 becomes a variance of 0.09.
+structural_zero	Check the partition of effects. Two different blocks cannot have a free covariance.
+structure	Use dense or a partition such as blocks (A, B), (C).
+structure_not_stated	Declare the covariance structure when the block contains several effects.
+unclosed_bracket	Match each opening bracket with the closing bracket in the same logical row.
+undeclared_name	Check case and spelling. Declare the quantity or use an explicit covariate reference.
+unfinished_row	Complete the expression after the final operator, comma or equals sign.
+unknown_build	Check the name selected by Default build or Model against the declarations.
+unknown_domain	Check the domain after the unit. For a lower bound use greater than followed by the bound.
+unknown_field	Compare the field with the list for this section in the diagnostic.
+unknown_heading	Check the spelling of the section heading and whether the line should have been a row.
+unknown_section	Check the id of the request or recipe selected by this build.
+unknown_word	Choose one of the alternatives for the row. Check the phrase separately from any id.
+unreadable	Start at the reported position and check the expression, value or nested record.
+unselected	A named request or recipe has no build that selects it. Check whether the intended build names it.
+unsupported	Inspect the indicated declaration for a representation the language can express without loss.
+unverified_unit	Inspect the input declaration and the source units. An unchecked unit gives no evidence of dimensional agreement.
+wrong_class	The name exists. Check what kind of declaration the field takes, for example an individual clearance in a component.
+unread_CLASS	A declaration of the indicated class has no reader. Check whether an expression should refer to it.

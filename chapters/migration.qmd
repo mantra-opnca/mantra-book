@@ -1,4 +1,4 @@
-An analysis supplied as a NONMEM control stream, an nlmixr2 model or a Pumas program can be compared with an analysis in MANTRA in several steps. The comparison below assumes that the original analyst can supply the equations and reference predictions. It makes no assumption that a file in one of these languages is a MANTRA input.
+An analysis supplied as a NONMEM control stream, an nlmixr2 model or a Pumas program can be compared with an analysis in MANTRA in several steps. The comparison below assumes that the original analyst can supply the equations and reference predictions. It makes no assumption that a file in one of these languages is a MANTRA input. When moving from a table of standard deviations and correlations, [Appendix L](https://book.mantra.tools/language-atlas.html#sec-pair-translation) shows how to reproduce the covariance matrix in a MANTRA package.
 
 ## Model, data and event semantics {#sec-migration-1}
 

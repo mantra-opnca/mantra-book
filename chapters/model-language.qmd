@@ -88,7 +88,7 @@ Restore the original expression. While editing a longer document, run `mantra ds
 
 ### Finding a field
 
-The headings identify sections. A row belongs to the section above the row. Indentation makes a section easier to read. Headings and field names are case insensitive. Preserve the case of identifiers and units. A `#` outside a quoted string starts a comment.
+The headings identify sections. A row belongs to the section above the row. Indentation makes a section easier to read. Headings and field names are case insensitive. Preserve the case of identifiers and units. A `#` outside a quoted string or a unit in brackets starts a comment.
 
 ~~~sh
 mantra dsl reference > language.md
@@ -96,7 +96,7 @@ mantra dsl fmt oral.mantra --diff
 mantra dsl fmt oral.mantra --check
 ~~~
 
-The first command writes the [language reference](https://github.com/mantra-opnca/mantra/blob/main/docs/model-text-reference.md) in Markdown from the tables the reader uses. Search for `Observe` to find the fields for another likelihood, or for `Component` to see the forms available for other structural models. The second command shows proposed changes in spacing and layout. Use `--write` to apply them. The last command returns a nonzero exit status if formatting is needed, which is useful when checking a collection of models.
+The first command writes the reference in Markdown. The [model language atlas](https://book.mantra.tools/language-atlas.html#language-search) indexes the same rows. Look up [Observe](https://book.mantra.tools/language-atlas.html#lang-observe) to connect an endpoint to a component, or [wrong_class](https://book.mantra.tools/language-atlas.html#lang-diagnostic-wrong_class) to interpret a diagnostic. The second command shows proposed changes in spacing and layout. Use `--write` to apply them. The last command returns a nonzero exit status if formatting is needed, which is useful when checking a collection of models.
 
 ## Three analyses of one model {#sec-language-builds}
 
@@ -234,4 +234,4 @@ The recovered model gives the same canonical package digest. Only `base` appears
 
 MANTRA reads an export back and compares the canonical digest with the input package. If the package cannot be represented exactly, the export is refused. One example is a data binding embedded in the package. A model semantic hash answers a narrower question. Two packages can specify the same model and carry different extension metadata. The canonical digest distinguishes those packages.
 
-The [language guide](https://github.com/mantra-opnca/mantra/blob/main/docs/model-text.md) gives examples of specifying occasions, mixtures and hidden states. For a check of the model on the original measurement scale, [Chapter 7](https://book.mantra.tools/simulation.html#sec-simulation-1) uses the event histories to simulate concentrations.
+Appendix L links the declarations for [occasions](https://book.mantra.tools/language-atlas.html#lang-variability), [mixtures](https://book.mantra.tools/language-atlas.html#lang-mixture) and [hidden states](https://book.mantra.tools/language-atlas.html#lang-chain) to complete models. For a check of the model on the original measurement scale, [Chapter 7](https://book.mantra.tools/simulation.html#sec-simulation-1) uses the event histories to simulate concentrations.

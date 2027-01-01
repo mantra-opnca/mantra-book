@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 import recipes
+import language_atlas
 import method_sources
 
 SOURCES=method_sources.load()
@@ -22,7 +23,7 @@ GUIDANCE={
     'structural-models': ('model show', 'interchange'),
     'random-effects': ('model add-effect', 'notation'),
     'observation-models': ('model set-residual-error', 'artifacts'),
-    'model-language': ('dsl check', 'artifacts'),
+    'model-language': ('dsl check', 'language-atlas'),
     'simulation': ('simulate', 'cases'),
     'marginal-likelihood': ('evaluate-population', 'technical-reading'),
     'optimization': ('optimizers', 'technical-reading'),
@@ -195,6 +196,8 @@ def render_command(name,c,items,searches,uses,examples):
          '<div class="atlas-content">',href('#'+key,'Permalink')+' · '+
          href(target['key']+'.html',target['title'])+' · '+href('#cmd-global','Global options'),
          '<p>'+code(' '.join(synopsis))+'</p>','<p><strong>Command help</strong></p><p>'+format_help(c['about'])+'</p>']
+    if name.startswith('dsl '):
+        out.append('<p>'+language_atlas.link(language_atlas.DSL[name.split()[1]],'Model language atlas')+'</p>')
     papers=list(method_sources.method_links(SOURCES,name))
     if papers:
         refs=''.join('<li>'+href(path,label)+'</li>' for path,label in papers)
@@ -247,6 +250,8 @@ def render_command(name,c,items,searches,uses,examples):
 
 def render_doc(name,c,uses,searches):
     key='doc-'+name
+    language={'model-package':'translation','model-source':'expand','model-expansion':'expand',
+              'held-parameter-request':'held','population-prior':'prior'}.get(name)
     labels=[c['title'],c['schema_id'],c['role'],c['authoring']['kind']]
     links=uses.get(name,[])
     searches.append(search('artifacts',key,'Artifact atlas',name,' '.join([name,*labels,*[x[1] for x in links]])))
@@ -255,6 +260,7 @@ def render_doc(name,c,uses,searches):
         '</p><p>Role · '+code(c['role'])+' &nbsp; Authoring · '+code(c['authoring']['kind'])+'</p>'+
         '<p><code>'+href('commands.html#cmd-document-show','mantra document show')+' '+
         href('commands.html#cmd-document-show--schema','--schema')+' '+escape(name)+'</code></p>'+
+        ('<p>'+language_atlas.link(language,'Model language atlas')+'</p>' if language else '')+
         ('<p>Command arguments</p>'+' · '.join(href('commands.html#'+a,b) for a,b in links) if links else '')+
         '</div></details>')
 

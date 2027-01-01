@@ -6,6 +6,7 @@ import re
 import shutil
 
 import atlas
+import language_atlas
 import construction
 import model_views
 import endpoint_laws
@@ -322,7 +323,7 @@ def dsl_panel(e):
     panel=[f'<details class="lib-commands lib-dsl" id="dsl-{slug}"><summary>Model language (.mantra)</summary>',
            '<p>Save the source in an empty directory and run the commands below. '
            'Compare the two hashes with the output from <code>mantra model check</code>. '
-           '<a href="model-language.html#sec-language-export">Reading an export</a></p>']
+           '<a href="model-language.html#sec-language-export">Reading an export</a> · <a href="language-atlas.html#language-search">Model language atlas</a></p>']
     for name,rec in e['dsl'].items():
         panel.append(f'<h5>{h(name)}</h5>')
         if 'reason' in rec:
@@ -333,7 +334,14 @@ def dsl_panel(e):
         for line in rec['text'].splitlines():
             escaped=h(line)
             if line and not line[0].isspace():
+                key=language_atlas.source_key(line)
+                if key:
+                    escaped=language_atlas.link(key,line)
                 escaped='<strong>'+escaped+'</strong>'
+            elif line.strip().startswith(('Type = ', 'Likelihood = ')):
+                key=language_atlas.source_key(line)
+                if key:
+                    escaped=line[:len(line)-len(line.lstrip())]+language_atlas.link(key,line.strip())
             lines.append(escaped)
         panel.extend([f'<a href="library/{src}" download>Download {src}</a>',
                       '<pre><code>'+'\n'.join(lines)+'</code></pre>',listing(dsl_commands(name,rec)),

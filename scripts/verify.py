@@ -199,6 +199,21 @@ for item in (x for x in items if x["part"]!="Appendices"):
     assert any('commands.html#cmd-' in t for t in pages[item['key']+'.html'].targets),item['key']
 for item in (x for x in items if x["part"]=="Appendices"):
     assert any(row['href'].split('#')[0]==item['key']+'.html' for row in search)
+import language_atlas
+language_page=pages['language-atlas.html']
+assert 'language-search' in language_page.ids and 'assets/language.js' in language_page.targets
+assert (base/'assets/language.js').read_bytes()==Path('assets/language.js').read_bytes()
+for k,r in language_atlas.entries().items():
+    key='lang-'+k
+    url='language-atlas.html#'+key
+    assert key in language_page.ids and r['label'] in entries[url]['text'],k
+    assert all(form in entries[url]['text'] for form in r['forms']),k
+    assert ROOT+url in pdf_targets,k
+    if r['example']!='-':
+        assert 'model-library.html#dsl-'+r['example'] in language_page.targets,k
+for name in language_atlas.DSL.values():
+    assert 'language-atlas.html#'+language_atlas.location(name) in atlas.targets
+assert 'language-atlas.html#language-search' in library_html.targets
 # Absolute public URLs to atlas anchors must resolve in this edition too.
 for page in pages.values():
     for target in page.targets:
