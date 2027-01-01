@@ -147,6 +147,10 @@ if __name__=='__main__':
     from catalog import local_binary
     binary=local_binary(args.source)
     subprocess.run([sys.executable,ROOT/'examples/shape/figures.py'],check=True)
+    subprocess.run([sys.executable,ROOT/'examples/shape/occasion/figures.py'],check=True)
+    subprocess.run([sys.executable,ROOT/'examples/shape/occasion/study.py','--source',args.source,
+                    *([] if binary else ['--offline'])],
+                   env={**os.environ,**({'MANTRA_BIN':binary} if binary else {})},check=True)
     if binary:
         subprocess.run([sys.executable,ROOT/'examples/shape/check.py','--source',args.source],
                        env={**os.environ,'MANTRA_BIN':binary},check=True)

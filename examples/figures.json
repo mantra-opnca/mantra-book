@@ -492,6 +492,20 @@
       "mantra plot render held-plot.json --format svg --output held.svg"
     ]
   },
+  "clearance-tails": {
+    "source": "examples/shape/occasion/figures.py",
+    "guide": "The three MANTRA fits give the parameters and occasion variances. The book uses the known generating distribution to calculate the probability outside each fitted limit. The script prints the lower and upper probabilities separately.",
+    "commands": [
+      "python3 examples/shape/occasion/study.py"
+    ]
+  },
+  "clearance-repeats": {
+    "source": "examples/shape/occasion/figures.py",
+    "guide": "The script reruns the validation example and 60 paired simulations, including the oral comparison. The book plots percentage errors for each occasion study. Each row uses a separate generating quantile.",
+    "commands": [
+      "python3 examples/shape/occasion/study.py --repeat"
+    ]
+  },
   "clearance-quantiles": {
     "source": "examples/shape/figures.py",
     "guide": "MANTRA plots individual estimates against the latent distribution. For each study the book calculates population quantiles from the fitted clearance, latent SD and shape parameters. The error is 100 times the ratio of fitted to generating quantile less 100. The calculations use unrounded values.",

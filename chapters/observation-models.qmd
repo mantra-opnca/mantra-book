@@ -195,7 +195,7 @@ For positive $\lambda$ the transformed observation must exceed $-1/\lambda$. A n
 
 A simulation can consequently fail the check that the density integrates to one over the observation support. The [library predictive check](https://book.mantra.tools/model-library.html#results-transform-both-sides-box-cox) retains a failed draw in the count. Inspect that count before interpreting a predictive interval. Also take care with the word *prediction*. For this likelihood MANTRA reports the structural prediction when a closed-form conditional mean is unavailable. Inverting a mean on the transformed scale generally gives a different result from averaging concentrations.
 
-Here the transformation applies to each observation. A [transformation of a clearance effect](https://book.mantra.tools/random-effects.html#sec-effect-shape) changes the concentration profile for the whole participant. A single unusually large measurement and a participant with persistently large concentrations provide quite different evidence for those two changes.
+Here the transformation applies to each observation. A [transformation of a clearance effect](https://book.mantra.tools/random-effects.html#sec-oral-shape) changes the concentration profile for the whole participant. A single unusually large measurement and a participant with persistently large concentrations provide quite different evidence for those two changes.
 
 ## Discrete responses and custom likelihoods {#sec-observation-models-4}
 

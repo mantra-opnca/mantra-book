@@ -33,7 +33,7 @@ For the [population CV of clearance](https://book.mantra.tools/random-effects.ht
 
 Suppose a few participants appear to have unusually high clearance. Plotting the individual clearances can be misleading. Exponentiating a symmetric Gaussian deviation already gives a long upper tail on the clearance scale. To examine the Gaussian assumption, start with the estimated deviations on the scale on which the model assumes normality.
 
-For study A, take the [second simulation from Chapter 4](https://book.mantra.tools/random-effects.html#sec-effect-shape), with both asymmetry and heavy tails in the distribution of log clearance. In study B the generating transformation was symmetric, with $\epsilon=0$ and $\delta=0.2$. Each study has 150 participants with eight observations per participant. The [MANTRA validation study](https://github.com/mantra-opnca/mantra/tree/main/validation/random_effect_transforms) deliberately uses a strong tail departure in B to illustrate detection. These two data sets give examples of the diagnostic and provide little information on power in a sparse study.
+For study A, take the [second oral simulation from Chapter 4](https://book.mantra.tools/random-effects.html#sec-oral-shape), with both asymmetry and heavy tails in the distribution of log clearance. In study B the generating transformation was symmetric, with $\epsilon=0$ and $\delta=0.2$. Each study has 150 participants with eight observations per participant. The [MANTRA validation study](https://github.com/mantra-opnca/mantra/tree/main/validation/random_effect_transforms) deliberately uses a strong tail departure in B to illustrate detection. These two data sets give examples of the diagnostic and provide little information on power in a sparse study.
 
 Fit the lognormal model in each study. Repeat A with a sinh–arcsinh transformation and B with the `heavy_tail_t_dist` polynomial. In B the starting value for `df` is 30 and the parameter domain excludes values at or below 0.25. From the book root the [reproduction script](https://github.com/mantra-opnca/mantra-book/tree/main/examples/shape) builds the packages, runs the fits and writes each fitted model to a separate directory. Choose a fresh output directory.
 
@@ -115,6 +115,8 @@ Use `mantra diagnostics` on `one_compartment_iv_bolus_group_iov.events.json` wit
 | `group_iov.model.json` | Clearance by occasion | 8 occasions | 31.46% |
 
 In `kappa_group_shrinkage` read `group_count`. In `kappa_shrinkage` read `estimated_count` alongside the counts pinned or marginalized, both zero here. For an occasion-only fit the corresponding [three-dose study](https://book.mantra.tools/random-effects.html#sec-lumped-occasions) has 150 estimated units. Pooling, stratifying by occasion index and averaging posterior variances answer different questions. A site has no occasion index.
+
+In the [four-dose study](https://book.mantra.tools/random-effects.html#sec-occasion-tails), the entry for `KAPPA_CL` in `diagnostics.kappa_shrinkage.kappa_shape` gives a score test $p$-value of $2.62\times 10^{-18}$ for the lognormal fit and 0.41 for the sinh–arcsinh fit. The test refers to the underlying Gaussian deviations on 800 occasions. The [comparison of clearance limits](https://book.mantra.tools/random-effects.html#fig-clearance-tails) uses the transformed distribution and answers a different question.
 
 ### Residuals on the rising limb {#sec-nearest-point}
 

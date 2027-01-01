@@ -56,6 +56,9 @@ source=Path(os.environ.get('MANTRA_SOURCE',root.parent/'mantra'))
 subprocess.run([sys.executable,'examples/shape/check.py','--offline',
                 *(['--source',str(source)] if source.is_dir() else [])],check=True)
 subprocess.run([sys.executable,'examples/shape/figures.py'],check=True)
+subprocess.run([sys.executable,'examples/shape/occasion/study.py','--offline',
+                *(['--source',str(source)] if source.is_dir() else [])],check=True)
+subprocess.run([sys.executable,'examples/shape/occasion/figures.py'],check=True)
 from catalog import local_binary
 binary=local_binary(source)
 subprocess.run([sys.executable,'examples/methods/check.py','--offline',

@@ -182,101 +182,6 @@ At $\lambda=-2$ the derivative of $T$ at zero is 1. The delta CV therefore remai
 
 The diagnostic describes one random effect at a time. Check the parameter and effect identifiers against the model before using a row. A `bounded_variability` declaration supplies the association explicitly. For an expression that combines several fixed parameters and deviations, the association inferred from the expression need not describe the quantity of interest. For example, a CV for the elimination rate requires the joint distribution of clearance and volume. [Appendix F](https://book.mantra.tools/notation.html#sec-cv-report) describes the fallback for an unmatched effect and the checks to make before reporting a zero.
 
-## Skewness and tail weight in individual parameters {#sec-effect-shape}
-
-Suppose we want to estimate the clearance exceeded by 5% of the population. Under a lognormal model this value is as far above the median on the log scale as the 5th percentile is below it. Increasing the variance to accommodate a few participants with large clearances also increases the proportion with small clearances.
-
-We can relax this restriction by transforming the Gaussian random effect. Let $z$ have mean zero and standard deviation $\omega$. If $CL_i=CL\exp\{T(z_i)\}$ and $T$ is strictly increasing, the population quantile at probability $p$ is
-
-$$
-Q_{CL}(p)=CL\exp\{T(\omega\Phi^{-1}(p))\}.
-$$
-
-The lognormal model gives $T(z)=z$. Here $\Phi^{-1}(p)$ is the standard normal quantile. For the 95th percentile we substitute $1.645\omega$ for $z$. The same calculation works for any of the transformations below. For the median we substitute zero.
-
-### Estimating the upper tail with a Box–Cox transformation
-
-In a simulated study of 150 participants, the 95th percentile of clearance in the generating population was 12.48 L/h. Each participant received a single oral dose and provided eight concentrations. We can compare the lognormal model with the [Box–Cox model above](#sec-cv-transform) using the same 1,200 concentrations.
-
-In [asymmetry.json](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/asymmetry.json), the entry under `random_effect_transforms` identifies the clearance effect by `effect` and the parameter to estimate by `lambda`.
-
-~~~json
-{
-  "id": "ETA_CL_TRANSFORM",
-  "effect": "ETA_CL",
-  "transform": {"kind": "box_cox", "lambda": "ETA_CL_LAMBDA"}
-}
-~~~
-
-The individual clearance equation is identical in [both packages](https://github.com/mantra-opnca/mantra-book/tree/main/examples/shape). MANTRA applies the transformation wherever that equation reads the specified effect. Writing the transformation into the equation as well would apply it twice. The variance in the subject variability block describes the Gaussian deviation $z$.
-
-Run the following commands from `examples/shape` in the book repository.
-
-~~~sh
-mantra fit asymmetry-plain.json asymmetry.events.json --threads 4 \
-  --max-iterations 150 --output plain-fit.json
-mantra fit asymmetry.json asymmetry.events.json --threads 4 \
-  --max-iterations 150 --output box-fit.json
-~~~
-
-Both fits converged with all 150 participants. The `LaplaceContinuous` negative log likelihood decreased from −692.78 to −695.42. The lognormal fit gave $CL=7.002$ L/h and $\omega=0.334$. The estimated 95th percentile was $7.002\exp(1.645\times0.334)\approx12.13$ L/h.
-
-In `box-fit.json`, the estimates of $CL$ and $\lambda$ in `model.parameters` were 6.845 L/h and 0.418. The square root of the variance for `ETA_CL` in `model.random_effects` was 0.328. At the 95th percentile the Gaussian deviation was therefore $1.645\times0.328=0.540$. The Box–Cox transformation increased this deviation to about 0.606. Substituting these values gives
-
-$$
-Q_{CL}(0.95)=6.845\exp\left\{\frac{\exp(0.418\times0.540)-1}{0.418}\right\}
-\approx 12.54\ \text{L/h}.
-$$
-
-The estimate of the 95th percentile improved even though the estimates of both $CL$ and $\omega$ decreased. At the median the transformation leaves zero unchanged, so the estimated median decreased from 7.00 to 6.85 L/h, closer to the generating value of 6.74 L/h. At the 5th percentile the lognormal model gave the closer estimate.
-
-### The sinh–arcsinh transformation
-
-In a second simulation the upper tail was longer. The median clearance was 7.31 L/h and the 95th percentile was 19.87 L/h. Both simulations used the [sinh–arcsinh family of Jones and Pewsey (2009)](https://doi.org/10.1093/biomet/asp053). In MANTRA the `shash` declaration applies
-
-$$
-T(z)=\mu+\sigma\sinh\left\{\frac{\operatorname{asinh}(z)+\epsilon}{\delta}\right\}.
-$$
-
-Take the defaults $\mu=0$ and $\sigma=1$. With $\epsilon=0$ and $\delta=1$ we recover the original random effect. Positive $\epsilon$ lengthens the upper tail relative to the lower tail. Decreasing $\delta$ below 1 increases tail weight. These parameters differ from the third and fourth standardized moments of a sample.
-
-Both simulations used $CL=4$ L/h and $\omega=0.3$. In the first, $\epsilon=0.5$ and $\delta=1$. In the second, $\epsilon=0.4$ and $\delta=0.7$. The distinction between $CL$ and the median is particularly apparent in the second study. At $z=0$, $T(0)=\sinh(0.4/0.7)=0.603$, giving a median of $4\exp(0.603)=7.31$ L/h.
-
-Fit the lognormal model and the [sinh–arcsinh model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/skew.json) to the second set of concentrations. The declaration for the clearance effect specifies `shash` with starting values of 0.2 for $\epsilon$ and 0.85 for $\delta$.
-
-~~~sh
-mantra fit skew-plain.json skew.events.json --threads 4 \
-  --max-iterations 150 --output skew-plain-fit.json
-mantra fit skew.json skew.events.json --threads 4 \
-  --max-iterations 150 --output skew-fit.json
-~~~
-
-Both fits converged with all 150 participants. The `LaplaceContinuous` negative log likelihood decreased from −618.42 to −628.19. The sinh–arcsinh fit gave $CL=2.778$ L/h, $\epsilon=0.600$ and $\delta=0.732$. The variance of the underlying clearance effect was 0.1053. Substitution at $z=0$ gives a median of 6.94 L/h.
-
-![Population clearance in two simulated studies. Each pair of dots compares the percentage errors of the two estimates on the same row. Zero denotes agreement with the generating population.](assets/clearance-quantiles.svg){#fig-clearance-quantiles fig-alt="Box–Cox brings the median and 95th percentile closer to the generating values in the first study. In the second, sinh–arcsinh improves the 5th percentile but overestimates the 95th by 23%."}
-
-The sinh–arcsinh fit improved the estimate of the 5th percentile from 2.62 to 3.14 L/h, compared with a generating value of 3.59 L/h. At the other end of the distribution, the lognormal fit overestimated the 95th percentile by about 9% (21.73 versus 19.87 L/h). Fitting the family that generated the data gave 24.45 L/h, an overestimate of 23%.
-
-The likelihood summarizes agreement across all the concentration profiles. A change that improves that agreement can make the estimate of a particular percentile worse. With 150 participants we expect only seven or eight to have clearance above the population 95th percentile. Even in a simulation where we know the generating family, a single study gives little information about the precision of this estimate. To compare the methods for estimating that percentile, we could repeat the simulation and examine the estimation errors across studies.
-
-There is a further difficulty in interpreting $CL$ separately. Decreasing $CL$ while increasing $\epsilon/\delta$ can leave the median unchanged. Estimating a free location $\mu$ as well would allow an exact trade between $\mu$ and $\log CL$ in this equation.
-
-### Other ways to change the distribution
-
-The choice of transformation depends on which features of the distribution we want to vary. The following alternatives all give $T(0)=0$.
-
-| Random effect in JSON | Interpretation |
-|:---|:---|
-| `box_cox` | The [exponential transformation above](#sec-cv-transform) changes asymmetry with one parameter. At $\lambda=0$ the deviation is unchanged. |
-| `tukey_g_h` | $T(z)=s\{\exp(gz)-1\}\exp(hz^2/2)/g$. The factor involving $g$ tends to $z$ at $g=0$. Increasing $h$ above zero stretches both tails. |
-| `heavy_tail_t_dist` | A symmetric polynomial in the Gaussian deviation approximates a normal-to-Student quantile transformation. A large value of `df` approaches the identity. |
-
-[Wang et al. (2021)](https://doi.org/10.1055/a-1381-6579) applied the Tukey family to fevipiprant clearance. In MANTRA, $g$ is unrestricted, $h$ is nonnegative and the optional positive scale $s$ defaults to 1. At $h=0$ and $s=1$ we obtain the random-effect Box–Cox transformation. A `nonnegative` domain for $h$ includes this special case.
-
-The polynomial in `heavy_tail_t_dist` retains terms through $1/df^3$ in the expansion in [Shaw, Luu and Brickman, equation 36](https://arxiv.org/abs/0901.0638). The approximation is less accurate at small degrees of freedom. MANTRA requires a domain above 0.25 to preserve monotonicity. The Gaussian random effect remains the variable of integration. Calling the fitted effect Student distributed would overlook both the approximation and the scale of the input.
-
-The [diagnostic plots](https://book.mantra.tools/diagnostics.html#sec-shape-diagnostic) show the individual clearance effects for the second study and for a population with symmetric, heavy tails. The [Box–Cox transformation of observations](https://book.mantra.tools/observation-models.html#sec-tbs) concerns the variation between measurements within a participant.
-
 ## Covariance factors, block structures and shared parameters {#sec-random-effects-4}
 
 Allowing volume to vary as well introduces a choice regarding the relationship between clearance and volume. For example, let the random effects on log clearance and log volume have SDs of 0.30 and 0.20 and a correlation of 0.50. In that order the covariance matrix $\Omega$ and a lower triangular factor $B$ satisfying $BB^\mathsf{T}=\Omega$ are
@@ -357,3 +262,190 @@ mantra fit initial_occasion.model.json population.events.json --output b.json
 ~~~
 
 Both fits converge. Population clearance is 4.96326 L/h in each. The `LaplaceContinuous` negative log likelihoods are 213.252780 and 213.252777. Agreement depends on the common variance, independence and matching boundaries. With lumped effects, read `iov_lumped_groups` to find the three rows of subject shrinkage. With an occasion block the report counts 150 occasions under `kappa_shrinkage`. [Chapter 14](https://book.mantra.tools/diagnostics.html#sec-level-shrinkage) explains the denominators.
+
+## Skewness and tail weight in individual parameters {#sec-effect-shape}
+
+A fitted lognormal distribution placed the central 90% of clearances between 4.41 and 46.75 L/h. In the population from which the data were simulated, 90.7% of clearances fell in that interval. The agreement seems quite close.
+
+Consider the two limits separately. Only 2.1% of clearances fell below 4.41 L/h and 7.1% exceeded 46.75 L/h. Both limits were too low. The errors largely canceled when we counted the proportion between them.
+
+### Clearance on a dosing occasion {#sec-occasion-tails}
+
+In this [MANTRA validation study](https://github.com/mantra-opnca/mantra/tree/main/validation/random_effect_transforms/kappa), 200 participants each received four intravenous boluses of 100 mg at 24-hour intervals. Concentrations were measured at 0.5, 1.5, 3, 6, 12 and 20 hours after each dose. Volume varied between participants and remained constant within a participant. Clearance varied independently from one dosing occasion to the next. At each dose the new clearance applied to all drug in the compartment, including any amount remaining from the preceding dose.
+
+We want to describe clearance on a randomly selected occasion. Write $z$ for the Gaussian occasion effect, with mean zero and SD $\omega$. For a strictly increasing transformation $T$,
+
+$$
+CL_{ir}=CL\exp\{T(z_{ir})\},\qquad
+Q(p)=CL\exp\{T(\omega\Phi^{-1}(p))\}.
+$$
+
+Here $Q(p)$ is the clearance below which a proportion $p$ of the population falls. With $T(z)=z$, the 5th and 95th percentiles are approximately $CL\exp(-1.645\omega)$ and $CL\exp(1.645\omega)$. Increasing $\omega$ to accommodate unusually large clearances also decreases the lower limit. In this example we need to move both limits up.
+
+The [sinh–arcsinh family of Jones and Pewsey (2009)](https://doi.org/10.1093/biomet/asp053) allows the distances from the median to differ on the log scale. With the default location of zero and scale of one, MANTRA applies
+
+$$
+T(z)=\sinh\left\{\frac{\operatorname{asinh}(z)+\epsilon}{\delta}\right\}.
+$$
+
+Positive $\epsilon$ lengthens the upper tail relative to the lower tail. Decreasing $\delta$ below 1 increases tail weight. With $\epsilon=0$ and $\delta=1$ we recover the lognormal model for clearance. The two shape parameters differ from sample skewness and excess kurtosis.
+
+The simulation used $CL=5$ L/h, $\omega=0.3$, $\epsilon=0.5$ and $\delta=0.6$. At the median $z=0$, so the median clearance is $5\exp\{\sinh(0.5/0.6)\}=12.71$ L/h. Substituting $-1.645\times0.3$ and $1.645\times0.3$ for $z$ gives the limits of 5.21 and 57.50 L/h. These are population percentiles. The 800 simulated clearances constitute a sample from that population.
+
+### Fitting the distribution
+
+Run the three fits from [examples/shape/occasion](https://github.com/mantra-opnca/mantra-book/tree/main/examples/shape/occasion) in the book repository. The first model assumes lognormal clearance. The second estimates both shape parameters. The third uses the Tukey transformation applied to clearance by [Wang et al. (2021)](https://doi.org/10.1055/a-1381-6579) to see how much the result depends on fitting the family that generated the data.
+
+~~~sh
+mantra fit identity.model.json events.json --threads 4 \
+  --max-iterations 500 --output plain-fit.json
+mantra fit declared_shash.model.json events.json --threads 4 \
+  --max-iterations 500 --output shape-fit.json
+mantra fit declared_tukey_g_h.model.json events.json --threads 4 \
+  --max-iterations 500 --output tukey-fit.json
+~~~
+
+The [second package](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/occasion/declared_shash.model.json) contains the following entry in `random_effect_transforms`.
+
+~~~json
+{
+  "id": "KAPPA_CL_TRANSFORM",
+  "effect": "KAPPA_CL",
+  "transform": {
+    "kind": "shash",
+    "epsilon": "KAPPA_CL_EPSILON",
+    "delta": "KAPPA_CL_DELTA"
+  }
+}
+~~~
+
+The `effect` field identifies the deviation to transform. The dose trigger and the independent sharing rule in `model.random_effects` make this an occasion effect. The individual clearance equation is the same in all three packages. MANTRA substitutes the transformed value where the equation reads the effect. Writing the transformation into the equation as well would apply it twice.
+
+In `shape-fit.json`, the estimates in `model.parameters` give $CL=4.729$ L/h, $\epsilon=0.5391$ and $\delta=0.6107$. The variance of the Gaussian effect in the occasion block is 0.08353. For example, the upper limit of the fitted central 90% interval is
+
+$$
+Q(0.95)=4.729\exp\left[\sinh\left\{
+\frac{\operatorname{asinh}(1.645\sqrt{0.08353})+0.5391}{0.6107}
+\right\}\right]\approx55.7\ \text{L/h}.
+$$
+
+| Distribution | 2.5th | 5th | Median | 95th | 97.5th |
+|:---|---:|---:|---:|---:|---:|
+| Generating | 4.53 | 5.21 | 12.71 | 57.50 | 84.95 |
+| Lognormal | 3.51 | 4.41 | 14.35 | 46.75 | 58.62 |
+| Sinh–arcsinh | 4.72 | 5.39 | 12.88 | 55.66 | 80.93 |
+| Tukey | 4.69 | 5.36 | 12.95 | 54.95 | 80.50 |
+
+: Clearance percentiles on a dosing occasion (L/h), calculated with unrounded parameter estimates. The outer columns delimit the central 95% of clearances. Each row describes variation among occasions at a single set of parameter values.
+
+All three `LaplaceContinuous` fits converged with all 200 participants. The negative log likelihoods were −930.84, −975.68 and −975.57, respectively. The Tukey fit reported a warning in `boundary_diagnostics`. On repeating the evaluation at the fitted point, the objective changed by more than the predicted improvement from another step. The two transformed fits give similar limits even though the Tukey transformation leaves zero unchanged and the fitted sinh–arcsinh transformation moves it.
+
+### Checking the two tails separately
+
+For any fitted lower limit $L$ and upper limit $U$, the fractions outside are $F(L)$ and $1-F(U)$, where $F$ is the generating distribution function. Since we know the generating parameters we can calculate both probabilities directly. For example, undoing the transformation at 46.75 L/h gives
+
+$$
+z=\sinh\{0.6\operatorname{asinh}(\log(46.75/5))-0.5\},
+\qquad P(CL_{ir}>46.75)=1-\Phi(z/0.3)=0.0714.
+$$
+
+![Probability of falling outside each fitted clearance limit in the generating population. Dots mark the limits of the central 95% and 90% intervals. The dashed line gives the intended probability in each tail.](assets/clearance-tails.svg){#fig-clearance-tails fig-alt="At a nominal 5% per tail, lognormal limits put 2.1% below and 7.1% above. Sinh–arcsinh limits put 5.8% below and 5.3% above."}
+
+For the central 95%, the lognormal fit gives an apparently reassuring 94.6% between the limits. The lower limit leaves only 0.52% below it, while 4.83% exceed the upper limit. In 1,000 new occasions we would expect about 5 below the lower limit and 48 above the upper one. With the sinh–arcsinh fit the corresponding counts are 31 and 27, much closer to the intended 25 in each tail.
+
+The change is also apparent in the individual estimates. In `diagnostics.kappa_shrinkage.kappa_shape`, the entry for `KAPPA_CL` summarizes 800 estimated Gaussian deviations. Sample skewness decreased from 0.77 to 0.03 and excess kurtosis changed from 0.77 to −0.19. These moments describe the estimated deviations. A more symmetric distribution of deviations alone gives no assurance that the clearance limits are accurate.
+
+### Repeating the study {#sec-occasion-repeats}
+
+The [book simulations](https://github.com/mantra-opnca/mantra-book/tree/main/examples/shape/occasion) repeat the design with 20 new groups of 200 participants. For each group we also generated a comparison study with lognormal clearance, matching the median and the interquartile range of log clearance. The same underlying normal draws determined volume, clearance and observation error in the two simulations. Both models were fitted to each data set.
+
+![Errors in five estimated clearance percentiles across 20 repeats of each design. Horizontal position gives the percentage error relative to the generating percentile. Vertical offsets separate the points.](assets/clearance-repeats.svg){#fig-clearance-repeats fig-alt="In the skewed population, lognormal fits underestimate both lower and upper limits and overestimate the median. In the lognormal control the two models give similar errors."}
+
+All 80 fits converged. Five of the 20 sinh–arcsinh fits in the skewed population and two in the lognormal population reported a warning about the resolution of the objective. All contribute to the comparison.
+
+| Percentile | Lognormal | Sinh–arcsinh | Closer with sinh–arcsinh |
+|:---|---:|---:|---:|
+| 2.5th | 27.14% | 3.39% | 20/20 |
+| 5th | 19.76% | 2.66% | 20/20 |
+| Median | 12.34% | 2.45% | 20/20 |
+| 95th | 15.05% | 5.41% | 17/20 |
+| 97.5th | 27.22% | 6.23% | 20/20 |
+
+: Mean absolute percentage error in the skewed population. At each probability we calculated $100|\widehat Q(p)/Q(p)-1|$ in each study before averaging.
+
+The largest gains were at the two limits of the central 95%. Even with the transformation, the upper limit was harder to estimate than the lower one. In the lognormal control the advantage largely disappeared. The mean absolute error at the 2.5th percentile increased from 3.35% to 4.69% on fitting the transformation. At the 97.5th percentile the error changed from 3.86% to 3.73%. When log clearance was Gaussian, estimating the shape parameters gave little improvement at the upper limit and increased error at the lower limit.
+
+### Between-participant variation in clearance {#sec-oral-shape}
+
+With a single dose per participant we have fewer independent clearances to describe the distribution. In the first of two oral studies of 150 participants each, the 95th percentile of clearance in the generating population was 12.48 L/h. Each participant received a single oral dose and provided eight concentrations. We can compare the lognormal model with the [Box–Cox model above](#sec-cv-transform) using the same 1,200 concentrations.
+
+In [asymmetry.json](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/asymmetry.json), the entry under `random_effect_transforms` identifies the clearance effect by `effect` and the parameter to estimate by `lambda`.
+
+~~~json
+{
+  "id": "ETA_CL_TRANSFORM",
+  "effect": "ETA_CL",
+  "transform": {"kind": "box_cox", "lambda": "ETA_CL_LAMBDA"}
+}
+~~~
+
+Here the subject variability block supplies the variance of the Gaussian deviation $z$. Each participant contributes one clearance to the distribution.
+
+Run the following commands from the parent directory, `examples/shape`, in the book repository.
+
+~~~sh
+mantra fit asymmetry-plain.json asymmetry.events.json --threads 4 \
+  --max-iterations 150 --output plain-fit.json
+mantra fit asymmetry.json asymmetry.events.json --threads 4 \
+  --max-iterations 150 --output box-fit.json
+~~~
+
+Both fits converged with all 150 participants. The `LaplaceContinuous` negative log likelihood decreased from −692.78 to −695.42. The lognormal fit gave $CL=7.002$ L/h and $\omega=0.334$. The estimated 95th percentile was $7.002\exp(1.645\times0.334)\approx12.13$ L/h.
+
+In `box-fit.json`, the estimates of $CL$ and $\lambda$ in `model.parameters` were 6.845 L/h and 0.418. The square root of the variance for `ETA_CL` in `model.random_effects` was 0.328. At the 95th percentile the Gaussian deviation was therefore $1.645\times0.328=0.540$. The Box–Cox transformation increased this deviation to about 0.606. Substituting these values gives
+
+$$
+Q_{CL}(0.95)=6.845\exp\left\{\frac{\exp(0.418\times0.540)-1}{0.418}\right\}
+\approx 12.54\ \text{L/h}.
+$$
+
+The estimate of the 95th percentile improved even though the estimates of both $CL$ and $\omega$ decreased. At the median the transformation leaves zero unchanged, so the estimated median decreased from 7.00 to 6.85 L/h, closer to the generating value of 6.74 L/h. At the 5th percentile the lognormal model gave the closer estimate.
+
+In the second oral study the median clearance was 7.31 L/h and the 95th percentile was 19.87 L/h. Both oral simulations used the sinh–arcsinh transformation with $CL=4$ L/h and $\omega=0.3$. In the first, $\epsilon=0.5$ and $\delta=1$. In the second, $\epsilon=0.4$ and $\delta=0.7$.
+
+Fit the lognormal model and the [sinh–arcsinh model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/skew.json) to the second set of concentrations. The declaration for the clearance effect specifies `shash` with starting values of 0.2 for $\epsilon$ and 0.85 for $\delta$.
+
+~~~sh
+mantra fit skew-plain.json skew.events.json --threads 4 \
+  --max-iterations 150 --output skew-plain-fit.json
+mantra fit skew.json skew.events.json --threads 4 \
+  --max-iterations 150 --output skew-fit.json
+~~~
+
+Both fits converged with all 150 participants. The `LaplaceContinuous` negative log likelihood decreased from −618.42 to −628.19. The sinh–arcsinh fit gave $CL=2.778$ L/h, $\epsilon=0.600$ and $\delta=0.732$. The variance of the underlying clearance effect was 0.1053. Substitution at $z=0$ gives a median of 6.94 L/h.
+
+![Population clearance in two simulated studies. Each pair of dots compares the percentage errors of the two estimates on the same row. Zero denotes agreement with the generating population.](assets/clearance-quantiles.svg){#fig-clearance-quantiles fig-alt="Box–Cox brings the median and 95th percentile closer to the generating values in the first study. In the second, sinh–arcsinh improves the 5th percentile but overestimates the 95th by 23%."}
+
+The sinh–arcsinh fit improved the estimate of the 5th percentile from 2.62 to 3.14 L/h, compared with a generating value of 3.59 L/h. At the other end of the distribution, the lognormal fit overestimated the 95th percentile by about 9% (21.73 versus 19.87 L/h). Fitting the family that generated the data gave 24.45 L/h, an overestimate of 23%.
+
+The upper tail in this study illustrates the risk of drawing a conclusion from a single simulation. We repeated the second oral study 20 times. Each model converged in 17 of 20 attempts. Two data sets gave no converged fit and in two others only one model converged. All six nonconverged fits flagged a nearly singular conditional Hessian in at least one participant. The [simulation record](https://github.com/mantra-opnca/mantra-book/blob/main/examples/shape/occasion/estimates.json) includes all 40 attempts.
+
+Among the 16 complete pairs the mean absolute percentage error at the 5th percentile fell from 9.23% to 2.49%. At the 95th percentile it fell from 12.55% to 9.26%. The transformed model gave the closer upper limit in 14 of those 16 pairs. These estimates describe the studies in which both fits converged. They give no estimate of the error in the four remaining studies.
+
+The two sinh–arcsinh examples also illustrate a difficulty in interpreting $CL$ separately. Decreasing $CL$ while increasing $\epsilon/\delta$ can leave the median unchanged. Estimating a free location $\mu$ in $T(z)=\mu+\sinh\{(\operatorname{asinh}(z)+\epsilon)/\delta\}$ would allow an exact trade between $\mu$ and $\log CL$ in this equation.
+
+### Other ways to change the distribution
+
+The choice of transformation depends on which features of the distribution we want to vary. The following alternatives all give $T(0)=0$.
+
+| Random effect in JSON | Interpretation |
+|:---|:---|
+| `box_cox` | The [exponential transformation above](#sec-cv-transform) changes asymmetry with one parameter. At $\lambda=0$ the deviation is unchanged. |
+| `tukey_g_h` | $T(z)=s\{\exp(gz)-1\}\exp(hz^2/2)/g$. The factor involving $g$ tends to $z$ at $g=0$. Increasing $h$ above zero stretches both tails. |
+| `heavy_tail_t_dist` | A symmetric polynomial in the Gaussian deviation approximates a normal-to-Student quantile transformation. A large value of `df` approaches the identity. |
+
+[Wang et al. (2021)](https://doi.org/10.1055/a-1381-6579) applied the Tukey family to fevipiprant clearance. In MANTRA, $g$ is unrestricted, $h$ is nonnegative and the optional positive scale $s$ defaults to 1. At $h=0$ and $s=1$ we obtain the random-effect Box–Cox transformation. A `nonnegative` domain for $h$ includes this special case.
+
+The polynomial in `heavy_tail_t_dist` retains terms through $1/df^3$ in the expansion in [Shaw, Luu and Brickman, equation 36](https://arxiv.org/abs/0901.0638). The approximation is less accurate at small degrees of freedom. MANTRA requires a domain above 0.25 to preserve monotonicity. The Gaussian random effect remains the variable of integration. Calling the fitted effect Student distributed would overlook both the approximation and the scale of the input.
+
+The [diagnostic plots](https://book.mantra.tools/diagnostics.html#sec-shape-diagnostic) show the individual clearance effects for the second oral study and for a population with symmetric, heavy tails. The [Box–Cox transformation of observations](https://book.mantra.tools/observation-models.html#sec-tbs) concerns the variation between measurements within a participant.
