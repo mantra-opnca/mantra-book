@@ -16,7 +16,7 @@ The [visit in Chapter 2](https://book.mantra.tools/study-data.html#sec-visit-bin
 
 | Table entry | Interpretation in the binding |
 |:--|:--|
-| `ID`, `MIN`, `SEQ` | Group by participant, convert elapsed minutes to hours and order records within a time. |
+| `ID`, `MIN`, `SEQ` | Use [one source time unit](https://book.mantra.tools/study-data.html#sec-source-time) across participants and record types. Here every time is in minutes. Order ties within each participant by `SEQ`. |
 | `EVID` | `event_codes` distinguishes an observation from a dose. A blank result on a dose row is expected. |
 | `AMT`, `CMT` | `columns.amt` supplies the amount. `compartment_mappings` translates a dose code into a route. |
 | `FORM` | `dose_tag_columns` assigns a product to each dose, including the two products with the same route. |

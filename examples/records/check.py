@@ -56,6 +56,29 @@ def check_visit(work):
     print('Checked visit endpoints, assay SDs, dose tags and event order.')
 
 
+def check_time_units(work):
+    # Pair one dose and one sample from visit.csv, both timed from admission.
+    header,dose,sample,*_=(root/'visit.csv').read_text().splitlines()
+    for minute,elapsed in [(120,360),(2,478)]:
+        fields=dose.split(',')
+        fields[header.split(',').index('MIN')]=str(minute)
+        source=work/f'time-{minute}.csv'
+        source.write_text('\n'.join([header,','.join(fields),sample,'']))
+        events=source.with_suffix('.json')
+        run(['mantra','bind-data',source,'--binding',work/'visit.binding.json',
+             '--output',events],check=True,capture_output=True)
+        run(['mantra','validate-data',events],check=True,capture_output=True)
+        doc=json.loads(events.read_text())
+        assert doc['units']['time']=='h'
+        times={r['kind']:r['time'] for r in doc['records']}
+        assert times['dose']==minute/60 and times['observation']==8
+        assert abs(60*(times['observation']-times['dose'])-elapsed)<1e-10
+        hours,minutes=divmod(elapsed,60)
+        interval=f'{hours} hours'+(f' {minutes} minutes' if minutes else '')
+        assert f'| {minute} | 480 | {interval} |' in chapter
+    print('Checked elapsed times for two valid readings of the dose time column.')
+
+
 def check_interpolation(work):
     # A repeated value survives as an independent point only in the second history.
     doc=json.loads((work/'study.json').read_text())
@@ -82,6 +105,7 @@ def check_interpolation(work):
 with TemporaryDirectory() as tmp:
     write_profile(Path(tmp))
     check_visit(Path(tmp))
+    check_time_units(Path(tmp))
     check_interpolation(Path(tmp))
     cuts=[]
     for case in ("received","corrected","tied"):

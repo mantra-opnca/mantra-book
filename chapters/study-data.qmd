@@ -18,7 +18,24 @@ The [source table](https://github.com/mantra-opnca/mantra-book/tree/main/example
 
 At 12 hours the laboratory supplied a number and the analysis excludes it. At 24 hours the laboratory supplied a bound and the analysis can use it. An indicator for the presence of a numeric result would classify both samples incorrectly for this purpose.
 
-The conversion from minutes to hours applies to the sampling times as well as the dose time. Similarly, both the reported concentrations and the quantification limit are multiplied by 0.001. Converting the measurements alone would leave the upper bound for the last concentration at 100 mg/L, a fairly generous definition of an unquantifiable result in this study.
+Both the reported concentrations and the quantification limit are multiplied by 0.001. Converting the measurements alone would leave the upper bound for the last concentration at 100 mg/L, a fairly generous definition of an unquantifiable result in this study.
+
+### A common unit for event times {#sec-source-time}
+
+**All numeric event times in a source table must use the same unit.** The instructions for reading the table, called the **binding**, specify `units.time.source_unit` once. Here every dose time, sampling time and time of a covariate change is in minutes for every participant. The conversion to `units.time.canonical_unit` gives hours in the event history.
+
+Suppose a dosing log gives the administration time as 2 hours after admission and the laboratory gives the sampling time as 480 minutes after admission. Express both times in minutes before combining the records.
+
+| Dose time in `MIN` | Sample time in `MIN` | Elapsed time since dose |
+|--:|--:|:--|
+| 120 | 480 | 6 hours |
+| 2 | 480 | 7 hours 58 minutes |
+
+Both pairs pass the [binding and validation checks](https://github.com/mantra-opnca/mantra-book/blob/main/examples/records/check.py). The second pair places the dose two minutes after admission. A check of the interval against the dosing and sampling logs can reveal the error even when the records are in the correct order.
+
+The same source unit applies to numeric nominal times and anchor times, infusion durations (`DUR`) and intervals between repeated doses (`II`). An infusion lasting 2 hours therefore takes `DUR` equal to 120 here. The rate has a separate conversion, `units.rate`, so a rate of 50 mg/h can be entered as 50 when the declared source rate unit is mg/h.
+
+For calendar dates and times, a `calendar` declaration supplies the format, time zone and origin column. MANTRA calculates elapsed time from the origin for each participant. The numeric time multiplier applies to durations and dosing intervals even when the event times are calendar readings.
 
 ### Concentration units and the substance measured {#sec-conversion-factors}
 
@@ -47,7 +64,7 @@ P01,0,S,,,1,0,,0,,71,94
 P01,0,D,100,,1,0,,1,,71,94
 ~~~
 
-A **binding** gives the correspondence between the source table and the quantities in an event history. The participant identifier is in `PT`, time is in `MIN` and the record type is in `TYPE`. The meaning of `S` and `D` comes from the study coding conventions. A second study could use the same header and reverse the codes.
+The binding gives the correspondence between the source table and the quantities in an event history. The participant identifier is in `PT`, time is in `MIN` and the record type is in `TYPE`. The meaning of `S` and `D` comes from the study coding conventions. A second study could use the same header and reverse the codes.
 
 ### From a row to a participant history {#sec-row-history}
 
@@ -129,7 +146,7 @@ convert_units /units/concentration ng/mL mg/L 0.001
 convert_units /units/rate mg/h mg/h 1
 ~~~
 
-The binding requires units for time, amount, concentration and rate, even in a study without an infusion. The factor of 1 preserves the numerical value. The [unit check](https://book.mantra.tools/study-data.html#sec-conversion-factors) compares the declared factor with the units.
+The first conversion applies to [every numeric event time](https://book.mantra.tools/study-data.html#sec-source-time) in the table. The binding requires units for time, amount, concentration and rate, even in a study without an infusion. The factor of 1 preserves the numerical value. The [unit check](https://book.mantra.tools/study-data.html#sec-conversion-factors) compares the declared factor with the units.
 
 Weight and creatinine clearance occupy columns on every row. Weight is a baseline measurement. Creatinine clearance is a series, with a change from 94 to 87 mL/min at 480 minutes. Declaring both as baseline values would make the second renal measurement inconsistent with the first.
 
