@@ -266,6 +266,25 @@ language_atlas.insert(web/'_book')
 library_page.insert(web/'_book',library)
 gallery=web/'_book/plot-gallery.html'
 plot_gallery.write_kit(gallery.parent)
+
+# Quarto can attach the first gallery heading and introduction to the
+# appendix landing page. Keep the construction method and layers with
+# the searchable figure as well as the visible filter.
+def index_gallery(path):
+    index=json.loads(path.read_text())
+    by_url={row['href']:row for row in index}
+    for name,(group,title,_,_) in plot_gallery.ITEMS.items():
+        row=by_url['plot-gallery.html#plot-'+name]
+        row['section']=title
+        method=plot_gallery.origin(name)
+        if method not in row['text']:
+            layers=', '.join(dict.fromkeys(plot_gallery.INDEX[name]['layers']))
+            intro=f"{title}\n{method}. {plot_gallery.ANALYSES[group]} Layers {layers}."
+            row['text']=intro+'\n'+row['text']
+    path.write_text(json.dumps(index,ensure_ascii=False))
+
+index_gallery(web/'_book/search.json')
+
 shutil.copy('assets/plot-gallery.js',gallery.parent/'plot-gallery.js')
 shutil.copy('examples/plots/exports/rotate.html',gallery.parent/'plots/rotate.html')
 gallery.write_text(gallery.read_text().replace('</body>','<script src="plot-gallery.js"></script></body>'))
