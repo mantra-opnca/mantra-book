@@ -403,9 +403,25 @@ mantra model check assembled/model.json
 
 Run these commands from the book root in a fresh shell. Compare the two child semantic hashes with `Hash pk` and `Hash pd`. Change the starting clearance in a copy of the PK file and check the composition again. The `stale_child` diagnostic identifies the change. Review the new declaration before changing the pin. The [joint analysis](https://book.mantra.tools/joint-models.html#sec-joint-models-1) considers what happens to precision when the response also contributes to estimation of the kinetics.
 
-## Extending the language {#sec-language-modules}
+## Using the supplied language extensions {#sec-language-modules}
 
-A sequence of transit compartments is tedious to write and easy to miscount. In the [neutropenia example](https://book.mantra.tools/model-library.html#study-friberg-myelosuppression) the following declaration occurs under `Differential equations`.
+In a model of myelosuppression, the number of compartments between the proliferating and circulating cells determines part of the delay in the response. We could write a differential equation for each compartment. We could also specify how many there are, what enters the first compartment and what leaves the last. The second description is particularly convenient when we want to change the number of compartments.
+
+MANTRA recognizes four headings supplied by three Lua modules. Write the heading in the model document. The reader runs the corresponding function when it encounters the heading. There is nothing to install or import. Leave out `Use DSL extension`, `mantra.lua`, a lock file and `--trust-project` for all four examples.
+
+Start in the book repository. The first command after changing directories lists the available headings, the required fields and the defaults. The second prints the Lua for the transit compartments. Reading the Lua is optional.
+
+~~~sh
+cd examples/language/modules
+mantra dsl extensions
+mantra dsl extensions --source mantra.transit
+~~~
+
+Stay in this directory for the three examples. Each document builds directly. To see what MANTRA supplies, use `mantra dsl expand` on the same document. The [language atlas](https://book.mantra.tools/language-atlas.html#sec-atlas-extensions) places the compact and expanded documents, the report and the Lua source together for each example.
+
+### A chain of transit compartments
+
+In the [Friberg et al. model](https://doi.org/10.1200/JCO.2002.02.140), look under `Differential equations MYELO` in [friberg-myelosuppression.mantra](https://book.mantra.tools/library/modules/friberg-myelosuppression.mantra). The model declares the states `PROL` and `CIRC`. Between the two state declarations the author has written one call to `mantra.transit`.
 
 ~~~text
     Transit T from PROL to CIRC
@@ -415,19 +431,106 @@ A sequence of transit compartments is tedious to write and easy to miscount. In 
         Unit         = 10*9/L
 ~~~
 
-The three transit states lie between the proliferating and circulating cells. Compare the input of the first state with the loss from the proliferating cells. The author writes the equation for the proliferating cells. The extension writes the three intermediate equations and the equation for the destination. Adding a second equation for circulating cells would give two descriptions of the same derivative.
-
 ~~~sh
-cd examples/language/modules
-mantra dsl extensions --source mantra.transit
+mantra dsl build friberg-myelosuppression.mantra --out-dir marrow
 mantra dsl expand friberg-myelosuppression.mantra \
-  -o expanded.mantra --report expansion.json
-mantra dsl check expanded.mantra
+  -o cells.mantra --report cells.json
 ~~~
 
-The other [extension examples](https://github.com/mantra-opnca/mantra-book/tree/main/examples/language/modules) specify Gaussian observations from a shared hidden chain and a table of binary items. Inspecting the expanded declarations is particularly useful when several observations share a latent state.
+Compare `cells.mantra` with `marrow/expanded.mantra`. Both contain the same equations. The build also supplies `marrow/model.json`, ready for use with the [neutropenia study](https://book.mantra.tools/model-library.html#study-friberg-myelosuppression). In the expanded document the first transfer reads
 
-### A local declaration
+~~~text
+    State T1 [10*9/L]
+    Initial T1 = CIRC0_i
+    d(T1)/dt = KTR_i * (PROL - T1)
+~~~
+
+The [Lua function](https://book.mantra.tools/language-atlas.html#lang-transit-module) begins with `previous` set to the source, `PROL`. In the first pass `current` is `T1`. These two lines write the derivative and make `T1` the source for the following pass.
+
+~~~lua
+    out:row("d(" .. current .. ")/dt", a.rate * (expr(previous) - expr(current)), "rate")
+    previous = current
+~~~
+
+After the third pass the function writes the equation for circulating cells. Supply the initial value for `CIRC` and leave the derivative to the extension. The loss from `PROL` remains in the proliferation equation with the drug effect and feedback.
+
+In a copy of the document change `Compartments` to 2. There is a second decision to make. At the starting mean transit time of 88.7 hours the model sets `KTR_i = 4 / MTT`. There are four transfers, one out of `PROL` and one out of each transit compartment. With two intermediate compartments and the same rate, the mean time for three transfers is $3(88.7/4)$, or 66.5 hours. To compare the chains at the same mean transit time, also change the rate to `KTR_i = 3 / MTT [1/h]`. Expand the copy. The input to `CIRC` comes from `T2`. The extension has no rule for reestimating or redefining the rate.
+
+### Two measurements of a hidden state
+
+In [hmm-fev1-pro-bivariate.mantra](https://book.mantra.tools/library/modules/hmm-fev1-pro-bivariate.mantra) the patient can be in remission or experiencing an exacerbation. A measurement of forced expiratory volume in one second (FEV1) and a patient-reported outcome (PRO) provide information about the same state. Each measurement has a different mean and residual SD.
+
+Declare the states, initial probabilities, transitions and within-state correlations in `Hidden Markov chain copd`. Use `mantra.hmm` by placing a table under each `Observe` heading. Here is the first observation.
+
+~~~text
+Observe FEV1 from DISEASE
+    Prediction = output(FEV1R)
+    Unit = L
+
+    Gaussian emissions from copd
+        State,        Mean,                 SD
+        remission,    prediction,           SIG_F
+        exacerbation, prediction + SHIFT_F, SIG_F
+~~~
+
+~~~sh
+mantra dsl expand hmm-fev1-pro-bivariate.mantra \
+  -o lungs.mantra --report lungs.json
+mantra dsl build hmm-fev1-pro-bivariate.mantra --out-dir lungs
+~~~
+
+In `lungs.mantra`, both observations contain `Chain = copd`. The [Lua loop](https://book.mantra.tools/language-atlas.html#lang-hmm-module) reads each table separately.
+
+~~~lua
+  for i, line in ipairs(call.entries) do
+    out:row(line.state, "normal(mu = " .. line.mean .. ", sigma = " .. line.sd .. ")",
+      cell(i, "state"))
+  end
+~~~
+
+For a participant with random effects set to zero, the starting prediction for FEV1 is 2 L. During an exacerbation the mean falls to 1.75 L. The SD remains 0.122474 L. In the second table, `prediction` refers to the PRO prediction. The mean rises from 2.5 to 3.0. Using one chain allows a low FEV1 and a high PRO to provide evidence of the same exacerbation.
+
+Try removing the `Mean` column from the heading and both rows of the FEV1 table. The default is `prediction` in **each** state. With the same SD in both rows, FEV1 alone then has the same conditional distribution in remission and exacerbation. The choice of columns changes the statistical model.
+
+### Binary and ordered responses on one scale
+
+Open [irt-mixed-item-3pl.mantra](https://book.mantra.tools/library/modules/irt-mixed-item-3pl.mantra). The item response model has three binary items and two items scored from 1 to 4. The extension `mantra.irt` supplies two top-level headings. Give the component that supplies the latent trait after `from`. Repeat the disability expression in each table so that both sets of items measure the same quantity.
+
+~~~text
+Three parameter logistic items from DISEASE
+    Disability = D0_i + S_i * T
+    Item, Discrimination, Difficulty, Lower asymptote logit
+    REC,  1.5,            0,          -2.197225
+    CMD,  2,              0.5,        -2.944439
+    NAM,  1.2,            1,          -1.386294
+~~~
+
+~~~text
+Ordered logistic items from DISEASE
+    Disability = D0_i + S_i * T
+    Item, Discrimination, First cut, Increment 2, Increment 3
+    LNG,  1.5,            -0.5,      1.5,         1.5
+    WFD,  1,              0,         1.2,         1.2
+~~~
+
+~~~sh
+mantra dsl expand irt-mixed-item-3pl.mantra \
+  -o items.mantra --report items.json
+mantra dsl build irt-mixed-item-3pl.mantra --out-dir items
+~~~
+
+Search `items.mantra` for `Observe REC`. The [binary item function](https://book.mantra.tools/language-atlas.html#lang-irt-module) writes two components of the observation law.
+
+~~~lua
+    out:row("Component", "bernoulli(theta = expit(prediction)), reference", cell(i, "item"))
+    out:row("Component", "point mass at 1, logit weight LC_" .. line.item, cell(i, "asymptote"))
+~~~
+
+At disability zero, the starting difficulty of `REC`, the Bernoulli component gives a probability of 0.5 for a score of 1. The other component always gives 1. The logit −2.197225 gives that component a weight of approximately 0.10. The probability of a score of 1 is therefore $0.10 + 0.90(0.5) = 0.55$. Putting 0.10 directly in the last column would give a weight of about 0.525.
+
+For `LNG`, the three cuts are −0.5, 1.0 and 2.5. The last two numbers in the row are **increments**. At disability zero the logit of a score above 2 is $1.5(0)-1.0=-1.0$, giving a probability of about 0.269. In `items.json`, compare the two entries under `calls`. The declarations differ even though both use the same module and the same expression for disability.
+
+### A local declaration {#sec-local-extension}
 
 The [lab directory](https://github.com/mantra-opnca/mantra-book/tree/main/examples/language/lab) contains a shorter exercise. The document opens with `Use DSL extension lab.exponential`. Under `Individual parameters` the analyst supplies a typical clearance, an effect and a unit. The Lua module writes the expression for clearance in the oral example. Compare this with a model recipe, which acts on a package selected by a build.
 

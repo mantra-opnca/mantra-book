@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import bundled
 
 HERE = Path(__file__).resolve().parent
 SOURCE = Path(os.environ['MANTRA_SOURCE'])
@@ -77,15 +78,8 @@ with tempfile.TemporaryDirectory() as tmp:
     child=work/'study/pk.mantra'
     child.write_text(child.read_text().replace('CL = 3 ','CL = 4 '))
     assert 'stale_child' in call('dsl','check','study/study.mantra',fail=True)
-    modules=SOURCE/'validation/model_text/extensions'
-    for path in (HERE/'modules').glob('*.mantra'):
-        assert path.read_bytes()==(modules/path.name).read_bytes()
-        call('dsl','expand',path,'-o','expanded.mantra','--report','report.json')
-        call('dsl','build','expanded.mantra','--out-dir',path.stem)
-        assert package(work/path.stem/'model.json')==package(SOURCE/'examples/models'/path.stem/'model.json')
-        for f in ('expanded.mantra','report.json'):
-            (work/f).unlink()
-    assert 'api_version' in call('dsl','extensions','--source','mantra.transit')
+    bundled.replay()
+    bundled.verify()
     work=shutil.copytree(HERE/'lab',work/'lab')
     call('dsl','expand','model.mantra',fail=True)
     call('dsl','check','model.mantra',fail=True)

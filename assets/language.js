@@ -6,7 +6,7 @@
   const empty = index.querySelector('#lang-empty');
   const groups = [...index.querySelectorAll('.lang-group')];
   const normalize = value => value.toLowerCase().replace(/[_.\s-]+/g,' ').trim();
-  const entries = [...index.querySelectorAll('details')].map(node => ({
+  const entries = [...index.querySelectorAll('details.atlas-item')].map(node => ({
     node, title: normalize(node.querySelector('summary code').textContent),
     text: normalize(node.parentNode.querySelector('h3').textContent+' '+node.textContent)
   }));
@@ -20,7 +20,7 @@
       entry.node.hidden = !terms.every(term => entry.text.includes(term));
       if (!entry.node.hidden) ++n;
     }
-    groups.forEach(g => g.hidden = !g.querySelector('details:not([hidden])'));
+    groups.forEach(g => g.hidden = !g.querySelector('details.atlas-item:not([hidden])'));
     count.textContent = n+' of '+entries.length;
     empty.hidden = n !== 0;
   }

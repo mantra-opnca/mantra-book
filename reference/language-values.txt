@@ -313,8 +313,15 @@ Distribution | For the regularized horseshoe, declare `Global`, `Local` and `Sla
 Global and Local | Examples of scale laws include `half Cauchy, scale 1`, `half Student t, degrees of freedom 3, scale 1`, `half normal, scale 1`, `exponential, rate 1`, `lognormal, mu 0, sigma 1` and `inverse gamma, shape 2, scale 1`.
 Slab | The Student t slab in the example has four degrees of freedom and scale two. This limits the spread even for a coefficient with a large local scale.
 @transit-module
-Transit | Under `Differential equations`, specify a prefix and two states. Supply a positive integer for `Compartments`, a common `Rate` in inverse time, an `Initial` amount per compartment and the amount `Unit`. The module writes the destination derivative. Include loss from the source in the source equation.
+Transit | Under `Differential equations` write `Transit T from PROL to CIRC`. Choose a prefix and two states. Declare and initialize the two end states. The extension declares the intermediate states and writes the destination derivative. Include the loss from the source in the source equation.
+Compartments and Rate | Supply a positive integer and an expression in inverse time. Three intermediate compartments give four transfers from the source to the destination. The value of the rate remains as declared when the count changes.
+Initial and Unit | Give one initial amount or individual parameter for every intermediate state. Write the unit of that amount without brackets. The example starts each transit compartment at `CIRC0_i`.
 @hmm-module
-Gaussian emissions | Under `Observe`, name a declared chain. Give one row per state with a `State` name and expressions for the `Mean` and `SD`. The default mean is `prediction`. Two endpoints can read the same state and have different SDs.
+Gaussian emissions | Place the table under `Observe`. Use the name of a declared hidden Markov chain after `from`. Keep initial and transition logits and any correlations in the chain declaration.
+State | Give one row for each state using the names from `States`. Each observation refers to the same state at that time when the chain name is shared.
+Mean and SD | Give expressions for the conditional mean and standard deviation in the unit of the observation. The word `prediction` reads the Prediction row of this endpoint. Omitting the Mean column gives `prediction` for every row. SD is required.
 @irt-module
-Three parameter logistic items | Name the component and give one expression for `Disability`. Each row gives an item name, discrimination, difficulty and the logit of the lower asymptote. A logit of −2.197225 gives a lower probability near 0.10.
+Disability | Write a separate top-level section for each scoring rule. Name the component after `from`. The Disability expression supplies a latent trait to every item in that table.
+Item and Discrimination | Item gives the endpoint name. Discrimination is a strictly positive starting value. Supply numbers in the item columns. The module writes the parameter declarations, outputs and observation laws for every item.
+Three parameter logistic items | Score 0 or 1. Difficulty is the trait value at which the Bernoulli probability is one half. Lower asymptote logit gives the log odds for a point mass at 1. For REC the starting logit −2.197225 gives a lower probability near 0.10 and a probability of 0.55 at difficulty.
+Ordered logistic items | Score 1 to 4. Supply First cut on the logit scale and positive values for Increment 2 and Increment 3. Add each increment to the preceding cut. For LNG the cuts are −0.5, 1 and 2.5. The logit of scoring above a cut is discrimination times disability minus the cut.

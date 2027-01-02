@@ -16,6 +16,74 @@ The examples show literal rows from models and analyses. Look to the left of the
 
 <!-- LANGUAGE INDEX -->
 
+## Using the bundled Lua extensions {#sec-atlas-extensions}
+
+Choose the heading by the declaration you want MANTRA to write. The name beginning with `mantra.` selects the source code for inspection. The heading in the third column calls the extension in a model. Start each item table at the left margin. Indent the transit and emission calls under the indicated section.
+
+| Module | Location | Heading in the example |
+|:--|:--|:--|
+| [mantra.transit](https://book.mantra.tools/language-atlas.html#lang-transit-module) | Under `Differential equations MYELO` | `Transit T from PROL to CIRC` |
+| [mantra.hmm](https://book.mantra.tools/language-atlas.html#lang-hmm-module) | Under `Observe FEV1 from DISEASE` | `Gaussian emissions from copd` |
+| [mantra.irt](https://book.mantra.tools/language-atlas.html#lang-irt-module) | Top level | `Three parameter logistic items from DISEASE` |
+| [mantra.irt](https://book.mantra.tools/language-atlas.html#lang-irt-module) | Top level | `Ordered logistic items from DISEASE` |
+
+All four headings are available in a plain `.mantra` document. No project setup, `Use DSL extension` row, lock or trust flag is required. The linked entries include a complete example, the Lua source printed by the executable, the expanded document and the report. For a step-by-step comparison see [Chapter 6](https://book.mantra.tools/model-language.html#sec-language-modules).
+
+~~~sh
+cd examples/language/modules
+mantra dsl extensions
+mantra dsl extensions --source mantra.transit
+mantra dsl extensions --source mantra.hmm
+mantra dsl extensions --source mantra.irt
+~~~
+
+### Reading the Lua declaration
+
+Find `heading` in the Lua. In the transit module the braces identify the three names supplied by the author. The word `within` specifies the enclosing section.
+
+~~~lua
+      heading = "Transit {prefix} from {source} to {destination}",
+      within = "Differential equations",
+~~~
+
+In the example, `call.names.prefix` is `T`, `call.names.source` is `PROL` and `call.names.destination` is `CIRC`. The row `Compartments = 3` supplies `call.rows.compartments`. The Lua expression `names.prefix .. i` appends the loop index to the prefix. The generated names are visible in the expanded equations. Supply a prefix that leaves those state names free.
+
+For a table, read `columns` to find the accepted headings, types and defaults. A column name such as `Mean` belongs in the model. The corresponding Lua key `mean` is how the function reads that cell. The first line lists the columns in the order chosen for the table. Give one cell per column in each subsequent row. A comma inside brackets stays inside the cell. Omit a column only when a default is declared.
+
+The item module uses the declaration to select the function. The same file can contain both kinds of table.
+
+~~~lua
+function expand(out, call)
+  if call.declaration == "ordered_logistic" then
+    ordered_logistic(out, call)
+  else
+    three_parameter_logistic(out, call)
+  end
+end
+~~~
+
+### Inspecting a generated row
+
+From the same directory, use the following commands for the three complete documents. The output names are arbitrary.
+
+~~~sh
+mantra dsl expand friberg-myelosuppression.mantra \
+  -o marrow-core.mantra --report marrow-calls.json
+mantra dsl expand hmm-fev1-pro-bivariate.mantra \
+  -o lungs-core.mantra --report lungs-calls.json
+mantra dsl expand irt-mixed-item-3pl.mantra \
+  -o scale-core.mantra --report scale-calls.json
+mantra dsl build irt-mixed-item-3pl.mantra --out-dir scale
+~~~
+
+In `lungs-calls.json` there are two calls to `gaussian_emissions`, one per endpoint. Find the call whose `arguments.entries` include `SIG_F`. Compare the exacerbation row with `rows` and then find the same expression under `Observe FEV1` in `lungs-core.mantra`. The input table supplies the mean and SD. The function supplies the normal distribution and a reference to the chain.
+
+In `scale-calls.json` the `line` field locates each item heading. A zero in the discrimination column of `LNG` gives an `unreadable` diagnostic at that cell. Correct the value in the table, then rebuild. Editing `scale/expanded.mantra` alone leaves the input document unchanged. The `modules` array identifies the Lua code by version and SHA-256. The `expanded_sha256` field identifies the expanded text. To compare compiled models use `mantra model check scale/model.json`.
+
+For a project module such as `lab.exponential`, the document names the extension and the project supplies the Lua. [Chapter 6](https://book.mantra.tools/model-language.html#sec-local-extension) shows when to use `mantra dsl lock` and `--trust-project`.
+
+An `Expand model` recipe acts on a model package. The command `mantra dsl expand` leaves that recipe in the document. See [Lua model expansion](https://book.mantra.tools/language-atlas.html#sec-atlas-lua) for selecting the recipe in a build.
+
 ## Reading a document {#sec-reading-language}
 
 A heading opens a section. Indentation helps the reader follow the calculation. It has no effect on the scope of a row. A subheading such as `Emissions` opens a table within a section. Place the other fields of that section above the table. A formula continues across an open bracket or after a trailing operator, comma or equals sign. A new heading or a new assignment ends the preceding row.

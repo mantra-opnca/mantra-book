@@ -268,6 +268,14 @@ for k,r in lang_entries.items():
     key='lang-'+k
     url='language-atlas.html#'+key
     assert key in language_page.ids and r['label'] in entries[url]['text'],k
+    if k in language_atlas.MODULES:
+        for _,file in language_atlas.module_links(k):
+            assert file in language_page.targets and ROOT+file in pdf_targets,file
+            if file.startswith('extensions/'):
+                original=language_atlas.BUNDLED/Path(file).name
+                assert (base/file).read_bytes()==original.read_bytes()
+                if file.endswith(('.lua','.mantra')):
+                    assert original.read_text() in entries[url]['text'],file
     if r['group']!='Diagnostics':
         assert r['guide'] and r['samples'],k
         for _,sample,link in r['samples']:
