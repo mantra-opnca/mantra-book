@@ -7,10 +7,20 @@ on:
     branches: [main]
     paths:
       - reference/release.json
+      - reference/studies.json
+      - reference/model-library.json
+      - scripts/model_library.py
+      - scripts/studies.py
+      - scripts/release.py
+      - examples/library/studies/**
       - .github/workflows/release.yml
 
 permissions:
   contents: read
+
+concurrency:
+  group: book-release-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   replay:
@@ -27,6 +37,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -m pip install jsonschema==4.25.1
+      - run: python3 scripts/test_library.py
       - run: python3 scripts/release.py latest
       - run: python3 scripts/release.py install
       - run: sh hooks/pre-push

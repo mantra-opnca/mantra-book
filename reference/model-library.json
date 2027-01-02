@@ -17610,6 +17610,18 @@
           },
           "rtol": 0.0001,
           "atol": 1e-07,
+          "summary": [
+            "converged",
+            "objective",
+            "objective_decomposition.objective_name",
+            "optimizer",
+            "model.parameters[*].value",
+            "model.random_effects[0].covariance",
+            "model.population_mixture.weights",
+            "uncertainty.qualification.qualified",
+            "uncertainty.request.metric_operator",
+            "uncertainty.parameter_summaries[*].natural.standard_deviation"
+          ],
           "result": {
             "converged": true,
             "model.parameters[*].value": [
@@ -19698,6 +19710,19 @@
           },
           "rtol": 0.0001,
           "atol": 1e-07,
+          "summary": [
+            "converged",
+            "objective",
+            "optimizer",
+            "model.parameters[*].value",
+            "model.random_effects[0].covariance",
+            "uncertainty.qualification.qualified",
+            "uncertainty.parameter_summaries[*].natural.standard_deviation",
+            "model_events.objective_name",
+            "model_events.counts",
+            "model_events.min_transversality",
+            "model_events.subjects[*].min_transversality"
+          ],
           "result": {
             "converged": true,
             "model.parameters[*].value": [

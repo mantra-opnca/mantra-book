@@ -220,6 +220,10 @@ def project(source, refresh=False):
             expected, figures = {}, set()
             for workflow in m['workflows']:
                 w = {k:v for k,v in workflow.items() if k not in ('summary','description','timeout')}
+                # The release harness uses these selectors instead of the standard
+                # fit summary for mixture weights, generated events and other custom results.
+                if w['args'][0]=='fit' and 'summary' in workflow:
+                    w['summary']=workflow['summary']
                 name = safe_name(w['name'])
                 e['workflows'].append(w)
                 if 'expect_exit' in w:

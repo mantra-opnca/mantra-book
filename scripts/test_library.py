@@ -67,6 +67,14 @@ class LibraryTests(unittest.TestCase):
                 for r in e['references']:
                     self.assertIn(page.citation(r),page.terms(e,self.notes[e['slug']]))
 
+    def test_fit_summary_selectors(self):
+        # A dotted result path is a custom harness selection. Do not drop
+        # these selectors when projecting example.toml into the book.
+        for name,slug,workflow in page.studies.jobs():
+            result=workflow['result']
+            if 'summary' in workflow or any('.' in field for field in result):
+                self.assertEqual(set(result),set(workflow.get('summary',[])),name)
+
     def test_dsl_drift(self):
         from unittest.mock import patch
         slug=construction.ORAL
