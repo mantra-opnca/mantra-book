@@ -18,7 +18,7 @@ Open a blank file called `oral.mantra` in a text editor. Enter the listings in o
 
 ~~~text
 Model single-oral-dose
-    Requires = nothing
+    Capabilities = nothing
 
 Structural parameters
     CL = 4  [L/h] positive
@@ -31,7 +31,7 @@ Residual parameters
 
 Each parameter has a name, a value, a unit and a domain. The value of `KA` gives the rate at which to start the fit. A simulation from this package also uses 1 per hour, unless we supply a different value. The word `positive` restricts the range of values the parameter can take during estimation.
 
-We included `Requires = nothing` to reproduce the empty list of capability requirements in the [oral package](https://github.com/mantra-opnca/mantra-book/blob/main/examples/oral/model.json). In a new model we can omit that row. For this example MANTRA then records `pk.one_compartment` for the linear component, `route.extravascular_first_order` for the administration and `iiv.lognormal` for the nonempty random-effect block. The equations below give the model the same absorption and variability in either case. The [capability comparison](https://book.mantra.tools/language-atlas.html#sec-requires) shows how to check this in the exported package.
+We included `Capabilities = nothing` to reproduce the empty list of capability requirements in the [oral package](https://github.com/mantra-opnca/mantra-book/blob/main/examples/oral/model.json). In a new model we can omit that row. For this example MANTRA then records `pk.one_compartment` for the linear component, `route.extravascular_first_order` for the administration and `iiv.lognormal` for the nonempty random-effect block. The equations below give the model the same absorption and variability in either case. The [capability comparison](https://book.mantra.tools/language-atlas.html#sec-requires) shows how to check this in the exported package.
 
 ### Individual clearance
 
@@ -310,3 +310,142 @@ The recovered model gives the same canonical package digest. Only `base` appears
 MANTRA reads an export back and compares the canonical digest with the input package. If the package cannot be represented exactly, the export is refused. One example is a data binding embedded in the package. A model semantic hash answers a narrower question. Two packages can specify the same model and carry different extension metadata. The canonical digest distinguishes those packages.
 
 Appendix L links the declarations for [occasions](https://book.mantra.tools/language-atlas.html#lang-variability), [mixtures](https://book.mantra.tools/language-atlas.html#lang-mixture) and [hidden states](https://book.mantra.tools/language-atlas.html#lang-chain) to complete models. For a check of the model on the original measurement scale, [Chapter 7](https://book.mantra.tools/simulation.html#sec-simulation-1) uses the event histories to simulate concentrations.
+
+## Fitting a study document {#sec-language-study}
+
+Suppose we repeat the comparison of absorption rates on the first ten participants. Which parts of the model change? The differential equations are the same. So are the distributions of clearance and measurement error. What changes is the collection of records contributing to the likelihood. We can name that collection separately and use the same declarations to analyze either sample.
+
+Open [study.mantra](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/study.mantra) in `examples/language` of the book. The unnamed `Data` section gives the file for the 30 participants. The file for the first ten is beside the document. The directory containing the document is the starting point for both paths.
+
+~~~text
+Data
+    Events = "../oral/events.json"
+
+Data subset
+    Events = "subset.json"
+
+Fit settings
+    Threads = 1
+
+Fit settings estimate
+    Max iterations = 100
+
+Fit settings short
+    Max iterations = 1
+    Uncertainty = none
+
+Build fixed
+    Fit settings = estimate
+    Held parameters = fixedAbsorption
+~~~
+
+Run the following from the book root. The dry run shows the proposed fitting command. Read the path to the events, the hold request and the iteration limit together. The same package could be fitted with any of the three omitted.
+
+~~~sh
+cd examples/language
+mantra dsl fit study.mantra --build fixed --dry-run
+mantra dsl fit study.mantra --build fixed --keep-source \
+  --bundle run --output fit.json
+mantra dsl fit study.mantra --build fixed --settings short \
+  --out-dir brief --output short.json
+~~~
+
+The first fit gives $CL = 5.39$ L/h and a negative log likelihood of −57.159 under `LaplaceContinuous`, as in the separate fit above. The second stops after one iteration without converging. Both fits hold $k_a$ at 1 per hour. A reader comparing only the model hashes would miss the difference in the stopping rules.
+
+Open `builds/fixed/manifest.json`. Under `settings`, the thread count comes from the common section and the iteration limit from `estimate`. In `brief/manifest.json`, `short` replaces the entire named set. The common thread count still applies. An explicit flag such as `--max-iterations 2` overrides the selected value. Use a separate `--out-dir` to retain both records when repeating a build.
+
+## Recovering an analysis {#sec-language-restore}
+
+If a colleague asks how the fit was made, there are two useful replies. One is the document the analyst wrote, complete with the alternative analyses. The other is a document that repeats just this run.
+
+~~~sh
+mantra dsl restore --bundle run -o restored.mantra
+mantra dsl export --bundle run -o portable.mantra
+mantra dsl fit portable.mantra --output again.json
+~~~
+
+Compare the restored file with `study.mantra`. The source saved by `--keep-source` includes the prior on absorption even though this fit held the rate fixed. The restored paths still refer to the study files. The export contains the starting model, the hold and the settings used. Send `portable.inputs` along with `portable.mantra` to include the events. Repeating that fit gives the same objective. Starting from the parameter estimates would answer a different question about the influence of starting values.
+
+A [project](https://book.mantra.tools/projects.html) can preserve the distinction between the build and an attempt to fit it. Register the directory containing the manifest and then record the completed bundle.
+
+~~~sh
+mantra project init trial --name Oral
+mantra project add-build --project trial builds/fixed
+mantra project record-attempt --project trial --bundle run
+~~~
+
+The first addition identifies the revision. The second records the attempt and the scientific status of the run. A successful registration alone gives no evidence of convergence.
+
+## Connecting concentration to response {#sec-language-composition}
+
+The [PK–PD study](https://book.mantra.tools/model-library.html#study-pkpd-composition) has two measured outcomes. The response changes between concentration samples. Supplying measured concentrations as a series of covariate values would therefore require us to decide what the concentration was between samples. Here the PK model supplies that function.
+
+In the book, open `examples/language/pkpd/composed.mantra`. The following lines show the connection. The complete file also pins the two child models.
+
+~~~text
+Composition pkpd-irm
+    Version = v1alpha1
+    Model pk = "pk.mantra"
+    Model pd = "pd.mantra"
+    Dose into pk
+    Connect pk.CP -> pd.CP_IN
+~~~
+
+In `pk.mantra`, `CP` is the amount in the central compartment divided by the individual volume. In `pd.mantra`, the input `CP_IN` supplies the concentration in the inhibition term. Both ports declare mg/L. The PK observation has a separate residual error. Adding that error to the input of the response equation would make a noisy assay part of the process generating the response.
+
+~~~sh
+cd examples/language/pkpd
+mantra dsl check pk.mantra
+mantra dsl check pd.mantra
+mantra dsl build composed.mantra --out-dir assembled
+mantra model check assembled/model.json
+~~~
+
+Run these commands from the book root in a fresh shell. Compare the two child semantic hashes with `Hash pk` and `Hash pd`. Change the starting clearance in a copy of the PK file and check the composition again. The `stale_child` diagnostic identifies the change. Review the new declaration before changing the pin. The [joint analysis](https://book.mantra.tools/joint-models.html#sec-joint-models-1) considers what happens to precision when the response also contributes to estimation of the kinetics.
+
+## Extending the language {#sec-language-modules}
+
+A sequence of transit compartments is tedious to write and easy to miscount. In the [neutropenia example](https://book.mantra.tools/model-library.html#study-friberg-myelosuppression) the following declaration occurs under `Differential equations`.
+
+~~~text
+    Transit T from PROL to CIRC
+        Compartments = 3
+        Rate         = KTR_i
+        Initial      = CIRC0_i
+        Unit         = 10*9/L
+~~~
+
+The three transit states lie between the proliferating and circulating cells. Compare the input of the first state with the loss from the proliferating cells. The author writes the equation for the proliferating cells. The extension writes the three intermediate equations and the equation for the destination. Adding a second equation for circulating cells would give two descriptions of the same derivative.
+
+~~~sh
+cd examples/language/modules
+mantra dsl extensions --source mantra.transit
+mantra dsl expand friberg-myelosuppression.mantra \
+  -o expanded.mantra --report expansion.json
+mantra dsl check expanded.mantra
+~~~
+
+The other [extension examples](https://github.com/mantra-opnca/mantra-book/tree/main/examples/language/modules) specify Gaussian observations from a shared hidden chain and a table of binary items. Inspecting the expanded declarations is particularly useful when several observations share a latent state.
+
+### A local declaration
+
+The [lab directory](https://github.com/mantra-opnca/mantra-book/tree/main/examples/language/lab) contains a shorter exercise. The document opens with `Use DSL extension lab.exponential`. Under `Individual parameters` the analyst supplies a typical clearance, an effect and a unit. The Lua module writes the expression for clearance in the oral example. Compare this with a model recipe, which acts on a package selected by a build.
+
+~~~text
+    Lognormal parameter clearance
+        Typical = CL
+        Effect = etaCL
+        Unit = L/h
+~~~
+
+Read `mantra.lua` and `modules/lab.lua` before granting project trust. Work in `examples/language/lab`. The example includes a lock. The first command records the reviewed configuration and module digests when authoring a project. A recipient can use the supplied lock and start with the second command.
+
+~~~sh
+mantra dsl lock --trust-project
+mantra dsl expand model.mantra --trust-project \
+  -o expanded.mantra --report report.json
+mantra dsl build expanded.mantra --out-dir expanded
+mantra model check expanded/model.json
+~~~
+
+The package hash matches the Chapter 1 model. A change as small as a comment in the module invalidates the lock. Inspect the difference before renewing it. A matching digest establishes which code ran. It says nothing about the suitability of a lognormal distribution for clearance.

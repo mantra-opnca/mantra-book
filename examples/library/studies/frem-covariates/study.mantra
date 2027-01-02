@@ -1,0 +1,64 @@
+Default build = study
+
+Model frem-covariates-one-compartment-oral
+
+Structural parameters
+    CL = 6   [L/h] positive
+    V  = 14  [L]   positive
+    Ka = 0.8 [1/h] positive
+
+Residual parameters
+    SIGMA_ADD  = 0.05 [mg/L] nonnegative
+    SIGMA_PROP = 0.1  [1]    nonnegative
+
+Covariate mean parameters
+    MU_WT  = -0.012428308404136746 [1] real
+    MU_AGE = 0.92                  [a] real
+
+Subject variability IIV
+    Structure = blocks (ETA_KA), (ETA_CL, ETA_V, Z_WT, Z_AGE)
+    variance ETA_CL        = 0.09
+    variance ETA_V         = 0.04
+    variance ETA_KA        = 0.16
+    variance Z_WT          = 0.1446281657511401
+    variance Z_AGE         = 151.99333333333328
+    covariance Z_WT, Z_AGE = -0.3475819362341815
+    Other covariances      = 0
+    factor ETA_CL          = 0.3
+    factor ETA_V           = 0, 0.2
+    factor ETA_KA          = 0, 0, 0.4
+    factor Z_WT            = 0, 0, 0, 0.3803000995939129
+    factor Z_AGE           = 0, 0, 0, -0.9139675130386027, 12.29463284195357
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/h]
+    V_i  = V * exp(ETA_V) [L]
+    Ka_i = Ka * exp(ETA_KA) [1/h]
+
+Component PK
+    Type = one compartment linear
+    Clearance = CL_i
+    Volume = V_i
+    Absorption rate = Ka_i
+    Administration = extravascular first order
+
+Observe DV from PK
+    Prediction = central concentration
+    Unit = mg/L
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP
+
+FREM
+    Covariate WT = log, reference 70 [kg], effect Z_WT, mean MU_WT
+    Covariate AGE = identity, reference 40 [a], effect Z_AGE, mean MU_AGE
+
+Data cohort
+    Events = "events.json"
+
+Fit settings analysis
+    Threads = 1
+
+Build study
+    Data = cohort
+    Fit settings = analysis

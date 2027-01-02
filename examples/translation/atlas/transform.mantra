@@ -1,6 +1,6 @@
 # MANTRA source fixtures/one_compartment_oral_shash.model.json
 Model oral-one-compartment-shash
-    Requires = pk.one_compartment, route.extravascular_first_order, iiv.lognormal
+    Capabilities = pk.one_compartment, route.extravascular_first_order, iiv.lognormal
 
 Structural parameters
     CL = 4   [L/h] positive

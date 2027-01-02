@@ -221,7 +221,7 @@ def metadata(slug, children=False):
 def start(e):
     """Common prefix of the downloadable build and the complete analysis."""
     lines = ['#!/bin/sh','(','set -eu',f'd="$PWD/examples/models/{e["slug"]}"',
-             'export PATH="$PWD/target/release:$PATH"', 'out=$(mktemp -d "${TMPDIR:-/tmp}/mantra.XXXXXXXX")',
+             'command -v mantra > /dev/null', 'out=$(mktemp -d "${TMPDIR:-/tmp}/mantra.XXXXXXXX")',
              'echo "Results in $out"', 'cd "$out"', '', '# Save the edit reports', '{']
     last = None
     for step in e['steps']:
@@ -301,10 +301,8 @@ def verify_one(e,source,binary,refresh):
         inputs.mkdir(parents=True)
         for name in INPUTS.get(slug,()):
             shutil.copyfile(directory/name,inputs/name)
-        bin_dir = work/'target/release'
-        bin_dir.mkdir(parents=True)
-        (bin_dir/'mantra').symlink_to(binary)
-        result = subprocess.run(['sh'],cwd=work,env=dict(os.environ,TMPDIR=tmp),
+        path = str(Path(binary).resolve().parent)+os.pathsep+os.environ['PATH']
+        result = subprocess.run(['sh'],cwd=work,env=dict(os.environ,TMPDIR=tmp,PATH=path),
                                 text=True,input=script(e),capture_output=True,timeout=120)
         if result.returncode:
             raise ValueError(f'{slug} failed to build: {result.stderr[-1200:]}')

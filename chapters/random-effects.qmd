@@ -228,6 +228,12 @@ For a group effect, the dependence extends across participants. For example, if 
 
 A population mixture describes another situation. If participants belong to one of two unobserved clearance classes, all the observations from an individual inform the probability of membership in each class. A participant with a relatively low clearance may be quite consistent with either class when the distributions overlap. Assigning the participant to whichever class is slightly more probable would give a misleading impression of the certainty of that assignment. For an application of conditional class probabilities to cohort assignment, see [Krzyzanski (2026)](https://doi.org/10.1007/s10928-026-10048-5).
 
+### Following an effect through a study {#sec-group-occasion}
+
+Suppose a participant attends one clinic within one region and receives treatment on two occasions. The region and clinic effects are shared across the two visits. An occasion effect can change between visits. A model with nested groups can include the occasion block and a period block together. Examine shrinkage in `mantra diagnostics` by level. Many samples on each visit can inform a visit deviation while leaving considerable uncertainty about a region represented by one clinic.
+
+To integrate an individual concentration curve across visits, keep the output of `mantra evaluate-population`. The evaluation supplies modes at each level. A group fit alone does not list all of them. For an occasion fit the fitted effects are also available directly. Both `mantra metrics` and the `cumulative_integral` calculation in `mantra outputs` use the effects in force at each time. Extending the last visit effect back over the entire interval can change the area even when the last predicted concentration agrees.
+
 ### Choosing a replication unit
 
 Suppose the between-participant and between-occasion variances of log clearance are 0.04 and 0.01. Two occasions in one participant have covariance 0.04 and correlation 0.8. The variance of the average of the two deviations is $0.04+0.01/2=0.045$. For one occasion in each of two independent participants, averaging gives $0.05/2=0.025$.

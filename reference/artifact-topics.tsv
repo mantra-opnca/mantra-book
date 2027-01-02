@@ -38,3 +38,11 @@ Objective contributions	marginal-likelihood	Check that the endpoint and shared t
 Model inspection	structural-models	Use the model map to follow declarations into the calculation. Check the chart and scale before interpreting a parameter coordinate.	step-analysis model-map model-map-tables model-map-v1alpha1 model-map-tables-v1alpha1 model-review model-coordinates model-review-v1alpha1
 Authoring documents	artifacts	The draft records editing operations. Status identifies missing fields and unresolved choices. Export writes the document read by an analysis.	document-check document-view document-catalog document-draft document-edit document-status document-prompt document-export
 Sequential updating	nonparametric	Compare the probabilities over the support before and after each observation. Read the predictive density at the corresponding update time.	imm-request imm-report
+Language documents	model-language	Compare the selected build with the settings and overrides recorded at execution. A successful check alone does not run an expansion recipe or a fit.	extension-lock model-text-check model-text-build model-text-expansion model-text-association
+Build registration	projects	Follow the model revisions to the package selected for an analysis.	registered-build
+Trust region settings	optimization	Compare the starting radius and acceptance thresholds before interpreting a rejected trial.	fisher-rao-request
+Conditional sampling and importance weights	monte-carlo	Read the sampling budget alongside the reported precision and the count of failed evaluations.	importance-em-request importance-sampling-request louis-request saem-request
+Two-stage estimation	staged-estimation	Check the conditional approximation and the fixed point criterion before handing an estimate to another stage.	iterative-two-stage-request
+Posterior sampling	bayesian-inference	Interpret the retained draws together with the warm-up and qualification rules.	posterior-sampling-request
+Mixing distribution	nonparametric	Read the support limits in the coordinates used by the search.	support-distribution-request
+Approximate posterior	variational	Compare bounds only for the same variational family and sampling rule.	variational-request

@@ -1,0 +1,61 @@
+# Friberg's model of neutropenia, its maturation chain as one declaration. It builds to the package of
+# the example library with the same name.
+Model friberg-myelosuppression
+
+Structural parameters
+    CL    = 35    [L/h]    positive
+    V     = 50    [L]      positive
+    CIRC0 = 5.05  [10*9/L] positive
+    MTT   = 88.7  [h]      positive
+    GAMMA = 0.161 [1]      positive
+    SLOPE = 10.6  [L/mg]   positive
+
+Residual parameters
+    PROP_CP  = 0.15  [1] nonnegative
+    PROP_ANC = 0.273 [1] nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CIRC0              = 0.16
+    variance ETA_SLOPE              = 0.3
+    covariance ETA_CIRC0, ETA_SLOPE = 0
+
+Individual parameters
+    CIRC0_i = CIRC0 * exp(ETA_CIRC0) [10*9/L]
+    SLOPE_i = SLOPE * exp(ETA_SLOPE) [L/mg]
+    # Four transitions in the mean transit time: out of PROL, T1, T2 and T3.
+    KTR_i = 4 / MTT [1/h]
+
+Differential equations MYELO
+    State A [mg]
+    State PROL [10*9/L]
+
+    Transit T from PROL to CIRC
+        Compartments = 3
+        Rate         = KTR_i
+        Initial      = CIRC0_i
+        Unit         = 10*9/L
+
+    State CIRC [10*9/L]
+    Dose into A
+    Initial PROL, CIRC = CIRC0_i
+
+    d(A)/dt    = -(CL / V) * A
+    d(PROL)/dt = KTR_i * PROL * (1 - SLOPE_i * (A / V)) * (CIRC0_i / CIRC) ^ GAMMA -
+        KTR_i * PROL
+
+Outputs
+    CP  = A / V [mg/L]
+    ANC = CIRC [10*9/L]
+
+Observe CONC from MYELO
+    Prediction = output(CP)
+    Unit = mg/L
+    Likelihood = proportional normal
+    sigma_prop = PROP_CP
+
+Observe NEUTROPHILS from MYELO
+    Prediction = output(ANC)
+    Unit = 10*9/L
+    Likelihood = proportional normal
+    sigma_prop = PROP_ANC

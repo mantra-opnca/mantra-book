@@ -3,6 +3,7 @@
     "marginal-integral": {
       "title": "Laplace approximation of the marginal likelihood",
       "commands": [
+        "dsl fit",
         "evaluate-point",
         "evaluate-population",
         "fit",
@@ -19,6 +20,7 @@
       "title": "Adaptive Gauss-Hermite quadrature",
       "commands": [
         "design-sampling",
+        "dsl fit",
         "evaluate-population",
         "fit",
         "fit-pipeline",
@@ -37,6 +39,7 @@
     "expected-curvature": {
       "title": "Laplace term with expected-information curvature",
       "commands": [
+        "dsl fit",
         "evaluate-population",
         "fit",
         "fit-pipeline"
@@ -50,6 +53,7 @@
     "first-order-gaussian-continuous": {
       "title": "First-order Gaussian law of the records",
       "commands": [
+        "dsl fit",
         "evaluate-population",
         "fit",
         "fit-pipeline"
@@ -74,6 +78,7 @@
     "iterative-two-stage": {
       "title": "Iterative two-stage EM",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline"
       ],
@@ -92,6 +97,7 @@
     "saem": {
       "title": "Stochastic approximation EM",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline"
       ],
@@ -122,6 +128,7 @@
     "importance-sampling": {
       "title": "Importance-sampling marginal likelihood",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline"
       ],
@@ -134,6 +141,7 @@
     "importance-em": {
       "title": "Importance-sampling (Monte Carlo) EM",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline"
       ],
@@ -149,6 +157,7 @@
     "variational": {
       "title": "Variational EM with a Gaussian posterior per subject",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline"
       ],
@@ -176,6 +185,7 @@
     "npag": {
       "title": "Nonparametric adaptive grid (NPAG)",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline"
       ],
@@ -244,6 +254,7 @@
     "natural-gradient": {
       "title": "Natural gradient",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline"
       ],
@@ -256,6 +267,7 @@
     "fisher": {
       "title": "Fisher scoring",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline"
       ],
@@ -268,6 +280,7 @@
     "bfgs": {
       "title": "BFGS quasi-Newton",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline"
       ],
@@ -286,6 +299,7 @@
     "lbfgs": {
       "title": "Limited-memory BFGS",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline"
       ],
@@ -301,6 +315,7 @@
     "rbfgs": {
       "title": "Riemannian BFGS",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline"
       ],
@@ -319,6 +334,7 @@
     "rtr": {
       "title": "Riemannian trust region",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline"
       ],
@@ -340,6 +356,7 @@
     "gage": {
       "title": "Genetic-algorithm global start (gage)",
       "commands": [
+        "dsl fit",
         "fit"
       ],
       "credits": {
@@ -357,6 +374,7 @@
     "cma-es": {
       "title": "CMA-ES global start",
       "commands": [
+        "dsl fit",
         "fit"
       ],
       "credits": {
@@ -377,6 +395,7 @@
     "multistart": {
       "title": "Multistart local fits",
       "commands": [
+        "dsl fit",
         "fit"
       ],
       "credits": {
@@ -391,6 +410,7 @@
     "ess": {
       "title": "Enhanced scatter search (experimental)",
       "commands": [
+        "dsl fit",
         "fit"
       ],
       "credits": {
@@ -408,6 +428,7 @@
     "full-fisher-rao-trust-region": {
       "title": "Fisher-Rao trust region on a Gaussian law",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline"
       ],
@@ -420,6 +441,7 @@
     "group-lasso": {
       "title": "Group LASSO penalized fit (proximal Newton)",
       "commands": [
+        "dsl fit",
         "fit",
         "postre lasso"
       ],
@@ -450,6 +472,7 @@
         "discriminate mapped",
         "discriminate parametric",
         "discriminate study",
+        "dsl fit",
         "fit",
         "fit-pipeline",
         "geometric-residuals",
@@ -512,6 +535,7 @@
         "discriminate mapped",
         "discriminate parametric",
         "discriminate study",
+        "dsl fit",
         "fit",
         "fit-pipeline",
         "geometric-residuals",
@@ -577,6 +601,7 @@
         "discriminate mapped",
         "discriminate parametric",
         "discriminate study",
+        "dsl fit",
         "fit",
         "fit-pipeline",
         "geometric-residuals",
@@ -624,6 +649,7 @@
     "coleman-li-trust-region": {
       "title": "Coleman-Li interior trust region over a box",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline",
         "qsp fit"
@@ -643,6 +669,7 @@
     "armijo-line-search": {
       "title": "Armijo sufficient-decrease line search",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline",
         "screen-models"
@@ -656,6 +683,7 @@
     "saddle-audit": {
       "title": "Saddle audit and escape",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline",
         "screen-models"
@@ -669,6 +697,7 @@
     "nuts": {
       "title": "No-U-Turn sampler",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline",
         "postre projpred",
@@ -693,6 +722,7 @@
     "metropolis-gibbs": {
       "title": "Metropolis-within-Gibbs sampler",
       "commands": [
+        "dsl fit",
         "fit",
         "fit-pipeline"
       ],
@@ -711,6 +741,7 @@
     "chain-diagnostics": {
       "title": "MCMC convergence diagnostics (R-hat, ESS, MCSE)",
       "commands": [
+        "dsl fit",
         "fit",
         "postre projpred"
       ],
@@ -732,6 +763,7 @@
     "population-prior": {
       "title": "Population priors (MAP estimation)",
       "commands": [
+        "dsl fit",
         "fit",
         "prior check",
         "prior from-fit",
@@ -758,6 +790,7 @@
     "regularized-horseshoe": {
       "title": "Grouped regularized horseshoe prior",
       "commands": [
+        "dsl fit",
         "fit",
         "postre export",
         "postre projpred",
@@ -776,6 +809,7 @@
     "bayesian-group-lasso": {
       "title": "Bayesian group LASSO prior",
       "commands": [
+        "dsl fit",
         "fit",
         "postre export",
         "postre projpred",
@@ -1650,6 +1684,7 @@
         "discriminate mapped",
         "discriminate parametric",
         "discriminate study",
+        "dsl fit",
         "fit",
         "fit-pipeline",
         "geometric-residuals",
@@ -1712,6 +1747,7 @@
         "discriminate mapped",
         "discriminate parametric",
         "discriminate study",
+        "dsl fit",
         "fit",
         "fit-pipeline",
         "geometric-residuals",

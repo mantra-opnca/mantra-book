@@ -2,9 +2,9 @@
 @model
 Model | Write `Model single-oral-dose`, `Model oral_PK` or `Model "Oral PK"`. The quotes delimit a single name containing a space. The stored identifier is `Oral PK`. If a build names this model explicitly, write `Model = "Oral PK"`. Preserve the letters, case, punctuation and internal spaces.
 Language | To state the language version explicitly, put `Language = 1` under the model heading.
-Requires | Supply one comma-separated list of names. Each name becomes one string in the top-level JSON array `capability_requirements`. The schema accepts strings without a fixed vocabulary. A plain name such as `route.iv_bolus` needs no quotes. Write `"study-site.assay"` for a name containing a hyphen. The period belongs to the name.
-Omission | Omitting the row derives a sorted list without duplicates. Omitting the array in JSON gives an empty list. To reproduce that empty list in the language write `Requires = nothing`. Only the lone unquoted lowercase word `nothing` has this meaning. Avoid a list containing just the string `"nothing"`. Export refuses it because the text would read back as an empty list.
-Replacement | An explicit list replaces the whole summary in the order written, including duplicates. A later `Requires` row replaces an earlier one. The list enters the canonical package digest. Changing the list alone leaves the semantic hash, equations and accepted doses unchanged. Export omits the row only when the stored list equals the derived list.
+Capabilities | The reader also accepts `Requires`. Supply one comma-separated list of names. Each name becomes one string in the top-level JSON array `capability_requirements`. The schema accepts strings without a fixed vocabulary. A plain name such as `route.iv_bolus` needs no quotes. Write `"study-site.assay"` for a name containing a hyphen. The period belongs to the name.
+Omission | Omitting the row derives a sorted list without duplicates. Omitting the array in JSON gives an empty list. To reproduce that empty list in the language write `Capabilities = nothing`. Only the lone unquoted lowercase word `nothing` has this meaning. Avoid a list containing just the string `"nothing"`. Export refuses it because the text would read back as an empty list.
+Replacement | An explicit list replaces the whole summary in the order written, including duplicates. Use a single row. Conflicting declarations give `duplicate_field`, including when one row uses the alias `Requires`. The list enters the canonical package digest. Changing the list alone leaves the semantic hash, equations and accepted doses unchanged. Export omits the row only when the stored list equals the derived list.
 How to read the labels | The entries below give the rules for deriving the summary. When reading a supplied list, check the component and event declarations to find which inputs the model accepts. In particular, `iv_bolus` is an administration value and `route.iv_bolus` is the corresponding summary label.
 Linear disposition | `pk.one_compartment` identifies a one-compartment linear component. `pk.mammillary_linear` identifies a central compartment with a mammillary disposition model. `pk.transit_absorption` identifies the transit absorption linear component.
 Other elimination laws | `pk.one_compartment_michaelis_menten` records saturable elimination. `pk.one_compartment_zero_order_elimination` records zero-order elimination. Read the elimination equation to determine how the rate depends on amount.
@@ -228,6 +228,7 @@ Multivariate normal | Give one mean per listed parameter. Supply either `Covaria
 Normal | Give `Mean` and one description of dispersion. Use `SD`, `Variance`, `Precision`, `Historical SE` or the three fields `Lower`, `Upper` and `Probability` together. When a natural-scale normal extends outside the parameter domain, state `Support = truncate to parameter domain`.
 Lognormal and Student t | With `lognormal` give `Mu` and `Sigma` on the log scale or `Median` and `GSD` on the natural scale. With `student t` give `Degrees of freedom`, `Location` and `Scale`.
 Other distributions | `beta` and `inverse gamma` use `Alpha` and `Beta`. For `inverse Wishart` supply degrees of freedom and a matrix such as `Mode` or `Omega prior` in effect order. `flat` specifies no concentration around a preferred value.
+Shrinkage | For groups of real coefficients see the scale law entry and the clearance and inhibition groups. A posterior sampler reads these factors.
 @add-iov
 Target | Use `Parameter` for one individual parameter and `Block` for one existing block. Supply a starting variance and a positive integer for `Max occasions`. To choose the new names, give exactly one per occasion after `Occasion effects =`. Otherwise the recipe supplies names.
 +boundary
@@ -253,6 +254,8 @@ Population prior | Select at most one prior request. It can contain several fact
 Inheritance | Omitting a request row retains the unnamed request, if present. `none` drops that request. Append `instead of base` to replace an unnamed request with a named one. Write `base` on the right to select an existing unnamed request explicitly.
 Generated holds | With a FREM recipe that holds the covariate means, `rate instead of base and generated` selects the named request `rate` in place of the unnamed one and keeps the holds generated by the recipe. `base and generated` combines the unnamed holds with the generated ones. `none` removes the user request and leaves the recipe-generated holds in place.
 Recipes | `Add lumped occasion variability`, `Create network`, `Expand model` and `Construct FREM` select named transformations. They run in the order of the selection rows. A section such as `Network` describes a model object. `Create network` names an operation that produces one.
+Data | Select an event document by label. Write `Data = patients instead of base` to replace an unnamed section. Write `Data = none` to omit the common file.
+Fit settings | Name one set, for example `Fit settings = estimate`. The common rows still apply unless a selected row replaces a value.
 @anchor
 Occurrence | Write an event phrase inside a row such as `Window`. The example selects the first matching record. For a model event, `dose record index 1` selects the first dose record. Depending on the row, choose `first`, `last`, `next` or `each`, or follow the phrase with `index` and an integer.
 Dose | Choose `dose record`, `dose administration`, `infusion start` or `infusion end`. Optional `IV` or `extravascular` before the phrase restricts the route. Append `with tag` and a tag name to require the tag. Add an equals sign and a value to match that value.
@@ -286,3 +289,32 @@ Dose shape | Use `bolus`, `infusion` or the entire phrase `bolus or infusion` to
 @zero
 K0 | Name the individual elimination rate in amount per time. In the example, `rate` has unit `mg/h`. This field takes the place of the clearance in a linear model.
 Volume | Use the individual volume for the central concentration. This component has no `Administration` row.
+@composition
+Model and Hash | In `Model pk = "pk.mantra"`, `pk` names the child in this file. Resolve paths from the composition. An optional `Hash pk` pins the semantic hash reported by `mantra dsl check pk.mantra`. Review a changed child before replacing the pin.
+Version | Use `v1alpha1` for the direct connection shown here. Use `v1alpha2` for a processed exposure.
+Dose into | Name the child receiving administration events. Write `Dose into pk` even when the observations include a response in another child.
+Connect | Put an output on the left and an input on the right. Use `Connect pk.CP -> pd.CP_IN` for matching units. An explicit conversion can use `converting [mg/L] to [ug/L]` after the receiving port. A specified factor uses `times` followed by a number and a unit in brackets.
+Sharing | A shared parameter names the participating child parameters and a common value, for example `Shared parameter volume = a.V, b.V at 30`. A `Joint variability` row lists child blocks to join. Sharing a spelling alone leaves parameters separate.
+@exposure
+Source | Name one child output. Connect the result as `exposure.AUC24`. The window and availability belong to this summary.
+Estimand | Specify `continuous prediction`, `sampled prediction` or `observed outcome` to distinguish the continuous profile, predictions at sampling times and measured values.
+Metric | For the area use `integral`. Other choices include `duration above 2, strict` or `duration below 2, non strict`, `time of maximum, first` or `time of minimum, last`, `value at time 6` and `first crossing of 2, rising` with direction `rising`, `falling` or `either`.
+Window | Read `after 0 to before 24 from first dose record` as beginning just after that dose and ending just before any event 24 time units later. A window can also run between successive anchors or span a named cycle.
+Available and Unit | Give the unit of the result. An input of zero before the window closes is an explicit assumption. Use `after window, refused before` if reading an incomplete window is an error. For `reference regimen` specify the doses, period and burn in under `Regimen`.
+@data
+Events | Quote the file path. A relative path starts in the directory of the document. Use an event document such as `Events = "events.json"`. A source table requires a binding and conversion first.
+Selection | A section headed `Data` supplies the common file. A section headed `Data cohort` is selected by `Data = cohort` in a build without a common file. Write `Data = cohort instead of base` to replace a common file or `Data = none` to drop it.
+@settings
+Selection | Write one row per setting, for example `Threads = 1`. The common section applies first. Select one named set by `--settings`, then by the build, then by `Default settings` in decreasing order of precedence. Use `default` for the common section alone. Explicit fit flags take precedence over all sections.
+Reading the list | Choose one value between slashes. For a file give a quoted path relative to the document. A default only applies when the setting makes sense for the selected analysis. Check combinations with `mantra dsl fit study.mantra --dry-run`.
+@scale-law
+Group and Units | Within a population prior each named group lists real regression coefficients. An optional `Units` row sets the unit for a coefficient. Use a posterior sampler for these priors.
+Distribution | For the regularized horseshoe, declare `Global`, `Local` and `Slab`. For Bayesian group LASSO give `Rate` or `Rate squared`. A distribution on the squared rate implies a different law for the rate.
+Global and Local | Examples of scale laws include `half Cauchy, scale 1`, `half Student t, degrees of freedom 3, scale 1`, `half normal, scale 1`, `exponential, rate 1`, `lognormal, mu 0, sigma 1` and `inverse gamma, shape 2, scale 1`.
+Slab | The Student t slab in the example has four degrees of freedom and scale two. This limits the spread even for a coefficient with a large local scale.
+@transit-module
+Transit | Under `Differential equations`, specify a prefix and two states. Supply a positive integer for `Compartments`, a common `Rate` in inverse time, an `Initial` amount per compartment and the amount `Unit`. The module writes the destination derivative. Include loss from the source in the source equation.
+@hmm-module
+Gaussian emissions | Under `Observe`, name a declared chain. Give one row per state with a `State` name and expressions for the `Mean` and `SD`. The default mean is `prediction`. Two endpoints can read the same state and have different SDs.
+@irt-module
+Three parameter logistic items | Name the component and give one expression for `Disability`. Each row gives an item name, discrimination, difficulty and the logit of the lower asymptote. A logit of −2.197225 gives a lower probability near 0.10.

@@ -1,0 +1,36 @@
+Model pd-irm
+    Capabilities = pk.generic_ode
+
+Structural parameters
+    KIN  = 12  [1/h]  positive
+    KOUT = 0.3 [1/h]  positive
+    IMAX = 0.8 [1]    positive
+    IC50 = 1.5 [mg/L] positive
+
+Residual parameters
+    SIGMA_RESP = 1 [1] positive
+
+Subject variability IIV
+    variance ETA_IC50 = 0.08
+
+Inputs
+    CP_IN = covariate(CP) [mg/L]
+
+Individual parameters
+    IC50_i = IC50 * exp(ETA_IC50) [mg/L]
+    R0_i   = KIN / KOUT [1]
+
+Differential equations PD
+    State R
+    Initial R = R0_i
+    IV dose = into R
+
+    d(R)/dt = KIN * (1 - IMAX * CP / (IC50_i + CP)) - KOUT * R
+
+Outputs
+    RESPONSE = R [1]
+
+Observe RESP from PD
+    Prediction = compartment(R)
+    Likelihood = additive normal
+    sigma_add = SIGMA_RESP

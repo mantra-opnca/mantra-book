@@ -3932,6 +3932,7 @@
             "target",
             "trajectory",
             "metrics",
+            "frem_experiment",
             "numerics",
             "population",
             "regimen",
@@ -3971,6 +3972,7 @@
           "members": [
             "subject",
             "metrics",
+            "frem",
             "noise_draw",
             "parameter_draw",
             "steady_state",
@@ -4065,6 +4067,12 @@
             "id",
             "series"
           ]
+        },
+        {
+          "path": "/frem_experiment",
+          "type": "alternatives (\"joint\", \"conditional_on_recorded_covariates\") or null",
+          "required": false,
+          "note": "How a FREM model's covariates are treated where subjects are drawn: required of one by `population` and `parameter_uncertainty`, refused everywhere else, and never defaulted."
         },
         {
           "path": "/numerics",
@@ -6762,6 +6770,37 @@
       ]
     }
   },
+  "extension-lock": {
+    "schema": "mantra.extension-lock/v1alpha1",
+    "context": {},
+    "groups": {
+      "Fields": [
+        {
+          "path": "/schema_version",
+          "type": "fixed \"mantra.extension-lock/v1alpha1\"",
+          "required": true
+        },
+        {
+          "path": "/configuration_sha256",
+          "type": "string",
+          "required": true,
+          "note": "The digest of `mantra.lua` as it was when the lock was written."
+        },
+        {
+          "path": "/modules",
+          "type": "array of objects",
+          "required": true,
+          "members": [
+            "kind",
+            "id",
+            "version",
+            "sha256",
+            "path"
+          ]
+        }
+      ]
+    }
+  },
   "figure": {
     "schema": "mantra.figure/v1alpha1",
     "context": {},
@@ -7123,6 +7162,85 @@
           "path": "/source",
           "type": "alternatives (EvaluationSource, null)",
           "required": false
+        }
+      ]
+    }
+  },
+  "fisher-rao-request": {
+    "schema": "mantra.fisher-rao-request/v1alpha1",
+    "context": {},
+    "groups": {
+      "Fields": [
+        {
+          "path": "/preset",
+          "type": "string",
+          "required": true,
+          "note": "The name of the rules, `provisional_v0` unless declared otherwise."
+        },
+        {
+          "path": "/calibrated",
+          "type": "boolean",
+          "required": true,
+          "note": "Whether these rules were calibrated for this objective. `provisional_v0` was not."
+        },
+        {
+          "path": "/initial_radius",
+          "type": "number",
+          "required": true,
+          "note": "The first radius, in the metric's own norm `|s|_G` (an information distance)."
+        },
+        {
+          "path": "/acceptance_ratio",
+          "type": "number",
+          "required": true,
+          "note": "A trial is accepted when its ratio of actual to predicted reduction exceeds this."
+        },
+        {
+          "path": "/shrink_below",
+          "type": "number",
+          "required": true,
+          "note": "Under this ratio (or on a refused trial) the radius is multiplied by `shrink_factor`."
+        },
+        {
+          "path": "/shrink_factor",
+          "type": "number",
+          "required": true
+        },
+        {
+          "path": "/grow_above",
+          "type": "number",
+          "required": true,
+          "note": "Over this ratio, with the step at the boundary, the radius is multiplied by `grow_factor`."
+        },
+        {
+          "path": "/grow_factor",
+          "type": "number",
+          "required": true
+        },
+        {
+          "path": "/radius_min",
+          "type": "number",
+          "required": true
+        },
+        {
+          "path": "/radius_max",
+          "type": "number",
+          "required": true
+        },
+        {
+          "path": "/max_evaluations",
+          "type": "integer",
+          "required": true,
+          "note": "Evaluations of the objective (start and trials) before the episode stops.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/step_control",
+          "type": "alternatives (\"trust_region\", \"line_search\", \"chart_quasi_newton\")",
+          "required": false,
+          "default": "trust_region"
         }
       ]
     }
@@ -7930,6 +8048,7 @@
             "provenance",
             "records",
             "failures",
+            "frem",
             "model_events",
             "segmentations",
             "simulation_failure"
@@ -10093,6 +10212,228 @@
       ]
     }
   },
+  "importance-em-request": {
+    "schema": "mantra.importance-em-request/v1alpha1",
+    "context": {},
+    "groups": {
+      "Fields": [
+        {
+          "path": "/seed",
+          "type": "integer",
+          "required": true,
+          "note": "The master seed of every E-step stream.",
+          "limits": [
+            "uint64: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/draws",
+          "type": "integer",
+          "required": true,
+          "note": "Draws per subject at the first iterate.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/proposal",
+          "type": "kind options (student_t, normal)",
+          "required": true,
+          "note": "The proposal's family.",
+          "variants": {
+            "student_t": [
+              "degrees_of_freedom"
+            ]
+          }
+        },
+        {
+          "path": "/proposal_scale",
+          "type": "number",
+          "required": true,
+          "note": "A multiplier on the proposal's scale."
+        },
+        {
+          "path": "/proposal_policy",
+          "type": "kind options (mode_curvature, moment_adaptation, hybrid)",
+          "required": true,
+          "note": "Where each iterate's proposals come from.",
+          "variants": {
+            "moment_adaptation": [
+              "refresh_below_effective_sample_size"
+            ],
+            "hybrid": [
+              "mode_refresh_every",
+              "refresh_below_effective_sample_size"
+            ]
+          }
+        },
+        {
+          "path": "/iterations",
+          "type": "integer",
+          "required": true,
+          "note": "Accepted iterates at most; the stage stops as `budget` after them.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/ascent",
+          "type": "object",
+          "required": true,
+          "note": "The ascent rule of Caffo, Jank and Jones (2005), sections 2.1 to 2.3.",
+          "members": [
+            "alpha",
+            "beta",
+            "gamma",
+            "tolerance",
+            "growth_divisor",
+            "maximum_draws"
+          ]
+        },
+        {
+          "path": "/conditional_maximization_steps",
+          "type": "integer",
+          "required": true,
+          "note": "Trust-region iterations of the surrogate's conditional maximization per M-step.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/failed_subject",
+          "type": "alternatives (\"refuse_iteration\", \"carry_previous\")",
+          "required": true,
+          "note": "What the M-step does with a subject whose draws have no weight."
+        },
+        {
+          "path": "/final_evaluation",
+          "type": "object",
+          "required": true,
+          "note": "The evaluation at the last iterate that is the stage's reported objective: the `importance-sampling` stage's rules, on its own streams.",
+          "members": [
+            "seed",
+            "draws",
+            "proposal",
+            "proposal_scale",
+            "minimum_effective_sample_size",
+            "population_updates",
+            "diagnostics"
+          ]
+        },
+        {
+          "path": "/conditional_maximization",
+          "type": "\"trust_region\" or \"first_order\"",
+          "required": false,
+          "note": "How those steps are taken: `trust_region` in the surrogate's exact Hessian, or `first_order` by limited-memory BFGS on its gradient, whose cost does not grow with the square of a network's weights."
+        }
+      ]
+    }
+  },
+  "importance-sampling-request": {
+    "schema": "mantra.importance-sampling-request/v1alpha1",
+    "context": {},
+    "groups": {
+      "Fields": [
+        {
+          "path": "/seed",
+          "type": "integer",
+          "required": true,
+          "limits": [
+            "uint64: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/draws",
+          "type": "integer",
+          "required": true,
+          "note": "Draws per subject.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/proposal",
+          "type": "kind options (student_t, normal)",
+          "required": true,
+          "note": "The proposal's family.",
+          "variants": {
+            "student_t": [
+              "degrees_of_freedom"
+            ]
+          }
+        },
+        {
+          "path": "/proposal_scale",
+          "type": "number",
+          "required": true,
+          "note": "A multiplier on the proposal's scale: one is the conditional covariance at the mode."
+        },
+        {
+          "path": "/minimum_effective_sample_size",
+          "type": "number",
+          "required": true,
+          "note": "The smallest effective sample size of a subject's weights for the estimate to be qualified."
+        },
+        {
+          "path": "/population_updates",
+          "type": "integer",
+          "required": true,
+          "note": "Population updates from the draws. Zero, an evaluation at the point given, is the only value this stage runs: importance-sampling EM is the `importance-em` optimizer.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/diagnostics",
+          "type": "object",
+          "required": false,
+          "note": "Diagnostics beyond the estimate; none by default.",
+          "members": [
+            "mode_probe",
+            "pareto_k",
+            "tail_probe"
+          ]
+        }
+      ]
+    }
+  },
+  "iterative-two-stage-request": {
+    "schema": "mantra.iterative-two-stage-request/v1alpha1",
+    "context": {},
+    "groups": {
+      "Fields": [
+        {
+          "path": "/conditional_maximization_steps",
+          "type": "integer",
+          "required": true,
+          "note": "Trust-region iterations of the surrogate's conditional maximization per M-step.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/fixed_point_tolerance",
+          "type": "number",
+          "required": true,
+          "note": "The fixed-point stop: the largest change of a coordinate in chart units."
+        },
+        {
+          "path": "/conditional_curvature",
+          "type": "alternatives (\"observed\")",
+          "required": false,
+          "note": "Which conditional curvature the E-step's covariance is the inverse of.",
+          "default": "observed"
+        },
+        {
+          "path": "/failed_subject",
+          "type": "alternatives (\"refuse_iteration\", \"carry_previous\")",
+          "required": false,
+          "note": "What the M-step does for a subject with no Gaussian at an iterate.",
+          "default": "refuse_iteration"
+        }
+      ]
+    }
+  },
   "job-exit": {
     "schema": "mantra.job-exit/v1alpha1",
     "context": {},
@@ -10621,6 +10962,7 @@
             "model_id",
             "derivation",
             "capture",
+            "built",
             "names",
             "note"
           ]
@@ -10661,6 +11003,7 @@
             "model_id",
             "derivation",
             "capture",
+            "built",
             "names",
             "note"
           ]
@@ -10860,6 +11203,69 @@
           "type": "array of strings or null",
           "required": false,
           "note": "Declared population parameters to report, in report order. Absent: every declared population parameter in the model's own order."
+        }
+      ]
+    }
+  },
+  "louis-request": {
+    "schema": "mantra.louis-request/v1alpha1",
+    "context": {},
+    "groups": {
+      "Fields": [
+        {
+          "path": "/seed",
+          "type": "integer",
+          "required": true,
+          "limits": [
+            "uint64: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/chains",
+          "type": "integer",
+          "required": true,
+          "note": "Chains per subject, each started at the prior mean. The Monte Carlo error is read across chains, so at least two.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/burn_in_sweeps",
+          "type": "integer",
+          "required": true,
+          "note": "Sweeps discarded at the start of each chain, during which the random-walk scales adapt; they are frozen for the kept sweeps.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/draws",
+          "type": "integer",
+          "required": true,
+          "note": "Kept sweeps per chain: one draw each.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/sweep",
+          "type": "object",
+          "required": false,
+          "note": "How one sweep runs.",
+          "default": {
+            "acceptance_target": 0.4,
+            "adapt": false,
+            "coordinate_walk": 2,
+            "prior_independence": 2,
+            "random_walk": 2
+          },
+          "members": [
+            "prior_independence",
+            "random_walk",
+            "coordinate_walk",
+            "acceptance_target",
+            "adapt"
+          ]
         }
       ]
     }
@@ -13001,6 +13407,7 @@
             "guards",
             "min_guard_margin",
             "min_transversality",
+            "mixture_class",
             "refusal"
           ]
         },
@@ -13008,7 +13415,7 @@
           "path": "/counts",
           "type": "object",
           "required": true,
-          "note": "Counts over the population, failed subjects included.",
+          "note": "Counts over the population, failed subjects included; a subject of a population mixture counts once for each class it can be in.",
           "members": [
             "subjects",
             "resolved",
@@ -14128,6 +14535,12 @@
           ]
         },
         {
+          "path": "/built",
+          "type": "alternatives (BuildOrigin, null)",
+          "required": false,
+          "note": "The build of a `.mantra` document that gave this model here."
+        },
+        {
           "path": "/note",
           "type": "string or null",
           "required": false,
@@ -14183,6 +14596,370 @@
           "path": "/description",
           "type": "string or null",
           "required": false
+        }
+      ]
+    }
+  },
+  "model-text-association": {
+    "schema": "mantra.model-text-association/v1alpha1",
+    "context": {},
+    "groups": {
+      "Fields": [
+        {
+          "path": "/schema_version",
+          "type": "fixed \"mantra.model-text-association/v1alpha1\"",
+          "required": true
+        },
+        {
+          "path": "/document",
+          "type": "object",
+          "required": true,
+          "note": "A document by its name and its bytes.",
+          "members": [
+            "path",
+            "sha256"
+          ]
+        },
+        {
+          "path": "/build",
+          "type": "string",
+          "required": true,
+          "note": "The build's name; `base` for the model as written."
+        },
+        {
+          "path": "/build_record_sha256",
+          "type": "string",
+          "required": true,
+          "note": "Of the build's manifest."
+        },
+        {
+          "path": "/overrides",
+          "type": "array of objects",
+          "required": true,
+          "note": "The settings that are not as the build has them. Empty where the run is the build's own fit.",
+          "members": [
+            "flag",
+            "build",
+            "run"
+          ]
+        },
+        {
+          "path": "/source_kept",
+          "type": "boolean",
+          "required": true,
+          "note": "Whether the document itself is in the bundle."
+        },
+        {
+          "path": "/not_kept",
+          "type": "array of objects",
+          "required": true,
+          "note": "What the document reads that is not beside it in the bundle, where it is kept.",
+          "members": [
+            "path",
+            "why"
+          ]
+        }
+      ]
+    }
+  },
+  "model-text-build": {
+    "schema": "mantra.model-text-build/v1alpha1",
+    "context": {},
+    "groups": {
+      "Fields": [
+        {
+          "path": "/schema_version",
+          "type": "fixed \"mantra.model-text-build/v1alpha1\"",
+          "required": true
+        },
+        {
+          "path": "/mantra_version",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "/document",
+          "type": "object",
+          "required": true,
+          "note": "A document by its name and its bytes.",
+          "members": [
+            "path",
+            "sha256"
+          ]
+        },
+        {
+          "path": "/build",
+          "type": "object",
+          "required": true,
+          "members": [
+            "name",
+            "chosen_by",
+            "sections"
+          ]
+        },
+        {
+          "path": "/semantic_hash",
+          "type": "string",
+          "required": true,
+          "note": "Of `model.json`."
+        },
+        {
+          "path": "/build_inputs",
+          "type": "array of role options (model_source, child_model, events)",
+          "required": true,
+          "note": "What the document and its recipes read, which is spent: a fit is given none of it for their sake."
+        },
+        {
+          "path": "/artifacts",
+          "type": "array of objects",
+          "required": true,
+          "note": "The files beside this one.",
+          "members": [
+            "role",
+            "path",
+            "sha256",
+            "used_by"
+          ]
+        },
+        {
+          "path": "/fit_inputs",
+          "type": "array of objects",
+          "required": true,
+          "note": "What a fit reads that no file here is.",
+          "members": [
+            "role",
+            "command",
+            "argument",
+            "multiplicity",
+            "from",
+            "path",
+            "sha256"
+          ]
+        },
+        {
+          "path": "/settings",
+          "type": "object",
+          "required": true,
+          "note": "How a build is fitted.",
+          "members": [
+            "set",
+            "chosen_by",
+            "values"
+          ]
+        },
+        {
+          "path": "/created",
+          "type": "array of objects",
+          "required": true,
+          "note": "What the recipes added to the model.",
+          "members": [
+            "id",
+            "class",
+            "role",
+            "by"
+          ]
+        },
+        {
+          "path": "/derivation",
+          "type": "object",
+          "required": true,
+          "note": "How the model came to be: the files here of the model as written and of each recipe's. A project records a revision for each (`mantra project add-build`).",
+          "members": [
+            "written",
+            "children",
+            "recipes"
+          ]
+        },
+        {
+          "path": "/fit_command",
+          "type": "array of strings",
+          "required": true,
+          "note": "The fit of this build, word by word."
+        },
+        {
+          "path": "/extensions",
+          "type": "array of objects",
+          "required": true,
+          "note": "The Lua modules the document is written with.",
+          "members": [
+            "kind",
+            "id",
+            "version",
+            "sha256",
+            "path"
+          ]
+        }
+      ]
+    }
+  },
+  "model-text-check": {
+    "schema": "mantra.model-text-check/v1alpha1",
+    "context": {},
+    "groups": {
+      "Fields": [
+        {
+          "path": "/schema_version",
+          "type": "fixed \"mantra.model-text-check/v1alpha1\"",
+          "required": true
+        },
+        {
+          "path": "/language_version",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "/source",
+          "type": "string",
+          "required": true,
+          "note": "The name of the source, as the caller gave it."
+        },
+        {
+          "path": "/revision",
+          "type": "integer",
+          "required": true,
+          "note": "Which text of the source this is about, [`Analysis::version`].",
+          "limits": [
+            "int64: an integer from -9223372036854775808 to 9223372036854775807"
+          ]
+        },
+        {
+          "path": "/status",
+          "type": "alternatives (\"compiles\", \"builds_have_errors\", \"builds_only\", \"has_errors\")",
+          "required": true
+        },
+        {
+          "path": "/notices",
+          "type": "array",
+          "required": true,
+          "note": "The compiler's notices, such as the solver a component got."
+        },
+        {
+          "path": "/builds",
+          "type": "array of objects",
+          "required": true,
+          "note": "Every build of the document, the model as written first.",
+          "members": [
+            "build",
+            "default",
+            "model",
+            "accessories",
+            "inputs",
+            "broken",
+            "settings"
+          ]
+        },
+        {
+          "path": "/calls",
+          "type": "array of objects",
+          "required": true,
+          "note": "Each call of an extension, with what it was given and the core rows it stands for.",
+          "members": [
+            "extension",
+            "version",
+            "declaration",
+            "line",
+            "arguments",
+            "rows"
+          ]
+        },
+        {
+          "path": "/diagnostics",
+          "type": "array of objects",
+          "required": true,
+          "members": [
+            "code",
+            "severity",
+            "place",
+            "message",
+            "related",
+            "suggestions"
+          ]
+        },
+        {
+          "path": "/canonical_digest",
+          "type": "string or null",
+          "required": false
+        },
+        {
+          "path": "/semantic_hash",
+          "type": "string or null",
+          "required": false,
+          "note": "`null` where the document has no model or the model has an error."
+        }
+      ]
+    }
+  },
+  "model-text-expansion": {
+    "schema": "mantra.model-text-expansion/v1alpha1",
+    "context": {},
+    "groups": {
+      "Fields": [
+        {
+          "path": "/schema_version",
+          "type": "fixed \"mantra.model-text-expansion/v1alpha1\"",
+          "required": true
+        },
+        {
+          "path": "/mantra_version",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "/lua_version",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "/document",
+          "type": "object",
+          "required": true,
+          "note": "A document by its name and its bytes.",
+          "members": [
+            "path",
+            "sha256"
+          ]
+        },
+        {
+          "path": "/expanded_sha256",
+          "type": "string",
+          "required": true,
+          "note": "Of the core rows, which the command writes."
+        },
+        {
+          "path": "/modules",
+          "type": "array of objects",
+          "required": true,
+          "members": [
+            "kind",
+            "id",
+            "version",
+            "sha256",
+            "path"
+          ]
+        },
+        {
+          "path": "/calls",
+          "type": "array of objects",
+          "required": true,
+          "members": [
+            "extension",
+            "version",
+            "declaration",
+            "line",
+            "arguments",
+            "rows"
+          ]
+        },
+        {
+          "path": "/canonical_digest",
+          "type": "string or null",
+          "required": false
+        },
+        {
+          "path": "/semantic_hash",
+          "type": "string or null",
+          "required": false,
+          "note": "Absent where the document has no model of its own."
         }
       ]
     }
@@ -18200,6 +18977,7 @@
             "provenance",
             "records",
             "failures",
+            "frem",
             "model_events",
             "segmentations",
             "simulation_failure"
@@ -18265,9 +19043,113 @@
             "provenance",
             "records",
             "failures",
+            "frem",
             "model_events",
             "segmentations",
             "simulation_failure"
+          ]
+        }
+      ]
+    }
+  },
+  "posterior-sampling-request": {
+    "schema": "mantra.posterior-sampling-request/v1alpha1",
+    "context": {},
+    "groups": {
+      "Fields": [
+        {
+          "path": "/chains",
+          "type": "integer",
+          "required": false,
+          "default": 4,
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/draws",
+          "type": "integer",
+          "required": false,
+          "note": "Retained transitions per chain.",
+          "default": 1000,
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/metropolis_gibbs",
+          "type": "alternatives (GibbsSettings, null)",
+          "required": false,
+          "note": "`metropolis-gibbs`'s settings; refused for `nuts`."
+        },
+        {
+          "path": "/nuts",
+          "type": "alternatives (NutsSettings, null)",
+          "required": false,
+          "note": "`nuts`'s settings; refused for `metropolis-gibbs`. Absent, Stan's defaults."
+        },
+        {
+          "path": "/output_model",
+          "type": "alternatives (\"start\", \"posterior_mean\", \"posterior_median\")",
+          "required": false,
+          "note": "What the stage reports as its model, the point a following pipeline stage starts from. A posterior sample has no point estimate: a summary enters a later stage only where it is declared here, and the result names it as one.",
+          "default": "start"
+        },
+        {
+          "path": "/qualification",
+          "type": "object",
+          "required": false,
+          "default": {
+            "maximum_divergences": 0,
+            "maximum_r_hat": 1.01,
+            "minimum_ess_per_chain": 100.0
+          },
+          "members": [
+            "maximum_divergences",
+            "maximum_r_hat",
+            "minimum_ess_per_chain"
+          ]
+        },
+        {
+          "path": "/retain_latent",
+          "type": "boolean",
+          "required": false,
+          "note": "Whether every retained draw keeps each subject's random effects (in the draws artifact).",
+          "default": false
+        },
+        {
+          "path": "/seed",
+          "type": "integer",
+          "required": false,
+          "note": "The master seed of every chain's streams.",
+          "default": 20261304,
+          "limits": [
+            "uint64: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/start",
+          "type": "kind options (package, prior)",
+          "required": false,
+          "note": "Where each chain starts.",
+          "default": {
+            "jitter": 0.2,
+            "kind": "package"
+          },
+          "variants": {
+            "package": [
+              "jitter"
+            ]
+          }
+        },
+        {
+          "path": "/warmup",
+          "type": "integer",
+          "required": false,
+          "note": "Warm-up transitions per chain: adapted, identified, and kept out of every summary.",
+          "default": 1000,
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
           ]
         }
       ]
@@ -23333,6 +24215,47 @@
       ]
     }
   },
+  "registered-build": {
+    "schema": "mantra.registered-build/v1alpha1",
+    "context": {},
+    "groups": {
+      "Fields": [
+        {
+          "path": "/schema_version",
+          "type": "fixed \"mantra.registered-build/v1alpha1\"",
+          "required": true
+        },
+        {
+          "path": "/project_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "/build",
+          "type": "string",
+          "required": true
+        },
+        {
+          "path": "/revisions",
+          "type": "array of objects",
+          "required": true,
+          "note": "Every revision of the build, each after what it is derived from.",
+          "members": [
+            "revision_id",
+            "derivation",
+            "known",
+            "recipe"
+          ]
+        },
+        {
+          "path": "/revision_id",
+          "type": "string",
+          "required": true,
+          "note": "The revision of the build's own model."
+        }
+      ]
+    }
+  },
   "request-preview": {
     "schema": "mantra.request-preview/v1alpha1",
     "context": {},
@@ -23738,6 +24661,156 @@
             "scientific_status",
             "view_names"
           ]
+        }
+      ]
+    }
+  },
+  "saem-request": {
+    "schema": "mantra.saem-request/v1alpha1",
+    "context": {},
+    "groups": {
+      "Fields": [
+        {
+          "path": "/seed",
+          "type": "integer",
+          "required": true,
+          "note": "The master seed of every chain's streams.",
+          "limits": [
+            "uint64: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/chains",
+          "type": "integer",
+          "required": true,
+          "note": "Chains per subject; each contributes its state after the iteration's sweeps with weight `1 / chains`.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/sweeps_per_iteration",
+          "type": "integer",
+          "required": true,
+          "note": "Sweeps of every chain per iteration.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/prior_independence_proposals",
+          "type": "integer",
+          "required": true,
+          "note": "Proposals of the prior-independence kernel per sweep.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/random_walk_proposals",
+          "type": "integer",
+          "required": true,
+          "note": "Proposals of the full-vector random walk per sweep.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/coordinate_walk_passes",
+          "type": "integer",
+          "required": true,
+          "note": "Passes of the coordinate-wise random walk per sweep.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/acceptance_target",
+          "type": "number",
+          "required": true,
+          "note": "The acceptance rate the random-walk scales adapt toward."
+        },
+        {
+          "path": "/adaptation_iterations",
+          "type": "integer",
+          "required": true,
+          "note": "The first iterations, in which the random-walk scales adapt; they are frozen after.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/burn_in_iterations",
+          "type": "integer",
+          "required": true,
+          "note": "Iterations with step size one: each M-step reads its own iteration's states alone.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/accumulation_iterations",
+          "type": "integer",
+          "required": true,
+          "note": "Iterations of the averaging phase, with step size `k^-step_exponent` at its `k`-th.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/step_exponent",
+          "type": "number",
+          "required": true
+        },
+        {
+          "path": "/retained_iterations",
+          "type": "integer",
+          "required": true,
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/conditional_maximization_steps",
+          "type": "integer",
+          "required": true,
+          "note": "Trust-region iterations of the surrogate's conditional maximization per M-step.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/stationarity_test",
+          "type": "boolean",
+          "required": true,
+          "note": "Whether the averaging phase accumulates the complete-data score and information for the stage's stationarity test (one second-order pass per chain state per iteration)."
+        },
+        {
+          "path": "/stationarity_tolerance",
+          "type": "number",
+          "required": true,
+          "note": "The test's bound on the Newton decrement of the averaged score in the averaged information, in units of the negative log-likelihood."
+        },
+        {
+          "path": "/annealing",
+          "type": "alternatives (SaemAnnealing, null)",
+          "required": false,
+          "note": "Simulated annealing of the random effects' variances in the burn-in; none by default."
+        },
+        {
+          "path": "/initial_sweeps",
+          "type": "integer",
+          "required": false,
+          "note": "Sweeps every chain takes at the start's parameters before the first iteration's own, whose states no M-step reads: without them the first M-step reads chains one iteration from their common start. None by default; nlmixr2 runs its first iteration's kernels 20 times, which is 19 here.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/marginal_evaluation",
+          "type": "boolean",
+          "required": false,
+          "note": "Whether the stage evaluates the marginal objective at its start, whose conditional modes start the chains, and at its last iterate, which it reports. Off, every chain starts at the prior mean and the stage reports no objective: for a plan with more effects than the evaluator can afford or than its population can support, to be scored by an `importance-sampling` stage."
         }
       ]
     }
@@ -24616,6 +25689,12 @@
           ]
         },
         {
+          "path": "/frem",
+          "type": "alternatives (FremSimulation, null)",
+          "required": false,
+          "note": "What a simulation of a FREM model drew beside the records, and the experiment it ran."
+        },
+        {
           "path": "/model_events",
           "type": "array of objects",
           "required": false,
@@ -24694,6 +25773,7 @@
             "provenance",
             "records",
             "failures",
+            "frem",
             "model_events",
             "segmentations",
             "simulation_failure"
@@ -25413,7 +26493,22 @@
           "path": "/counts",
           "type": "map to integers",
           "required": true,
-          "note": "`analyses`, `requires_recomputation`, `pending`, `recomputed`, `not_reproducible`."
+          "note": "`analyses`, `requires_recomputation`, `pending`, `recomputed`, `not_reproducible`, and `builds` where there is one."
+        },
+        {
+          "path": "/builds",
+          "type": "array of objects",
+          "required": false,
+          "note": "The models a recipe made from data that has been corrected since. A model is kept as it is: fitting it to the corrected data is one analysis, and building it again from them another.",
+          "members": [
+            "revision_id",
+            "build",
+            "recipe",
+            "view_id",
+            "corrections",
+            "latest_view_id",
+            "rebuilt"
+          ]
         }
       ]
     }
@@ -26157,6 +27252,136 @@
           "type": "array of strings",
           "required": false,
           "note": "The states whose initial values are unknown too."
+        }
+      ]
+    }
+  },
+  "support-distribution-request": {
+    "schema": "mantra.support-distribution-request/v1alpha1",
+    "context": {},
+    "groups": {
+      "Fields": [
+        {
+          "path": "/box",
+          "type": "object",
+          "required": true,
+          "note": "The box of random-effect coordinates the support lives in, one interval per effect in the plan's order. Required: the package's Omega is not read.",
+          "members": [
+            "lower",
+            "upper"
+          ]
+        },
+        {
+          "path": "/bootstrap",
+          "type": "alternatives (BootstrapRules, null)",
+          "required": false
+        },
+        {
+          "path": "/grid",
+          "type": "object",
+          "required": false,
+          "note": "The adaptive grid's declared settings; the defaults are the paper's.",
+          "default": {
+            "condensation": 0.001,
+            "eps_floor": 0.0001,
+            "initial_eps": 0.2,
+            "likelihood_tolerance": 0.0001,
+            "max_cycles": 1000,
+            "minimum_distance": 0.0001,
+            "restart_tolerance": 0.01
+          },
+          "members": [
+            "condensation",
+            "eps_floor",
+            "initial_eps",
+            "likelihood_tolerance",
+            "max_cycles",
+            "minimum_distance",
+            "restart_tolerance"
+          ]
+        },
+        {
+          "path": "/initial_points",
+          "type": "integer",
+          "required": false,
+          "note": "The initial grid's size: a prefix of an Owen-scrambled Sobol' sequence.",
+          "default": 2048,
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/interior_point",
+          "type": "object",
+          "required": false,
+          "note": "The interior point's declared settings.",
+          "default": {
+            "max_iterations": 100,
+            "tolerance": 1e-08
+          },
+          "members": [
+            "max_iterations",
+            "tolerance"
+          ]
+        },
+        {
+          "path": "/max_subjects",
+          "type": "integer",
+          "required": false,
+          "note": "The most subjects the stage takes: each interior-point iteration factors an `N x N` matrix.",
+          "default": 2000,
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/occasion_nodes_per_effect",
+          "type": "integer",
+          "required": false,
+          "note": "The Gauss-Hermite nodes per effect of the integral over a plan's occasion effects. Read only where the plan has some.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/probes",
+          "type": "integer",
+          "required": false,
+          "note": "Scrambled Sobol' points in the box, off the support, at which the directional derivative is probed after the search: a lower bound on its supremum, never a certificate.",
+          "default": 256,
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/seed",
+          "type": "integer",
+          "required": false,
+          "note": "The Sobol' scramble's seed.",
+          "default": 20261304,
+          "limits": [
+            "uint64: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/shared",
+          "type": "object",
+          "required": false,
+          "note": "How the shared parameters (the residual parameters and every free fixed effect no random effect is mu-referenced to) move: rounds of an exact EM step at fixed support, each followed by a grid search at the new values.",
+          "default": {
+            "gradient_tolerance": 1e-06,
+            "max_rounds": 20,
+            "steps": 20,
+            "tolerance": 0.0001,
+            "update": true
+          },
+          "members": [
+            "gradient_tolerance",
+            "max_rounds",
+            "steps",
+            "tolerance",
+            "update"
+          ]
         }
       ]
     }
@@ -27874,6 +29099,135 @@
             "basis",
             "source"
           ]
+        }
+      ]
+    }
+  },
+  "variational-request": {
+    "schema": "mantra.variational-request/v1alpha1",
+    "context": {},
+    "groups": {
+      "Fields": [
+        {
+          "path": "/seed",
+          "type": "integer",
+          "required": true,
+          "note": "The master seed of every draw.",
+          "limits": [
+            "uint64: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/family",
+          "type": "kind options (mean_field, low_rank, structured)",
+          "required": true,
+          "note": "The declared covariance structure of every subject's Gaussian posterior.",
+          "variants": {
+            "low_rank": [
+              "rank"
+            ]
+          }
+        },
+        {
+          "path": "/draws",
+          "type": "integer",
+          "required": true,
+          "note": "Reparameterized draws per subject and iteration, even: they come in antithetic pairs.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/draw_rule",
+          "type": "alternatives (\"fixed\", \"fresh\")",
+          "required": true,
+          "note": "Which draws an iteration's expectation reads."
+        },
+        {
+          "path": "/schedule",
+          "type": "kind options (joint, alternating, profiled)",
+          "required": true,
+          "note": "When each block moves.",
+          "variants": {
+            "joint": [
+              "optimizer"
+            ],
+            "alternating": [
+              "posterior_steps",
+              "population_steps",
+              "population_optimizer"
+            ],
+            "profiled": [
+              "posterior_steps"
+            ]
+          }
+        },
+        {
+          "path": "/posterior_optimizer",
+          "type": "alternatives (\"lbfgs\", \"natural_gradient\")",
+          "required": true,
+          "note": "The posterior steps of the alternating and profiled schedules; a joint one reads its own."
+        },
+        {
+          "path": "/posterior_start",
+          "type": "alternatives (\"laplace\", \"prior\")",
+          "required": true,
+          "note": "Where every posterior starts."
+        },
+        {
+          "path": "/iterations",
+          "type": "integer",
+          "required": true,
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/gradient_tolerance",
+          "type": "number",
+          "required": true,
+          "note": "The run is `stationary` where the shared parameters' gradient and the posteriors' gradient (in the Fisher norm for a family that has one) are both below this."
+        },
+        {
+          "path": "/posterior_tolerance",
+          "type": "number",
+          "required": true,
+          "note": "A subject's posterior search stops below this norm of its gradient."
+        },
+        {
+          "path": "/evaluation_draws",
+          "type": "integer",
+          "required": true,
+          "note": "Independent draws per subject of the closing estimate, the stage's reported objective.",
+          "limits": [
+            "uint: an integer from 0 to 18446744073709551615"
+          ]
+        },
+        {
+          "path": "/adam",
+          "type": "object",
+          "required": false,
+          "note": "Adam's settings (Kingma and Ba 2015); the rate moves geometrically from the first to the last.",
+          "default": {
+            "final_learning_rate": 0.002,
+            "learning_rate": 0.02
+          },
+          "members": [
+            "learning_rate",
+            "final_learning_rate"
+          ]
+        },
+        {
+          "path": "/amortization",
+          "type": "alternatives (Amortization, null)",
+          "required": false,
+          "note": "Posteriors by an encoder in place of free ones per subject."
+        },
+        {
+          "path": "/step_check",
+          "type": "alternatives (\"same_draws\", \"next_draws\")",
+          "required": false,
+          "note": "How a step is found to land on a point that can be evaluated; absent where it is the default, `same_draws`."
         }
       ]
     }

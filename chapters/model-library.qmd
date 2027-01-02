@@ -7,13 +7,16 @@ After a 500 mg IV bolus, the one-compartment example gives an estimated clearanc
 Each entry in the [online index](https://book.mantra.tools/model-library.html#sec-library-index) includes two analysis scripts. **Build from scratch** creates the model and checks the result. **Build, run and reproduce the figures** repeats the construction before running the analysis. Run either script with `sh` from the root of a MANTRA checkout with Python 3 and the release executable available.
 
 ~~~sh
-cargo build --release -p mantra-cli
+git clone --branch v0.1.0 --depth 1 https://github.com/mantra-opnca/mantra.git
+cd mantra
+mantra --version
 ~~~
 
-The [IV bolus example](https://book.mantra.tools/model-library.html#build-one-compartment-iv-bolus) takes five commands to build. To work through them individually, put `target/release` on the search path and start in an empty directory.
+Use the [matching release executable](https://book.mantra.tools/introduction.html#sec-install). A study download includes the data, so the checkout is optional when fitting directly from a document.
+
+The [IV bolus example](https://book.mantra.tools/model-library.html#build-one-compartment-iv-bolus) takes five commands to build. To work through them individually, start in an empty directory.
 
 ~~~sh
-export PATH="$PWD/target/release:$PATH"
 out=$(mktemp -d)
 cd "$out"
 ~~~
@@ -53,9 +56,36 @@ mantra model check model.json
 
 Compare `semantic_hash` and `package_hash` with the values in the [entry](https://book.mantra.tools/model-library.html#dsl-one-compartment-iv-bolus). The first identifies the scientific model. The second also checks the canonical package, including capability requirements and extension metadata. Both must agree. The JSON spelling can differ. For example, the [viral kinetics package](https://book.mantra.tools/model-library.html#dsl-viral-kinetics-target-cell-limited) has an empty `interface.inputs` list which the writer omits when building the document. Both forms give the same canonical package.
 
-The book checks three routes in separate directories. It compiles the supplied JSON, repeats the command sequence from a blank model, then builds the downloadable language document. The command-built package must also match the supplied JSON after parsing. The comparison includes the [two component packages of the PK–PD example](https://book.mantra.tools/model-library.html#dsl-pkpd-composition) and the [comparison model for site effects](https://book.mantra.tools/model-library.html#dsl-site-level-effects). Each package has a separate download. The composed model document gives the result of composition. The command sequence shows how the child models were connected.
+The book checks three routes in separate directories. It compiles the supplied JSON, repeats the command sequence from a blank model, then builds the downloadable language document. The command-built package must also match the supplied JSON after parsing. The comparison includes the [two component packages of the PK–PD example](https://book.mantra.tools/model-library.html#dsl-pkpd-composition) and the [comparison model for site effects](https://book.mantra.tools/model-library.html#dsl-site-level-effects). Each package has a separate download. The [composition source](https://github.com/mantra-opnca/mantra-book/tree/main/examples/language/pkpd) retains the two child files and the connection. The single package export gives the assembled equations.
 
 For an explanation of named builds, held parameters and the difference between a model export and an analysis, see [Chapter 6](https://book.mantra.tools/model-language.html#sec-language-export).
+
+## Fitting from a study document {#sec-library-study}
+
+Open **Fit from a study document** to see the source before downloading the files. The library contains 55 population fitting exercises across 49 examples. A model with several fits has a separate download for each. The QSP calibration uses `mantra qsp fit` with a protocol and measurements. Follow the full analysis for that example.
+
+Consider the [indirect response study](https://book.mantra.tools/model-library.html#study-pkpd-composition). Extract the [pkpd-composition.zip](https://book.mantra.tools/library/pkpd-composition.zip) into an empty directory. Keep the child documents beside `study.mantra` and `events.json`.
+
+~~~sh
+mantra dsl check study.mantra
+mantra dsl fit study.mantra --dry-run
+mantra dsl fit study.mantra --output fit.json
+~~~
+
+The `Composition` routes the dose into `pk` and connects `pk.CP` to `pd.CP_IN`. Look first at the starting values in `pk.mantra` and `pd.mantra`. The concentration data were generated with clearance of 4 L/h. Starting the fit at that value would make a return to 4 L/h rather less convincing.
+
+| Parameter | Start | Estimate |
+|:--|--:|--:|
+| `pk.CL` (L/h) | 3 | 4.04 |
+| `pk.V` (L) | 40 | 27.8 |
+| `pd.KOUT` (1/h) | 0.30 | 0.400 |
+| `pd.IC50` (mg/L) | 1.50 | 0.980 |
+
+The fit converged. The calculated concentration at a given time depends on both clearance and volume. An error in that concentration changes the apparent potency. Fitting the two sets of observations together allows a change in either kinetic parameter to affect the response predictions at every iteration.
+
+The hashes in this study identify the children with the starting values in the table. The [composition in Chapter 6](https://book.mantra.tools/model-language.html#sec-language-composition) uses the values for simulation. To compare the two analyses, check the wiring and then the four initial values. Copying the pins from one document into the other gives a stale child error.
+
+For alternative ways of writing a model, compare the [transit chain](https://book.mantra.tools/model-library.html#study-friberg-myelosuppression), [two observations of a hidden state](https://book.mantra.tools/model-library.html#study-hmm-fev1-pro-bivariate) and [binary items](https://book.mantra.tools/model-library.html#study-irt-mixed-item-3pl). Each entry includes the extension call, the command for expanding the call and the ordinary model declarations.
 
 ## Reproducing an example {#sec-library-reproduce}
 
@@ -85,7 +115,7 @@ Open a model to compare the package values, starting values and results of the p
 
 The table identifies held parameters from the analysis request. An equals sign identifies a parameter constrained to share a value with another parameter. The accompanying variance and covariance tables give the entries of each random effect block on the model scale.
 
-A byte comparison checks the complete SVG, including the labels and metadata. The population mixture and Box-Cox examples illustrate how this can fail even when the fit summaries agree.
+A byte comparison checks the complete SVG, including the labels and metadata. In the enterohepatic recirculation exercise, the Apple silicon executable and the archived VPC give identical drawing instructions and different digests in the SVG metadata. An exact comparison therefore fails. Inspect the reported estimates and the simulation summaries separately before interpreting a figure difference. The population mixture and Box-Cox examples illustrate how this can fail even when the fit summaries agree.
 
 The data are synthetic. A citation identifies the source of an equation, parameter choice or modeling approach. Reproducing the calculation establishes agreement with a recorded example. Evidence for the accuracy of a method comes from a separate comparison, such as the analytical solution for an IV bolus.
 

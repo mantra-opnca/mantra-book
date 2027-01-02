@@ -1,0 +1,14 @@
+Composition auc-window-driven
+    Model pk = "pk.mantra"
+    Model tox = "tox.mantra"
+    Hash pk = "2f1f60dec303cd9b37273d22ad8262e2ea35e5965fe126110b8859fd8fa116f6"
+    Hash tox = "0ef07c9ec70629437a47252306b0632e5d6becb2052ee595a7b05500ee877b4e"
+    Dose into pk
+    Connect exposure.AUC24 -> tox.AUC_IN
+
+Exposure AUC24
+    Source = pk.CP
+    Window = after 0 to before 24 from first dose record
+    Available = after window, 0 before
+    Metric = integral
+    Unit = mg.h/L

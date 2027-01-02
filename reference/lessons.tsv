@@ -55,3 +55,11 @@ plotting	plot-style	patch|palette|legend|roles
 plotting	plotset-author	attempt|validate|theme|plotset
 plotting	plot-interval	6,000|200|ribbon|percentile
 plotting	plot-frames	chart|75|KA|plot frames
+model-language	language-study	mantra dsl fit|--keep-source|--settings|Fit settings|manifest.json|−57.159
+model-language	language-restore	mantra dsl restore|mantra dsl export|--bundle|mantra project add-build|mantra project record-attempt
+model-language	language-composition	Composition pkpd-irm|Dose into pk|Connect pk.CP -> pd.CP_IN|stale_child
+model-language	language-modules	mantra dsl extensions|mantra dsl expand|mantra dsl lock|--trust-project|lab.exponential
+model-library	library-study	pkpd-composition.zip|mantra dsl fit|pk.CL|pd.IC50|0.980
+language-atlas	atlas-study	Data = none|instead of base|--settings|--dry-run
+covariates	frem-experiment	--experiment joint|--experiment conditional|frem_experiment
+random-effects	group-occasion	cumulative_integral|evaluate-population|shrinkage

@@ -92,7 +92,7 @@ def publish(directory,e):
 
 def commands(e):
     return '\n'.join(['#!/bin/sh','(','set -eu',f'model="$PWD/examples/models/{e["slug"]}/model.json"',
-                     'export PATH="$PWD/target/release:$PATH"',
+                     'command -v mantra > /dev/null',
                      'out=$(mktemp -d "${TMPDIR:-/tmp}/map.XXXXXXXX")',
                      'echo "Map files in $out"', 'cd "$out"',
                      'mantra model show "$model" --view map --format json > map.json',

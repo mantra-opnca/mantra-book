@@ -1,0 +1,33 @@
+Model cumulative-exposure
+    Capabilities = pk.generic_ode
+
+Structural parameters
+    KM     = 0.3 [1/h]    positive
+    EMAX_T = 10  [1]      positive
+    AUC50  = 40  [mg.h/L] positive
+
+Residual parameters
+    SIGMA_TOX = 0.5 [1] positive
+
+Subject variability IIV
+    variance ETA_AUC50 = 0.08
+
+Inputs
+    AUC_IN = covariate(AUC) [mg.h/L]
+
+Individual parameters
+    AUC50_i = AUC50 * exp(ETA_AUC50) [mg.h/L]
+
+Differential equations PD
+    State Y
+    IV dose = into Y
+
+    d(Y)/dt = KM * (EMAX_T * AUC / (AUC50_i + AUC) - Y)
+
+Outputs
+    TOX = Y [1]
+
+Observe TOX from PD
+    Prediction = compartment(Y)
+    Likelihood = additive normal
+    sigma_add = SIGMA_TOX

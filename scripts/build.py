@@ -55,7 +55,9 @@ subprocess.run([sys.executable,'examples/illustrations/figures.py'],check=True)
 subprocess.run([sys.executable,'examples/geometry/figures.py'],check=True)
 subprocess.run([sys.executable,'examples/investigations/check.py','--arithmetic'],check=True)
 subprocess.run([sys.executable,'examples/investigations/figures.py'],check=True)
-source=Path(os.environ.get('MANTRA_SOURCE',root.parent/'mantra'))
+import release
+release.check_record()
+source=release.activate() if ('MANTRA_SOURCE' in os.environ or 'MANTRA_BIN' in os.environ) else root/'.offline-source'
 subprocess.run([sys.executable,'examples/shape/check.py','--offline',
                 *(['--source',str(source)] if source.is_dir() else [])],check=True)
 subprocess.run([sys.executable,'examples/shape/figures.py'],check=True)

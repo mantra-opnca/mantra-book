@@ -54,7 +54,8 @@ def cases():
 def verify_text(source):
     docs={n:(HERE/(n+'.mantra')).read_text() for n in FILES}
     for part in re.findall(r'^~~~text\n(.*?)^~~~$',ATLAS,re.M|re.S):
-        assert any(part in doc for doc in docs.values()),part
+        assert any(part in doc for doc in [*docs.values(),(HERE/'study.mantra').read_text(),
+                                           (HERE/'exposure/auc.mantra').read_text()]),part
     commands=ATLAS.replace(' \\\n  ',' ')
     for doc,name,folder,args in cases():
         assert 'mantra '+' '.join(args)+'\n' in commands,folder
@@ -65,6 +66,8 @@ def verify_text(source):
         assert f'| `{name}` |' in CHAPTER and f'| {ka:.3f} | {cl:.3f} |' in CHAPTER
     # Require an exercised selection for each form in the executable's Build table.
     forms=(ROOT/'reference/language.md').read_text().split('### `Build NAME`')[1].split('```text\n')[1].split('```')[0]
+    docs['study']=(HERE/'study.mantra').read_text()
+    docs['pkpd']=(ROOT/'examples/library/studies/pkpd-composition/study.mantra').read_text()
     rows='\n'.join(block for text in docs.values() for block in re.findall(r'^Build \w+\n((?:    .+\n)+)',text,re.M))
     for form in forms.splitlines():
         pattern=re.escape(form).replace('NAME',r'[\w-]+')
@@ -72,9 +75,9 @@ def verify_text(source):
     guide=(ROOT/'reference/language-values.txt').read_text().split('@model\n')[1].split('@parameters')[0]
     for directory in [HERE,ROOT/'examples/library/dsl',ROOT/'examples/translation/atlas']:
         for path in directory.glob('*.mantra'):
-            for listing in re.findall(r'^    Requires = (.*(?:\n        .*)*)',path.read_text(),re.M):
+            for listing in re.findall(r'^    Capabilities = (.*(?:\n        .*)*)',path.read_text(),re.M):
                 if listing=='nothing':
-                    assert 'Requires = nothing' in guide
+                    assert 'Capabilities = nothing' in guide
                     continue
                 for label in listing.split(','):
                     assert '`'+label.strip()+'`' in guide,(path,label)
@@ -106,9 +109,9 @@ def capabilities():
     packages=set()
     for name,labels in [('empty',[]),('derived',derived),('listed',['pk.one_compartment']),
                         ('unrelated',['route.iv_bolus']),('custom',['example.custom'])]:
-        new='' if name=='derived' else '    Requires = '+(', '.join(labels) or 'nothing')+'\n'
+        new='' if name=='derived' else '    Capabilities = '+(', '.join(labels) or 'nothing')+'\n'
         filename=name+'.mantra'
-        Path(filename).write_text(original.replace('    Requires = nothing\n',new))
+        Path(filename).write_text(original.replace('    Capabilities = nothing\n',new))
         report=json.loads(run('dsl','check',filename,'--format','json'))
         hashes.add(report['semantic_hash'])
         packages.add(report['canonical_digest'])
@@ -117,7 +120,7 @@ def capabilities():
         assert package['capability_requirements']==labels
         assert package['scientific_model']==read(HERE.parent/'oral/model.json')['scientific_model']
         exported=run('dsl','export',name+'.json')
-        assert ('Requires =' in exported)==(name!='derived')
+        assert ('Capabilities =' in exported)==(name!='derived')
     assert len(hashes)==1 and len(packages)==5
     renal=ROOT/'examples/library/dsl/time-varying-renal-function.mantra'
     assert 'covariate.time_invariant' in json.loads(run('dsl','build',renal))['capability_requirements']

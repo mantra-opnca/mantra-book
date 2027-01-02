@@ -1,0 +1,76 @@
+# Two measurements of one hidden chain of exacerbations, the law of each as a table. It builds to the
+# package of the example library with the same name.
+Model hmm-fev1-pro-bivariate
+
+Structural parameters
+    FEV1R = 2         [L] positive
+    PROR  = 2.5       [1] real
+    T_RE  = -2.944439 [1] real
+    SLP   = 0.5       [1] real
+
+Residual parameters
+    PI_E    = -2.197225 [1] real
+    T_ER    = -1.734601 [1] real
+    RHO_R   = -0.33     [1] between -1 and 1
+    RHO_E   = -0.33     [1] between -1 and 1
+    SHIFT_F = -0.25     [L] real
+    SIG_F   = 0.122474  [L] positive
+    SHIFT_P = 0.5       [1] real
+    SIG_P   = 0.223607  [1] positive
+
+Subject variability IIV
+    Structure = blocks (ETA_FEV1R), (ETA_PROR), (ETA_RE)
+    variance ETA_FEV1R = 0.03
+    variance ETA_PROR  = 0.09
+    variance ETA_RE    = 0.06
+
+Individual parameters
+    FEV1R_i = FEV1R * exp(ETA_FEV1R) [L]
+    PROR_i  = PROR + ETA_PROR [1]
+
+Differential equations DISEASE
+    State T
+    Dose into T
+
+    d(T)/dt = 1
+
+Outputs
+    FEV1R = FEV1R_i [L]
+    PROR  = PROR_i [1]
+
+Hidden Markov chain copd
+    States = remission, exacerbation
+
+    Initial logits
+        remission    = reference
+        exacerbation = PI_E
+
+    Transition logits from remission
+        remission    = reference
+        exacerbation = T_RE + ETA_RE - SLP * covariate(TRT)
+
+    Transition logits from exacerbation
+        remission    = T_ER
+        exacerbation = reference
+
+    Correlation FEV1, PRO
+        remission    = RHO_R
+        exacerbation = RHO_E
+
+Observe FEV1 from DISEASE
+    Prediction = output(FEV1R)
+    Unit = L
+
+    Gaussian emissions from copd
+        State,        Mean,                 SD
+        remission,    prediction,           SIG_F
+        exacerbation, prediction + SHIFT_F, SIG_F
+
+Observe PRO from DISEASE
+    Prediction = output(PROR)
+    Unit = 1
+
+    Gaussian emissions from copd
+        State,        Mean,                 SD
+        remission,    prediction,           SIG_P
+        exacerbation, prediction + SHIFT_P, SIG_P

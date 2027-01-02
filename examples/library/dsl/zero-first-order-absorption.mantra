@@ -28,9 +28,9 @@ Component PK
     Type = mammillary linear
     Dosing = absorption by k0ka_star(amount = event, bioavailability = 1,
         duration = TK0_i, lag = TLAG_i, zero_order_fraction = FK0_i)
+    Peripheral = none
     Central clearance = CL_i
     Central volume = V_i
-    Peripherals = []
 
 Observe DV from PK
     Prediction = central concentration

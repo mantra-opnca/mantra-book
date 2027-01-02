@@ -1,6 +1,11 @@
 #!/bin/sh
 set -eu
-source_dir=${MANTRA_SOURCE:-"$HOME/mantra"}
+if [ "${1:-}" != --verified ]; then
+    exec python3 scripts/release.py run sh hooks/pre-push --verified
+fi
+source_dir="$MANTRA_SOURCE"
+python3 scripts/studies.py --source "$source_dir"
+python3 examples/language/release_study.py
 python3 scripts/guides.py "$source_dir"
 python3 scripts/catalog.py --source "$source_dir"
 python3 examples/investigations/evidence.py --source "$source_dir"

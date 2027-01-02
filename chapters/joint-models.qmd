@@ -16,6 +16,8 @@ For a sequential analysis the pharmacokinetic calculation supplies the input to 
 
 A composition document in MANTRA connects an output of one model to a declared input of another. The `mantra compose` command compiles the connected models into a single package and records the origin of the components. An exposure summary such as an area over a specified interval can also be used when the response model actually calls for that summary. The analysis stage for a sequential calculation is specified separately.
 
+In the [two-file PK–PD example](https://book.mantra.tools/model-library.html#study-pkpd-composition), the maximum inhibition is also estimated. In the production term replace $IC_{50}/(IC_{50}+C)$ by $1-I_{max}C/(IC_{50}+C)$. The estimated maximum inhibition is 0.827. At $C=IC_{50}$, production falls by about 41%, half the maximum reduction. The [connection between the two models](https://book.mantra.tools/model-language.html#sec-language-composition) supplies the concentration in that expression.
+
 ### Using the concentration history twice
 
 Consider a participant whose concentrations are consistently lower than predicted from the dose. A small response would be quite consistent with ordinary sensitivity to the drug at these concentrations. Without the concentration measurements we might have attributed the small response to unusually low sensitivity. It matters, therefore, just what is meant by fixing the pharmacokinetics.

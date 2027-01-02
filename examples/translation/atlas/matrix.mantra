@@ -1,6 +1,6 @@
 # MANTRA source fixtures/two_compartment_depot_matrix_exponential_multi_route.model.json
 Model two-compartment-depot-multi-route-matrix
-    Requires = pk.matrix_exponential, route.iv_bolus, iiv.lognormal
+    Capabilities = pk.matrix_exponential, route.iv_bolus, iiv.lognormal
 
 Structural parameters
     CL = 4   [L/h] positive

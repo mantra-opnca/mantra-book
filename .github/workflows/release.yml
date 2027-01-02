@@ -1,0 +1,35 @@
+name: Check MANTRA release
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '24 7 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - reference/release.json
+      - .github/workflows/release.yml
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: macos-15
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MANTRA_BOOK_CACHE: ${{ github.workspace }}/.release
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install jsonschema==4.25.1
+      - run: python3 scripts/release.py latest
+      - run: python3 scripts/release.py install
+      - run: sh hooks/pre-push
+      - run: python3 scripts/check_examples.py
+      - run: python3 scripts/release.py run sh -c 'python3 scripts/studies.py --source "$MANTRA_SOURCE" --replay'
+      - run: git diff --exit-code

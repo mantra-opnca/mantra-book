@@ -1,0 +1,184 @@
+Default build = study
+
+Model neural-covariate-oral-one-compartment
+
+Structural parameters
+    CL = 3   [L/h] positive
+    V  = 25  [L]   positive
+    Ka = 0.8 [1/h] positive
+
+Residual parameters
+    SIGMA_ADD  = 0.05 [mg/L] nonnegative
+    SIGMA_PROP = 0.1  [1]    nonnegative
+
+Structural parameters
+    EFF_L1_W0_0 = 0.47570220130560115  [1] real
+    EFF_L1_W0_1 = 0.9797414524081884   [1] real
+    EFF_L1_W1_0 = 0.07302608963772173  [1] real
+    EFF_L1_W1_1 = 0.3683204463119809   [1] real
+    EFF_L1_W2_0 = 0.38525233847062124  [1] real
+    EFF_L1_W2_1 = 0.027156760737272023 [1] real
+    EFF_L1_W3_0 = 0.8281763076383193   [1] real
+    EFF_L1_W3_1 = 0.9459585808042177   [1] real
+    EFF_L1_B0   = 0                    [1] real
+    EFF_L1_B1   = 0                    [1] real
+    EFF_L1_B2   = 0                    [1] real
+    EFF_L1_B3   = 0                    [1] real
+    EFF_L2_W0_0 = 0.5111847475740269   [1] real
+    EFF_L2_W0_1 = 0.478861202035339    [1] real
+    EFF_L2_W0_2 = -0.8160891666284137  [1] real
+    EFF_L2_W0_3 = 0.806327630509557    [1] real
+    EFF_L2_B0   = 0                    [1] real
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CL           = 0.09
+    variance ETA_V            = 0.09
+    variance ETA_KA           = 0.16
+    covariance ETA_CL, ETA_V  = 0.01
+    covariance ETA_CL, ETA_KA = 0
+    covariance ETA_V, ETA_KA  = 0
+
+Network EFF
+    Input WT = center 70, scale 15 [kg]
+    Input AGE = center 45, scale 15 [a]
+    Layer = dense 4 tanh, weights EFF_L1_W, biases EFF_L1_B
+    Layer = dense 1 identity, weights EFF_L2_W, biases EFF_L2_B
+    Output EFFECT = positive, offset 0, scale 1 [1]
+    Initialization = glorot uniform, seed 17,
+        digest "sha256:384333adca7169732b154a8904407de9b07b283da76111de0ad09a7963d87835"
+
+Individual parameters
+    CL_i = CL * network(EFF, [covariate(WT), covariate(AGE)], EFFECT) *
+        exp(ETA_CL) [L/h]
+    V_i  = V * exp(ETA_V) [L]
+    Ka_i = Ka * exp(ETA_KA) [1/h]
+
+Component PK
+    Type = one compartment linear
+    Clearance = CL_i
+    Volume = V_i
+    Absorption rate = Ka_i
+    Administration = extravascular first order
+
+Observe DV from PK
+    Prediction = central concentration
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP
+
+Population prior
+    Description = "An L2 penalty on the network's weights and biases: an independent normal(0, 1) on each one's chart coordinate (identity), declared as a population prior so the fit is the MAP estimate map(LaplaceContinuous)."
+    Parameter = EFF_L1_W0_0
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L1_W0_1
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L1_W1_0
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L1_W1_1
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L1_W2_0
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L1_W2_1
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L1_W3_0
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L1_W3_1
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L1_B0
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L1_B1
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L1_B2
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L1_B3
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L2_W0_0
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L2_W0_1
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L2_W0_2
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L2_W0_3
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+    Parameter = EFF_L2_B0
+    Measure = chart
+    Chart = identity_euclidean
+    Distribution = normal
+    Mean = 0
+    SD = 1
+
+Data cohort
+    Events = "events.json"
+
+Fit settings analysis
+    Max iterations = 150
+    Threads = 1
+
+Build study
+    Data = cohort
+    Fit settings = analysis

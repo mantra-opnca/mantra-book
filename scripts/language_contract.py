@@ -272,11 +272,13 @@ def verify(body,binary,source):
         plain=pair.replace('Model one-compartment-iv-bolus','Model PK')
         for entry,values in [('nothing',[]),('Nothing',['Nothing']),('"nothing"',['nothing']),
                             ('trial, trial, "study-site.assay"',['trial','trial','study-site.assay']),
-                            ('first\n    Requires = second',['second'])]:
-            assert build(plain.replace('Model PK','Model PK\n    Requires = '+entry))['capability_requirements']==values
+                            ('first\n    Requires = first',['first'])]:
+            assert build(plain.replace('Model PK','Model PK\n    Capabilities = '+entry))['capability_requirements']==values
+        check(plain.replace('Model PK','Model PK\n    Capabilities = first\n    Requires = second'),'duplicate_field')
         ref.pop('capability_requirements')
         (out/'omit.json').write_text(json.dumps(ref))
-        assert 'Requires = nothing' in run('dsl','export','omit.json')
+        assert build(plain.replace('Model PK','Model PK\n    Requires = first'))['capability_requirements']==['first']
+        assert 'Capabilities = nothing' in run('dsl','export','omit.json')
         ref['capability_requirements']=['nothing']
         (out/'sentinel.json').write_text(json.dumps(ref))
         run('dsl','export','sentinel.json',ok=False)

@@ -34,6 +34,16 @@ class LibraryTests(unittest.TestCase):
                         self.assertIn('expected/'+output(w), e['inputs'])
                 body = page.entry_html(e,self.notes[e['slug']])
                 dsl=[]
+                slug=e['slug']
+                for name,v in page.studies_for(slug):
+                    self.assertIn(f'library/{name}.zip',body)
+                    dsl.append('mantra dsl check study.mantra\nmantra dsl fit study.mantra --output fit.json')
+                    for file in v['files']:
+                        if file.endswith('.mantra'):
+                            dsl.append((page.studies.DIR/name/file).read_text().rstrip())
+                if slug in page.studies.MODULES:
+                    dsl.extend([f'mantra dsl expand {slug}.mantra -o expanded.mantra --report expansion.json',
+                                (page.studies.MOD/(slug+'.mantra')).read_text()])
                 for name,r in e['dsl'].items():
                     if 'reason' in r:
                         self.assertIn('DSL export unavailable',body)

@@ -19,6 +19,8 @@ The name `base` refers to the original model revision. A second revision, `alter
 
 The data artifact contains the events. A view specifies which data an analysis reads. A view can include the entire artifact, omit a participant for a stated reason or mark a particular observation as excluded. An excluded observation retains the measured value and the reason for exclusion. Correcting a dose requires a corrected record.
 
+For a study written in the [model language](https://book.mantra.tools/model-language.html#sec-language-restore), `mantra project add-build` reads the build directory, including the manifest. Use `mantra project record-attempt` with the run bundle to record the execution. In the absorption example the short and converged fits have the same model hash. The two iteration budgets appear in the run records.
+
 ### Resampling a study and keeping a run {#sec-project-views}
 
 Two analyses can use the same event artifact and different participants. To draw a bootstrap sample use `mantra project add-view --project P --from V --bootstrap-seed 42`, substituting the project and the original view. Inspect the selected participants and multiplicities. A participant drawn twice contributes two histories. If the selection also excludes records, check the ordered operations before attributing differences to resampling.

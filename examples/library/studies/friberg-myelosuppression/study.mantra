@@ -1,0 +1,67 @@
+Default build = study
+
+Model friberg-myelosuppression
+
+Structural parameters
+    CL    = 28   [L/h]    positive
+    V     = 50   [L]      positive
+    CIRC0 = 4    [10*9/L] positive
+    MTT   = 110  [h]      positive
+    GAMMA = 0.25 [1]      positive
+    SLOPE = 7    [L/mg]   positive
+
+Residual parameters
+    PROP_CP  = 0.15  [1] nonnegative
+    PROP_ANC = 0.273 [1] nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CIRC0              = 0.16
+    variance ETA_SLOPE              = 0.3
+    covariance ETA_CIRC0, ETA_SLOPE = 0
+
+Individual parameters
+    CIRC0_i = CIRC0 * exp(ETA_CIRC0) [10*9/L]
+    SLOPE_i = SLOPE * exp(ETA_SLOPE) [L/mg]
+    KTR_i   = 4 / MTT [1/h]
+
+Differential equations MYELO
+    State A [mg]
+    State PROL, T1, T2, T3, CIRC [10*9/L]
+    Dose into A
+    Initial PROL, T1, T2, T3, CIRC = CIRC0_i
+
+    d(A)/dt    = -(CL / V) * A
+    d(PROL)/dt = KTR_i * PROL * (1 - SLOPE_i * (A / V)) * (CIRC0_i / CIRC) ^ GAMMA -
+        KTR_i * PROL
+    d(T1)/dt   = KTR_i * (PROL - T1)
+    d(T2)/dt   = KTR_i * (T1 - T2)
+    d(T3)/dt   = KTR_i * (T2 - T3)
+    d(CIRC)/dt = KTR_i * (T3 - CIRC)
+
+Outputs
+    CP  = A / V [mg/L]
+    ANC = CIRC [10*9/L]
+
+Observe CONC from MYELO
+    Prediction = output(CP)
+    Unit = mg/L
+    Likelihood = proportional normal
+    sigma_prop = PROP_CP
+
+Observe NEUTROPHILS from MYELO
+    Prediction = output(ANC)
+    Unit = 10*9/L
+    Likelihood = proportional normal
+    sigma_prop = PROP_ANC
+
+Data cohort
+    Events = "events.json"
+
+Fit settings analysis
+    Threads = 1
+    Max iterations = 150
+
+Build study
+    Data = cohort
+    Fit settings = analysis

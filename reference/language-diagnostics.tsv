@@ -1,5 +1,7 @@
 ambiguous_name	Qualify the reference, for example fixed(CL) or individual(CL), when two declarations share the name.
+child	Check the path and compile the named child separately.
 compiler	Read the compiler message at the indicated declaration. A syntactically complete row can still describe an invalid model.
+composition	Check the wiring and shared declarations of the children.
 covariance	Name exactly two effects in a covariance row. Only zero can serve as the value of Other covariances.
 covariance_not_stated	Give the missing pair a starting covariance, or use Other covariances = 0 to start the remaining free pairs at zero.
 covariate	Check the imputation rule under Covariates. A time series and a rule for values between measurements convey different information.
@@ -8,6 +10,8 @@ duplicate_derivative	Combine all contributions to the rate of change of a state 
 duplicate_field	Find the two spellings that assign the same field and keep one assignment.
 duplicate_model	Keep a single Model heading. Use separate builds to vary requests on one model.
 duplicate_section	Merge the rows of the section that is allowed only once.
+draft	Select the build that expands the incomplete model.
+extension	Check the named module, trust decision, lock and declared output.
 factor	Count the entries through the diagonal for this row of the lower triangular Cholesky factor.
 generated	Check whether a recipe adds holds. Use and generated when the build combines those holds with a named request.
 grammar	Inspect the assembled declaration against the schema. Check the field types as well as the individual rows.
@@ -20,6 +24,7 @@ initial	Give a numeric initial value or name an individual parameter.
 input	Use a named covariate input such as WT_IN = covariate(WT) [kg].
 language_version	Check the language number declared in the document against the reader.
 metadata	Supply valid JSON in Package metadata and keep each key unique.
+misplaced_section	Separate model declarations from composition declarations.
 missing_derivative	Supply a rate equation for the named state, including an explicit zero rate where intended.
 missing_domain	Add the admissible domain after the parameter unit.
 missing_field	Use the row identified in the message to complete this section.
@@ -33,14 +38,19 @@ no_model	Give the model an id with Model or supply the complete expansion recipe
 not_run	The check identified a recipe. Execute the selected build to inspect the resulting package and recipe report.
 not_a_number	Check the numeric field for a parameter name or a misplaced unit.
 not_a_row	Check the preceding heading, the assignment and any continued expression.
+port	Check which ports and parameters the named child declares.
 prior	Compare the prior target, measure, support and distribution with the built model.
 recipe	Read the diagnostic from the operation that failed and check the inputs to that recipe.
-reserved_name	Choose a section name other than base or none. Both have special meanings in Build.
+reserved_name	Choose a label other than base, none or the reserved settings name default.
 resolved_value	Compare the two representations. For example, an SD of 0.3 becomes a variance of 0.09.
+setting	Check the value and type for this setting.
+settings	Read the two locations and resolve incompatible or missing controls.
+stale_child	Compare the child with the reviewed source before changing the pinned semantic hash.
 structural_zero	Check the partition of effects. Two different blocks cannot have a free covariance.
 structure	Choose Structure = dense or name a partition, for example Structure = blocks (ETA_CL, ETA_V), (ETA_KA).
 structure_not_stated	Declare the covariance structure when the block contains several effects.
 unclosed_bracket	Match each opening bracket with the closing bracket in the same logical row.
+table	Check column headings and the number of cells per row.
 undeclared_name	Check case and spelling. Declare the quantity or use an explicit covariate reference.
 unfinished_row	Complete the expression after the final operator, comma or equals sign.
 unknown_build	Check the name selected by Default build or Model against the declarations.
@@ -48,6 +58,8 @@ unknown_domain	Check the domain after the unit. For a lower bound use greater th
 unknown_field	Compare the field with the list for this section in the diagnostic.
 unknown_heading	Check the spelling of the section heading and whether the line should have been a row.
 unknown_section	Check the id of the request or recipe selected by this build.
+unknown_setting	Check the row against the Fit settings list.
+unknown_settings	Select a declared settings label or default.
 unknown_word	Choose one of the alternatives for the row. Check the phrase separately from any id.
 unreadable	Start at the reported position and check the expression, value or nested record.
 unselected	A named request or recipe has no build that selects it. Check whether the intended build names it.

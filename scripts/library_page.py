@@ -159,12 +159,53 @@ def fits(e):
     return [w for w in e['workflows'] if 'result' in w]
 
 
+import studies
+
+STUDIES = studies.check()
+
+
+def studies_for(slug):
+    return [(name, entry) for name, entry in STUDIES.items() if entry['slug']==slug]
+
+
+def study_panel(slug):
+    panel = [f'<details class="lib-commands lib-dsl" id="study-{slug}"><summary>Fit from a study document</summary>']
+    if not studies_for(slug):
+        panel.append('<p>This example uses <code>mantra qsp fit</code>. Follow the calibration in the full analysis below.</p>')
+    for name,entry in studies_for(slug):
+        panel.extend([f'<h5>{h(entry["workflow"])}</h5>',
+                      f'<a href="library/{name}.zip" download>Download {h(name)}.zip</a>',
+                      '<p>Extract the files together. Run these commands in the directory containing <code>study.mantra</code>. '
+                      'The document uses the starting values for this fit. Compare the result with the fit report below. '
+                      '<a href="model-language.html#sec-language-study">Choosing settings</a></p>',
+                      listing('mantra dsl check study.mantra\nmantra dsl fit study.mantra --output fit.json')])
+        for filename in entry['files']:
+            if filename.endswith('.mantra'):
+                lines=[]
+                for line in (studies.DIR/name/filename).read_text().splitlines():
+                    key=language_atlas.source_key(line) if line and not line[0].isspace() else None
+                    lines.append(language_atlas.link(key,line) if key else h(line))
+                panel.append(f'<h5>{h(filename)}</h5><pre><code>'+'\n'.join(lines)+'</code></pre>')
+    if slug in studies.MODULES:
+        file=slug+'.mantra'
+        panel.extend(['<h5>Writing the simulation model with an extension</h5>',
+                      '<p>Expand this alternative source to compare the declarations with the original package before changing any starting values.</p>',
+                      f'<a href="library/modules/{file}" download>Download {h(file)}</a>',
+                      listing(f'mantra dsl expand {file} -o expanded.mantra --report expansion.json'),
+                      '<pre><code>'+h((studies.MOD/file).read_text())+'</code></pre>'])
+    return ''.join(panel+['</details>'])
+
+
 def terms(e,note):
     words = [e['title'], e['slug'], note, DECISION[e['slug']], 'parameter table', 'build from scratch', origin(e),
              *(a.split('=')[0] for step in e['steps'] for a in step if a.startswith('--')), e['provenance'], 'synthetic',
              *e['tags'], *e['capabilities'], *e['components'].values(), *e['parameters'],
              *e['build_commands'], *[p for b in e['effects'] for p in b['names']]]
     words.extend(['DSL','model language','mantra dsl build'])
+    for name,v in studies_for(e['slug']):
+        words.extend([name,'mantra dsl fit',*((studies.DIR/name/f).read_text() for f in v['files'] if f.endswith('.mantra'))])
+    if e['slug'] in studies.MODULES:
+        words.append((studies.MOD/(e['slug']+'.mantra')).read_text())
     for rec in e['dsl'].values():
         words.extend([rec.get('file',''),rec.get('text',rec.get('reason',''))])
     words += ['model view','model map','endpoint and error models',
@@ -389,7 +430,7 @@ def entry_html(e,note):
             f'<a href="#run-{slug}">Run the analysis</a> · <a href="#results-{slug}">Results</a></p>',
             model_views.panel(e,listing),endpoint_laws.endpoint_panel(e),params(e),
             f'<p><code>examples/models/{slug}/</code></p>',
-            dsl_panel(e), walkthrough(e), '<h4>Model and data</h4>',
+            study_panel(slug), dsl_panel(e), walkthrough(e), '<h4>Model and data</h4>',
             '<p>'+('Adapted from the cited work.' if e['provenance']=='adapted' else
                     'The cited work inspired the example.')+'</p><ul>']
     for r in e['references']:
@@ -453,6 +494,7 @@ def entry_html(e,note):
 def insert(base,data):
     output_dir = base/'library'
     shutil.copytree(ART,output_dir)
+    studies.package(output_dir,STUDIES)
     for name in ('library.js','library.css'):
         shutil.copyfile(ROOT/'assets'/name,base/'assets'/name)
     path = base/'search.json'
@@ -546,7 +588,7 @@ def printed(pdf,data):
                           w['image']['title']+'. '+caption(w['image'])]
             lines += ['~~~sh\n'+check(e)+'\n~~~',
                       '[Model view]('+BOOK+'#view-'+slug+') · [Endpoint models]('+BOOK+'#errors-'+slug+') · '+
-                      '[Model language]('+BOOK+'#dsl-'+slug+') · '+
+                      '[Fit document]('+BOOK+'#study-'+slug+') · [Model language]('+BOOK+'#dsl-'+slug+') · '+
                       '[Parameter table]('+BOOK+'#parameters-'+slug+') · [Build from scratch]('+BOOK+'#build-'+slug+') · [Full analysis]('+BOOK+'#run-'+slug+') · '+
                       ' · '.join(f'[{w["image"]["title"]}]({atlas.ROOT}library/{art(e,w)})' for w in figures_here)]
     return '\n\n'.join(lines)

@@ -21,18 +21,30 @@ Keep review and execution records separate. After changing study files, repeat t
 
 ## Keeping the appendices in sync
 
-Each local render checks the saved command and document catalogs against an available MANTRA executable. A sibling MANTRA checkout adds checks of the command implementation, schemas, generated R interface, method registry and documentation used in the appendices. Set `MANTRA_SOURCE` and `MANTRA_BIN` for another source tree or executable. The catalog check uses the newest local release or debug executable unless you specify one, falling back to PATH if neither build exists. Use a fresh matching build. A difference calls for reviewing the changed command, document or source family and the dependent prose.
+The Pages render uses recorded inputs. The executable checks use [reference/release.json](reference/release.json). Prepare the cache with Python 3.11 or later, Git and the GitHub CLI. Install `jsonschema` in the Python environment for the example harness.
+
+~~~sh
+python3 scripts/release.py latest
+python3 scripts/release.py install
+python3 scripts/release.py verify
+python3 scripts/check_examples.py
+sh hooks/pre-push
+~~~
+
+The installer downloads the platform CLI and terminal interface, verifies the published checksums before execution and selects the tagged source and the three public submodules at the recorded revisions. The default cache is `~/.cache/mantra-book/<tag>`. Set `MANTRA_BOOK_CACHE` to change the parent directory. An explicit `MANTRA_SOURCE` or `MANTRA_BIN` must also match the pin. Keep the source checkout clean. The checks leave development builds and the upstream example checks alone.
+
+The scheduled and manual release job checks the latest stable tag. On a change, inspect the release assets, tag commit, citation and checksums before changing the pin. Update installation text and the numerical record with the same release. The offline render can still reproduce the archived edition. The local hook checks the pinned environment without a network request. Use `python3 scripts/release.py run sh` for a shell with the verified tools and source selected. Run the maintenance commands below in that shell.
 
 The [method citation audit](docs/editorial/method-citations.md) records chapter coverage and supporting passages. Appendix F and the command atlas share `reference/methods.json`. The export includes only verified credits with verified bibliographic metadata. Review the passage, contributor role and differences in MANTRA before citing a method in a chapter. For an independently checked citation, record the source and scope in the chapter or example notes. A citation in the book confers no approval on the MANTRA registry. Assign new verified methods to a topic in `scripts/method_sources.py`. Check the HTML anchors, search results and PDF links after rendering.
 
 Run `hooks/pre-push` before publishing from the maintainer checkout. To enable this as a local Git hook when no pre-push hook is installed, copy the executable to the hooks directory reported by `git rev-parse --git-path hooks`. If an existing hook is present, integrate the check without replacing the original hook.
 
-From the book root use the following commands with an updated executable on PATH.
+From the book root in the verified shell, use the following commands.
 
 ~~~sh
-python3 scripts/catalog.py --source ../mantra
-python3 scripts/catalog.py --source ../mantra --refresh
-python3 scripts/method_sources.py --source ../mantra --refresh
+python3 scripts/catalog.py --source $MANTRA_SOURCE
+python3 scripts/catalog.py --source $MANTRA_SOURCE --refresh
+python3 scripts/method_sources.py --source $MANTRA_SOURCE --refresh
 git diff -- reference/
 python3 scripts/test_atlas.py
 python3 scripts/check_examples.py --record
@@ -55,7 +67,7 @@ The ordinary build checks coverage, command spellings, figure anchors, alternati
 The example suite runs both oral fits, checks the TUI and result documents, and tests a standalone agent offline. With both R packages installed and a prepared agent checkout, also run the following command from the book root. Omit either optional argument to test the other interface alone.
 
 ~~~sh
-python3 examples/interfaces/check.py --r --agents ../mantra/agents
+python3 examples/interfaces/check.py --r --agents $MANTRA_SOURCE/agents
 ~~~
 
 This compares the R results to the CLI output byte for byte and checks a pending and an accepted proposal through the diagnostics specialist with the stub provider. No provider credentials are required. Check warnings about differing catalogs before relying on a wrapper. For updates to the agent documentation, compare the command lists and provider settings with the specialist definitions and the agent guide in the agent checkout.
@@ -64,37 +76,39 @@ The [PharmPy study](examples/adapter/README.md) runs under the Python interprete
 
 ## Reviewing scientific guidance
 
-`scripts/guides.py` assigns each Markdown guide to a primary chapter or gives the reason for treating it as engineering material. Run `python3 scripts/guides.py ../mantra` to identify changed guides and worked requests. Review the implementation and the validation results for the affected chapters. A closed issue or a proposed feature alone does not establish support. Update the assignments for added or retired guides and use `--refresh` only after checking the text and examples. Inspect the diff in `reference/guides.json`. The hashes detect changes and do not certify coverage or human review.
+`scripts/guides.py` assigns each Markdown guide to a primary chapter or gives the reason for treating it as engineering material. Run `python3 scripts/guides.py $MANTRA_SOURCE` to identify changed guides and worked requests. Review the implementation and the validation results for the affected chapters. A closed issue or a proposed feature alone does not establish support. Update the assignments for added or retired guides and use `--refresh` only after checking the text and examples. Inspect the diff in `reference/guides.json`. The hashes detect changes and do not certify coverage or human review.
 
-Run `python3 examples/pbpk/check.py --source ../mantra` to exercise the six PBPK commands and compare the illustrative documents with the source examples. The example script `examples/pbpk/run.sh` runs from a clean copy of that directory and writes a new `results` directory. To rebuild the paired concentration panels from a changed simulation run `python3 examples/pbpk/profile.py --sample --write` from the book root. Inspect the change to the time grid, both axes and the endpoint definition before updating the example records.
+Run `python3 examples/pbpk/check.py --source $MANTRA_SOURCE` to exercise the six PBPK commands and compare the illustrative documents with the source examples. The example script `examples/pbpk/run.sh` runs from a clean copy of that directory and writes a new `results` directory. To rebuild the paired concentration panels from a changed simulation run `python3 examples/pbpk/profile.py --sample --write` from the book root. Inspect the change to the time grid, both axes and the endpoint definition before updating the example records.
 
 ## Maintaining the example model library
 
 Each section in `examples/models/catalog.toml` supplies an ordered list of models. Appendix K derives the entries from the example manifests, packages, records, workflow definitions, recorded numerical results and native SVGs. The short interpretation for each model belongs in `reference/library-notes.tsv`. Check the study design, scientific claims and limitations against the README and results before changing that text. A source checkout is needed for regeneration and replay. Public CI checks the saved index, shell syntax, drawing digests, search records, HTML anchors and PDF targets without credentials.
 
 ~~~sh
-python3 scripts/model_library.py --source ../mantra
-python3 scripts/construction.py --source ../mantra
-python3 scripts/model_library.py --source ../mantra --refresh
+python3 scripts/model_library.py --source $MANTRA_SOURCE
+python3 scripts/construction.py --source $MANTRA_SOURCE
+python3 scripts/model_library.py --source $MANTRA_SOURCE --refresh
 git diff -- reference/
 python3 scripts/test_library.py
-../mantra/.venv/bin/python scripts/model_library.py --source ../mantra --replay one-compartment-iv-bolus
+python3 scripts/model_library.py --source $MANTRA_SOURCE --replay one-compartment-iv-bolus
 ~~~
 
-The book pre-push check and a local render with MANTRA source run the construction check. Set `MANTRA_BIN` to the executable or build MANTRA before running the check. It runs the published listings in temporary directories with only the declared non-package inputs. It compiles both versions, compares semantic hashes and compares the complete JSON documents including child packages and the site comparison. It never calls the MANTRA example checker, fits a model or writes to the MANTRA checkout. Public CI verifies the saved listing digests, CLI vocabulary, shell syntax, downloads and links without running MANTRA.
+The book pre-push check and a local render with MANTRA source run the construction check. Use the release shell above. It runs the published listings in temporary directories with only the declared non-package inputs. It compiles both versions, compares semantic hashes and compares the complete JSON documents including child packages and the site comparison. It never calls the MANTRA example checker, fits a model or writes to the MANTRA checkout. Public CI verifies the saved listing digests, CLI vocabulary, shell syntax, downloads and links without running MANTRA.
+
+The fitting documents follow each population `fit` workflow. Run `python3 scripts/studies.py --source "$MANTRA_SOURCE" --replay` to check original and changed parameters, hashes, requests and the numerical summaries under the tolerances declared by each library example. The source files and events in each archive are checked against `reference/studies.json`. The supplementary QSP workflow uses a separate command. Run the study generator with `--refresh` after a reviewed library change, then inspect each new workflow and replay the fits. The book render checks the inventory and downloads even when offline.
 
 Run the refresh command only after inspecting a reported difference. Review trusted `build.sh` files before refresh because refresh executes them with a command recorder in temporary storage. Check each expanded command in `reference/construction.json`. For a model without a library script, supply the command arguments in `examples/library/<slug>.txt`, one invocation per line without the executable name. Shared steps, input files and package metadata belong in `scripts/construction.py`. Keep the construction decision for each entry in `examples/library/decisions.tsv`. The saved listing digests are written only after the reconstructions pass. Check `docs/model-authoring.md` when investigating capability labels outside the semantic hash.
 
 Review obsolete drawings separately. The checker refuses unknown example types and requires a note for each model. The pre-push guide check and local render compare the saved index with the MANTRA checkout, including input, README, expected report, generator and workflow changes. Build the release executable before replay. Use the MANTRA Python environment with jsonschema, NumPy and SciPy. Omit the model name after `--replay` to run the full library. The replay executes the documented shell recipes in temporary storage and uses the MANTRA harness to check the declared report fields. Expected refusals require a matching exit code and diagnostic. Any difference in the SVG is a failed comparison, including a difference in metadata. Investigate each difference before refreshing the source evidence.
 
-The structural view uses `mantra model show --view map --format json` and the native SVG from `mantra plot model-map`. With a source checkout the library check regenerates the maps, compares the SVG digests and reads the endpoint laws from the packages. Refresh through `scripts/model_library.py --source ../mantra --refresh` and review the changes in `reference/model-views.json` and `reference/model-views/`. Check removals and transfers against the relation ledger and preserve derivative dependencies as such. Review `scripts/endpoint_laws.py` against the likelihood library and the model-specific README when a binding changes. Public CI checks map identity, nodes, relation cells, endpoint coverage, figure digests and links in both editions.
+The structural view uses `mantra model show --view map --format json` and the native SVG from `mantra plot model-map`. With a source checkout the library check regenerates the maps, compares the SVG digests and reads the endpoint laws from the packages. Refresh through `scripts/model_library.py --source $MANTRA_SOURCE --refresh` and review the changes in `reference/model-views.json` and `reference/model-views/`. Check removals and transfers against the relation ledger and preserve derivative dependencies as such. Review `scripts/endpoint_laws.py` against the likelihood library and the model-specific README when a binding changes. Public CI checks map identity, nodes, relation cells, endpoint coverage, figure digests and links in both editions.
 
 Check the primary fit table against the package parameter order, workflow starting values and recorded results. Held labels come from the request, including the nested QSP request. Only named standard errors can be joined to a parameter. Check the lower triangle of each random effect block separately. Each model has a stable `#parameters-<slug>` link in HTML and the PDF. The library tests require a complete table that opens with the model and a separate variance table for each block.
 
 The book example suite excludes this separate replay. Appendix K identifies recorded results without granting a chapter-wide reproduction or human-review label. Recheck the specific limitations in `scripts/library_page.py` when refreshing the evidence.
 ## Checking feature coverage
 
-Run `python3 scripts/test_coverage.py` from the book root. The render and the source checks in the pre-push hook run this test. Use `python3 scripts/catalog.py --source ../mantra` to compare with a local executable. The offline check compares the committed catalog, optimizer registry and method credits against `reference/coverage.tsv`. Each command has an atlas destination and a record of whether the CLI spelling or R call appears in chapter source. A reference entry can be appropriate for a routine operation. A mention alone says little about how well a method is explained.
+Run `python3 scripts/test_coverage.py` from the book root. The render and the source checks in the pre-push hook run this test. Use `python3 scripts/catalog.py --source $MANTRA_SOURCE` to compare with a local executable. The offline check compares the committed catalog, optimizer registry and method credits against `reference/coverage.tsv`. Each command has an atlas destination and a record of whether the CLI spelling or R call appears in chapter source. A reference entry can be appropriate for a routine operation. A mention alone says little about how well a method is explained.
 
 When a command, argument, allowed value, document, method or optimizer changes, review the affected chapters before updating the coverage record. A catalog refresh alone leaves the check failing. A new scientific choice needs an explanation of what is calculated, a worked interpretation, and a citation where applicable. Record the chapter, stable section anchor and distinguishing terms in `reference/lessons.tsv`. Keep the example or figure with the lesson. Include a result or failure condition that separates the calculation from a passing reference. Entries are checked inside the named section, independently of generated navigation and command help.
 
@@ -107,15 +121,15 @@ After checking each difference, copy the reviewed rows into `reference/coverage.
 
 ## Checking the library language documents
 
-Run `python3 scripts/construction.py --source ../mantra` from the book root with the release binary available. Every entry and each package in `construction.EXTRA` goes through the independent CLI reconstruction and a DSL build. The check repeats the export, compiles the checked-in text in isolation, and compares both the model and canonical package hashes with those of the JSON and command-built packages. The source check also compares the command-built and supplied JSON after parsing. An omitted empty list can be equivalent under the canonical grammar.
+Run `python3 scripts/construction.py --source $MANTRA_SOURCE` from the book root with the release binary available. Every entry and each package in `construction.EXTRA` goes through the independent CLI reconstruction and a DSL build. The check repeats the export, compiles the checked-in text in isolation, and compares both the model and canonical package hashes with those of the JSON and command-built packages. The source check also compares the command-built and supplied JSON after parsing. An omitted empty list can be equivalent under the canonical grammar.
 
-Use `python3 scripts/model_library.py --refresh --source ../mantra` to refresh the sources and evidence after reviewing changes. Check the diff under `examples/library/dsl` and `reference/construction.json`. Remove obsolete listings only after accounting for the corresponding packages. An unrecognized export error stops the check. When MANTRA explicitly refuses a representation, record the exact diagnostic fragment and a short explanation under the pair of library slug and package filename in `construction.UNAVAILABLE`. A successful export or a different error then requires review. The site and PDF name any such limitation. Never grant an exception for a successful build with a different hash.
+Use `python3 scripts/model_library.py --refresh --source $MANTRA_SOURCE` to refresh the sources and evidence after reviewing changes. Check the diff under `examples/library/dsl` and `reference/construction.json`. Remove obsolete listings only after accounting for the corresponding packages. An unrecognized export error stops the check. When MANTRA explicitly refuses a representation, record the exact diagnostic fragment and a short explanation under the pair of library slug and package filename in `construction.UNAVAILABLE`. A successful export or a different error then requires review. The site and PDF name any such limitation. Never grant an exception for a successful build with a different hash.
 
 The source checks use temporary working directories. Public CI validates the inventory, file digests, rendered sources, search records, PDF links and downloads without needing a MANTRA checkout.
 
 ## Maintaining the model language atlas
 
-Compare `mantra dsl reference` with `reference/language.md` and the MANTRA guide `docs/model-text-reference.md`. All three must agree. Review changes to the reader before updating the snapshot and running `python3 scripts/guides.py ../mantra --refresh`. Map each grammar group in `reference/language-topics.tsv` and each diagnostic in `reference/language-diagnostics.tsv`. Put common schema forms outside the generated vocabulary in `reference/language-basics.tsv`. Keep entry keys stable so links from saved searches and library listings continue to work.
+Compare `mantra dsl reference` with `reference/language.md` and the MANTRA guide `docs/model-text-reference.md`. All three must agree. Review changes to the reader before updating the snapshot and running `python3 scripts/guides.py $MANTRA_SOURCE --refresh`. Map each grammar group in `reference/language-topics.tsv` and each diagnostic in `reference/language-diagnostics.tsv`. Put common schema forms outside the generated vocabulary in `reference/language-basics.tsv`. Keep entry keys stable so links from saved searches and library listings continue to work.
 
 Choose a library example that uses the declaration. The atlas takes excerpts directly from the checked sources. Check the covariance example in `examples/translation` against the printed explanation and run `python3 scripts/check_examples.py --appendices --record` after reviewing the results. Build and verify both editions to check the links and search records.
 
@@ -127,7 +141,7 @@ For literal field names in an excerpt, put the explanation in the entry or link 
 
 ### Artifact field guides
 
-`python3 scripts/catalog.py --source ../mantra` compares the field guides with the installed document reader and checks the sample documents. `--refresh` also regenerates `reference/artifact-fields.json`. Review the diff, including alternatives, conditional requirements and defaults. Every key must occur once in `reference/artifact-topics.tsv`. Add short explanations for fields needing interpretation in `reference/artifact-notes.tsv` and checked examples in `reference/artifact-examples.tsv`. The HTML directory, search records and compact PDF directory use these files. The sample documents illustrate values without supplying defaults.
+`python3 scripts/catalog.py --source $MANTRA_SOURCE` compares the field guides with the installed document reader and checks the sample documents. `--refresh` also regenerates `reference/artifact-fields.json`. Review the diff, including alternatives, conditional requirements and defaults. Every key must occur once in `reference/artifact-topics.tsv`. Add short explanations for fields needing interpretation in `reference/artifact-notes.tsv` and checked examples in `reference/artifact-examples.tsv`. The HTML directory, search records and compact PDF directory use these files. The sample documents illustrate values without supplying defaults.
 
 Run `python3 examples/records/check.py` to exercise the data binding workflow. The authoring script and chapter listings are checked together.
 

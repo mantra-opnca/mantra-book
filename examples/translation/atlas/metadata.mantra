@@ -1,6 +1,6 @@
 # MANTRA source validation/nonparametric/fixtures/iv_bolus_cl.model.json
 Model npag_iv_bolus_cl
-    Requires = pk.one_compartment, route.iv_bolus, iiv.lognormal
+    Capabilities = pk.one_compartment, route.iv_bolus, iiv.lognormal
 
 Structural parameters
     CL = 4  [L/h] positive

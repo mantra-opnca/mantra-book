@@ -37,7 +37,7 @@ mantra document show --schema model-package \
 
 The schema specifies an array of strings with an empty default. There is no enumeration of permitted strings. A package can carry a project label alongside a MANTRA label. An unknown spelling passes the string check. To establish whether a dose can be simulated, inspect the component and the dose event.
 
-For example, in a one-compartment linear component, `administration` takes one of three values. Alternatively, `routes` contains one or both route entries. Choose one representation. The first column shows the summary the language derives when the author omits `Requires`.
+For example, in a one-compartment linear component, `administration` takes one of three values. Alternatively, `routes` contains one or both route entries. Choose one representation. The first column shows the summary the language derives when the author omits `Capabilities`.
 
 | Derived label | Component declaration and accepted dose |
 |:---|:---|

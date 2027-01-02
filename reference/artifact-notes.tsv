@@ -23,3 +23,18 @@ data-binding-report	/conversions	Each conversion identifies the source unit, ana
 events	/records	The record kind determines the fields to read. An observed concentration supplies a value. A censored record supplies the applicable limits.
 vpc-summary	/replicates	Check the numbers of successful and failed simulations before interpreting the percentile limits.
 vpc-request	/interval	The interval covers replicate estimates of a percentile. The `quantiles` list selects which percentiles to estimate.
+extension-lock	/modules	Compare module digests with the reviewed source before trusting project extensions. A change of digest requires a deliberate lock update.
+model-text-check	/status	Check diagnostics and pending recipes. Parsing a recipe does not execute the operation.
+model-text-expansion	/calls	Trace each block of generated rows to the extension call before editing the expanded model.
+model-text-build	/fit_inputs	Identify the data and requests selected alongside the package. Copying the package alone can lose a hold or a prior.
+model-text-association	/overrides	Look here when the run used a different iteration limit or data source from the document.
+registered-build	/revision_id	Use this revision to identify the assembled model. Registration alone supplies no estimate.
+fisher-rao-request	/initial_radius	The first trial can be limited by the starting radius even with a large score. Check later changes in radius in the trace.
+importance-em-request	/ascent	An increase in a noisy estimate alone does not establish ascent. Inspect the sample size and the acceptance decision together.
+importance-sampling-request	/minimum_effective_sample_size	Check this threshold against the effective sample size for each subject before using the likelihood estimate.
+iterative-two-stage-request	/fixed_point_tolerance	This concerns agreement between successive updates. A separate marginal fit needs a convergence assessment under the chosen objective.
+louis-request	/burn_in_sweeps	Exclude these initial sweeps when counting the draws supporting the information estimate.
+posterior-sampling-request	/output_model	A posterior summary used as a starting package does not replace the individual draws needed for predictive simulation.
+saem-request	/accumulation_iterations	Completing this schedule exhausts the budget. Read the stationarity assessment separately.
+support-distribution-request	/box	A support point on a face can reflect the chosen limits. Check the distribution after expanding the relevant coordinate range.
+variational-request	/family	Identify the Gaussian approximation when reporting a bound. Different families can give different gaps from the likelihood.

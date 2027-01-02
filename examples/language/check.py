@@ -46,7 +46,14 @@ def verify_listings():
     choices=(HERE/'choices.mantra').read_text()
     for part in re.findall(r'^~~~text\n(.*?)^~~~$',exercise,re.M|re.S):
         assert part in choices,part
-    text=prefix+rest
+    original,study=rest.split('## Fitting a study document')
+    samples=['study.mantra','pkpd/composed.mantra','modules/friberg-myelosuppression.mantra','lab/model.mantra']
+    for file,part in zip(samples,re.findall(r'^~~~text\n(.*?)^~~~$',study,re.M|re.S),strict=True):
+        doc=(HERE/file).read_text()
+        if file=='pkpd/composed.mantra':
+            doc=re.sub(r'^    Hash .*\n','',doc,flags=re.M)
+        assert part in doc,file
+    text=prefix+original
     blocks = re.findall(r'^~~~text\n(.*?)^~~~$',text,re.M|re.S)
     for file,parts in [('oral',blocks[:-1]),('volume',blocks[-1:])]:
         assert '\n'.join(parts)==(HERE/(file+'.mantra')).read_text(), file

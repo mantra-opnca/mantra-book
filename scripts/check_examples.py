@@ -2,6 +2,8 @@
 import json, os, sys, subprocess
 from pathlib import Path
 from reviews import fingerprint
+import release
+release.activate()
 os.chdir(Path(__file__).resolve().parents[1])
 path=Path('reviews.json')
 config=json.loads(path.read_text())
@@ -10,7 +12,7 @@ items=json.loads(Path("contents.json").read_text())
 appendices_only='--appendices' in sys.argv
 subprocess.run([sys.executable,"examples/methods/check.py"],check=True)
 subprocess.run([sys.executable,'examples/interfaces/check.py'],check=True)
-source=Path(os.environ.get("MANTRA_SOURCE","../mantra"))
+source=Path(os.environ["MANTRA_SOURCE"])
 adapter=os.environ.get("MANTRA_PHARMPY_PYTHON") or source/"adapters/pharmpy/.venv/bin/python"
 have_adapter=bool(os.environ.get("MANTRA_PHARMPY_PYTHON")) or Path(adapter).is_file()
 if have_adapter:
@@ -20,6 +22,7 @@ else:
     subprocess.run([sys.executable,'examples/adapter/study.py','--offline'],check=True)
 subprocess.run([sys.executable,'scripts/method_sources.py',
                 *(['--source',str(source)] if source.is_dir() else [])],check=True)
+subprocess.run([sys.executable,'examples/language/release_study.py'], check=True)
 import language_atlas
 language_atlas.verify(os.environ.get('MANTRA_BIN','mantra'),source if source.is_dir() else None)
 subprocess.run([sys.executable,'examples/plots/check.py',*(['--source',str(source)] if source.is_dir() else [])],check=True)

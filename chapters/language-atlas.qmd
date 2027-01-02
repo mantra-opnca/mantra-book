@@ -42,7 +42,7 @@ Compare these excerpts from [names.mantra](https://github.com/mantra-opnca/mantr
 Default build = "Prior sensitivity"
 
 Model "Oral PK"
-    Requires = nothing
+    Capabilities = nothing
 ~~~
 
 ~~~text
@@ -301,9 +301,9 @@ Each condition rule has exactly one event. All rules in that model must use cond
 
 ## Reading the capability list {#sec-requires}
 
-The [model package fields and route table](https://book.mantra.tools/artifacts.html#sec-package-requirements) distinguish the administration values from the summary labels. `Requires` supplies a list of strings. To choose a route, write the corresponding component rows.
+The [model package fields and route table](https://book.mantra.tools/artifacts.html#sec-package-requirements) distinguish the administration values from the summary labels. `Capabilities` supplies a list of strings. To choose a route, write the corresponding component rows.
 
-The [oral model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/oral.mantra) has first-order absorption and between-subject variability even though the heading says `Requires = nothing`. That row preserves the empty list in the original package. To specify first-order absorption, the author writes `Administration = extravascular first order` in the component and supplies the absorption rate.
+The [oral model](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/oral.mantra) has first-order absorption and between-subject variability even though the heading says `Capabilities = nothing`. That row preserves the empty list in the original package. To specify first-order absorption, the author writes `Administration = extravascular first order` in the component and supplies the absorption rate.
 
 Compare three versions of the same file. From the book root, make a working directory for the examples in this section and the build selections below.
 
@@ -311,8 +311,8 @@ Compare three versions of the same file. From the book root, make a working dire
 mkdir build-lab
 cd build-lab
 cp ../examples/language/oral.mantra .
-sed '/Requires = nothing/d' oral.mantra > derived.mantra
-sed 's/Requires = nothing/Requires = pk.one_compartment/' oral.mantra > listed.mantra
+sed '/Capabilities = nothing/d' oral.mantra > derived.mantra
+sed 's/Capabilities = nothing/Capabilities = pk.one_compartment/' oral.mantra > listed.mantra
 mantra dsl build oral.mantra -o empty.json
 mantra dsl build derived.mantra -o derived.json
 mantra dsl build listed.mantra -o listed.json
@@ -536,6 +536,56 @@ Inspect `report-1.json` in each directory. The new volume effect has variance 0.
 ### Taking a build to a fit
 
 Use `--out-dir` to retain separate requests, reports and the manifest. Check `fit_command` for `--held-request` and `--population-prior`. A package written with `-o` alone cannot recover the chosen requests. Before fitting a changed model, check that the proposed data contain the required covariates, occasion boundaries and observations. Successful construction establishes that the package could be built. The [Chapter 6 comparison](https://book.mantra.tools/model-language.html#sec-exchange-requests) checks convergence and subject counts separately.
+
+### Choosing the data and fitting controls {#sec-atlas-study}
+
+In [study.mantra](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/study.mantra) the labels `subset` in `Data subset` and `Build subset` happen to match. The row inside the build makes the selection. Renaming only the build changes the argument to `--build`. Renaming only the data section breaks the reference.
+
+~~~text
+Build subset
+    Data = subset instead of base
+
+Build detached
+    Data = none
+~~~
+
+In the first case the ten participants replace the full cohort. No records are appended. In the second case the caller supplies an event file. When there is no unnamed data section, write `Data = cohort`, as in the [composition study](https://book.mantra.tools/model-library.html#study-pkpd-composition). Giving a positional events path to `dsl fit` changes the file used for estimation. Check the recipe inputs separately. A FREM recipe with a specified construction sample can still use that sample to calculate the starting means.
+
+~~~sh
+cd examples/language
+mantra dsl fit study.mantra --build subset --dry-run
+mantra dsl fit study.mantra subset.json --build detached --dry-run
+mantra dsl fit study.mantra --build fixed --settings short \
+  --max-iterations 2 --dry-run
+~~~
+
+The last command allows two iterations, uses one thread and omits uncertainty. In [Fit settings](https://book.mantra.tools/language-atlas.html#lang-settings), look for a row by name or search for the corresponding flag. Choose a single named set. Without `--settings`, selection proceeds from the build to the document header (`Default settings = estimate`) to the common section. Use `--settings default` to request the common section alone. A hold or population prior belongs in the corresponding section. A bundle path belongs on the command line.
+
+### From a port to a summary {#sec-atlas-exposure}
+
+In [auc.mantra](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/exposure/auc.mantra) a toxicity model reads an area over 24 hours. Connecting `pk.CP` directly would give a concentration with the wrong dimensions. The composition declares `Connect exposure.AUC24 -> tox.AUC_IN`.
+
+~~~text
+Exposure AUC24
+    Source = pk.CP
+    Window = after 0 to before 24 from first dose record
+    Available = after window, 0 before
+    Metric = integral
+    Unit = mg.h/L
+~~~
+
+The input is zero during the window. The completed area becomes available when the window ends. This distinguishes the model from one driven by an accumulating area or one given the full area at the start of dosing. Build the document in `examples/language/exposure` with `mantra dsl build auc.mantra --out-dir auc`. The [composition fields](https://book.mantra.tools/language-atlas.html#lang-composition) specify how to read the child paths and pins.
+
+### A prior on groups of coefficients {#sec-atlas-shrinkage}
+
+The [voriconazole document](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/shrinkage.mantra) groups two coefficients for clearance and two for inhibition. Read the `Group` rows alongside the covariate terms. A change of phenotype can affect both processes without imposing equal coefficients. A common scale controls overall shrinkage and local scales allow departures. See the [scale laws](https://book.mantra.tools/language-atlas.html#lang-scale-law) and [Bayesian analysis](https://book.mantra.tools/bayesian-inference.html).
+
+~~~sh
+cd examples/language
+mantra dsl build shrinkage.mantra --build shrunk --out-dir shrink
+~~~
+
+Inspect `shrink/prior.json`. The prior is a request for a posterior sampler. Building this request does not fit the model or select a covariate.
 
 ## Checking a document while editing {#sec-atlas-editing}
 

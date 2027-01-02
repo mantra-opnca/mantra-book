@@ -37,3 +37,11 @@ anchor	ANCHOR, an instant	model_events · processed_values	Separate the time of 
 action	ACTION, what a model event does	model_events	The action follows the equals sign on a Then row. A rule can give a dose, set a register, reset compartments or mark a breakpoint. A condition rule uses an assignment instead.	model-events-rescue-dosing
 family	A likelihood in one phrase, Likelihood = ...	endpoints.likelihood	The argument names belong to the selected family. For example, a Bernoulli probability can be an inverse logit of a prediction on the log odds scale.	binary-logistic-exposure-response
 law	LAW, the law of a hidden state	endpoints.likelihood	An emission gives the distribution of a measurement conditional on a state. Look up the predictor and residual parameters in the equation for that state.	hmm-fev1
+composition	Composition NAME	composition.json	Join child models through declared ports. A namespace distinguishes two children that both use the name CL.	-
+exposure	Exposure NAME	composition.json	Summarize an output over a window and specify when a receiving model can read the result.	-
+data	Data [NAME]	manifest.json	Select an event file for a fit. The same model can have several study populations.	-
+settings	Fit settings [NAME]	manifest.json	Select an analysis and numerical controls for one run. A change of budget leaves the model hash alone.	-
+scale-law	SCALE LAW, the law of a shrinkage prior's scale	prior.json	Specify the distribution of a positive scale in a grouped shrinkage prior.	-
+transit-module	mantra.transit 1.0.0	extensions	Write a series of transit compartments with a common rate.	-
+hmm-module	mantra.hmm 1.0.0	extensions	Give a Gaussian observation law for each state of a shared chain.	-
+irt-module	mantra.irt 1.0.0	extensions	Write several binary items with a common latent trait.	-

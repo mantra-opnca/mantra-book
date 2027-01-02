@@ -1,0 +1,39 @@
+Default build = study
+
+Model weibull-tte-exposure
+
+Structural parameters
+    LAMBDA0 = 0.001 [1]        positive
+    BETA    = 0.2   [L/(mg.d)] real
+
+Residual parameters
+    K = 1 [1] positive
+
+Individual parameters
+    CL_i  = covariate(CLI) [L/d]
+    V_i   = covariate(VI) [L]
+    AUC_i = covariate(DOSE) / CL_i [mg.d/L]
+
+Differential equations PK
+    State central [mg]
+    Dose into central
+
+    d(central)/dt = (-CL_i / V_i) * central
+
+Outputs
+    LOG_LAMBDA = log(LAMBDA0) + BETA * AUC_i [1]
+
+Observe AE_ONSET from PK
+    Prediction = output(LOG_LAMBDA)
+    Unit = 1
+    Likelihood = weibull_ph(k = K, lambda = exp(prediction))
+
+Data cohort
+    Events = "events.json"
+
+Fit settings analysis
+    Threads = 1
+
+Build study
+    Data = cohort
+    Fit settings = analysis

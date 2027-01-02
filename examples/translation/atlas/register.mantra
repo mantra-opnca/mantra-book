@@ -1,6 +1,6 @@
 # MANTRA source validation/model_events/fixtures/guard_recovery_start.model.json
 Model model-events-guard-recovery-start
-    Requires = pk.generic_ode, iiv.lognormal
+    Capabilities = pk.generic_ode, iiv.lognormal
 
 Structural parameters
     K = 0.04 [1/h] positive

@@ -10,7 +10,7 @@ command	bind-data	study-data/mention	4db7a112399bbbb1b73f67eb
 command	causal-er	causal-inference/mention	5650d310d6e32450ef2d58bb
 command	classify	joint-models/mention	e1693369e3ca15cd151b636b
 command	commands	introduction/mention	f7cc5d5c1f11f59afd4629fb
-command	compose	joint-models/mention	8bbbda0b1312b5bd76d0b950
+command	compose	joint-models/mention	7a5de890f006ceffa086347c
 command	compose-rebind-events	joint-models/mention	d462ca9bdafaee1fff3b4f84
 command	compose-stage	joint-models/mention	0cab8b310fcbdd5baeb1d0a9
 command	decode	joint-models/mention	4a88c2de7eb1667b261256ef
@@ -42,12 +42,17 @@ command	document set	artifacts/mention	8ff7d105971eea941fefb259
 command	document show	artifacts/mention	19c14e653e25cdf3e8e1971a
 command	document status	artifacts/mention	389a44b0d20e0ecf85d02a25
 command	document unset	artifacts/reference	3afb61343a71ccf5aa017615
-command	dsl build	model-language/mention	da7759adda105a5b60ee0d8a
-command	dsl builds	model-language/mention	954302c681ab63e531752752
-command	dsl check	model-language/mention	a6cecf9fe57de4ed3834ea31
-command	dsl export	model-language/mention	cee180e73a6c31f25a8d22f9
-command	dsl fmt	model-language/mention	415ac4077077a2c088ed4712
-command	dsl reference	model-language/mention	50915e75d0284363a0f4fc35
+command	dsl build	model-language/mention	8a7378b61b9f99386d84aabb
+command	dsl builds	model-language/mention	6b1033784f83186467d8175c
+command	dsl check	model-language/mention	1c0469865d94877d74e1f766
+command	dsl expand	model-language/mention	50e22728eefe5ddc57fc8934
+command	dsl export	model-language/mention	8181c94c37e0afc3644ea96d
+command	dsl extensions	model-language/mention	eb9b37d4f833c49bdbd86c6d
+command	dsl fit	model-language/mention	e8e7d85af729495487f0d297
+command	dsl fmt	model-language/mention	febf94b200402279799d2083
+command	dsl lock	model-language/mention	4cde8edf620b812604687829
+command	dsl reference	model-language/mention	e0009cc41fe2db82b33b81df
+command	dsl restore	model-language/mention	3d825500f6232545d652a453
 command	evaluate-point	marginal-likelihood/mention	b3a589c05e96299f4bdaa654
 command	evaluate-population	marginal-likelihood/mention	f136f15f155669155eab49d3
 command	exchange omex-export	interchange/reference	55a82919e8844c790979f33e
@@ -56,7 +61,7 @@ command	exchange sbml-export	interchange/mention	cb4cb24204b3ba55026c5718
 command	exchange sbml-import	interchange/mention	3be0b56796bb05a56105aade
 command	explore	identifiability/mention	c3f12c2c87b14f08c856e5b6
 command	explore-sensitivity	identifiability/mention	3b9edcf028414a701aac9649
-command	fit	optimization/mention	f42748fb8d043c375ce551d8
+command	fit	optimization/mention	5ee6045a2d3722a5e989fce3
 command	fit-pipeline	staged-estimation/mention	7cd7d03d042065f993631a76
 command	frem construct	covariates/reference	69b5e41a2b8ed1767c0775a0
 command	frem predict	covariates/mention	94051f262de8f429034012c8
@@ -69,7 +74,7 @@ command	global	execution/reference	5c5597e3a88f7c1069becac8
 command	held-out-density	model-selection/mention	1947b01c3d203403e6ff47f0
 command	identifiability	identifiability/mention	1dd3b99a568704d743261c58
 command	imm	nonparametric/mention	ed650187693b553898d2d863
-command	information	identifiability/mention	0806b2dfffbeb56d075d18d9
+command	information	identifiability/mention	8479a4a09e55fc2997d5553d
 command	inspect-model	structural-models/mention	e035d1cd896a8a536af96dd4
 command	inspect-occasions	random-effects/mention	2e8f8a92475af77559a0d4fc
 command	inspect-segmentation	staged-estimation/mention	d6174713694ae6ff7fc23462
@@ -83,7 +88,7 @@ command	job submit	execution/mention	4d2f05bf5f605f2b81b25365
 command	job sync	execution/mention	28c50f9fe12d51a7bb695acc
 command	laplace-adequacy	convergence/mention	33bc20d2f71d9ed729c8820e
 command	lower-model	structural-models/mention	1bdd596a88ebecd69839113c
-command	metrics	simulation/mention	801aaf34edeb61c37b811a18
+command	metrics	simulation/mention	860cb0e58a0e3ac41f2c6ec2
 command	mie-be	bioequivalence/mention	d1b65941c3553bd617275ee4
 command	mmf build	figures/mention	376e8dce41b2cd44338f7c36
 command	mmf check	figures/mention	9e6612e6beae6cbbaaf04488
@@ -211,6 +216,7 @@ command	prior check	bayesian-inference/reference	fc7a8c6e5a093b09c870427f
 command	prior from-fit	bayesian-inference/mention	806e5342fde4d4288985e525
 command	prior policy	bayesian-inference/mention	642fb3a6ec02968c1336f521
 command	prior predictive	bayesian-inference/mention	457ef38a5091f1b573b463e7
+command	project add-build	projects/mention	d6bca2e31ea677fe4618ce0e
 command	project add-data	projects/reference	d0f23ccec6623224ecfb246f
 command	project add-model	projects/reference	375af03b4bed1fb451f786cd
 command	project add-plotset	plotting/reference	6d5ce9ae22319315ca953143
@@ -228,12 +234,12 @@ command	project figures	figures/mention	b8c4ed6fdab5c8029101da84
 command	project find	projects/mention	37a850437adc8b10de2449a3
 command	project gc	projects/mention	2ae26e126ec704af87e3d73b
 command	project import	projects/reference	fb7125438c55d2656975a80a
-command	project init	projects/reference	6c76d3d05b6d224d7823989d
+command	project init	projects/mention	6c76d3d05b6d224d7823989d
 command	project lineage	projects/reference	aa759bcff4eeb4128c637fa8
 command	project ls	projects/reference	8ebda9b2718158786e04faff
 command	project materialize	projects/mention	50c0b17d76419c448d2f0087
 command	project new-step	projects/mention	db0963cc5e54fc66ce0c9091
-command	project record-attempt	projects/mention	96865ce9400388c41a1bdd7f
+command	project record-attempt	projects/mention	922782b4492fa4eb83b1af35
 command	project remove-ref	projects/mention	dc81de4fea0f0b341568374e
 command	project render-plotset	plotting/mention	c705203ab0c84447e75aca13
 command	project resolve-figure	figures/mention	422854bae1910f0d9f9c62a3
@@ -279,7 +285,7 @@ command	score	joint-models/mention	b5b82ec73a6570b9ab450fe3
 command	screen-covariates	covariates/mention	1d90791dd58d813e3fad8fcc
 command	screen-models	model-selection/mention	1d30f5e126b3cda65966ff5c
 command	search-covariates	covariates/mention	5fa2c6e4fb250a893c586e29
-command	simulate	simulation/mention	b655cf859a634d7c038b9f77
+command	simulate	simulation/mention	73d6191ca6765fd0f5294be3
 command	sir	uncertainty/mention	5a7328b07c807ff1c155d7f5
 command	site check	execution/mention	0b5414441a46d4655573df4a
 command	spatial-refinement	systems-pharmacology/mention	ba1093bd5c9fa6e91269664e
@@ -293,16 +299,16 @@ command	validate-data	study-data/mention	a84e9d4b7bc843c0d611cd9c
 command	verify-bundle	projects/mention	9897464d158b8ff23bb4de30
 command	vpc	diagnostics/mention	07785cf24149538c191d6cad
 option	absolute-floor	-	78920cf3518068b673ccfa62
-option	acceptance-ratio	-	5a35588ef5a57043e8e5041b
+option	acceptance-ratio	-	512732901522d18e89d7c1f5
 option	adapter	-	5d8355957a73d6b78efdab69
 option	adppk-request	-	f81e2c1830b6b2135737af9c
 option	against	-	870cf268eba2c2e4d6e3d63d
-option	agq-anchor	-	d793bae7f95907d285746008
-option	agq-grid-factor	-	f062ea6c6906327b3c334b0c
-option	agq-nodes	-	acb69209095db2c7a3dde2fd
+option	agq-anchor	-	6f640e86d9f14a5c1a1781d4
+option	agq-grid-factor	-	bbfcc9a6898bcf2eff05ab80
+option	agq-nodes	-	dafac2ca2fe115ab5c16c335
 option	algebraic-pivot-floor	-	67e12510e63c9e00ed98104d
 option	all	-	dc831cb4621b8d2410437cb4
-option	allow-fewer-subjects-than-omega-coordinates	-	e055ebcba0b830bb24e51372
+option	allow-fewer-subjects-than-omega-coordinates	-	96cc6538431cb4d3769d0d21
 option	allow-lossy	-	eb1393bd993efb05349d13f0
 option	allow-unconverged	-	c95dec13c6f53099d53c5a1d
 option	allow-unqualified	-	7c73b01f9295dd1b286f1c77
@@ -312,9 +318,9 @@ option	annotate-covariate	-	79297ce38c271046bc5ee68d
 option	answer	-	df4c5c27294610281fc9e891
 option	apply	-	3c0ffce5291aa6a6bdf844ad
 option	archive	-	e54d690a0ed7ece792170e7e
-option	armijo-backtrack	-	d0fd34a18705bdcf11738f3a
-option	armijo-c1	-	9760714db7218e0619846dd5
-option	armijo-max-trials	-	a931755dbff592fba63d3f1a
+option	armijo-backtrack	-	8e4139e62695d6f4b43cc05a
+option	armijo-c1	-	0bb4a811f83558c38221b602
+option	armijo-max-trials	-	70a1a08cccb74bc782221434
 option	array	-	a83e0736febe97d7d5ef1de7
 option	aspect	-	be9f5d2eeb12947e1e54bddc
 option	assignment	-	6ca681dc155bd67851bb63e6
@@ -331,24 +337,25 @@ option	band-label	-	b06599efec7d350e89e3d0bf
 option	band-level	-	d2c10dbe99457644362ada06
 option	bank	-	a92fffe35fae08640594f54f
 option	bank-output	-	617ffbed400ba8eaac6535f2
-option	base	-	36af823d5a90c08b64ee1c9b
+option	base	-	97a512498d2d89c300b32b50
 option	before-first-boundary	-	5bd1f961840c09173b690906
 option	bias-px	-	53b33e6d74e14f112d7a3259
 option	bind	-	62fbe761de31b47fcf3a9a83
 option	binding	-	45fa16f892f9fa1ac1c2c461
 option	bins	-	482c4c29ae306acb6e647f12
 option	block	-	049bceff8e72cdd7f213c92d
-option	block-schedule	-	0482f8ea76732b83b3a6d102
+option	block-schedule	-	22371a4f9563c3f5db8bc4b5
 option	boolean	-	136f636f691cc86a5f2fe9b2
 option	bootstrap-draws	-	2df5f3c5592e6b2d3d299168
 option	bootstrap-seed	-	ef0f6c05b4db28583a4da249
 option	box-aspect	-	e3efccd30b6aa72028348b31
 option	budget	-	b4b65e0c6c95ab1fc2f1f47a
-option	build	-	d012094c5578bc1a4ebc2ef4
-option	bundle	-	b355ab4393fbdd1eb5084253
+option	build	-	01b17e635508c8f091a320f2
+option	build-record	-	5f515662963d4ceb046983d7
+option	bundle	-	0494fe4b7d519a41d02c89b0
 option	calibration	-	86c7d83309242d6fd45ce7e3
 option	candidate	-	0a2af86da701700751f1ec27
-option	capture-failures	-	fef9af8ceeeb6608519a7be3
+option	capture-failures	-	0b126585de0f0330ffea2dec
 option	censored-fraction	-	926cf0ae490472a79294de3e
 option	certificate	-	7c3cefd86a8b07b260119f5b
 option	chain	-	cff014bab94a7bf2478f6b8f
@@ -356,8 +363,8 @@ option	charset	-	14797da0949b69a94a0e8da1
 option	chart	-	2a2f51be4c99c32c17ca2133
 option	check	-	796c2b41db53e090b73b11db
 option	checkpoint	-	3292eccb92f64ac4c43827b1
-option	checkpoint-every	-	f52ee1fcabef23297e5a624b
-option	child	-	cf42dc67a11a29f46dd3e4e2
+option	checkpoint-every	-	b8531f8adbf3ddb6069de1ae
+option	child	-	06a3febc2e7ea85e7f1330eb
 option	choose	-	8e982a71fb2821bb2bc9eaa4
 option	class	-	3272f00b81f7b2429bf7f221
 option	clock	-	7cc24bd773fad96dccb2c6f8
@@ -371,8 +378,8 @@ option	component	-	fa5e7711e1b141353c737b6d
 option	composition	-	0eb182b2e558ce8c76386bf4
 option	compound	-	d370560b01fbbc173037ae37
 option	concurrency	-	17bb7fe5bd2ae52214a0ae06
-option	conditional-hessian-flag-below	-	277e8f84a6ea2d95e4bc32b5
-option	conditional-hessian-stop-below	-	109fbbe3ebe8e5fc488bcbd3
+option	conditional-hessian-flag-below	-	f98def822aaf9bf7d5760227
+option	conditional-hessian-stop-below	-	9751ef17540d729bfe130e2d
 option	consumer	-	5b0ba9917ae1bfbff177e34b
 option	context	-	77f642abcbbd94fbc6b42ce2
 option	continuous-color	-	7d1f0c90384c89bdcab5cf77
@@ -382,8 +389,9 @@ option	contrast	-	d4170c75b6e9c1d1c2369f6e
 option	coordinate	-	f4234ba45418a14807c555ca
 option	corrects	-	bb2482e637ae377b259b788a
 option	correlation	-	508085cffd528acd41733279
-option	covariance-pivot-floor	-	5872deb838786e6d005ad931
+option	covariance-pivot-floor	-	203554fd19394f276df9d231
 option	covariate	-	236476a7f271621394f3290a
+option	coverage	-	525ae9010e2620a5d58131f9
 option	criterion	-	e1de4b4c6aac6730be838a77
 option	curve	-	773fea7633eabf736b1b1055
 option	curve-source	-	9e9aadd73bcc44dab371030e
@@ -412,29 +420,29 @@ option	dpi	-	ff3822f9cbf8479222176801
 option	draft	-	a3319cee2e430e079b813eb7
 option	draws	-	c6cc88a7c2011ec70f1a0bb0
 option	draws-output	-	7b074530e99e0dca8054a469
-option	dry-run	-	efc081ea3dc556f22392268f
+option	dry-run	-	5baba78a2bbcd48ed34ab3d6
 option	effect	-	7e03e3362e09fa1c45302829
 option	effects	-	a0c5f85dd91d5529fd60a730
 option	elevation	-	2b4ccc6e9900406e52e05c3a
 option	enable-shash	-	452977edee0e0eb3e14582f1
 option	endpoint	-	2c6cf4bac6d67de962f5a249
 option	entry	-	38e5e836eabfdb5648e87478
-option	entry-law	-	99c62ee9997df9bcf51d2be2
+option	entry-law	-	58a550a329e977463a714411
 option	enumeration-limit	-	74842e462412bc465d25999f
 option	error	-	4fe09d2a7eb3b2f43d8027dc
-option	eta-optimizer	-	e7c450310aad4a3555eed8a5
-option	eta-predictor	-	6ac2d918625fff010670c8ec
+option	eta-optimizer	-	4ae613f00b803d0a79618631
+option	eta-predictor	-	2901a85ff42e52b223e2f2f8
 option	evaluate	-	3d4bf2f80cad365aa7641c67
 option	evaluation	-	20e0191e967773b10ce6c103
-option	events	-	bca253c74aa4ec3fdeeeafa0
+option	events	-	47d32fa0ba1c15fdc995117f
 option	evict-jobs	-	8fc9ea0d825e6857c4fd7efe
 option	exact	-	6564aac7e5d40e548bc5396d
 option	exclude	-	0d8dff493ae74e0e068a0b9a
-option	exclude-zero-variance-records	-	bb6ba37cc0a70b2918470873
+option	exclude-zero-variance-records	-	4a34f2080d34477509f031d0
 option	expect-digest	-	c384fe7c075e6d97bb37a11a
 option	expect-generation	-	9985e1aec1879aa24b4d970d
-option	expected-curvature	-	87b8544c24d8bb3826fc8863
-option	experiment	-	95621a1dd8be80fafc5db632
+option	expected-curvature	-	cc02bb496af8998a61c0aacf
+option	experiment	-	176a8c19cb6b170b5db36544
 option	export	-	e29f2f1fa8cf3e981761b534
 option	export-dir	-	01e6b98e5cb9168d3d7c3db8
 option	exported-model	-	2ef372f1169858e799a598bf
@@ -443,12 +451,12 @@ option	external	-	08b4b11d92182e6045a54e56
 option	facet-by	-	c40bb05740f6bcdc65619155
 option	file	-	628b0097da8b55ff1da82faf
 option	fill	-	d3f0e4ee83a73e442a2920c1
-option	first-order-information	-	63636890a40f66a2f8464836
-option	fisher-rao-request	-	1ee5a8282095161c6cdfd156
+option	first-order-information	-	e84c6ad2d2c2cb21741e28a4
+option	fisher-rao-request	-	0ba4151b045a373391776caa
 option	fit	-	73c57740445b6c75e412a2c7
 option	fit-report	-	90a104577448e8f4ca5a0bf4
 option	fit-result	-	138bba99717bf6a9c1ebb308
-option	fixed-effect-metric	-	6717580fe70ab2244dd5c979
+option	fixed-effect-metric	-	758d698e35a3d2e5ef1e0bd4
 option	fixed-weights	-	d663f8626dd3612afa5a9c9b
 option	fluxes	-	a3bba4f16230a2dba85e627e
 option	fold-fit	-	8082353ace0317dfb7d760e9
@@ -457,7 +465,7 @@ option	follow	-	f668b7d92dba846f9494bd82
 option	follow-up-ends-at	-	a8a43daaf4bfba90052d9ac3
 option	force	-	753e1920997c251f509637d0
 option	form	-	2048767496fd40eee717c266
-option	format	-	43d4e8e376f91f4cb52fe954
+option	format	-	273a7530cbb04407829ffadf
 option	frame	-	b3cb794a12a8804698f7a466
 option	frame-axis	-	de16b7ec0df501510c932d72
 option	frem-report	-	108d8c3b45493d48df011485
@@ -479,7 +487,7 @@ option	generic-ode-step-budget	-	9506a0e5a55b78d3c145b0a9
 option	grid	-	6f77276d9431c3ee64d3906c
 option	group	-	72c451fc87ec58ce8b1b4b76
 option	group-diagnostics-request	-	e942b63821337f846d0acb17
-option	group-lasso-request	-	272a520151bff8a8afdbfad5
+option	group-lasso-request	-	497c3ecf8e2c44a6b48367e5
 option	group-occasion-diagnostics-request	-	9b2e0ba2a17bc9bde9af67b9
 option	grouping-events	-	d7923b7e273435d853f61b95
 option	grouping-model	-	6c22c4cd3292a43dbb1e3d84
@@ -489,25 +497,25 @@ option	half-eye	-	fb2b955e140bbab6d4e95927
 option	head-px	-	d19d738bc24903a0c6564408
 option	height	-	8a42321f473ade3084c20f2f
 option	held-output	-	cb68f0a98c2dbe3ec91038a0
-option	held-request	-	7438a52c7c2f874008b45286
+option	held-request	-	d09f77b881062e0215ef7e0c
 option	hidden	-	f4d908e9fd0b83389c6ab1d8
 option	hold	-	38b07a43778a12cb6c81eb47
 option	hyperparameter	-	4161257148b66190fefa76f4
 option	id	-	f1f9df62111490fbb633070d
-option	identifiability-threshold	-	904b25ccbbcc50ef03843b10
+option	identifiability-threshold	-	ff3e6ead3e641f737a7a1a11
 option	ids	-	5405ae28b7b48e056efd7c4f
 option	imm-request	-	19f90820082ae1f7bba2c367
-option	importance-em-request	-	c1802c8a6fea8dc1a2c5df84
-option	importance-request	-	408b3b8dda213716fd7d0159
+option	importance-em-request	-	7a0aff22e059e9137ce69850
+option	importance-request	-	94146b4a75a312532dd01cb2
 option	imported-from	-	2951ae347179e8944ed5008a
 option	indeterminate	-	91ab33634831eeef2efbd9db
 option	individual	-	a52bf53a491fc218640f4475
-option	inexact-inner-max-iterations	-	a41286585818cc861319a683
+option	inexact-inner-max-iterations	-	faa5d0d685775cf127c6f102
 option	information	-	2542356ccada94f1c46f1941
 option	init	-	082e78bbf47cf58384be10ab
 option	init-output-gain	-	3cfc96d296f2c08a1663b96b
 option	initial	-	1b0bc63e38da8449138e4ad3
-option	inner-treatment	-	6ff3dde12d87872da1b3acab
+option	inner-treatment	-	71e09e211f08be8908f44e3b
 option	input	-	4230907213705fc274eee4e3
 option	integer	-	c5dc10bf4157b57c9b84251f
 option	interactive	-	a2549bf9bb6fabc3d9920278
@@ -515,21 +523,22 @@ option	interval	-	6721ab8503512b0b06aaee52
 option	interval-ms	-	3fb727a998265bf0e1b0f350
 option	into	-	bf77f4aef79a292ee768d188
 option	inventory	-	584c7d51c11ba210ef7e7add
-option	its-request	-	e4066b609addc9fabbfca589
+option	its-request	-	c75bfff4bb4dcfbaa2f5c490
 option	job	-	8b2a9bb56aa24cf4f6498fa8
 option	jobs-root	-	89c307035354fed7c20067ee
-option	joint-pass	-	b655f266e80174034488c42a
+option	joint-pass	-	743e95a302e7701f3883a50b
 option	journal	-	a89f4259f609cd6645c80f45
 option	json	-	fc1413de0297ddfebd9f0664
 option	keep	-	1b072a9698c219e264a81717
+option	keep-source	-	e4cf4246afaf07951ac6a0c4
 option	kind	-	f7a68ba68d3692a9044b6769
 option	knots	-	3d0dd7d1cd3f6a80081ee6b1
 option	label	-	7bfe4c10ec6ef50784deefc4
 option	labels	-	cc0fea1c44757675529444b1
-option	lanes	-	1ff005d414f38bb16280f45e
-option	laplace-gradient-backend	-	3679ddc00c34b47075e8eaea
-option	latent-coordinates	-	b8df047bf280b3045fd9783a
-option	latent-seed	-	cef8f2634a69b7ed751cf85f
+option	lanes	-	0ff5a746f63d470bdf412851
+option	laplace-gradient-backend	-	0be368fb1144b46b54a1118d
+option	latent-coordinates	-	ac8372c80373e695dc071146
+option	latent-seed	-	74f9822ac9427e2d3dcb8bf2
 option	layout	-	60425faee166efaaf5f8e7f5
 option	ledger	-	2642445595d17afdbcd11989
 option	length	-	bceb53a993f763ed199cb5b7
@@ -541,9 +550,9 @@ option	likelihood-json	-	efac6f82bcfc81ae02ea2ae9
 option	limit	-	7423459fe19297cb5ffb4f54
 option	limits	-	95e1d878d9d2c9a49852fa8d
 option	log	-	fd0d536feb903e9cbeb9523c
-option	logdet-finite-difference-step	-	42c7569ff9636bb266020198
+option	logdet-finite-difference-step	-	b81eda5c5ab2388e7005580a
 option	loop	-	e55b2b572a729fb66ae42562
-option	louis-request	-	81198e3bca84275f0648e64d
+option	louis-request	-	d653f2f771645794b7f43b6c
 option	lower	-	e19323237313fd5a39661720
 option	manager	-	b6e8e3de76f255ec6b39d33d
 option	manager-job	-	547ca43efdb42f4f0c2395aa
@@ -556,10 +565,10 @@ option	matrix-free-check	-	3375676a2d820bd1d23e9001
 option	max-cells	-	9449b4689e1397e52698e0c2
 option	max-depth	-	3f59b241fe89059a9a32a20e
 option	max-groups	-	ccc4eab6bef1081c731f4f34
-option	max-iterations	-	1a8271d9dcd64a17523537d1
+option	max-iterations	-	b9e5181e1495c1c2aed6f12c
 option	max-levels	-	0963a6d34f7b06b57707f93b
 option	max-panels	-	c965812be9c748dc281aff94
-option	max-quadrature-points	-	f60a3a4cf1ade267f2a10869
+option	max-quadrature-points	-	131ae0d3a70f9747ac5364ea
 option	max-subjects	-	c43e91be2ca8002c18946a7a
 option	measurements	-	eb855e7c2957c910f879f8d8
 option	mesh-lines	-	2b9053660305501574a19939
@@ -573,29 +582,30 @@ option	missing-value	-	172a047a007fddc7cd460880
 option	mode-search-start	-	917d2502bfbdf98da4f40f65
 option	model	-	bfd4bad788b13d192613559f
 option	model-file	-	55a5906e6f90aea763414e6e
-option	model-source	-	78602e33736875a54e981fb6
+option	model-only	-	f77658d543be098af161bfc1
+option	model-source	-	ebab880a2e9fa0487440b61c
 option	models	-	395b318734b5ca022a968c09
-option	name	-	528df809fabc408eac6588b1
+option	name	-	ea8118f854c9a3218d16e264
 option	network-output	-	f3506b41d0f5982ab96ee372
 option	new-residual	-	44bb5300d7123ea473da79ce
 option	no-bias	-	e372cf771074be0a15deda92
 option	no-random-effects	-	d0c38da9e42134b1fe831d3e
 option	no-residual-noise	-	18be0fd44fbcf85d353c0d03
-option	no-retry-captured-subjects	-	f95b80624c175d2a26ebbb8b
-option	no-uncertainty	-	24816d7c992a37635a64477a
+option	no-retry-captured-subjects	-	99d1410ccc4e85f32d8306c0
+option	no-uncertainty	-	b1cceacc7462f951781be4ee
 option	normalized-output	-	a5f33b5c1032d49a3fdae1d3
 option	note	-	26ff3c21f8df6735ad473adc
 option	npde-replicates	-	603ccb414a6b9b6db39e55be
 option	null	-	c369ba45c31008cdbdb1f1fa
 option	number	-	86e5d0dc03109d0dbaedb016
-option	numerical-mode	-	4a80eafa2d776db3edf473b5
+option	numerical-mode	-	e6def7cbd67c4e87587c5600
 option	object	-	f8e057f59f8de9d209789dea
 option	observe	-	4d9514a44b307363c7e3407c
 option	occasion-diagnostics-request	-	dde9fd62d123149e13d4f677
-option	occasion-logdet	-	d12d140570a85215bc8ae249
-option	occasion-metric	-	f0fbff270842fe9d5975959d
-option	ode-gradient	-	b0fcc6f9549a15306b661ecc
-option	ode-solver	-	57dcc06b85dde3cf5ad20640
+option	occasion-logdet	-	d65bb522dbb9ee0c0ecd8282
+option	occasion-metric	-	a1fc0d8fd6f336264e7b5706
+option	ode-gradient	-	8e0c7bcb7014270e73225dd7
+option	ode-solver	-	aa7f7dacf08eaf564b854c27
 option	offset	-	1df6815deda48ea0ce828744
 option	omega	-	41e8c26c7507580b18545520
 option	omega-center	-	86c3f9a76dc2a73c8ef76720
@@ -606,19 +616,19 @@ option	operations	-	562a688ea78c3f2163e3481f
 option	opnca	-	5796d1a1d60431c4f7b7931a
 option	opnca-timeout	-	d11ac9a6f98edfe587c6560e
 option	ops	-	49f0097c22eb617e3e482ecd
-option	optimizer	-	b28bb0e09a1c1bbf7a057604
+option	optimizer	-	55b9b25bb2df46d612f19ad8
 option	ordered-time	-	d7d685cd8e08b2383ab7eff4
-option	out-dir	-	ca18827b4eb93a8f53dbdc44
+option	out-dir	-	c41c09daaa8d9014a7ec62a9
 option	out-of-range	-	6d0479131934d5389864314d
-option	output	-	914dc955a6632ef7d4c61d51
+option	output	-	bc55c20642a4dda3f8b9adf6
 option	output-dir	-	b63508dd520c8c1d097fad49
 option	output-held	-	28d015906c2b01892c940e3b
 option	output-model	-	637972f4625ac42a6009b39c
 option	output-port	-	4ffd07816f7ba8045251326b
 option	output-prior	-	3bf1fa8eea1e500219708fd1
-option	output-trace-request	-	02227719a016080690d6f461
+option	output-trace-request	-	f9d63cbcb35c9b47ddd9fb0b
 option	overlap	-	1f9fdd99bf3a51b6c160fc68
-option	overwrite	-	5b8825b701e084148eff18d2
+option	overwrite	-	a98cf5c8adcbbc7568a82d7c
 option	package	-	03c45809d432fb2c7f842665
 option	paired	-	4b46d9a2f82c47877225ad25
 option	palette	-	b9fed3d926be7a31dfbfe11c
@@ -628,15 +638,15 @@ option	parent	-	b6ea76f2c7fdbac27de35c90
 option	patch	-	6e93e4014bc256832a5c5e6a
 option	payloads	-	10ded2e4acaf469d8a7b943b
 option	percentiles	-	84fe311a74c44a845e38e89f
-option	plateau-objective	-	916e7c9544bf3219109a7b4a
-option	plateau-step-gate	-	16d8bbc947420d04c106fdb4
+option	plateau-objective	-	10af4398d4a73db65c4ec330
+option	plateau-step-gate	-	f9559dd64351ee0216dee0fb
 option	plot	-	a21830498b274c9fc7d20da4
 option	plotset-name	-	d7494678c456413801709b1d
 option	point	-	4c91af06e3b489da1fc7bb1c
 option	points	-	cb36d0a0d58fa3af9dfdd1a1
 option	population	-	8ffb26694e4bc3d5a519787c
-option	population-objective	-	7798f7ed92a2e72b8724a006
-option	population-prior	-	930c0a154eebbece051f2264
+option	population-objective	-	936cead44683a4f1e4f62ee3
+option	population-prior	-	79ad1fc83e5c2306a2fe37e8
 option	poster	-	41a9bdab844f706573403611
 option	posterior-sample	-	e9c5b4c1fcddd29858ef5fe9
 option	posterior-subjects	-	144a2364d45ac9cbf0fc03cf
@@ -645,7 +655,7 @@ option	powers	-	e208691a45b9dd01676dbd99
 option	precision-multiplier	-	087ddd5374bc7de834adc1af
 option	prediction	-	d4c373a7471fa4f948be6d14
 option	preview	-	ae9c18c1b9518bb30530b838
-option	prior-moment-nodes	-	57fe4a528daba4b85b30517b
+option	prior-moment-nodes	-	5ed76e81a6114696ffee15ab
 option	process	-	d534011c3967ed9e1060635f
 option	profile	-	406eadd61619316d97ed84a7
 option	progress	-	b49303e3a5edc4cedbd9184e
@@ -653,7 +663,7 @@ option	progress-destination	-	8f737cb129583ac5432a6879
 option	progress-file	-	e9d7d30f1a5f0834ef245627
 option	progress-format	-	cc2d41fc032dabf5816c958e
 option	progress-interval	-	ffd0e3ad224a9d94acdb186c
-option	project	-	df2501a5a4d0093fceda1122
+option	project	-	538e42df08ebdfceebe37213
 option	projection	-	3b1089c42ce0f8acd161b080
 option	proposal	-	91dd5bfd10c291d76ce64139
 option	protocol	-	7ce2e1ee0d5c07d47c551aa6
@@ -661,14 +671,14 @@ option	provenance-output	-	9ac5d7e8831535d268797b2e
 option	quantiles	-	322852e70f633f5fdc65dad5
 option	quantity	-	0007b97ddf1629942a5159d8
 option	quiet	-	14afea72ea2dea1aca58c172
-option	radius-max	-	78873acfe29a3999490a4a13
-option	radius-min	-	b9a7dbdc6a3f872ba6ab49c4
+option	radius-max	-	f29dd3628ecd4926859a76cc
+option	radius-min	-	cffcedf6d2aa604162141afb
 option	random-effect	-	86710eac3119cdbde0285d9e
 option	random-effects	-	35c2c37bc93837897832ee24
 option	rationale	-	c0c094bab1d476ccccbc124b
 option	reaction	-	7f8b137e60bb2707c98c1f99
 option	reason	-	70f56954f20e6bf70f9c6337
-option	record	-	7824af99df4c31a3962747b5
+option	record	-	f25adebd8c5dbe389368c42c
 option	record-predictions	-	f77a37b8243bcf0a07ba5bc9
 option	rederive	-	9254b9a4ef24fb4a0c3e2ec9
 option	reduced-package	-	bacb180265d043dd27f13bcb
@@ -682,7 +692,7 @@ option	relative-to	-	ca29583146182951748ee42e
 option	replace-covariate-reads	-	db621ae49e14c7ede8d9714d
 option	replicate	-	a0f35fe8d81a710af12411d7
 option	replicates	-	6b27bf4feb7c2f54697806f8
-option	report	-	e1e9031b4b2a84a689c9e586
+option	report	-	464213690e27a3f26a44f666
 option	report-output	-	2791e061fd8bb9e441dec792
 option	representation	-	916f8fbbc5d6b55f164da521
 option	request	-	4c9aa530010f432bfe674baf
@@ -692,46 +702,48 @@ option	residual	-	cd7fd1b237254ed79a95ef93
 option	residual-tolerance	-	06c7ac867bed47eb3f1a5e3b
 option	resolved-binding-output	-	6f6975f50eff2c87399278ac
 option	resolver	-	b68f4f8395f52451f2f4ede2
-option	resume	-	5ac0719dce7eec723c59acfe
-option	retry-captured-subjects	-	93c3ec37a3b4f821afd923de
-option	revision	-	b62d66cf8ec77985f79dc677
+option	resume	-	ba6966f7092caa6c8f9d30b6
+option	retry-captured-subjects	-	da5fa3f159eb76e41cceab88
+option	revises	-	5ec6a85755c7a9f851603e44
+option	revision	-	ed2c590f3c4c6b4924d80af5
 option	role	-	2290988e9a733cb5b9465813
-option	rtr-curvature	-	0ffbcb069895fcedf9eb6585
+option	rtr-curvature	-	8586cc04f5af276a7df60ad8
 option	rule	-	2aa61e63be68b36ade736937
-option	saddle-curvature-tolerance	-	29315c57087cc526f6532dd5
-option	saddle-gradient-tolerance	-	1b55ce686050ebea35482e4f
-option	saddle-max-resets	-	a0c7017006725d6c6abe2332
-option	saddle-max-trials	-	d68ba890f8e18261be8354bf
-option	saddle-metric	-	d8efd981ae10e749b6152a32
-option	saddle-min-radius	-	3cd8b8d06c67bfb3837d32b9
-option	saddle-policy	-	61fb2065760819c0999ba0c5
-option	saddle-radius	-	46c7d6b624315863d944cc9c
-option	saddle-scale	-	0fb54c126483f506527d2531
-option	saem-request	-	2c605f8620564fd2d375d86a
+option	saddle-curvature-tolerance	-	1a3ec2b4e81d12cd0fb0d733
+option	saddle-gradient-tolerance	-	80f62086cf715eae2fbf36b6
+option	saddle-max-resets	-	9aeb58287b86071d08316efe
+option	saddle-max-trials	-	5518f9d4d843cc9c62ea64d9
+option	saddle-metric	-	cfd8372cb6c76bee1226d439
+option	saddle-min-radius	-	df0191251a0091bbbe8757ec
+option	saddle-policy	-	3eb3b5289a5627122cb1be12
+option	saddle-radius	-	a55e2a7c2a6fa63e2334b50a
+option	saddle-scale	-	70069dc572a09a931a991c43
+option	saem-request	-	e23880c593076ea80f061e01
 option	sample-grid	-	b2f0a4edb1d7d5f4948b4c62
 option	sample-grid-endpoint	-	17cfeb528bb8184078ea5066
 option	samples	-	dbe213dd4ac707cb30add314
-option	sampling-request	-	12e2a2336fe984cfe206714b
+option	sampling-request	-	44437e5eddf0d6880bf4356e
 option	scaffold	-	a7755f79d712c5365b065ba3
 option	scale	-	4b06f52493877a6068b1df8c
 option	scenario	-	c905428c2c6896ab01384434
 option	schema	-	ac22df146b28a69bb9bb4371
 option	sd	-	5948add3235736a9d02aa402
 option	sd-fraction	-	7c290c4131b813a20b2e16ec
-option	sde-information-route	-	b61d4b29b4143871f4be3d7d
+option	sde-information-route	-	fb1be9bd8fe9dae15608cdf1
 option	sde-refinement	-	322e79a2576f8b40901c6f6c
 option	sde-step	-	8eef068488ed913d62073185
 option	search	-	069a2ca8bd2ce10f606fa426
-option	search-project	-	0f8b50a69e9a24c65686d49f
-option	search-request	-	1c30e5469c07875e4133c235
+option	search-project	-	5667bd07d3282299b59c692e
+option	search-request	-	fe6578efae658e24154d606d
 option	seed	-	3eb434b5f5d96d200063164e
-option	segmentation-request	-	c27417581385382fa9581bfa
+option	segmentation-request	-	86f019c50e3eced4abaeceda
 option	select	-	2bebde64890da8a09b0e06fe
 option	selected	-	98ade457c895d7af53c672f6
 option	selection	-	afcf89a1e01b11b67582ec66
 option	sense	-	26b70e512d77fb1ee1c8c3a4
 option	sensitivities	-	ccf7e532ff99f1df8658ddec
 option	set	-	763885528e1291bc9cb7cd2f
+option	settings	-	6b2435b677d16f0a1ba7a35a
 option	shading	-	4b01ee4ec9c58faed3ce09be
 option	shape	-	5371be2d2c48179200f6d028
 option	shared-heights	-	e025ab99ef219ce3fe2eafe4
@@ -740,10 +752,10 @@ option	show	-	6f5f4e238b3543c49562bc2c
 option	simulation	-	fca584892b390972812dd0bf
 option	sir-report	-	8880a79b6c1dce9169a13d58
 option	solver-telemetry	-	0762166f1d8c8b9c2c266643
-option	source	-	08c367d2d2b57c63ec1e7b01
+option	source	-	374583718fb3e6fdbe63b3f8
 option	source-posterior-as-prior	-	12edee99328f18ceae5254bd
 option	split	-	cd0f76389d2d1177b41cebcc
-option	stage-request	-	a3e8d9b1c3c5cc13e896b477
+option	stage-request	-	075ba183aecdfd09e256aa98
 option	standardized	-	3243b7ebedd8a5cdb9341569
 option	start-package	-	5cbf67c9efddbbcb84782921
 option	state	-	94846bbebc66c908dacbe969
@@ -765,12 +777,12 @@ option	summary	-	02fc49730badb30a48bbe4fa
 option	supersedes	-	1af9d647a8a617dfcb1b29a2
 option	supplied-draws	-	2954998070af08ecf56f4787
 option	support-distribution	-	66540238accb3d92cceebd32
-option	support-request	-	86bbe602393972016d99600a
+option	support-request	-	bd8b0fc11416717364a7d3be
 option	template	-	4d52c4e527f83aa6095be413
 option	term	-	f93d954f74ed28095ddb0a95
 option	theme	-	7577fe0c0e715d9356f29f5c
 option	theme-patch	-	58c19149bffa69bd2585369f
-option	threads	-	e9b6b393fbd85fea553e292a
+option	threads	-	a1eb9d95b1641022c0781034
 option	tile	-	6381307b9ecab9bff2d66a84
 option	tile-columns	-	d042f6c89db635bfaed626ff
 option	time	-	6589a9126de609c8bd4702d2
@@ -784,14 +796,15 @@ option	trace	-	3c5b5b9de536a3b970a2016a
 option	transform	-	c14aa4cd30d48e2bce670307
 option	transport	-	9a5b4ecd50279ed8962e2b3a
 option	trigger	-	9e67ceac86cdeb65bb6ac065
-option	trust-region-bounds	-	dcdc6bf2d12319b4787e2b2a
-option	trust-region-step	-	0da3fdb846e31cf96e33a6d9
+option	trust-project	-	a6a24286a681b6f779de1e41
+option	trust-region-bounds	-	cd17c12863a0ee654c01f328
+option	trust-region-step	-	b5bd478a28cf6a8aeea2f1a0
 option	uncertainty	-	7fba7e743b1b047f6e5a7f5c
-option	uncertainty-d-ofv	-	03725345ebd3bec4525df161
-option	uncertainty-draws	-	f8f90aac2bbc8050af916fbd
+option	uncertainty-d-ofv	-	12a2df6749f1e9f08c59fe13
+option	uncertainty-draws	-	c8986f5be1b46a94f968e681
 option	uncertainty-output	-	a3609972de3216d7d31f8317
-option	uncertainty-request	-	97c7164c835c277460a24a79
-option	unidentifiable-eta-policy	-	5e2ca95462e6504b74ed8c15
+option	uncertainty-request	-	e50dfefa8d6adecf43c0cbac
+option	unidentifiable-eta-policy	-	497b591f6cb445df2f378924
 option	unit	-	d53e6c56ec465fa992f373f9
 option	unit-definitions	-	aad8b3862efde6a55b7c3322
 option	unmatched	-	3c3c2527e38cd3004c56cd5b
@@ -801,8 +814,8 @@ option	value	-	79b1f21422f9f75dd8481997
 option	value-transform	-	113fa0a363465422b9796955
 option	values	-	705660986cda710186903165
 option	variance	-	d21f58250be1716b34b10cef
-option	variational-request	-	b8d98a44295e2210edc3a70d
-option	variational-step-check	-	d83060e2a541336601e936d5
+option	variational-request	-	12a4ea751e561079472fa351
+option	variational-step-check	-	ccdf670724abdedfe5169c02
 option	vectors	-	d016465f6249ff3d443b1b25
 option	verbose	-	071e047e7ca5e763993a6075
 option	verbosity	-	7f1811438667db2d2e248328
@@ -816,6 +829,7 @@ option	watermark	-	014d1448fb02059775bb776c
 option	weights	-	f0c6500bf05ffef6764be545
 option	width	-	a0a55d294448255d1d9bfd9d
 option	window	-	62b66b2aecee3e9c26f085ad
+option	with-dependencies	-	20fe9091413b0e6f55efc3d9
 option	with-variability	-	4795cfdbf5680bb10ddf51d7
 option	withhold-data	-	25643dd0e097a4596d20eaf0
 option	write	-	1fcc3bd9e6e0c8b495d0db34
@@ -888,11 +902,13 @@ document	events	-	9e093372f2ef5d893dfbedac
 document	execution-profile	-	c6b104181bd9a2838b53e40d
 document	experimental-design-report	-	793ab498eafba6c1c9658822
 document	experimental-design-request	-	5744991d07939bee8798b202
+document	extension-lock	-	dd2d61f1b18ef5605db98211
 document	figure	-	932965de9510da98f53cb49f
 document	figure-list	-	63acfb27419f7eb4f8b3438f
 document	figure-resolution	-	e0404a7d68db79b2052476cf
 document	figure-verification	-	9017f92491482859a89cf550
 document	first-order-evaluation	-	159d9ee18354d234ecb5d7b5
+document	fisher-rao-request	-	8ea82d7b0d19640dc9c57134
 document	fit-benchmark-report	-	cf7f5baac51be4d82472c4bd
 document	fit-benchmark-request	-	21e8bb657c38e6bedcbda97d
 document	fit-pipeline-request	-	12131f81305e3e8669bfc94a
@@ -926,6 +942,9 @@ document	identifiability-report	-	71e4b3b8030ed6db086ceb0f
 document	identifiability-request	-	890ddebc7678cf9ea04f61e4
 document	imm-report	-	7ffc6dfbde1d397a35542e2b
 document	imm-request	-	c8b7d30bed902fc2ad977000
+document	importance-em-request	-	0c482ffae57dc825920cabfb
+document	importance-sampling-request	-	c797defc4c9b984d0fc8d618
+document	iterative-two-stage-request	-	fcbcc50a5dcedfa0c4f173a0
 document	job-exit	-	e83a33a1f7a71f68ee98a777
 document	job-remote	-	dcb9928f802eb9d6ba3b76cb
 document	job-request	-	6ac18c4602292ee64a51c3b2
@@ -935,6 +954,7 @@ document	laplace-adequacy-report	-	0592a76f8bf35d94c9275cd0
 document	lineage	-	6bce68b79b94703d20fc2e97
 document	local-sensitivity-report	-	0617400cf091bbe19ef69c55
 document	local-sensitivity-request	-	24902e4a8288a676fb0a87d8
+document	louis-request	-	1cda60c6a6a39eaf73e9f0a7
 document	method-attribution	-	bf832663987b1f6a7bdf9030
 document	mie-bioequivalence-design-report	-	73d2a54ebc8a8fef0e588a59
 document	mie-bioequivalence-design-request	-	c07fcd788399633feb7c3507
@@ -966,6 +986,10 @@ document	model-review	-	2d4c33892f302403ad3f85c2
 document	model-review-v1alpha1	-	3ba1060d9190731854e13faa
 document	model-revision	-	127fbfa0db7201871adbc382
 document	model-source	-	90939ef3eeaf9b3a4fc6e950
+document	model-text-association	-	75480ed33aeb045291d4303a
+document	model-text-build	-	e30697d0c4fdd35e2ff7b88e
+document	model-text-check	-	88ba7b0d802a73e2071c8a9f
+document	model-text-expansion	-	bb0e900a198cfd90984d53d0
 document	nca-check-request	-	1a06a341a0e0ee943410b19b
 document	nca-check-summary	-	87fe113dcbd1ee01693fc8f7
 document	network-edit	-	931f5618d41cad59d7e4bc76
@@ -1009,6 +1033,7 @@ document	population-prior	-	984c21a41381f75c8a7ea91c
 document	population-prior-check	-	0c38a6ad0b8ea1f73bebd394
 document	population-prior-predictive	-	353e93b7dbfb8ece8e699e37
 document	posterior-predictive	-	4f727d157c4d22ebc78957fd
+document	posterior-sampling-request	-	32aefd1cd29e311624c1c5fe
 document	postre-bank	-	0a6ba391f5d056f217c62a39
 document	postre-bank-check	-	def29391dd8658b31a0108b0
 document	postre-decision	-	8de2cb05901b71236a8c7295
@@ -1061,10 +1086,12 @@ document	reduction-report	-	96edd98a016a41ceb29d8736
 document	reduction-request	-	371e61a5ed85133da5a2f296
 document	reduction-trace	-	3a855f1f0148eb6e9fe2aeaa
 document	references	-	9c3b90bd0e29aeb02ac56825
+document	registered-build	-	d2a4cf0340a21340708e41c4
 document	request-preview	-	273912eec2b38e57e412b160
 document	run-bundle-manifest	-	7dd57b0e8d49434d046eeea7
 document	run-record	-	01293848de6831c8aa3c19ad
 document	run-table	-	6cf2a4c4ff0bd9fd6f409644
+document	saem-request	-	ad67f63e6d3a134d387c4504
 document	score-definition	-	ff385da5e1dcf8833f12aaf9
 document	screening-candidate-graph	-	b987f3d9ba93dbeb81791d44
 document	screening-catalog	-	495f1e1183d362ba86dd2e35
@@ -1090,6 +1117,7 @@ document	step-analysis	-	67b09a7f23b1aebd754cb6e2
 document	step-receipt	-	f81ec1c5b590853dffd99575
 document	structural-identifiability-report	-	5101c6bf326a724c64c517d0
 document	structural-identifiability-request	-	01358207ebae9c0b425e1a78
+document	support-distribution-request	-	5f69185a8889a5857c92e6f5
 document	surface-exploration-point	-	7063da0cab761a30e2bf4d50
 document	surface-exploration-report	-	d2158995b7a1ae3f2eda80ba
 document	surface-exploration-request	-	e2276e5c01404aeb2e43cb63
@@ -1106,6 +1134,7 @@ document	ui-agent-request	-	d8c4cdb358ed461aa22a7be8
 document	ui-agent-response	-	54effa234aa7d418fbd393f6
 document	ui-diagnostic	-	76e46d06e16919b420b593fe
 document	unit-definitions	-	1c545327145e58785ff6c743
+document	variational-request	-	98411a6a70a09f4b2cf52ef5
 document	virtual-population-report	-	022bdaf572be80c3b66080af
 document	virtual-population-request	-	ff14897542ddf5cb2969dc0b
 document	vpc-request	-	d6939d29f7e9b6dc76dbc73a
@@ -1135,83 +1164,83 @@ optimizer	variational	-	1a04a77c82fe723de3f4ca45
 method	aalasso	-	480ce83403dba796bb347ead
 method	abc-smc	-	125df7877efaab0780482e2e
 method	aggregate-moments	-	c949e8f56978e1e20fb1f8cf
-method	agq-nodes	-	7869021c0293a2f915dde5ed
+method	agq-nodes	-	2f647f986279b4cbd72b28b4
 method	aic-model-averaging	-	16ddf43c3cff58cde9de9fce
 method	alasso	-	e644172af1f4a2738999f00e
-method	armijo-line-search	-	4d3176f0b00b6955d8334be6
-method	bayesian-group-lasso	-	20c65e9442e1bfcbe91db9a3
+method	armijo-line-search	-	7ab8d29c4d31d6a6f4ffed7c
+method	bayesian-group-lasso	-	21e4cc78f38a6e0c8a6a5933
 method	bdf	-	4810d8aa92b3fc19dc969398
-method	bfgs	-	8808a4f3773a2a8ad8851007
+method	bfgs	-	b6a4cb6bb2c26f20bdddf607
 method	bic	-	ced7fb7408587836df92fb99
 method	binless-quantile-regression	-	048bee67bf056e58a04b064a
 method	bootstrap-model-selection	-	f348e11d67a0afd41643b1ac
 method	categorical-vpc	-	9647b09e7d561f913032a466
 method	causal-er	-	98ee15b7db56de29ca3b5c62
 method	censored-likelihood	-	9cf8d747d38f1518e37e1cfb
-method	chain-diagnostics	-	3648afafe7b880a9741b3774
+method	chain-diagnostics	-	fe53f4ac4db3b96d38fc1ec5
 method	classify	-	c5fd119603f25b334ed8415b
-method	cma-es	-	0e0b9d6d25639355da97d4ba
-method	coleman-li-trust-region	-	d7a836d825193f133a70437e
+method	cma-es	-	43d977d7bf16a61e0b13f2da
+method	coleman-li-trust-region	-	b0260a8c0cc40a27bfc138c1
 method	competing-cause-specific	-	c4d4978c618260aee88e022b
 method	complete-data-louis	-	48dfad590456caa8d41d51b1
 method	compose-stage	-	63bfeaaf14d45513472ab592
 method	composite-score	-	31bff8a6330298f2e62231f4
-method	contracted-adjoint	-	7f5f2d346f2432718dfba59b
+method	contracted-adjoint	-	9b7eb88813de8cb0ed8bf267
 method	cossac	-	96f97fcea95830f4cc566e00
 method	covsamba	-	b42ed36af170d0492a62c4ee
 method	d-ofv	-	c986fdb1e6b75142c631afac
-method	damped-newton	-	b1b9694d9cd1665bda7e8722
+method	damped-newton	-	2655781936fced7bfac572ea
 method	decode	-	3822ab5c40b174705fb901a2
 method	derived-metric-comparison	-	e2cc3bea68c0cec909adc822
 method	deterministic-mechanistic-likelihood	-	ef31668f2315b618146dc21e
 method	discriminate-mapped	-	b7a357dfc9b8ec40ca4645d2
 method	discriminate-parametric	-	5c24097e3fa3ee4ea5f6cbc9
 method	esdirk34	-	b80004b0a8c954b6b40d74a1
-method	ess	-	d9cd3647f0606488dcdb3f89
+method	ess	-	a7214963d4009688cadba843
 method	event-process-vpc	-	8d7ea4d1185cc0a59b738900
-method	expected-curvature	-	c0e46d3b801bf8c249db320a
-method	factored-joint-pass	-	32d4c20f336cb01ca33ce0ee
+method	expected-curvature	-	24769d05a82c1f926d819732
+method	factored-joint-pass	-	9a1f5d046e9bc9ab5e612aa3
 method	first-order-fisher-rao	-	835928d48ec5c823502fa0fd
-method	first-order-gaussian-continuous	-	9ffe4a9df5d8975119cca17c
-method	fisher	-	92524c107be1dd06a058eee8
-method	fisher-scoring	-	5ecd9c6a93bb8d6a0a918c9d
+method	first-order-gaussian-continuous	-	fa6c1e557d2f513672485122
+method	fisher	-	c1471aeb0f93cbe5136bdb2d
+method	fisher-scoring	-	55a9cf309b11a18877e0fbeb
 method	frem	-	c0b331f3ea7ebcff9062cf6d
-method	full-fisher-rao-trust-region	-	e894ff3fbfdf8acfeb4cdbbf
+method	full-fisher-rao-trust-region	-	52b1e3c6fa13c031c8b7e1b3
 method	full-model	-	81d9c089417357e4da39f264
-method	gage	-	467b678f2cd27c4eaea524c4
+method	gage	-	f998202bcb6c43ae03eab73c
 method	geometric-distance	-	2f7cd95195740d821906d31b
 method	glorot-normal	-	3e478e01a5b27585b4c24dda
 method	glorot-uniform	-	82717b047103cc50f42006d3
 method	gp-surrogate-screen	-	c6464d65267ec077f174586a
 method	gradient-activity	-	083c695fba00c1742d561e9b
-method	group-lasso	-	7fc25eed199d9713a03994e2
+method	group-lasso	-	1d89f0ce5508f35937dc83eb
 method	held-out-density	-	3d4ecc66d808094ccb1756e2
 method	imm	-	6ea92bf927fa451439a73a47
-method	importance-em	-	35660fa02326888ad4451fbb
-method	importance-sampling	-	9c90bbc291e14cc480d27d52
-method	iterative-two-stage	-	5d05152b2f4f1d153af21e00
+method	importance-em	-	d94379b70adeff55276cb133
+method	importance-sampling	-	9e96835fc28e7d412f003c43
+method	iterative-two-stage	-	b3a9765d201fb13eca52afdd
 method	kernel-proportion	-	6b3c2f7417dac22ad142930a
 method	kernel-quantile	-	0d88ea62664c89a8e809e198
 method	laplace-adequacy	-	c17f858ccce80bef6743f8b7
-method	lbfgs	-	9f07df43b71798e952b5a46d
+method	lbfgs	-	5c1761ff61c25ff2ec03b7cd
 method	longitudinal-aipw	-	1dd0eab5297d69667943c658
 method	longitudinal-tmle	-	69f29387c69416aecc528e65
-method	marginal-integral	-	336c2558f5031d284270faa1
+method	marginal-integral	-	2dc240c629ae7fc8b5fc6e1c
 method	matrix-exponential	-	327cea583bacdef3064f1b4d
 method	mbam	-	8a9b38f70e16534cd2770340
-method	metropolis-gibbs	-	2fd3a8bb4d0377e84958577c
+method	metropolis-gibbs	-	0580775909911191bfbf10a8
 method	mie-be	-	08b92c3d3d6065c1bd24c214
 method	minimum-distance-curve	-	3bde36e0f7deaf297697b93d
-method	multistart	-	e950027d0d64a58f1877287c
-method	natural-gradient	-	52cb8222483005e4cd567bdc
+method	multistart	-	67f62c0b2419495e618b91a7
+method	natural-gradient	-	1725f46925440a148ca1dbeb
 method	nca-check	-	2e28a35b2889c29ac97ea8e2
-method	npag	-	2cdf6537dbee9ca3c99c356a
+method	npag	-	38576703786f6c4578f23047
 method	npde	-	c3e7279bd9db85f7163fda0c
-method	nuts	-	c886080da221ae8d0a4c4f56
+method	nuts	-	8e17566ae02a7fc0ab685c9d
 method	pareto-epsilon-constraint	-	5ec479a2779b18995d0e4452
 method	pcvpc	-	c24f4346fc8145214dceb414
 method	penalized-multinomial-logit	-	6583e455775ac95ec9f220df
-method	population-prior	-	9145ba0e93a02652b8e5a98c
+method	population-prior	-	7fb7691f6a1f9be6063ffc82
 method	posterior-predictive	-	f09cfc4adcd9bf4b4d6a5c3b
 method	postre-decide	-	6d1631cba3a5251c85a7da8e
 method	postre-lasso	-	8358dfe7935b465ad15ece9d
@@ -1219,15 +1248,15 @@ method	programmed-network	-	4291aa2713b976b783f9d053
 method	projpred	-	34fdcc24c0e1afd145a2dd2a
 method	qsp-virtual-population	-	eaa88bd751e5e03e60fe4bf9
 method	randomized-quantile-residuals	-	d7e63fef03f132d5b378b269
-method	rbfgs	-	dcd2d6102eacac9976112b14
+method	rbfgs	-	e58f68ed8180aa12e43f0ca1
 method	reference-corrected-vpc	-	b261a2ee723fd977fcf7d801
-method	regularized-horseshoe	-	763d053a9d76294b1a2e63df
+method	regularized-horseshoe	-	ee2daa92c593f757dcb1afc6
 method	restricted-cubic-spline	-	f63043fa828822c827c537bc
 method	robust-cvar	-	3347a2fd335df0bbecee4ae4
 method	rodas4	-	a369557f7d8d8ba30cfd465a
-method	rtr	-	8b10b004c231f30bacd3f3d1
-method	saddle-audit	-	1694ab4393b641d2ea1f9875
-method	saem	-	d1a1b988f489e3fa8e694f64
+method	rtr	-	a3243f0d55147b1995d47c85
+method	saddle-audit	-	97eb39fcb6c82ac35a320fff
+method	saem	-	4ecc59fb91ba16c24c34b77c
 method	samba	-	572ee3d83b2a7d6fcd2a8109
 method	sample-quantiles	-	971bca26c828fac09e63be52
 method	scm	-	ff30e343dfb24cb326fd50bf
@@ -1241,10 +1270,10 @@ method	spatial-refinement	-	1c70ca378c1f599542efb8f5
 method	stlsq	-	6f47581cc6c373c0d06d34c0
 method	structural-identifiability	-	ea75b9042b9012e9ed393781
 method	transit-absorption	-	73732d16e46b39a636c31f50
-method	trust-region	-	5694a7f049ce6ab327419764
+method	trust-region	-	4af5187b1fe143bb2ea2b607
 method	tsit45	-	165d57e90abfa5a793f52286
 method	tsit45-jet	-	03251cce3b8ba70ec9e861c2
-method	variational	-	676882628f656a23aabf3f55
+method	variational	-	a38fe47840e073941d580245
 method	vern7-jet	-	14d86bd3cab9e475b2a66032
 method	vpc	-	03bddcd2f72f9966b76a5508
 method	vuong	-	a0b0deaeb475d7d116c1ecbe
@@ -1254,6 +1283,7 @@ lesson	prior-release	bayesian-inference	5ce1ae523ee923527cfdfda1
 lesson	covariance-count	convergence	0bfb9902c1f3d5a305a8704e
 lesson	inner-search	convergence	974db3f3bde01522f86dea97
 lesson	forecast-window	covariates	7a36e390b2d89d5a13715c7d
+lesson	frem-experiment	covariates	857c40dba959bbfd279c4db2
 lesson	level-shrinkage	diagnostics	dee11ebb60a7e1803d1f69c1
 lesson	nearest-point	diagnostics	9f1e53296ac2f99a60840b76
 lesson	shape-diagnostic	diagnostics	c3114e6864f355850c2d9fcd
@@ -1267,15 +1297,21 @@ lesson	paired-figures	figures	2dd5b7a0d929ccc1ef824d2f
 lesson	bank-functions	high-dimensional	cf71be0f480d83485811861e
 lesson	oral-exchange	interchange	baa74fc962611d6a99d8cd25
 lesson	child-names	joint-models	65dafe833556c1672fd77a9b
+lesson	atlas-study	language-atlas	6e257241d7345bf0a7d82329
 lesson	conditional-point	marginal-likelihood	856e3628032114ea71b792ef
 lesson	objective-choice	marginal-likelihood	74fe93dac91889058de45cf1
 lesson	prior-moments	marginal-likelihood	4a6129e9261c4c5f86478b19
 lesson	language-builds	model-language	af922fdd815e36fcf5b1efa2
 lesson	language-check	model-language	e4f55031b2c959be66cd09d8
+lesson	language-composition	model-language	27845bd2c1b0d91ab5531315
 lesson	language-export	model-language	9d5697652c895fc0c6d923d3
 lesson	language-fits	model-language	f8138be317b10e4ff4d14364
+lesson	language-modules	model-language	21fd4e54b0bf5b32a5ecb172
 lesson	language-recipes	model-language	b2430dcdf8b1df779bd57386
+lesson	language-restore	model-language	a740d674c756c8d86c60ec4b
+lesson	language-study	model-language	6c28bb2fd8b7a22bf82787bf
 lesson	library-dsl	model-library	5427c76d2a23a576da78b81f
+lesson	library-study	model-library	b2374b39113c5bce7889fe67
 lesson	direction-information	model-selection	5cc9c0894f527d7413add6ff
 lesson	tuning-trials	model-selection	9e2942afa8a91e68a4eacda9
 lesson	geometric-law	observation-models	1e1228f657cabdfd1313b833
@@ -1291,6 +1327,7 @@ lesson	plotset-author	plotting	574efae0faa0d48a4090547f
 lesson	project-views	projects	dfbdec32c8f1c20583115ee8
 lesson	sweep	projects	169c4f428b10439174c98e1e
 lesson	effect-shape	random-effects	d1fed2fa56eb8091b0a563a5
+lesson	group-occasion	random-effects	4449d614c3f7bc161981e6db
 lesson	lumped-occasions	random-effects	d75322c6f8825a77308bae27
 lesson	extra-times	simulation	190bbe35fbcce43352896f1f
 lesson	guard-input	simulation	ca325d9abf5c2c20256d3cc9

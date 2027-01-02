@@ -19,7 +19,7 @@ Run `python3 examples/language/builds.py --source ../mantra` with MANTRA on PATH
 - [extensions.mantra](extensions.mantra) compares two occasion groupings, two network sizes and two covariate sets. [frem-events.json](frem-events.json) copies the synthetic fixture from `examples/models/frem-covariates/events.json` in MANTRA. The source check compares both event documents.
 - [expand.mantra](expand.mantra) uses [prepare.py](../authoring/prepare.py) and [broader.py](broader.py) to compare two calls to the same Lua module.
 
-The check varies `Requires` on the oral model and compares package contents, digests, semantic hashes and exports. When the derivation code changes, review the Model entry in `reference/language-values.txt`, update the examples and tests for changed behavior, then refresh `capabilities.sha256` with the SHA-256 digest of the listed file from the MANTRA source tree.
+The check varies `Capabilities` on the oral model and compares package contents, digests, semantic hashes and exports. When the derivation code changes, review the Model entry in `reference/language-values.txt`, update the examples and tests for changed behavior, then refresh `capabilities.sha256` with the SHA-256 digest of the listed file from the MANTRA source tree.
 
 ## Grammar and model package checks
 
@@ -28,3 +28,9 @@ The check varies `Requires` on the oral model and compares package contents, dig
 Run `python3 scripts/check_examples.py --appendices` with `MANTRA_SOURCE` pointing to the MANTRA checkout. The check regenerates the package schema in a temporary directory, compares the reader and model definitions, checks the excerpts against the example documents, and compiles positive and negative cases. The same check runs during a local render with MANTRA available and in the source checks before a push. The hosted render checks coverage and excerpts against the committed snapshot without requiring a checkout of MANTRA.
 
 [scripts/language_contract.py](../../scripts/language_contract.py) projects the package schema and reads `DistributionFamily::param_specs` and `parameter_meaning` for the argument lists. After reviewing changes to the model language, refresh the snapshot with `python3 scripts/language_contract.py --snapshot ../mantra`. Inspect the diff against the reader, update the affected entries and examples and run the source and executable checks again. Source locations for the worked comparisons include `mantra-model-text/src/{syntax,rows,vocabulary}.rs`, `assemble/{sections,accessories}.rs`, `mantra-model/src/parameter_relations.rs`, `mantra-authoring/src/capabilities.rs` and `mantra-model/src/composition/{lower,flatten}.rs`.
+
+## Replaying the study and composition
+
+Run `python3 scripts/release.py run python3 examples/language/release_study.py` from the book root after preparing the [book release](../../CONTRIBUTING.md#keeping-the-appendices-in-sync). The test uses temporary outputs. It checks the ten-participant subset against the oral records and compares the selected fit with the restored source and the exported analysis. The short fit must stop without convergence.
+
+The children in [pkpd](pkpd) use the simulation parameters. The [study](../library/studies/pkpd-composition) uses the fitting starts. The two sets have separate semantic pins. The original composition, the exposure example and the alternative module sources follow MANTRA's `examples/models/pkpd-composition`, `validation/model_composition/fixtures` and `validation/model_text/extensions`. The lab module follows the typed example in `crates/mantra-cli/tests/dsl_extensions.rs`. Read the local Lua files before running the trusted example. The check works in a copy and requires refusal after an edit to the locked module.

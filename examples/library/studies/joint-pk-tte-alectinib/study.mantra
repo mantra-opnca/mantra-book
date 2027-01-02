@@ -1,0 +1,53 @@
+Default build = study
+
+Model joint-pk-tte-alectinib
+
+Structural parameters
+    CL   = 1500  [L/d]  positive
+    V    = 3000  [L]    positive
+    H0   = 0.002 [1/d]  positive
+    BETA = 0     [L/mg] real
+
+Residual parameters
+    PROP = 0.25 [1] nonnegative
+
+Subject variability IIV
+    variance ETA_CL = 0.12
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/d]
+    V_i  = V [L]
+
+Differential equations PKTTE
+    State A
+    Dose into A
+
+    d(A)/dt = (-CL_i / V_i) * A
+
+Outputs
+    CONC = A / V_i
+    HAZ  = H0 * exp(BETA * (A / V_i - 0.6))
+
+Observe CONC from PKTTE
+    Prediction = output(CONC)
+    Unit = mg/L
+    Likelihood = proportional normal
+    sigma_prop = PROP
+
+Observe PFS from PKTTE
+    Prediction = output(HAZ)
+    Unit = 1/d
+    Likelihood = time to event
+    End of follow up = FU
+
+Data cohort
+    Events = "events.json"
+
+Fit settings analysis
+    Max iterations = 300
+    ODE relative tolerance = 1e-10
+    Threads = 1
+
+Build study
+    Data = cohort
+    Fit settings = analysis

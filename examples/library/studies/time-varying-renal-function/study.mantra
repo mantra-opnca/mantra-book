@@ -1,0 +1,51 @@
+Default build = study
+
+Model time-varying-renal-function-vancomycin
+
+Structural parameters
+    CLNR  = 0.5  [L/h]          positive
+    SLOPE = 0.03 [L/h/(mL/min)] positive
+    V     = 35   [L]            positive
+
+Residual parameters
+    SIGMA_ADD  = 1   [mg/L] nonnegative
+    SIGMA_PROP = 0.1 [1]    nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_V           = 0.04
+    variance ETA_CL          = 0.06
+    covariance ETA_V, ETA_CL = 0
+
+Covariates
+    CRCL imputation = step forward
+
+Inputs
+    CRCL_IN = covariate(CRCL) [mL/min]
+
+Individual parameters
+    V_i  = V * exp(ETA_V) [L]
+    CL_i = (CLNR + SLOPE * CRCL) * exp(ETA_CL) [L/h]
+
+Component PK
+    Type = one compartment linear
+    Clearance = CL_i
+    Volume = V_i
+    Administration = infusion
+
+Observe DV from PK
+    Prediction = central concentration
+    Unit = mg/L
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP
+
+Data cohort
+    Events = "events.json"
+
+Fit settings analysis
+    Threads = 1
+
+Build study
+    Data = cohort
+    Fit settings = analysis

@@ -1,0 +1,60 @@
+Default build = study
+
+Model simeoni-tumor-growth-inhibition
+
+Structural parameters
+    W0      = 0.08   [g]         positive
+    LAMBDA0 = 0.2    [1/d]       positive
+    LAMBDA1 = 1.1    [g/d]       positive
+    K2      = 0.0004 [mL/(ng.d)] positive
+    K1      = 0.6    [1/d]       positive
+
+Residual parameters
+    SIGMA_ADD  = 0.01 [g] nonnegative
+    SIGMA_PROP = 0.1  [1] nonnegative
+
+Subject variability IIV
+    Structure = blocks (ETA_W0), (ETA_LAMBDA1), (ETA_K2)
+    variance ETA_W0      = 0.04
+    variance ETA_LAMBDA1 = 0.04
+    variance ETA_K2      = 0.09
+
+Individual parameters
+    W0_i      = W0 * exp(ETA_W0) [g]
+    LAMBDA0_i = LAMBDA0 [1/d]
+    LAMBDA1_i = LAMBDA1 * exp(ETA_LAMBDA1) [g/d]
+    K2_i      = K2 * exp(ETA_K2) [mL/(ng.d)]
+
+Differential equations TGI
+    State A, AP, X1, X2, X3, X4
+    Dose into A
+    Initial X1 = W0_i
+
+    d(A)/dt  = -(20.832 + 0.144) * A + 2.0112 * AP
+    d(AP)/dt = 0.144 * A - 2.0112 * AP
+    d(X1)/dt = LAMBDA0_i * X1 /
+        (1 + ((LAMBDA0_i / LAMBDA1_i) * (X1 + X2 + X3 + X4)) ^ 20) ^ (1 / 20) - K2_i *
+        (1000 * A / 0.81) * X1
+    d(X2)/dt = K2_i * (1000 * A / 0.81) * X1 - K1 * X2
+    d(X3)/dt = K1 * (X2 - X3)
+    d(X4)/dt = K1 * (X3 - X4)
+
+Outputs
+    WTUMOR = X1 + X2 + X3 + X4
+
+Observe TUMOR_WEIGHT from TGI
+    Prediction = output(WTUMOR)
+    Unit = g
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP
+
+Data cohort
+    Events = "events.json"
+
+Fit settings analysis
+    Threads = 1
+
+Build study
+    Data = cohort
+    Fit settings = analysis

@@ -1,0 +1,20 @@
+Default build = study
+
+Composition pkpd-irm
+    Version = v1alpha1
+    Model pk = "pk.mantra"
+    Model pd = "pd.mantra"
+    Hash pk = "f68ec390d6ec01b290f1ea16dbef1413a0cd05463c0fa403f3c35fbdbca995bc"
+    Hash pd = "5a5884ecbbe97ccd3eac0a8abd449e17c55aaea18ac0d7fc44b36216418069c2"
+    Dose into pk
+    Connect pk.CP -> pd.CP_IN
+
+Data cohort
+    Events = "events.json"
+
+Fit settings analysis
+    Threads = 1
+
+Build study
+    Data = cohort
+    Fit settings = analysis

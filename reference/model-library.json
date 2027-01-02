@@ -18302,7 +18302,7 @@
         "license": "Same terms as the repository (see LICENSE)",
         "generator": "script",
         "script": "generate.py",
-        "description": "30 subjects, a single 100 mg oral dose, seven samples to 24 h; weight and age drawn, AGE not recorded in every sixth subject, concentrations from a conventional power/exponential covariate model in closed form by a script independent of MANTRA (mantra simulate refuses a FREM package)."
+        "description": "30 subjects, a single 100 mg oral dose, seven samples to 24 h; weight and age drawn, AGE not recorded in every sixth subject, concentrations from a conventional power/exponential covariate model in closed form by a script independent of MANTRA (mantra simulate draws from a FREM package only under a named experiment)."
       },
       "validation_evidence": [
         "validation/frem/README.md"
@@ -18588,7 +18588,7 @@
           "atol": 1e-09
         },
         {
-          "name": "simulate-refused",
+          "name": "simulate-unnamed",
           "tier": "quick",
           "args": [
             "simulate",
@@ -18598,7 +18598,7 @@
             "1"
           ],
           "expect_exit": 1,
-          "expect_stderr": "does not support a FREM model"
+          "expect_stderr": "name the experiment"
         },
         {
           "name": "vpc-simulation",
@@ -18684,11 +18684,11 @@
         }
       ],
       "inputs": {
-        "README.md": "5a293b840426a8baf9bac60da6ccc6912e667f43cdbd71952913e00d0fed7f18",
+        "README.md": "145dfa91ea6b2d714c71bcdf8c1deee03599dd623c5351fb65a44d8de0ec90c3",
         "build.sh": "6374843d05bcea77aa8d482079545b4b4d2ac12578dd3115e74943e0831fcfe2",
         "construction-request.json": "4fe39858943a61c7732872682b9da97fffc3ce2902dda1c2c552a8fbc32743b2",
         "events.json": "1764005a5a00ab8d27335cce6af49c6acd1e8f2ba1c0c3771a7e161e0c828344",
-        "example.toml": "51ddd62fc3bddfb9ef19f5247f63fc8b47ec04f5d6bc22e2ff4489ba1d8dbcfc",
+        "example.toml": "ba48bc0ec35deff6bdf1f63fb58857fd6fa4384a9020a87c3d042b4b060cdd16",
         "expected/evaluate.json": "7c680dff23f0ab26327ab693f5e7a3ebd905d1be5d022ce28e807f9e1f5c99f9",
         "expected/fit.json": "c86a97ffa3f00f9502053a60d440929c58b7da7dec5b3df41505cda866ead363",
         "expected/frem-report.json": "f03c4f5b88a9d96190481190b5d1f46516d87ad58ce57633608707b6a6f60f02",
@@ -18698,7 +18698,7 @@
         "expected/vpc-simulation.json": "4dae88c184ac57af86c758ac906f7ace0b78ad652e0d43f0374df4baf4a59b93",
         "expected/vpc.json": "6ca44b472ed3d687b383f18d94a61d24b8df2b232b41c5931f24faef02f34401",
         "figures/vpc.svg": "505270b0e273756d965df27816872797a65a5330ff04faba6fb3669e888a7c2a",
-        "generate.py": "c3ca944921915448f959b8d371f05f8184f9ce509d4256b342eb10ac3f8163c6",
+        "generate.py": "cc49c4f14113b10ee6762b5b2c9cd4889b0229c4cb56807837b8866f13a1a3b5",
         "model.json": "adb394760d43cc7f4a4cd4a952d13d7027f64b7fe47670dc96548e582c2c0b92",
         "report-request.json": "c95930be1b94acbc4beaa3ac7f08ca709af81a41a91692e81a8a20f0cb03a6a6",
         "vpc-request.json": "f56d6ef128e04013837389af00577b5179c336f06ce64ea4d9b6580f4c3f9f44"

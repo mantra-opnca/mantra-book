@@ -1,5 +1,5 @@
 Model neural-covariate-oral-one-compartment
-    Requires = pk.one_compartment, route.extravascular_first_order, iiv.lognormal,
+    Capabilities = pk.one_compartment, route.extravascular_first_order, iiv.lognormal,
         covariate.time_invariant, model.neural_network
 
 Structural parameters

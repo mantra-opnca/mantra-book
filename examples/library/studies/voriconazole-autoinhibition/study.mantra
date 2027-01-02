@@ -1,0 +1,73 @@
+Default build = study
+
+Model voriconazole-autoinhibition
+
+Structural parameters
+    KA        = 1.23   [1/h]  positive
+    V2        = 45     [L]    positive
+    Q         = 10.9   [L/h]  positive
+    V3        = 58.9   [L]    positive
+    B_CL_IM   = -0.186 [1]    real
+    B_CL_PM   = -0.746 [1]    real
+    B_RCLF_IM = -0.51  [1]    real
+    B_RCLF_PM = -0.44  [1]    real
+    CL0       = 60     [L/h]  positive
+    RCLF      = 0.25   [1]    positive
+    KIC       = 0.004  [1/h]  positive
+    IC50      = 0.01   [mg/L] positive
+
+Residual parameters
+    SD_ADD = 0.208 [mg/L] nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CL             = 0.0448
+    variance ETA_RCLF           = 0.259
+    covariance ETA_CL, ETA_RCLF = 0
+
+Individual parameters
+    CL0_i  = CL0 *
+        exp(categorical_condition(covariate = CYP2C19, equal_to = IM, then = B_CL_IM,
+        otherwise = categorical_condition(covariate = CYP2C19, equal_to = PM,
+        then = B_CL_PM, otherwise = 0)) + ETA_CL) [L/h]
+    RCLF_i = RCLF *
+        exp(categorical_condition(covariate = CYP2C19, equal_to = IM, then = B_RCLF_IM,
+        otherwise = categorical_condition(covariate = CYP2C19, equal_to = PM,
+        then = B_RCLF_PM, otherwise = 0)) + ETA_RCLF) [1]
+
+Differential equations VORICONAZOLE
+    State DEPOT, CENT, PERI [mg]
+    State CINH [mg/L]
+    Extravascular dose = into DEPOT
+    Extravascular dose bioavailability = 0.876
+    Extravascular dose lag = 0.237
+
+    d(DEPOT)/dt = -KA * DEPOT
+    d(CENT)/dt  = (KA * DEPOT - (CL0_i / V2) *
+        (RCLF_i + (1 - RCLF_i) * (1 - CINH / (IC50 + CINH))) * CENT - (Q / V2) * CENT) +
+        (Q / V3) * PERI
+    d(PERI)/dt  = (Q / V2) * CENT - (Q / V3) * PERI
+    d(CINH)/dt  = KIC * (CENT / V2 - CINH)
+
+Outputs
+    CP = CENT / V2 [mg/L]
+
+Observe CONC from VORICONAZOLE
+    Prediction = output(CP)
+    Unit = mg/L
+    Likelihood = additive normal
+    sigma_add = SD_ADD
+
+Held parameters
+    Parameter = IC50
+
+Data cohort
+    Events = "events.json"
+
+Fit settings analysis
+    Threads = 1
+    Max iterations = 150
+
+Build study
+    Data = cohort
+    Fit settings = analysis

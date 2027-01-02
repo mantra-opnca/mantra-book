@@ -1,0 +1,67 @@
+Default build = study
+
+Model sigmoid-emax-effect-compartment
+
+Structural parameters
+    CL    = 0.2  [L/min] positive
+    V1    = 9    [L]     positive
+    Q     = 0.5  [L/min] positive
+    V2    = 14   [L]     positive
+    KE0   = 0.08 [1/min] positive
+    CE50  = 0.5  [mg/L]  positive
+    GAMMA = 2.5  [1]     positive
+    EMAX  = 90   [%]     positive
+
+Residual parameters
+    PROP_CP   = 0.1 [1] nonnegative
+    SD_EFFECT = 3   [%] nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CL   = 0.09
+    variance ETA_V1   = 0.04
+    variance ETA_KE0  = 0.09
+    variance ETA_CE50 = 0.04
+    Other covariances = 0
+
+Individual parameters
+    CL_i   = CL * exp(ETA_CL) [L/min]
+    V1_i   = V1 * exp(ETA_V1) [L]
+    KE0_i  = KE0 * exp(ETA_KE0) [1/min]
+    CE50_i = CE50 * exp(ETA_CE50) [mg/L]
+
+Differential equations PKPD
+    State A1, A2 [mg]
+    State CE [mg/L]
+    Dose into A1
+
+    d(A1)/dt = (-(CL_i / V1_i) * A1 - (Q / V1_i) * A1) + (Q / V2) * A2
+    d(A2)/dt = (Q / V1_i) * A1 - (Q / V2) * A2
+    d(CE)/dt = KE0_i * (A1 / V1_i - CE)
+
+Outputs
+    CP     = A1 / V1_i [mg/L]
+    EFFECT = EMAX * (CE / CE50_i) ^ GAMMA / (1 + (CE / CE50_i) ^ GAMMA) [%]
+
+Observe CONC from PKPD
+    Prediction = output(CP)
+    Unit = mg/L
+    Likelihood = proportional normal
+    sigma_prop = PROP_CP
+
+Observe PARALYSIS from PKPD
+    Prediction = output(EFFECT)
+    Unit = %
+    Likelihood = additive normal
+    sigma_add = SD_EFFECT
+
+Data cohort
+    Events = "events.json"
+
+Fit settings analysis
+    Threads = 1
+    Max iterations = 80
+
+Build study
+    Data = cohort
+    Fit settings = analysis

@@ -1,0 +1,63 @@
+Default build = study
+
+Model hmm-fev1-two-state
+
+Structural parameters
+    FEV1R = 1.8       [L] positive
+    T_RE  = -2.944439 [1] real
+    SLP   = 0         [1] real
+
+Residual parameters
+    SHIFT_E = -0.25     [L] real
+    SIGMA   = 0.2       [L] positive
+    PI_E    = -2.197225 [1] real
+    T_ER    = -1.734601 [1] real
+
+Subject variability IIV
+    Structure = blocks (ETA_FEV1R), (ETA_RE)
+    variance ETA_FEV1R = 0.03
+    variance ETA_RE    = 0.06
+
+Individual parameters
+    FEV1R_i = FEV1R * exp(ETA_FEV1R) [L]
+
+Differential equations DISEASE
+    State T
+    Dose into T
+
+    d(T)/dt = 1
+
+Outputs
+    FEV1R = FEV1R_i
+
+Observe FEV1 from DISEASE
+    Prediction = output(FEV1R)
+    Unit = L
+    Likelihood = hidden markov likelihood
+
+    Initial logits
+        remission    = reference
+        exacerbation = PI_E
+
+    Transition logits from remission
+        remission    = reference
+        exacerbation = T_RE + ETA_RE - SLP * covariate(TRT)
+
+    Transition logits from exacerbation
+        remission    = T_ER
+        exacerbation = reference
+
+    Emissions
+        remission    = normal(mu = prediction, sigma = SIGMA)
+        exacerbation = normal(mu = prediction + SHIFT_E, sigma = SIGMA)
+
+Data cohort
+    Events = "events.json"
+
+Fit settings analysis
+    Quadrature nodes = 11
+    Threads = 1
+
+Build study
+    Data = cohort
+    Fit settings = analysis

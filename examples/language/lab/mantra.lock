@@ -1,0 +1,31 @@
+{
+  "schema_version": "mantra.extension-lock/v1alpha1",
+  "configuration_sha256": "6df4c24bb6deb57f857f688ab0f5165f715f0d2d2277a9d2180cff75df013a6f",
+  "modules": [
+    {
+      "kind": "dsl_extension",
+      "id": "mantra.transit",
+      "version": "1.0.0",
+      "sha256": "01346afbaf76c4b82169e932116540000644ca7a5327602251351f322249d057"
+    },
+    {
+      "kind": "dsl_extension",
+      "id": "mantra.hmm",
+      "version": "1.0.0",
+      "sha256": "8767ee3e8f07bf819e2fdcf80bf75645b239e10f2aa4b30b771e05c03744302f"
+    },
+    {
+      "kind": "dsl_extension",
+      "id": "mantra.irt",
+      "version": "1.0.0",
+      "sha256": "e8fc1fa188e9f515b8171888e49b4f5bed072ade09a3082dd660ed31d1d94d68"
+    },
+    {
+      "kind": "dsl_extension",
+      "id": "lab.exponential",
+      "version": "1.0.0",
+      "path": "modules/lab.lua",
+      "sha256": "ea8943cb1be3e22c1362720810cbbef6efed38440a1d572c7e27ef43d5c83408"
+    }
+  ]
+}

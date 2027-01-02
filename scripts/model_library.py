@@ -89,7 +89,7 @@ def replay(source, slug, entry):
     meta = tomllib.loads((directory/'example.toml').read_text())
     with tempfile.TemporaryDirectory() as scratch:
         env = dict(os.environ, TMPDIR=scratch)
-        binary = str(source/'target/release/mantra')
+        binary = os.environ.get("MANTRA_BIN","mantra")
         harness.check_documents(binary, directory, meta, harness.schema_index())
         harness.check_data(binary, directory, meta, Path(scratch))
         run = subprocess.run(['sh'], cwd=source, env=env, text=True, input=recipe(entry))

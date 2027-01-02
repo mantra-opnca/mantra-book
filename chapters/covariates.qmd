@@ -170,6 +170,21 @@ In the validation model the generating values for weight alone and age alone wer
 
 These summaries are calculations in the validation study. The production report supplies the coefficients, remaining covariance, fractions explained and covariate contrasts. There is a practical reason to distinguish calculation of the association from inference about it. In the sparse design with complete covariates, the nominal 95% identity-scale intervals for the increment from weight after age covered the true value in 200 of 200 planned repetitions. The prespecified coverage range was 90% to 99%. The corresponding intervals constructed on the log scale covered in 193 of 200 repetitions. Agreement with an independent calculation of a determinant ratio gives little indication of the coverage of an interval for that ratio.
 
+### Simulating a cohort with measured covariates {#sec-frem-experiment}
+
+Suppose a study enrolled unusually heavy participants. For a predictive check on those participants, we may want to retain the measured weights. For a repetition of enrollment from the modeled population, variation in the weights is part of what we want to reproduce. The choice matters even with the same fitted covariance.
+
+Run these commands in `examples/models/frem-covariates` of the [release checkout](https://book.mantra.tools/model-library.html#sec-library-build).
+
+~~~sh
+mantra simulate model.json events.json --experiment joint --output joint.json
+mantra simulate model.json events.json --experiment conditional --output conditional.json
+~~~
+
+Both calculations give 210 predictions. With random draws off, `joint` evaluates the model at zero effects. The conditional calculation uses the mean of the effects given the recorded covariates. The starting model gives the same first prediction of 2.136 mg/L in both files. Compare this with sampling from the fitted joint distribution, where associations between weight and clearance can affect the conditional prediction. Omitting the experiment leaves the population unspecified and MANTRA refuses the simulation.
+
+For a population calculation or one propagating parameter uncertainty in `mantra metrics`, declare `frem_experiment` in the request. A typical calculation fixes the effects at zero. An individual calculation reads the supplied effects. Neither takes an experiment. For a cell-specific trajectory under `mantra outputs`, a missing category leaves more than one possible curve. The command requires the category to choose the cell.
+
 ### Weight measured during follow-up {#sec-forecast-window}
 
 A weight measurement at 7 h can help reconstruct a response at 6 h. An analysis made at 4 h has no access to that measurement. The distinction matters even when the prediction of interest lies beyond both times.

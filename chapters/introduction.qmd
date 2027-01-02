@@ -74,11 +74,22 @@ At half an hour the calculated concentrations differ by 0.021 mg/L. Even an assa
 
 ## Installation and command help {#sec-install}
 
-The simulated data can be regenerated using Python. Repeating the estimation requires the MANTRA command line interface (CLI). For a Unix system, a compatible executable named `mantra` in the working directory can be installed for an individual user as follows.
+Python regenerates the synthetic records. To estimate the parameters, install the MANTRA command line interface (CLI). The [installation instructions](https://mantra.tools/installation.html) describe the downloads for macOS, Linux and Windows. The [release archive](https://doi.org/10.5281/zenodo.25882838) identifies the software used for the examples. For a reproducible analysis record the platform as well as the version. Two executables built from the same source can differ in the last few digits of an estimate.
+
+For example, on a Mac with Apple silicon, run the following in an empty directory. The first two commands download the [v0.1.0 files](https://github.com/mantra-opnca/mantra/releases/tag/v0.1.0) and compare the two executables with the checksums published with the release. Continue only if both checks print `OK`.
+
+~~~sh
+gh release download v0.1.0 --repo mantra-opnca/mantra \
+  -p mantra-darwin-arm64 -p mantra-ui-darwin-arm64 -p SHA256SUMS
+grep -E '  mantra(-ui)?-darwin-arm64$' SHA256SUMS | shasum -a 256 -c -
+~~~
+
+The second executable opens the [terminal interface](https://book.mantra.tools/interfaces.html). The command examples use the first.
 
 ~~~sh
 mkdir -p "$HOME/.local/bin"
-install -m 755 ./mantra "$HOME/.local/bin/mantra"
+install -m 755 mantra-darwin-arm64 "$HOME/.local/bin/mantra"
+install -m 755 mantra-ui-darwin-arm64 "$HOME/.local/bin/mantra-ui"
 export PATH="$HOME/.local/bin:$PATH"
 mantra --version
 mantra fit --help

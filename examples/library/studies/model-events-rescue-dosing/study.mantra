@@ -1,0 +1,52 @@
+Default build = study
+
+Model model-events-concentration-triggered-rescue
+
+Structural parameters
+    CL = 7  [L/h] positive
+    V  = 40 [L]   positive
+
+Residual parameters
+    SIGMA_ADD  = 0.3 [mg/L] nonnegative
+    SIGMA_PROP = 0.1 [1]    nonnegative
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_CL          = 0.04
+    variance ETA_V           = 0.01
+    covariance ETA_CL, ETA_V = 0
+
+Individual parameters
+    CL_i = CL * exp(ETA_CL) [L/h]
+    V_i  = V * exp(ETA_V) [L]
+
+Differential equations PK
+    State A [mg]
+    Dose into A
+
+    d(A)/dt = -(CL_i / V_i) * A
+
+Model event rescue
+    When = A / V_i falls below 10
+    Then = IV dose of 500 after 1 [h]
+    Lifecycle = once
+
+Outputs
+    CONC = A / V_i [mg/L]
+
+Observe DV from PK
+    Prediction = output(CONC)
+    Unit = mg/L
+    Likelihood = combined normal
+    sigma_add = SIGMA_ADD
+    sigma_prop = SIGMA_PROP
+
+Data cohort
+    Events = "events.json"
+
+Fit settings analysis
+    Threads = 1
+
+Build study
+    Data = cohort
+    Fit settings = analysis

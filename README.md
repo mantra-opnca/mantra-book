@@ -24,7 +24,7 @@ Open [the local book](http://localhost:8000/). The PDF includes drafted chapters
 
 [Editorial roadmap](https://github.com/mantra-opnca/mantra-book/issues/1) · [Writing and review](CONTRIBUTING.md)
 
-The public build uses the supplied synthetic data and recorded estimates. It does not run MANTRA. With compatible `mantra` and `mantra-ui` executables on PATH, run `python3 scripts/check_examples.py` for the worked analyses. The [interface checks](CONTRIBUTING.md#interface-checks) also cover R, [PharmPy model edits](https://book.mantra.tools/interfaces.html#sec-pharmpy-fit) and the optional agents.
+The book uses [MANTRA v0.1.0](https://doi.org/10.5281/zenodo.25882838). Pages renders the supplied synthetic data and recorded estimates. A separate [release check](.github/workflows/release.yml) verifies the public executables and tagged source, checks for a newer stable release and repeats the analyses. See [reproduction instructions](CONTRIBUTING.md#keeping-the-appendices-in-sync). The [interface checks](CONTRIBUTING.md#interface-checks) also cover R, [PharmPy model edits](https://book.mantra.tools/interfaces.html#sec-pharmpy-fit) and the optional agents.
 
 ## Appendices
 

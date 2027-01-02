@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 ROUTES = {
     'introduction': 'architecture',
     'study-data': 'adppk-import data-binding reset-steady-state-conventions unit-definitions',
-    'model-language': 'model-text model-text-reference',
+    'model-language': 'model-text model-text-reference model-text-extensions model-text-coverage',
     'structural-models': 'model-ir model-macros model-authoring model-events model-map',
     'random-effects': 'covariate-trajectories',
     'observation-models': 'likelihood-library log-space-predictions',

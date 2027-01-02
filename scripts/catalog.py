@@ -13,15 +13,8 @@ SNAPSHOT=ROOT/'reference/catalog.json'
 
 
 def local_binary(source):
-    """Honor the selected executable, then prefer the most recent local build."""
-    if os.environ.get('MANTRA_BIN'):
-        return os.environ['MANTRA_BIN']
-    if source:
-        builds=[source/'target'/profile/'mantra' for profile in ('release','debug')]
-        found=[p for p in builds if p.is_file() and os.access(p,os.X_OK)]
-        if found:
-            return str(max(found,key=lambda p:p.stat().st_mtime_ns))
-    return shutil.which('mantra')
+    return os.environ.get('MANTRA_BIN')
+
 
 
 def clean(text):
@@ -51,6 +44,13 @@ def collect(exe):
             if a.get('help'):
                 r['help']=clean(a['help'])
             args.append(r)
+        # The commands export omits flags inherited from the DSL parent.
+        if c.get('name','').startswith('dsl ') and not any(a.get('long')=='trust-project' for a in args):
+            help_text=subprocess.check_output([exe,*c['name'].split(),'--help'],text=True)
+            if re.search(r'^\s+--trust-project\s*$',help_text,re.M):
+                args.append(dict(action='set_true',default_values=['false'],id='trust_project',long='trust-project',
+                                 max_values=0,min_values=0,required=False,value_name='TRUST_PROJECT',
+                                 value_type='logical',help='Allow the project Lua configuration and modules to run. Review the files before granting trust.'))
         return dict(about=clean(c['about']),result=c['result'],interactive=c['interactive'],arguments=args)
     return dict(version=commands['version'],commands={
         'global':entry(dict(about='Common options for MANTRA commands.',result='settings',
@@ -115,7 +115,7 @@ def check_binary(exe,source=None):
 
 # Confirm these exceptions against the committed R package on every source check.
 # A new wrapper or a missing one stops the check until the atlas is reviewed.
-CLI_ONLY = {'schema', 'global', 'dsl check', 'dsl build', 'dsl builds', 'dsl fmt', 'dsl export', 'dsl reference'}
+CLI_ONLY = {'schema', 'global', 'dsl check', 'dsl build', 'dsl builds', 'dsl fmt', 'dsl export', 'dsl reference', 'dsl fit', 'dsl expand', 'dsl restore', 'dsl extensions', 'dsl lock'}
 
 
 def has_r(name,cmd):

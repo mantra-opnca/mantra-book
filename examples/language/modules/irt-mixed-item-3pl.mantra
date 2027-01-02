@@ -1,0 +1,37 @@
+# Five items of a disability scale, a line each. The disability is a line in time, so it stands once for
+# each table. It builds to the package of the example library with the same name.
+Model irt-mixed-item-3pl
+
+Structural parameters
+    SLOPE = 0.35 [1/a] real
+
+# Scored 0 or 1, with a lower asymptote.
+Three parameter logistic items from DISEASE
+    Disability = D0_i + S_i * T
+    Item, Discrimination, Difficulty, Lower asymptote logit
+    REC,  1.5,            0,          -2.197225
+    CMD,  2,              0.5,        -2.944439
+    NAM,  1.2,            1,          -1.386294
+
+# Scored 1 to 4.
+Ordered logistic items from DISEASE
+    Disability = D0_i + S_i * T
+    Item, Discrimination, First cut, Increment 2, Increment 3
+    LNG,  1.5,            -0.5,      1.5,         1.5
+    WFD,  1,              0,         1.2,         1.2
+
+Subject variability IIV
+    Structure = dense
+    variance ETA_D0          = 1
+    variance ETA_S           = 0.15
+    covariance ETA_D0, ETA_S = 0
+
+Individual parameters
+    D0_i = ETA_D0 [1]
+    S_i  = SLOPE + ETA_S [1/a]
+
+Differential equations DISEASE
+    State T
+    Dose into T
+
+    d(T)/dt = 1

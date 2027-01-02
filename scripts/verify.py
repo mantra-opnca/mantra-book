@@ -109,7 +109,15 @@ import method_sources
 sources=method_sources.load()
 pdf_targets={unquote(row.split()[-1]) for row in subprocess.check_output(
     ['pdfinfo','-url',base/'mantra-book.pdf'],text=True).splitlines() if 'Annotation' in row}
-import model_library, library_page, construction
+import model_library, library_page, construction, studies
+from zipfile import ZipFile
+for name,v in studies.check().items():
+    assert 'study-'+v['slug'] in pages['model-library.html'].ids
+    with ZipFile(base/'library'/(name+'.zip')) as kit:
+        assert set(kit.namelist())==set(v['files'])|{'LICENSE','NOTICE'}
+        for file in v['files']:
+            assert kit.read(file)==(studies.DIR/name/file).read_bytes()
+
 library=model_library.load()
 library_html=pages['model-library.html']
 for slug,entry in library['entries'].items():
@@ -117,6 +125,10 @@ for slug,entry in library['entries'].items():
     url='model-library.html#'+fragment
     assert fragment in library_html.ids and slug in entries[url]['text'],slug
     assert 'run-'+slug in library_html.ids
+    assert library_html.source.count(library_page.study_panel(slug))==1,slug
+    assert library_page.BOOK+'#study-'+slug in pdf_targets,slug
+    if library_page.studies_for(slug):
+        assert 'mantra dsl fit' in entries[url]['text'],slug
     assert 'dsl-'+slug in library_html.ids and library_page.BOOK+'#dsl-'+slug in pdf_targets,slug
     assert library_html.source.count(library_page.dsl_panel(entry))==1,slug
     for record in entry['dsl'].values():

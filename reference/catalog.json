@@ -648,7 +648,7 @@
       ]
     },
     "compose": {
-      "about": "Flatten a composition over its child packages into one ordinary model package, and write the composition record beside it. `--child NAMESPACE=PATH` once per child. `--check` re-flattens and fails unless the result equals the committed `--output` byte for byte",
+      "about": "Flatten a composition (`mantra.model-composition/v1alpha2`; v1alpha1 is still read) over its child packages into one ordinary model package, and write the composition record beside it. `--child NAMESPACE=PATH` once per child. `--check` re-flattens and fails unless the result equals the committed `--output` byte for byte",
       "result": "report",
       "interactive": false,
       "arguments": [
@@ -1313,6 +1313,21 @@
           "value_type": "logical"
         },
         {
+          "action": "set",
+          "id": "experiment",
+          "long": "experiment",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "joint",
+            "conditional"
+          ],
+          "required": false,
+          "value_name": "EXPERIMENT",
+          "value_type": "string",
+          "help": "How a FREM model's covariates are treated, required of one and refused of any other model: `joint` draws the response effects and covariates together and does not read the recorded ones, `conditional` draws the response effects given each subject's recorded covariates. Without draws, `joint` gives the prediction at zero effects and `conditional` the one at their mean given the covariates"
+        },
+        {
           "action": "set_true",
           "default_values": [
             "false"
@@ -1578,7 +1593,7 @@
       ]
     },
     "metrics": {
-      "about": "Apply a derived-metric request (AUC, extrema and their times, threshold crossings and durations, responders, censored times to a condition, crossing and episode counts, running averages,...) to the endpoint trajectory of every subject's scenario, or to a composite item score's. The request is a separate artifact from the model: it never changes the model hash. Observation records in EVENTS are ignored — only doses, resets and covariates define the scenario. An `individual` population with an `ebe` source reads its artifact (a diagnostics report, a population evaluation or a fit's estimates) relative to REQUEST",
+      "about": "Apply a derived-metric request (AUC, extrema and their times, threshold crossings and durations, responders, censored times to a condition, crossing and episode counts, running averages,...) to the endpoint trajectory of every subject's scenario, or to a composite item score's. The request is a separate artifact from the model: it never changes the model hash. The values of the observation records in EVENTS are never read: doses, resets and covariates define the scenario, with each record's occasion where effects vary by occasion and the events the model's own rules give, which a record may trigger. An `individual` population with an `ebe` source reads its artifact (a diagnostics report, a population evaluation or a fit's estimates) relative to REQUEST",
       "result": "report",
       "interactive": false,
       "arguments": [
@@ -3381,11 +3396,13 @@
         },
         {
           "action": "set",
+          "documents": [
+            "louis-request"
+          ],
           "id": "louis_request",
           "long": "louis-request",
           "max_values": 1,
           "min_values": 1,
-          "not_a_document": "unregistered",
           "required": false,
           "value_name": "LOUIS_REQUEST",
           "value_type": "path",
@@ -7245,11 +7262,13 @@
         },
         {
           "action": "set",
+          "documents": [
+            "fisher-rao-request"
+          ],
           "id": "fisher_rao_request",
           "long": "fisher-rao-request",
           "max_values": 1,
           "min_values": 1,
-          "not_a_document": "unregistered",
           "required": false,
           "value_name": "FISHER_RAO_REQUEST",
           "value_type": "path",
@@ -7257,11 +7276,13 @@
         },
         {
           "action": "set",
+          "documents": [
+            "iterative-two-stage-request"
+          ],
           "id": "its_request",
           "long": "its-request",
           "max_values": 1,
           "min_values": 1,
-          "not_a_document": "unregistered",
           "required": false,
           "value_name": "ITS_REQUEST",
           "value_type": "path",
@@ -7269,11 +7290,13 @@
         },
         {
           "action": "set",
+          "documents": [
+            "saem-request"
+          ],
           "id": "saem_request",
           "long": "saem-request",
           "max_values": 1,
           "min_values": 1,
-          "not_a_document": "unregistered",
           "required": false,
           "value_name": "SAEM_REQUEST",
           "value_type": "path",
@@ -7281,11 +7304,13 @@
         },
         {
           "action": "set",
+          "documents": [
+            "importance-sampling-request"
+          ],
           "id": "importance_request",
           "long": "importance-request",
           "max_values": 1,
           "min_values": 1,
-          "not_a_document": "unregistered",
           "required": false,
           "value_name": "IMPORTANCE_REQUEST",
           "value_type": "path",
@@ -7293,11 +7318,13 @@
         },
         {
           "action": "set",
+          "documents": [
+            "importance-em-request"
+          ],
           "id": "importance_em_request",
           "long": "importance-em-request",
           "max_values": 1,
           "min_values": 1,
-          "not_a_document": "unregistered",
           "required": false,
           "value_name": "IMPORTANCE_EM_REQUEST",
           "value_type": "path",
@@ -7305,11 +7332,13 @@
         },
         {
           "action": "set",
+          "documents": [
+            "variational-request"
+          ],
           "id": "variational_request",
           "long": "variational-request",
           "max_values": 1,
           "min_values": 1,
-          "not_a_document": "unregistered",
           "required": false,
           "value_name": "VARIATIONAL_REQUEST",
           "value_type": "path",
@@ -7332,11 +7361,13 @@
         },
         {
           "action": "set",
+          "documents": [
+            "posterior-sampling-request"
+          ],
           "id": "sampling_request",
           "long": "sampling-request",
           "max_values": 1,
           "min_values": 1,
-          "not_a_document": "unregistered",
           "required": false,
           "value_name": "SAMPLING_REQUEST",
           "value_type": "path",
@@ -7344,11 +7375,13 @@
         },
         {
           "action": "set",
+          "documents": [
+            "support-distribution-request"
+          ],
           "id": "support_request",
           "long": "support-request",
           "max_values": 1,
           "min_values": 1,
-          "not_a_document": "unregistered",
           "required": false,
           "value_name": "SUPPORT_REQUEST",
           "value_type": "path",
@@ -7512,6 +7545,32 @@
           "value_name": "SOURCE",
           "value_type": "path",
           "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
+        },
+        {
+          "action": "set",
+          "id": "build_record",
+          "long": "build-record",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "result",
+          "required": false,
+          "value_name": "MANIFEST.json",
+          "value_type": "path",
+          "help": "The `manifest.json` of the `mantra dsl build` MODEL is from: the bundle then keeps it, and says which settings of this run are not the build's. Refused unless MODEL, the held parameters and the prior are that build's. It changes no result, and is refused without `--bundle`. `mantra dsl fit` gives it itself"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "keep_source",
+          "long": "keep-source",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "KEEP_SOURCE",
+          "value_type": "logical",
+          "help": "Keeps the `.mantra` document in the bundle too, whole: its comments and the builds that were not made with it, and the models and Lua modules it is written with. `mantra dsl restore` gives it back"
         },
         {
           "action": "set_true",
@@ -9798,6 +9857,68 @@
         }
       ]
     },
+    "project add-build": {
+      "about": "Registers the model a build of a `.mantra` document made, and how it came to be: a revision for the model as written, and one for what each recipe made of it, each `transformed_from` the one before, or `composed_from` the models of a composition. BUILD is the directory `mantra dsl build --out-dir` wrote. A revision the project has already is used again, whatever the build and its recipes are called now, and the document's other builds are not recorded. Nothing is built. Prints `mantra.registered-build/v1alpha1`. `mantra project record-attempt` does the same for the bundle of a `mantra dsl fit`",
+      "result": "report",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "id": "project",
+          "long": "project",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "store",
+          "required": true,
+          "value_name": "PROJECT",
+          "value_type": "path"
+        },
+        {
+          "action": "set",
+          "id": "build",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "directory",
+          "positional": 1,
+          "required": true,
+          "value_name": "BUILD",
+          "value_type": "path"
+        },
+        {
+          "action": "set",
+          "id": "revises",
+          "long": "revises",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "REVISES",
+          "value_type": "string",
+          "help": "The revision (an id or a name) the model as written is an edit of. Without it a model the project does not have is a new root: no name and no hash is read as descent"
+        },
+        {
+          "action": "set",
+          "id": "base",
+          "long": "base",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "BASE",
+          "value_type": "string",
+          "help": "The revision the model as written is, where the project has several of the same bytes"
+        },
+        {
+          "action": "set",
+          "id": "name",
+          "long": "name",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "NAME",
+          "value_type": "string",
+          "help": "A name in `refs.json` for the revision of the build's model"
+        }
+      ]
+    },
     "project add-data": {
       "about": "Registers a canonical event document as a data artifact and the view that is the whole of it. With `--source CSV --binding PROFILE --report REPORT` the three are registered too and the events name them as what they were bound from. `--corrects VIEW --reason TEXT` records a data correction (`mantra.data-correction/v1alpha1`): the new view supersedes VIEW for new work, and the evidence on VIEW stays as it was",
       "result": "report",
@@ -10498,6 +10619,17 @@
           "required": false,
           "value_name": "JOB",
           "value_type": "path"
+        },
+        {
+          "action": "set",
+          "id": "revision",
+          "long": "revision",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "REVISION",
+          "value_type": "string",
+          "help": "The revision (an id or a name) the bundle is a run of, which must hold the bundle's model. Without it the run is of the document's build the bundle keeps, where it keeps one, and else of the earliest revision with the same bytes"
         },
         {
           "action": "set",
@@ -19808,6 +19940,20 @@
           "value_name": "WATCH",
           "value_type": "logical",
           "help": "Keeps reading the file and reports each time its text changes, until interrupted"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "trust_project",
+          "long": "trust-project",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "TRUST_PROJECT",
+          "value_type": "logical",
+          "help": "Allow the project Lua configuration and modules to run. Review the files before granting trust."
         }
       ]
     },
@@ -19841,6 +19987,17 @@
         },
         {
           "action": "set",
+          "id": "settings",
+          "long": "settings",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "NAME",
+          "value_type": "string",
+          "help": "The `Fit settings` in force over the common ones, or `default` for the common ones alone. Without it, the set the build names, then the one `Default settings` names"
+        },
+        {
+          "action": "set",
           "documents": [
             "events"
           ],
@@ -19851,7 +20008,7 @@
           "required": false,
           "value_name": "EVENTS.json",
           "value_type": "path",
-          "help": "The events a `Construct FREM` recipe reads. No other build needs them"
+          "help": "The events of the printed fit, in place of those `Data` names, and what a `Construct FREM` recipe reads where the document names none for it"
         },
         {
           "action": "set",
@@ -19878,6 +20035,18 @@
           "help": "The directory the whole build goes to: the package, the held parameters and the prior it has, what its recipes report, and `manifest.json`, which says what each file is"
         },
         {
+          "action": "set",
+          "id": "record",
+          "long": "record",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": false,
+          "value_name": "RECORD.json",
+          "value_type": "path",
+          "help": "Where the record of a composition goes, as `mantra compose --record` writes it. The directory of `--out-dir` has it already"
+        },
+        {
           "action": "set_true",
           "default_values": [
             "false"
@@ -19890,6 +20059,1391 @@
           "value_name": "OVERWRITE",
           "value_type": "logical",
           "help": "Replace an existing file, or a directory this command wrote"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "trust_project",
+          "long": "trust-project",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "TRUST_PROJECT",
+          "value_type": "logical",
+          "help": "Allow the project Lua configuration and modules to run. Review the files before granting trust."
+        }
+      ]
+    },
+    "dsl fit": {
+      "about": "Makes one of a document's builds and fits it: `mantra dsl build --out-dir` and then the `mantra fit` command that prints, which the run records as its own. Any flag of `mantra fit` given here stands over the document's `Fit settings`. Nothing is fitted where the build has an error",
+      "result": "text",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "id": "file",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "model_text",
+          "positional": 1,
+          "required": true,
+          "value_name": "FILE",
+          "value_type": "path",
+          "help": "The `.mantra` document, or `-` for standard input"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "events"
+          ],
+          "id": "events",
+          "max_values": 1,
+          "min_values": 1,
+          "positional": 2,
+          "required": false,
+          "value_name": "EVENTS",
+          "value_type": "path",
+          "help": "The events to fit, in place of those `Data` names. What a recipe reads stays what the document says, where it says it"
+        },
+        {
+          "action": "set",
+          "id": "build",
+          "long": "build",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "NAME",
+          "value_type": "string",
+          "help": "The build to fit: a `Build` section's name, or `base` for the model as written. Without it, the one `Default build` names, and `base` where the document names none"
+        },
+        {
+          "action": "set",
+          "id": "settings",
+          "long": "settings",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "NAME",
+          "value_type": "string",
+          "help": "The `Fit settings` in force over the common ones, or `default` for the common ones alone. Without it, the set the build names, then the one `Default settings` names"
+        },
+        {
+          "action": "set",
+          "id": "out_dir",
+          "long": "out-dir",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "directory",
+          "required": false,
+          "value_name": "DIR",
+          "value_type": "path",
+          "help": "The directory the build is written to. Without it, `builds/BUILD` beside the document; the last build of the same name from the same document is replaced there, and nothing else is"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "dry_run",
+          "long": "dry-run",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "DRY_RUN",
+          "value_type": "logical",
+          "help": "Makes the build and prints its settings and the fit command, writes nothing and fits nothing"
+        },
+        {
+          "action": "set",
+          "id": "entry_law",
+          "long": "entry-law",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "entrant_population",
+            "origin_population"
+          ],
+          "required": false,
+          "value_name": "LAW",
+          "value_type": "string",
+          "help": "Whose random effects the subjects of a model with a delayed entry have: `entrant_population`, the subjects who entered, or `origin_population`, the population they survived from, whose likelihood is divided by each subject's marginal probability of being event-free at entry and whose objective is named `survival_selected(...)`. Required where a `time_to_event` endpoint declares an `entry`, and refused for every other model"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "exclude_zero_variance_records",
+          "long": "exclude-zero-variance-records",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "EXCLUDE_ZERO_VARIANCE_RECORDS",
+          "value_type": "logical",
+          "help": "Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point: a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name"
+        },
+        {
+          "action": "set",
+          "id": "resume",
+          "long": "resume",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "result",
+          "required": false,
+          "value_name": "RESUME",
+          "value_type": "path",
+          "help": "A directory for the checkpoints of a stage that writes them, kept under the hash of the analysis's inputs: the model package, the bound data, the configuration or pipeline request, the held parameters and the runtime policy but its thread count. A rerun of the same analysis with the same directory resumes where the last one stopped, at any thread count, and gives the same result bytes; a pipeline reads a finished stage back whole. Another analysis keeps its own checkpoints there. A fit whose optimizer writes no checkpoints is refused"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "100"
+          ],
+          "id": "checkpoint_every",
+          "long": "checkpoint-every",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "CHECKPOINT_EVERY",
+          "value_type": "integer",
+          "help": "A posterior sampler's checkpoint interval, in transitions. An EM stage writes one after every iterate"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "30"
+          ],
+          "id": "max_iterations",
+          "long": "max-iterations",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "MAX_ITERATIONS",
+          "value_type": "integer"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "historical"
+          ],
+          "id": "plateau_objective",
+          "long": "plateau-objective",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "historical",
+            "absolute",
+            "relative"
+          ],
+          "required": false,
+          "value_name": "PLATEAU_OBJECTIVE",
+          "value_type": "string",
+          "help": "Plateau stop's objective-change test: `historical` (the fitter's own: absolute for the trust-region fitters, relative for the others), `absolute` (change < `objective_tolerance`) or `relative` (change < `objective_tolerance * (1 + |objective|)`)"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "historical"
+          ],
+          "id": "plateau_step_gate",
+          "long": "plateau-step-gate",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "historical|none|BOUND",
+          "value_type": "string",
+          "help": "Trust-region plateau's step-length condition: `historical` (step < 1e-5), `none`, or a bound. Trust-region fitters (`rtr`, on a plan of any latent structure) only"
+        },
+        {
+          "action": "set",
+          "id": "acceptance_ratio",
+          "long": "acceptance-ratio",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "RATIO",
+          "value_type": "number",
+          "help": "Trust-region step acceptance: a step is taken when the actual-to-predicted reduction exceeds this (default 1e-4). Must be in [0, 0.25)"
+        },
+        {
+          "action": "set",
+          "id": "radius_min",
+          "long": "radius-min",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "RADIUS",
+          "value_type": "number",
+          "help": "Smallest trust-region radius (default 1e-12)"
+        },
+        {
+          "action": "set",
+          "id": "radius_max",
+          "long": "radius-max",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "RADIUS",
+          "value_type": "number",
+          "help": "Largest trust-region radius (default 100)"
+        },
+        {
+          "action": "set",
+          "id": "armijo_c1",
+          "long": "armijo-c1",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "C1",
+          "value_type": "number",
+          "help": "Armijo sufficient-decrease constant of the line-search optimizers: a step is taken when it delivers at least this fraction of the decrease its gradient predicts (default 1e-2). A value as small as 1e-4 accepts much longer steps"
+        },
+        {
+          "action": "set",
+          "id": "armijo_backtrack",
+          "long": "armijo-backtrack",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "FACTOR",
+          "value_type": "number",
+          "help": "Factor a rejected line-search step is multiplied by (default 0.5)"
+        },
+        {
+          "action": "set",
+          "id": "armijo_max_trials",
+          "long": "armijo-max-trials",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "N",
+          "value_type": "integer",
+          "help": "Trials before a line search gives up (default 20 for natural-gradient, fisher and euclidean; 25 for bfgs, lbfgs and rbfgs)"
+        },
+        {
+          "action": "set",
+          "id": "conditional_hessian_stop_below",
+          "long": "conditional-hessian-stop-below",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "EIGENVALUE",
+          "value_type": "number",
+          "help": "End the fit, not converged, at the first point where a subject's (or group's) conditional Hessian has a prior-whitened eigenvalue under this. Off by default: the fit's `conditional_hessian_audit` reports such a block either way, and stopping on it saves iterations without changing the estimates. Costs one exact Hessian per block per iteration"
+        },
+        {
+          "action": "set",
+          "id": "conditional_hessian_flag_below",
+          "long": "conditional-hessian-flag-below",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "EIGENVALUE",
+          "value_type": "number",
+          "help": "Report a Laplace block (a subject, or a group for the group fitters) as nearly singular when the smallest eigenvalue of its prior-whitened conditional Hessian is below this (1: the data say nothing about a direction; below 1: the data term is not concave at the mode; 0: the Hessian is singular). The fit's `conditional_hessian_audit` names the blocks. It changes what is reported, never the fit. A large value lists every block"
+        },
+        {
+          "action": "set",
+          "id": "covariance_pivot_floor",
+          "long": "covariance-pivot-floor",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "FRACTION",
+          "value_type": "number",
+          "help": "How far the fit follows a random-effect covariance toward singular: a trial point is refused when a Cholesky pivot of Omega, Pi, Rho or a group covariance is at or below this fraction of its variance (default 1e-14, where the covariance stops being positive definite as a matrix; 0 follows a pivot until it is no longer a positive number). A fit that meets it says so in its trace and boundary diagnostics"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "allow_fewer_subjects_than_omega_coordinates",
+          "long": "allow-fewer-subjects-than-omega-coordinates",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "ALLOW_FEWER_SUBJECTS_THAN_OMEGA_COORDINATES",
+          "value_type": "logical",
+          "help": "Fit with fewer subjects than Omega has free coordinates, which is refused by default: the data do not determine such a covariance. The fit says so in its boundary diagnostics and its uncertainty is not qualified"
+        },
+        {
+          "action": "set",
+          "id": "agq_nodes",
+          "long": "agq-nodes",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "N",
+          "value_type": "integer",
+          "help": "Adaptive Gauss-Hermite nodes per random-effect dimension: fit `AdaptiveGaussHermiteContinuous` (`n^q` nodes per subject, centred at each subject's conditional mode and scaled by its exact conditional Hessian) instead of `LaplaceContinuous`. `1` is the Laplace objective itself. Plain single-level subject random effects only"
+        },
+        {
+          "action": "set",
+          "id": "agq_grid_factor",
+          "long": "agq-grid-factor",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "lower-cholesky-of-inverse",
+            "inverse-transpose-cholesky"
+          ],
+          "required": false,
+          "value_name": "FACTOR",
+          "value_type": "string",
+          "help": "The factor `A` with `A A^T = H^-1` that scales the adaptive grid (default `lower-cholesky-of-inverse`; `inverse-transpose-cholesky` is `L_H^-T`, the convention of FeRx). A tensor grid is not rotation-invariant, so the two give different finite-`n` objectives; compare objective values and likelihood-ratio statistics only at the same node count, factor and random-effect order. Requires `--agq-nodes` of at least 2"
+        },
+        {
+          "action": "set",
+          "id": "agq_anchor",
+          "long": "agq-anchor",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "conditional-hessian",
+            "prior-floored"
+          ],
+          "required": false,
+          "value_name": "ANCHOR",
+          "value_type": "string",
+          "help": "The matrix the grid factor is taken of (default `conditional-hessian`). `prior-floored` raises every eigenvalue of the prior-whitened conditional Hessian below one to one, so the grid is never wider than the random-effect prior along any direction; it is the default grid, bit for bit, for every subject whose observation term is convex at its mode, and differs only where the conditional-Hessian audit reads an eigenvalue below one (a mode near a fold, where the Hessian-scaled grid overstates the subject's likelihood). A different finite-`n` objective: compare values only at the same anchor. Requires `--agq-nodes`"
+        },
+        {
+          "action": "set",
+          "id": "max_quadrature_points",
+          "long": "max-quadrature-points",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "N",
+          "value_type": "integer",
+          "help": "Refuse an adaptive grid larger than this many nodes per subject (default 100000). A refusal guard only: it never reduces the requested node count"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "expected_curvature",
+          "long": "expected-curvature",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "EXPECTED_CURVATURE",
+          "value_type": "logical",
+          "help": "Fit `LaplaceExpectedCurvatureContinuous`: the one-node Laplace term at each subject's exact conditional mode with the conditional Hessian replaced by the expected information `Omega^-1 + sum_j w_j g_j g_j^T`. A separately named objective, not `LaplaceContinuous` and no claim of compatibility with any other tool's FOCE-I. Plain single-level subject random effects, the built-in normal family and the log-normal residual, observed records only"
+        },
+        {
+          "action": "set",
+          "id": "saddle_policy",
+          "long": "saddle-policy",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "off",
+            "audit",
+            "escape"
+          ],
+          "required": false,
+          "value_name": "POLICY",
+          "value_type": "string",
+          "help": "Audit every exit the fit reports as converged for negative observed curvature: `audit` reports it; `escape` also takes a bounded eigenstep along it at a stationary point and resumes the optimizer, within the fit's one iteration budget"
+        },
+        {
+          "action": "set",
+          "id": "saddle_metric",
+          "long": "saddle-metric",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "unit-reference",
+            "information"
+          ],
+          "required": false,
+          "value_name": "METRIC",
+          "value_type": "string",
+          "help": "The metric curvature and step lengths are measured in: `unit-reference` (the default; the chart's own coordinate units, a length with no information; a real-domain or nonnegative fixed effect needs `--saddle-scale`) or `information` (the fit's Fisher-type metric with no ridge; singular at an exchange-symmetric saddle, which it then reports)"
+        },
+        {
+          "action": "append",
+          "id": "saddle_scale",
+          "long": "saddle-scale",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "NAME=LENGTH",
+          "value_type": "string",
+          "help": "A unit-reference length for a fixed effect whose chart coordinate has no unit of its own, `NAME=LENGTH`; repeatable"
+        },
+        {
+          "action": "set",
+          "id": "saddle_max_resets",
+          "long": "saddle-max-resets",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "N",
+          "value_type": "integer",
+          "help": "Resets an `escape` audit may attempt over the fit (default 1)"
+        },
+        {
+          "action": "set",
+          "id": "saddle_gradient_tolerance",
+          "long": "saddle-gradient-tolerance",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "NORM",
+          "value_type": "number",
+          "help": "The stationarity gate on the metric gradient norm (default the plateau bound, gradient tolerance times the plateau multiplier)"
+        },
+        {
+          "action": "set",
+          "id": "saddle_curvature_tolerance",
+          "long": "saddle-curvature-tolerance",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "CURVATURE",
+          "value_type": "number",
+          "help": "The curvature below which a negative eigenvalue is not acted on (default four times what the objective resolves over the initial radius squared)"
+        },
+        {
+          "action": "set",
+          "id": "saddle_radius",
+          "long": "saddle-radius",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "RADIUS",
+          "value_type": "number",
+          "help": "The first escape trial's radius in the metric's units (default 1)"
+        },
+        {
+          "action": "set",
+          "id": "saddle_min_radius",
+          "long": "saddle-min-radius",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "RADIUS",
+          "value_type": "number",
+          "help": "The radius below which no escape trial is made (default 1e-6)"
+        },
+        {
+          "action": "set",
+          "id": "saddle_max_trials",
+          "long": "saddle-max-trials",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "N",
+          "value_type": "integer",
+          "help": "Trial radii per escape attempt, each refusal quartering the radius (default 8)"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "rtr"
+          ],
+          "id": "optimizer",
+          "long": "optimizer",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "natural-gradient",
+            "fisher",
+            "euclidean",
+            "bfgs",
+            "lbfgs",
+            "rbfgs",
+            "rtr",
+            "riemannian-trust-region",
+            "joint-simultaneous",
+            "gage",
+            "cma-es",
+            "multistart",
+            "full-fisher-rao-trust-region",
+            "iterative-two-stage",
+            "saem",
+            "importance-sampling",
+            "importance-em",
+            "variational",
+            "nuts",
+            "metropolis-gibbs",
+            "npag",
+            "group-lasso",
+            "ess"
+          ],
+          "required": false,
+          "value_name": "OPTIMIZER",
+          "value_type": "string",
+          "help": "`joint-simultaneous` is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by any optimizer built for that structure; one that is not is refused by name, and a slow one says that it has not converged."
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "damped-newton"
+          ],
+          "id": "eta_optimizer",
+          "long": "eta-optimizer",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "damped-newton",
+            "fisher-scoring",
+            "trust-region"
+          ],
+          "required": false,
+          "value_name": "ETA_OPTIMIZER",
+          "value_type": "string",
+          "help": "How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "auto"
+          ],
+          "id": "laplace_gradient_backend",
+          "long": "laplace-gradient-backend",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "auto",
+            "full-implicit-closure",
+            "implicit-adjoint"
+          ],
+          "required": false,
+          "value_name": "LAPLACE_GRADIENT_BACKEND",
+          "value_type": "string",
+          "help": "`auto` picks `implicit-adjoint` for a `generic_ode` model or a model with networks under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under the factored joint pass (`--joint-pass`) for every model it covers, and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "off"
+          ],
+          "id": "eta_predictor",
+          "long": "eta-predictor",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "off",
+            "accepted-step",
+            "accepted-step-and-line-search"
+          ],
+          "required": false,
+          "value_name": "ETA_PREDICTOR",
+          "value_type": "string",
+          "help": "IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "exact"
+          ],
+          "id": "rtr_curvature",
+          "long": "rtr-curvature",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "exact",
+            "adaptive"
+          ],
+          "required": false,
+          "value_name": "RTR_CURVATURE",
+          "value_type": "string",
+          "help": "the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it. Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "ignore"
+          ],
+          "id": "unidentifiable_eta_policy",
+          "long": "unidentifiable-eta-policy",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "ignore",
+            "shrink-to-prior-mean",
+            "strict-error"
+          ],
+          "required": false,
+          "value_name": "UNIDENTIFIABLE_ETA_POLICY",
+          "value_type": "string",
+          "help": "What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "0.01"
+          ],
+          "id": "identifiability_threshold",
+          "long": "identifiability-threshold",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "IDENTIFIABILITY_THRESHOLD",
+          "value_type": "number",
+          "help": "The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`"
+        },
+        {
+          "action": "set",
+          "id": "threads",
+          "long": "threads",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "THREADS",
+          "value_type": "integer",
+          "help": "Worker threads. Runtime policy: no result changes by a bit with the count"
+        },
+        {
+          "action": "set",
+          "id": "lanes",
+          "long": "lanes",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "LANES",
+          "value_type": "integer",
+          "help": "Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8. Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "strict"
+          ],
+          "id": "numerical_mode",
+          "long": "numerical-mode",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "strict",
+            "relaxed"
+          ],
+          "required": false,
+          "value_name": "NUMERICAL_MODE",
+          "value_type": "string",
+          "help": "`relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold. Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance, is still the same at every thread count, and says so in its result's `execution` entry"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "auto"
+          ],
+          "id": "joint_pass",
+          "long": "joint-pass",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "auto",
+            "direct",
+            "factored"
+          ],
+          "required": false,
+          "value_name": "JOINT_PASS",
+          "value_type": "string",
+          "help": "How each subject's third- and fourth-order joint conditional derivatives are computed. `auto` (the default) takes `factored` where the fit reads such a derivative and the model is covered, and `direct` elsewhere. The choice is made before the fit from the model, the data and the request. `direct` carries the joint coordinate through the kernel. `factored` runs the kernel over its individual values, scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The derivative is the same, the bits are not. As under `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance and says so in its result's `execution` entry, which a direct fit does not have. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). `factored` is refused by name for a plan whose records read the parameters other than through the kernel's individual values: transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, and likelihoods that read the state."
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "forward"
+          ],
+          "id": "ode_gradient",
+          "long": "ode-gradient",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "forward",
+            "checkpointed_adjoint",
+            "contracted_adjoint"
+          ],
+          "required": false,
+          "value_name": "ODE_GRADIENT",
+          "value_type": "string",
+          "help": "How a fit's gradient is taken through an integrated `generic_ode`: `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read by a fit of a plan with no random effect under `bfgs` or `lbfgs` (or a search polished by one), and by the `variational` stage and `nuts` with random effects too, integrated at first order (`--generic-ode-solver-first-order`) by `bdf`, or by `tsit45_jet` or `vern7_jet` for a narrower set of models, and refused by name by every other fit. `contracted_adjoint` is the `LaplaceContinuous` gradient of a `generic_ode` with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under `bfgs`, `lbfgs`, `rbfgs` or `rtr`, which also takes its Hessian from that sweep, with `--generic-ode-solver-higher-order tsit45_jet` or `vern7_jet`; read by an uncertainty request that includes a network's weights; refused by name outside its envelope. A command that takes no gradient is unchanged under any value"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "capture_failures",
+          "long": "capture-failures",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "CAPTURE_FAILURES",
+          "value_type": "logical",
+          "help": "Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "true"
+          ],
+          "id": "retry_captured_subjects",
+          "long": "retry-captured-subjects",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "required": false,
+          "value_name": "RETRY_CAPTURED_SUBJECTS",
+          "value_type": "logical",
+          "help": "With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run. Under `--optimizer joint-simultaneous` a subject that fails at the starting values is left out of the whole fit either way: that optimizer carries every subject's random effects from the start"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "no_retry_captured_subjects",
+          "long": "no-retry-captured-subjects",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "NO_RETRY_CAPTURED_SUBJECTS",
+          "value_type": "logical",
+          "help": "The same as `--retry-captured-subjects false`"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "sensitivity-filter"
+          ],
+          "id": "sde_information_route",
+          "long": "sde-information-route",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "sensitivity-filter",
+            "joint-covariance"
+          ],
+          "required": false,
+          "value_name": "SDE_INFORMATION_ROUTE",
+          "value_type": "string",
+          "help": "how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)"
+        },
+        {
+          "action": "set",
+          "id": "ode_solver",
+          "long": "ode-solver",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "declared",
+            "per_fit"
+          ],
+          "required": false,
+          "value_name": "CHOICE",
+          "value_type": "string",
+          "help": "Who chooses the `generic_ode` solver of the fit: `declared`, the default, integrates on the solver methods `--generic-ode-solver-*` name or default to, and `per_fit` leaves one choice to the fit. It solves every subject once at the starting values on an explicit pair (`vern7_jet`, else `tsit45_jet`) and on the default methods, takes the pair for the whole fit where every solve arrives in no more steps, and starts the whole fit again on the default methods where a later solve fails or takes more. Taken by a `LaplaceContinuous` or adaptive Gauss-Hermite fit of a single-level integrated plan by an optimizer that reads `--joint-pass`, or, where the factored pass does not cover the plan (a network's weights, a baseline that reads the parameters), by one that reads the contracted adjoint; every other fit integrates as declared. The result's `ode_solver` entry says what was chosen, why, and any restart. Refused beside a named solver method."
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "auto"
+          ],
+          "id": "fixed_effect_metric",
+          "long": "fixed-effect-metric",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "auto",
+            "eta-zero",
+            "conditional-gauss-newton"
+          ],
+          "required": false,
+          "value_name": "FIXED_EFFECT_METRIC",
+          "value_type": "string",
+          "help": "which operator supplies the fixed-effect block of the Fisher-type metric. Only meaningful for `optimizer` in {natural-gradient, fisher, rbfgs, rtr}; a non-default value is rejected, not silently ignored, for the others. The default `auto` is the historical `eta-zero` block, bit for bit, unless that block is numerically rank-deficient (e.g. a `random_effect_transforms` shape parameter, which the eta=0 linearization carries no information on), where it switches to `conditional-gauss-newton` and reports the switch."
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "centered"
+          ],
+          "id": "latent_coordinates",
+          "long": "latent-coordinates",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "centered",
+            "non-centered"
+          ],
+          "required": false,
+          "value_name": "LATENT_COORDINATES",
+          "value_type": "string",
+          "help": "the coordinates `optimizer = joint-simultaneous` carries each subject's random effects in. `centered` (the default) carries `eta` itself, the better state where the data inform each subject's effects. `non-centered` carries `w` with `eta = B(theta) w`, `B B^T = Omega`, so the effects move with Omega: the state for an optimum at or near a singular Omega, where the centered step can stall, and slower where Omega is well inside the cone. Either stops on the gradient over `(theta, w)`, and a non-default value is named in the result's `optimizer`. No other optimizer carries the random effects as a state; a non-default value is rejected for them, not silently ignored. section 3c"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "parameter-uncertainty-request",
+            "occasion-parameter-uncertainty-request",
+            "group-parameter-uncertainty-request",
+            "group-occasion-parameter-uncertainty-request"
+          ],
+          "id": "uncertainty_request",
+          "long": "uncertainty-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "UNCERTAINTY_REQUEST",
+          "value_type": "path",
+          "help": "The parameter-uncertainty request the fit's default uncertainty step reads (as `mantra uncertainty --request`): which metric, chart and provider; every field at its default without one"
+        },
+        {
+          "action": "set",
+          "id": "uncertainty_draws",
+          "long": "uncertainty-draws",
+          "max_values": 1,
+          "min_values": 0,
+          "required": false,
+          "value_name": "UNCERTAINTY_DRAWS",
+          "value_type": "integer",
+          "help": "Draw this many parameter samples; the flag alone draws 1000"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "uncertainty_d_ofv",
+          "long": "uncertainty-d-ofv",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "UNCERTAINTY_D_OFV",
+          "value_type": "logical",
+          "help": "Score each uncertainty draw's objective difference from the fit (dOFV); read with `--uncertainty-draws`"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "no_uncertainty",
+          "long": "no-uncertainty",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "NO_UNCERTAINTY",
+          "value_type": "logical",
+          "help": "Leave the parameter uncertainty out of the result: `uncertainty` is null, or, for a first-order fit, absent with `uncertainty_not_requested` saying why. A stage that computes no parameter uncertainty (iterative two-stage, SAEM, importance sampling, variational, posterior sampling, NPAG) is the same with and without it"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "held-parameter-request"
+          ],
+          "id": "held_request",
+          "long": "held-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "HELD_REQUEST",
+          "value_type": "path",
+          "help": "holds selected structural/residual parameters or whole/diagonal-sub-block Omega/Pi covariance groups at their model-declared values while the rest of the population fit proceeds — a `mantra.held-parameter-request/v1alpha1` document. Supported for every `optimizer` above, `joint-simultaneous` included. A held-*zero* (exactly deterministic) Omega group is supported for evaluation/diagnostics/simulation but not for population-level fitting itself; `mantra fit` rejects it explicitly rather than silently misfitting"
+        },
+        {
+          "action": "append",
+          "documents": [
+            "output-trace-request"
+          ],
+          "id": "output_trace_request",
+          "long": "output-trace-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "OUTPUT_TRACE_REQUEST",
+          "value_type": "path",
+          "help": "a `mantra.output-trace-request/v1alpha1` document evaluated at the fitted model (fitted estimates, conditional modes from this fit's own evaluation). The report is written into the run bundle beside the request, which it echoes by hash; it needs `--bundle`, and is computed only when asked for. Repeatable: the first request and report are `output-trace-request.json` and `output-traces.json`, the `n`-th `output-trace-request-n.json` and `output-traces-n.json` (an individual and a typical profile from one fit)"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "global-search-request"
+          ],
+          "id": "search_request",
+          "long": "search-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SEARCH_REQUEST",
+          "value_type": "path",
+          "help": "a `mantra.global-search-request/v1alpha2` document, required by the global searches (`--optimizer gage`, `cma-es` or `multistart`) and refused for every other optimizer: the searched chart coordinates and their boxes, the algorithm and its operators, the budget, seed and stop tests, and an optional basin inventory and local polish (multistart's local fits). Every candidate is scored by the fit's own objective, and `gage` and `cma-es` test no gradient;. The bundle carries the request and every candidate (`search-archive.ndjson`)"
+        },
+        {
+          "action": "set",
+          "id": "search_project",
+          "long": "search-project",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "store",
+          "required": false,
+          "value_name": "SEARCH_PROJECT",
+          "value_type": "path",
+          "help": "The project a search request's seeds name attempts of: each such seed is read from the attempt's recorded estimates, checked against the SHA-256 the seed declares, and put in the searched chart coordinates before the fit"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "riemannian"
+          ],
+          "id": "trust_region_step",
+          "long": "trust-region-step",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "riemannian",
+            "conventional"
+          ],
+          "required": false,
+          "value_name": "TRUST_REGION_STEP",
+          "value_type": "string",
+          "help": "the trust-region step `rtr` takes, on a plan of any latent structure but a segmented one. `riemannian` (the default) is rtr's own: the truncated conjugate-gradient solve in the fit's metric, unchanged bit for bit. `conventional` is Coleman and Li's interior trust region over a declared box of chart coordinates (`--trust-region-bounds`), in chart units, with fides's acceptance and radius rules; it stops on the scaled gradient, which vanishes at an optimum on a side. The result's optimizer names it (`[trust_region=conventional]`), a coordinate the box holds at a side is named `estimate_at_declared_bound` and leaves the uncertainty unqualified, and every other optimizer refuses it by name."
+        },
+        {
+          "action": "set",
+          "documents": [
+            "conventional-trust-region"
+          ],
+          "id": "trust_region_bounds",
+          "long": "trust-region-bounds",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "TRUST_REGION_BOUNDS",
+          "value_type": "path",
+          "help": "the box and units of `--trust-region-step conventional`, a JSON document `{\"bounds\": [...], \"scales\": [...]}`: each bound a target (`{\"kind\": \"parameter\", \"id\": \"CL\"}`) with a `natural`, `natural_offset`, `chart` or `chart_offset` range, each scale the unit of an unbounded coordinate with none of its own (`mantra model coordinates` lists the targets and previews the limits). A coordinate not named is unbounded; absent, every coordinate is. A start not strictly inside is refused, never clipped"
+        },
+        {
+          "action": "set",
+          "id": "block_schedule",
+          "long": "block-schedule",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "NETWORK,POPULATION",
+          "value_type": "string",
+          "help": "Alternating updates of a neural model's weights and its other population parameters, as `NETWORK,POPULATION` steps per turn, for example `5,5`: `bfgs` and `lbfgs` only, on the same objective and the same convergence test. Absent, every coordinate moves at once. The result's optimizer names it"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "group-lasso-request"
+          ],
+          "id": "group_lasso_request",
+          "long": "group-lasso-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "GROUP_LASSO_REQUEST",
+          "value_type": "path",
+          "help": "a group-LASSO request, required by `--optimizer group-lasso` and refused for every other optimizer: groups of real-domain fixed effects, the penalty `lambda`, each group's weight (the root of its size unless given) and each parameter's unit. The fit minimizes `LaplaceContinuous` plus `lambda sum_g w_g ||u_g theta_g||` on a single-level plan; its estimate is `lasso(<objective>)`, recorded with the likelihood and the penalty apart, and is refused by every reader of a marginal fit (uncertainty, SIR, the score screen, PostRe's banks, information criteria).. The bundle carries the request"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "marginal-integral"
+          ],
+          "id": "population_objective",
+          "long": "population-objective",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "marginal-integral",
+            "first-order-gaussian-continuous",
+            "first-order-conditional-gaussian-continuous",
+            "prior-moment-gaussian-continuous",
+            "iterative-two-stage-gaussian",
+            "stochastic-approximation-em",
+            "importance-sampling-continuous",
+            "importance-sampling-em",
+            "gaussian-variational-bound",
+            "bayesian-joint-continuous",
+            "discrete-mixing-continuous"
+          ],
+          "required": false,
+          "value_name": "POPULATION_OBJECTIVE",
+          "value_type": "string",
+          "help": "The population objective: `marginal-integral` (the default; the `LaplaceContinuous`, adaptive Gauss-Hermite or expected-curvature Laplace objective), or a first-order Gaussian law, optimized only by `--optimizer full-fisher-rao-trust-region`: `first-order-gaussian-continuous` (linearized at eta = 0) or `first-order-conditional-gaussian-continuous` (linearized at each subject's conditional mode), or `prior-moment-gaussian-continuous`. A first-order fit is a final estimate of its named law, with a covariance from the law's own Fisher information, written as a `mantra.stage-result`; it is never an estimate of a marginal objective. `iterative-two-stage-gaussian` is the iterative two-stage recovery stage, run only by `--optimizer iterative-two-stage`, whose iterates `LaplaceContinuous` evaluates; it too is a recovery stage with no uncertainty"
+        },
+        {
+          "action": "set",
+          "id": "first_order_information",
+          "long": "first-order-information",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "full",
+            "block-diagonal"
+          ],
+          "required": false,
+          "value_name": "FIRST_ORDER_INFORMATION",
+          "value_type": "string",
+          "help": "The first-order objective's Fisher information: `full` (the default) or the experimental `block-diagonal` comparator"
+        },
+        {
+          "action": "set",
+          "id": "prior_moment_nodes",
+          "long": "prior-moment-nodes",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "3",
+            "5"
+          ],
+          "required": false,
+          "value_name": "PRIOR_MOMENT_NODES",
+          "value_type": "string",
+          "help": "The points per dimension of `prior-moment-gaussian-continuous`'s fixed Gauss-Hermite rule: 3 (the default) or 5"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "fisher-rao-request"
+          ],
+          "id": "fisher_rao_request",
+          "long": "fisher-rao-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "FISHER_RAO_REQUEST",
+          "value_type": "path",
+          "help": "The first-order recovery step's declared rules, a JSON `FisherRaoTrustRegionPolicy` (step control, radius rules, ratio thresholds, evaluation budget); omitted, the uncalibrated `provisional_v0` preset"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "iterative-two-stage-request"
+          ],
+          "id": "its_request",
+          "long": "its-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "ITS_REQUEST",
+          "value_type": "path",
+          "help": "The iterative two-stage stage's declared rules, a JSON `IterativeTwoStagePolicy` (conditional-maximization steps, fixed-point tolerance, failed-subject policy); omitted, the defaults"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "saem-request"
+          ],
+          "id": "saem_request",
+          "long": "saem-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SAEM_REQUEST",
+          "value_type": "path",
+          "help": "The SAEM reference stage's declared rules, a JSON `SaemPolicy` (seed, chains, kernels, burn-in and averaging schedule, retention, stationarity test); omitted, the defaults"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "importance-sampling-request"
+          ],
+          "id": "importance_request",
+          "long": "importance-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "IMPORTANCE_REQUEST",
+          "value_type": "path",
+          "help": "The importance-sampling evaluation's declared rules, a JSON `ImportanceSamplingPolicy` (seed, draws per subject, proposal family and scale, the effective-sample-size rule); omitted, the defaults"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "importance-em-request"
+          ],
+          "id": "importance_em_request",
+          "long": "importance-em-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "IMPORTANCE_EM_REQUEST",
+          "value_type": "path",
+          "help": "The importance-sampling EM stage's declared rules, a JSON `ImportanceEmPolicy` (seed, starting draws, proposal and its policy, iterations, the ascent rule, the final evaluation's rules); omitted, the defaults. is the mode-refreshed preset (IMPMAP-style proposal refresh, a search term only): normal proposals at unit scale, re-centred on every subject's mode and observed conditional Hessian at every iterate"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "variational-request"
+          ],
+          "id": "variational_request",
+          "long": "variational-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "VARIATIONAL_REQUEST",
+          "value_type": "path",
+          "help": "The variational stage's declared rules, a JSON `VariationalPolicy` (seed, posterior family, draws and whether they are fixed, the schedule and its optimizers, the posteriors' start, iterations, tolerances); omitted, the defaults. Its `amortization` block gives every posterior by one encoder trained with the parameters (its shape and inputs, the pretraining and the warm-up, subjects per batch); hold Omega with `--held-request` for a fixed prior"
+        },
+        {
+          "action": "set",
+          "id": "variational_step_check",
+          "long": "variational-step-check",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "same-draws",
+            "next-draws"
+          ],
+          "required": false,
+          "value_name": "VARIATIONAL_STEP_CHECK",
+          "value_type": "string",
+          "help": "Where a step of the variational stage is checked, the request's `step_check`: `same-draws`, the default, evaluates the new point on the step's own draws and again on the next iteration's; `next-draws` evaluates it on the next iteration's alone, for about half the work. Joint Adam on fresh draws without an encoder only. It sets the field of `--variational-request`, which it needs"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "posterior-sampling-request"
+          ],
+          "id": "sampling_request",
+          "long": "sampling-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SAMPLING_REQUEST",
+          "value_type": "path",
+          "help": "A posterior sampler's declared rules (`nuts`, `metropolis-gibbs`), a JSON `PosteriorSamplingPolicy` (seed, chains, warm-up and retained draws, starts, latent retention, the output model, the qualification rule, the kernel's settings); omitted, the defaults. Needs `--population-prior`"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "support-distribution-request"
+          ],
+          "id": "support_request",
+          "long": "support-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SUPPORT_REQUEST",
+          "value_type": "path",
+          "help": "NPAG's declared rules, a JSON `SupportDistributionPolicy`: the box of random-effect coordinates the support lives in (required), the initial grid, the grid and interior-point settings, the shared parameters' rounds, the subject limit, the probes and an optional bootstrap"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "segmentation-request"
+          ],
+          "id": "segmentation_request",
+          "long": "segmentation-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SEGMENTATION_REQUEST",
+          "value_type": "path",
+          "help": "The segmentation request of a model with an `inferred_occasion` block, a `mantra.segmentation-request/v1alpha1`: candidate cuts, admissibility, the configuration cap and the analysis (`mixture`, the `SegmentedIovMixtureLaplace` objective; or `profile_map`, a comparator). Required to fit such a model; refused by name for every other"
+        },
+        {
+          "action": "set",
+          "id": "latent_seed",
+          "long": "latent-seed",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "result",
+          "required": false,
+          "value_name": "LATENT_SEED",
+          "value_type": "path",
+          "help": "A latent seed (`mantra.stage-result`'s `header.latent_seed`: whitened modes with the factor they are whitened by, by effect id) to start each subject's first mode search from. Every search still runs. What a project's pipeline stage passes on from an iterative two-stage source"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "fit-stage-request"
+          ],
+          "id": "stage_request",
+          "long": "stage-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "STAGE_REQUEST",
+          "value_type": "path",
+          "help": "A `mantra.fit-stage-request/v1alpha1` document: the optimizer and the whole fit configuration of one pipeline stage, the form a project's stage attempt runs. It refuses every flag that sets the optimizer or the configuration; runtime policy, held parameters and uncertainty flags still apply"
+        },
+        {
+          "action": "set",
+          "id": "population_prior",
+          "long": "population-prior",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "refused",
+          "required": false,
+          "value_name": "POPULATION_PRIOR",
+          "value_type": "path",
+          "help": "A `mantra.population-prior/v1alpha1` document: the fit minimizes the objective's negative log-likelihood plus the prior's negative log density, a maximum a posteriori estimate, recorded with both parts. Every catalog optimizer reads it. Its uncertainty report adds `posterior_local`; draws, dOFV and SIR are refused. The posterior samplers require one and sample the posterior it defines instead. Check a prior first with `mantra prior check`"
+        },
+        {
+          "action": "set",
+          "id": "inner_treatment",
+          "long": "inner-treatment",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "cold-start",
+            "warm-start",
+            "warm-start-with-predictor",
+            "inexact-inner"
+          ],
+          "required": false,
+          "value_name": "INNER_TREATMENT",
+          "value_type": "string",
+          "help": "how the occasion-level fit (a plan with an occasion-level block, fitted by the occasion fitter under any optimizer it lists) searches each subject's `[eta; kappa]` mode: `warm-start-with-predictor` (the default), `warm-start`, `cold-start`, or `inexact-inner` (a capped search, `--inexact-inner-max-iterations`, default 1). Refused for a plan without an occasion-level block."
+        },
+        {
+          "action": "set",
+          "id": "inexact_inner_max_iterations",
+          "long": "inexact-inner-max-iterations",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "INEXACT_INNER_MAX_ITERATIONS",
+          "value_type": "integer",
+          "help": "The mode-search cap of `--inner-treatment inexact-inner`; refused without it"
+        },
+        {
+          "action": "set",
+          "id": "occasion_metric",
+          "long": "occasion-metric",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "block-diagonal",
+            "dense"
+          ],
+          "required": false,
+          "value_name": "OCCASION_METRIC",
+          "value_type": "string",
+          "help": "the occasion-level fit's expected-information metric: `block-diagonal` (the default; every cross block dropped) or `dense` (the cross blocks among Omega, Pi, Rho and the residual kept). Refused for a plan without an occasion-level block, for an optimizer that steps in no metric, and `dense` for a plan whose metric is a Monte Carlo score outer product."
+        },
+        {
+          "action": "set",
+          "id": "logdet_finite_difference_step",
+          "long": "logdet-finite-difference-step",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "LOGDET_FINITE_DIFFERENCE_STEP",
+          "value_type": "number",
+          "help": "the central finite-difference step of the Laplace log-determinant's gradient in the occasion- and group-level fits. Refused for a single-level plan"
+        },
+        {
+          "action": "set",
+          "id": "occasion_logdet",
+          "long": "occasion-logdet",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "linearized-finite-difference",
+            "exact"
+          ],
+          "required": false,
+          "value_name": "OCCASION_LOGDET",
+          "value_type": "string",
+          "help": "how the occasion-level fit takes the Laplace log-determinant's gradient and curvature: `linearized-finite-difference` (the default: a central difference along the mode's linearized path and a secant curvature) or `exact` (the exact gradient and Hessian from a fourth-order pass, for few occasions per subject; refused by name where it does not cover the plan). Refused for a plan without an occasion-level block."
+        },
+        {
+          "action": "set",
+          "id": "output",
+          "long": "output",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": false,
+          "value_name": "OUTPUT",
+          "value_type": "path"
+        },
+        {
+          "action": "set",
+          "id": "bundle",
+          "long": "bundle",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "result",
+          "required": false,
+          "value_name": "BUNDLE",
+          "value_type": "path"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "model-source"
+          ],
+          "id": "model_source",
+          "long": "model-source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "SOURCE",
+          "value_type": "path",
+          "help": "The model source MODEL was expanded from: the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`"
+        },
+        {
+          "action": "set",
+          "id": "build_record",
+          "long": "build-record",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "result",
+          "required": false,
+          "value_name": "MANIFEST.json",
+          "value_type": "path",
+          "help": "The `manifest.json` of the `mantra dsl build` MODEL is from: the bundle then keeps it, and says which settings of this run are not the build's. Refused unless MODEL, the held parameters and the prior are that build's. It changes no result, and is refused without `--bundle`. `mantra dsl fit` gives it itself"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "keep_source",
+          "long": "keep-source",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "KEEP_SOURCE",
+          "value_type": "logical",
+          "help": "Keeps the `.mantra` document in the bundle too, whole: its comments and the builds that were not made with it, and the models and Lua modules it is written with. `mantra dsl restore` gives it back"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "overwrite",
+          "long": "overwrite",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "OVERWRITE",
+          "value_type": "logical"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "trust_project",
+          "long": "trust-project",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "TRUST_PROJECT",
+          "value_type": "logical",
+          "help": "Allow the project Lua configuration and modules to run. Review the files before granting trust."
         }
       ]
     },
@@ -19927,6 +21481,20 @@
           "value_name": "FORMAT",
           "value_type": "string",
           "help": "`human`, or `json`"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "trust_project",
+          "long": "trust-project",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "TRUST_PROJECT",
+          "value_type": "logical",
+          "help": "Allow the project Lua configuration and modules to run. Review the files before granting trust."
         }
       ]
     },
@@ -19988,11 +21556,25 @@
           "value_name": "DIFF",
           "value_type": "logical",
           "help": "Shows the lines that would change, and writes nothing"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "trust_project",
+          "long": "trust-project",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "TRUST_PROJECT",
+          "value_type": "logical",
+          "help": "Allow the project Lua configuration and modules to run. Review the files before granting trust."
         }
       ]
     },
     "dsl export": {
-      "about": "Writes a model package as a document. The text is read back and compared before it is given, and a package the language cannot say whole is refused by the path of what it cannot say",
+      "about": "Writes a model package as a document. The text is read back and compared before it is given, and a package the language cannot say whole is refused by the path of what it cannot say. A composition document with its models (`--child`) is written as a document for each, which stay apart: the composition's, and one named after each child beside it. The bundle of a fit (`--bundle`) is written as the document of that fit: the model it started from, what it held, its prior, its events and its settings",
       "result": "text",
       "interactive": false,
       "arguments": [
@@ -20005,10 +21587,134 @@
           "max_values": 1,
           "min_values": 1,
           "positional": 1,
-          "required": true,
+          "required": false,
           "value_name": "MODEL",
           "value_type": "path",
-          "help": "The model package, or `-` for standard input"
+          "help": "The model package, or `-` for standard input; or a composition document"
+        },
+        {
+          "action": "set",
+          "id": "bundle",
+          "long": "bundle",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "result",
+          "required": false,
+          "value_name": "RUN",
+          "value_type": "path",
+          "help": "The run bundle of a fit. The files its settings name go to a directory beside the document, and the document is given only where its fit would be the run's: the same configuration and runtime policy. Nothing is fitted"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "model_only",
+          "long": "model-only",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "MODEL_ONLY",
+          "value_type": "logical",
+          "help": "With `--bundle`, the model the run started from and nothing else the run was given. It says what it leaves out"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "held-parameter-request"
+          ],
+          "id": "held_request",
+          "long": "held-request",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "HELD.json",
+          "value_type": "path",
+          "help": "A held-parameter request to write beside the model, as `Held parameters`"
+        },
+        {
+          "action": "set",
+          "documents": [
+            "population-prior"
+          ],
+          "id": "population_prior",
+          "long": "population-prior",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "PRIOR.json",
+          "value_type": "path",
+          "help": "A population prior to write beside the model, as `Population prior`"
+        },
+        {
+          "action": "append",
+          "id": "children",
+          "long": "child",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "NAME=MODEL.json",
+          "value_type": "string",
+          "help": "A model of a composition: its package, which must be the one the composition pins"
+        },
+        {
+          "action": "set",
+          "id": "output",
+          "long": "output",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": false,
+          "value_name": "MODEL.mantra",
+          "value_type": "path",
+          "help": "Where the document goes; without it, standard output. The document of a run needs it"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "overwrite",
+          "long": "overwrite",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "OVERWRITE",
+          "value_type": "logical",
+          "help": "Replace an existing file"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "trust_project",
+          "long": "trust-project",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "TRUST_PROJECT",
+          "value_type": "logical",
+          "help": "Allow the project Lua configuration and modules to run. Review the files before granting trust."
+        }
+      ]
+    },
+    "dsl restore": {
+      "about": "Gives back the document a run was built from, byte for byte, where its bundle keeps it (`mantra fit --keep-source`, which `mantra dsl fit` takes too). It runs nothing",
+      "result": "text",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "id": "bundle",
+          "long": "bundle",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "result",
+          "required": true,
+          "value_name": "RUN",
+          "value_type": "path",
+          "help": "The run bundle"
         },
         {
           "action": "set",
@@ -20027,6 +21733,91 @@
           "default_values": [
             "false"
           ],
+          "id": "with_dependencies",
+          "long": "with-dependencies",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "WITH_DEPENDENCIES",
+          "value_type": "logical",
+          "help": "Writes the models and Lua modules the document is written with too, each at its path from the document"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "overwrite",
+          "long": "overwrite",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "OVERWRITE",
+          "value_type": "logical",
+          "help": "Replace existing files"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "trust_project",
+          "long": "trust-project",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "TRUST_PROJECT",
+          "value_type": "logical",
+          "help": "Allow the project Lua configuration and modules to run. Review the files before granting trust."
+        }
+      ]
+    },
+    "dsl expand": {
+      "about": "Writes a document in the language's own rows: each call of an extension is replaced by the rows it stands for, which a colleague without the modules can read and edit. It runs no recipe. An `Expand model` stays as it is written: what that makes is a package, which `mantra dsl build` gives",
+      "result": "text",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "id": "file",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "model_text",
+          "positional": 1,
+          "required": true,
+          "value_name": "FILE",
+          "value_type": "path",
+          "help": "The `.mantra` document, or `-` for standard input"
+        },
+        {
+          "action": "set",
+          "id": "output",
+          "long": "output",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "output",
+          "required": false,
+          "value_name": "MODEL.mantra",
+          "value_type": "path",
+          "help": "Where the document goes; without it, standard output"
+        },
+        {
+          "action": "set",
+          "id": "report",
+          "long": "report",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "result",
+          "required": false,
+          "value_name": "REPORT.json",
+          "value_type": "path",
+          "help": "Where a record goes of each call, what it was given, the rows it wrote and the modules by digest (`mantra.model-text-expansion/v1alpha1`)"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
           "id": "overwrite",
           "long": "overwrite",
           "max_values": 0,
@@ -20035,6 +21826,121 @@
           "value_name": "OVERWRITE",
           "value_type": "logical",
           "help": "Replace an existing file"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "trust_project",
+          "long": "trust-project",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "TRUST_PROJECT",
+          "value_type": "logical",
+          "help": "Allow the project Lua configuration and modules to run. Review the files before granting trust."
+        }
+      ]
+    },
+    "dsl lock": {
+      "about": "Runs a project's `mantra.lua` and writes `mantra.lock` beside it, which pins that file and every module by digest. Nothing else updates a pin. It needs `--trust-project`",
+      "result": "report",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "default_values": [
+            "."
+          ],
+          "id": "directory",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "directory",
+          "positional": 1,
+          "required": false,
+          "value_name": "DIRECTORY",
+          "value_type": "path",
+          "help": "A directory of the project; its `mantra.lua` is there or above"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "trust_project",
+          "long": "trust-project",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "TRUST_PROJECT",
+          "value_type": "logical",
+          "help": "Allow the project Lua configuration and modules to run. Review the files before granting trust."
+        }
+      ]
+    },
+    "dsl extensions": {
+      "about": "Lists the extensions a document may use: what each adds to the language, its rows and its table. Those of a project are listed under `--trust-project`",
+      "result": "text",
+      "interactive": false,
+      "arguments": [
+        {
+          "action": "set",
+          "default_values": [
+            "."
+          ],
+          "id": "directory",
+          "max_values": 1,
+          "min_values": 1,
+          "not_a_document": "directory",
+          "positional": 1,
+          "required": false,
+          "value_name": "DIRECTORY",
+          "value_type": "path",
+          "help": "The directory of the document"
+        },
+        {
+          "action": "set",
+          "default_values": [
+            "human"
+          ],
+          "id": "format",
+          "long": "format",
+          "max_values": 1,
+          "min_values": 1,
+          "possible_values": [
+            "human",
+            "json"
+          ],
+          "required": false,
+          "value_name": "FORMAT",
+          "value_type": "string",
+          "help": "`human`, or `json`"
+        },
+        {
+          "action": "set",
+          "id": "source",
+          "long": "source",
+          "max_values": 1,
+          "min_values": 1,
+          "required": false,
+          "value_name": "ID",
+          "value_type": "string",
+          "help": "Prints the Lua of an extension that comes with MANTRA, to read or to start from"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "trust_project",
+          "long": "trust-project",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "TRUST_PROJECT",
+          "value_type": "logical",
+          "help": "Allow the project Lua configuration and modules to run. Review the files before granting trust."
         }
       ]
     },
@@ -20042,7 +21948,36 @@
       "about": "Prints the reference page: every heading, every readable row and every diagnostic code",
       "result": "text",
       "interactive": false,
-      "arguments": []
+      "arguments": [
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "coverage",
+          "long": "coverage",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "COVERAGE",
+          "value_type": "logical",
+          "help": "Prints instead where a document says each request, operation and command, or why it does not"
+        },
+        {
+          "action": "set_true",
+          "default_values": [
+            "false"
+          ],
+          "id": "trust_project",
+          "long": "trust-project",
+          "max_values": 0,
+          "min_values": 0,
+          "required": false,
+          "value_name": "TRUST_PROJECT",
+          "value_type": "logical",
+          "help": "Allow the project Lua configuration and modules to run. Review the files before granting trust."
+        }
+      ]
     },
     "frem construct": {
       "about": "Construct a FREM package from a base model and declared baseline covariates (`mantra.frem-construction-request/v1alpha1`): the base model's subject block becomes the joint block over its response effects and one Gaussian coordinate per covariate, and each covariate gets a `covariate_mean` parameter. Writes the package at `--package`, a held request at `--held-output` where the request holds anything, and the construction report at `--output` (stdout without): the record of what the data held (counts, missing states, patterns, pairwise co-observation, initial values, diagnostics) with the package's diff. Fit the package with `mantra fit`",
@@ -45047,6 +46982,15 @@
         "reason": "a command writes it"
       }
     },
+    "registered-build": {
+      "schema_id": "mantra.registered-build/v1alpha1",
+      "title": "MANTRA registered build",
+      "role": "output",
+      "authoring": {
+        "kind": "read_only",
+        "reason": "a command writes it"
+      }
+    },
     "lineage": {
       "schema_id": "mantra.lineage/v1alpha1",
       "title": "MANTRA revision lineage",
@@ -45613,6 +47557,123 @@
       "role": "input",
       "authoring": {
         "kind": "generic"
+      }
+    },
+    "louis-request": {
+      "schema_id": "mantra.louis-request/v1alpha1",
+      "title": "MANTRA Louis information request",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "fisher-rao-request": {
+      "schema_id": "mantra.fisher-rao-request/v1alpha1",
+      "title": "MANTRA Fisher-Rao trust-region request",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "iterative-two-stage-request": {
+      "schema_id": "mantra.iterative-two-stage-request/v1alpha1",
+      "title": "MANTRA iterative two-stage request",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "saem-request": {
+      "schema_id": "mantra.saem-request/v1alpha1",
+      "title": "MANTRA SAEM request",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "importance-sampling-request": {
+      "schema_id": "mantra.importance-sampling-request/v1alpha1",
+      "title": "MANTRA importance-sampling evaluation request",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "importance-em-request": {
+      "schema_id": "mantra.importance-em-request/v1alpha1",
+      "title": "MANTRA importance-sampling EM request",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "variational-request": {
+      "schema_id": "mantra.variational-request/v1alpha1",
+      "title": "MANTRA variational stage request",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "posterior-sampling-request": {
+      "schema_id": "mantra.posterior-sampling-request/v1alpha1",
+      "title": "MANTRA posterior-sampling request",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "support-distribution-request": {
+      "schema_id": "mantra.support-distribution-request/v1alpha1",
+      "title": "MANTRA support-distribution (NPAG) request",
+      "role": "input",
+      "authoring": {
+        "kind": "generic"
+      }
+    },
+    "model-text-check": {
+      "schema_id": "mantra.model-text-check/v1alpha1",
+      "title": "MANTRA model text check report",
+      "role": "output",
+      "authoring": {
+        "kind": "read_only",
+        "reason": "a command writes it"
+      }
+    },
+    "model-text-build": {
+      "schema_id": "mantra.model-text-build/v1alpha1",
+      "title": "MANTRA model text build manifest",
+      "role": "output",
+      "authoring": {
+        "kind": "read_only",
+        "reason": "a command writes it"
+      }
+    },
+    "model-text-expansion": {
+      "schema_id": "mantra.model-text-expansion/v1alpha1",
+      "title": "MANTRA model text expansion report",
+      "role": "output",
+      "authoring": {
+        "kind": "read_only",
+        "reason": "a command writes it"
+      }
+    },
+    "model-text-association": {
+      "schema_id": "mantra.model-text-association/v1alpha1",
+      "title": "MANTRA model text run association",
+      "role": "output",
+      "authoring": {
+        "kind": "read_only",
+        "reason": "a command writes it"
+      }
+    },
+    "extension-lock": {
+      "schema_id": "mantra.extension-lock/v1alpha1",
+      "title": "MANTRA extension lock",
+      "role": "output",
+      "authoring": {
+        "kind": "read_only",
+        "reason": "a command writes it"
       }
     },
     "document-check": {

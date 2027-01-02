@@ -19,11 +19,13 @@ TITLE = 'Model language atlas'
 MARKER = '<!-- LANGUAGE INDEX -->'
 SNAPSHOT = ROOT/'reference/language.md'
 EXAMPLE = ROOT/'examples/translation'
-GROUPS = {'Sections':'Model declarations','Components':'Structural components',
+GROUPS = {'Compositions':'Compositions','Extensions that come with MANTRA':'Language extensions',
+          'Sections':'Model declarations','Components':'Structural components',
           'Likelihoods':'Observation laws','Beside the model':'Requests and builds',
           'Phrases inside a row':'Phrases','Diagnostic codes':'Diagnostics'}
 DEST = {'held':'held-parameter-request','prior':'population-prior','expand':'model-source'}
-DSL = dict(check='diagnostics', builds='build', build='build', fmt='reading',
+DSL = dict(fit='settings',restore='build',expand='transit-module',extensions='hmm-module',lock='transit-module',
+           check='diagnostics', builds='build', build='build', fmt='reading',
            export='translation', reference='search')
 
 
@@ -69,7 +71,7 @@ EXTRA = {
     'construct-frem':('recipes','construct-frem'), 'expand':('volume','expand'),
     'anchor':('processed','processed'), 'tte':('recurrent','tte'),
 }
-LABELS = {'same':'Same as', 'observe':'Observe', 'anchor':'Time anchors',
+LABELS = {'scale-law':'Shrinkage scale law','same':'Same as', 'observe':'Observe', 'anchor':'Time anchors',
           'action':'Event actions', 'law':'Emission laws', 'family':'Likelihood family calls'}
 
 
@@ -133,7 +135,7 @@ def example_fields(sample):
             yield 'rate equation'
         elif name.startswith('Same as '):
             yield 'Same as'
-        elif name.split()[0] in ('variance','covariance','factor','correlation','sd','Class',
+        elif name.split()[0] in ('Group','Model','Hash','variance','covariance','factor','correlation','sd','Class',
                                    'Sensor','Input','Output','Covariate','Substance','Initial',
                                    'Term','After','Replace') and name not in ('Sensor output','Sensor selector'):
             yield name.split()[0]
@@ -181,6 +183,19 @@ def guidance():
                 rows.append((field,description))
         assert rows, key
         result[key]=rows
+    settings=SNAPSHOT.read_text().split('### `Fit settings [NAME]`')[1].split('\n### ')[0]
+    for line in settings.splitlines():
+        if line.startswith('| `'):
+            if line.startswith('| `--'):
+                flag,why=(item.strip() for item in line.strip('|').split('|'))
+                why=why.replace("one run's own files","files for one run").replace("its bundle","the bundle").replace("its records","the records")
+                result['settings'].append((flag.strip('`'),'Outside Fit settings. '+why[0].upper()+why[1:]+'.'))
+                continue
+            assert line.count('|')==5, line
+            row,value,default,flag=(item.strip() for item in line.strip('|').split('|'))
+            assert flag.startswith('`--'), line
+            fallback=' Default '+default+'.' if default else ' The default depends on the analysis or the setting is optional.'
+            result['settings'].append((row.strip('`'),value.replace('A, B','2, 1')+'.'+fallback+' Fit flag '+flag+'.'))
     return result
 
 
@@ -199,6 +214,29 @@ def excerpt(path,key):
 
 
 def examples(key,library):
+    folder=ROOT/'examples/language'
+    if key in ('settings','data','composition','exposure','scale-law'):
+        path={'composition':ROOT/'examples/library/studies/pkpd-composition/study.mantra',
+              'exposure':folder/'exposure/auc.mantra','scale-law':folder/'shrinkage.mantra'}.get(key,folder/'study.mantra')
+        text=path.read_text()
+        if key=='scale-law':
+            text=text[text.index('Population prior shrinkage'):]
+        elif key=='exposure':
+            text=text[text.index('Exposure AUC24'):]
+        elif key=='composition':
+            text=text.split('\nData cohort')[0]
+        elif key=='data':
+            text=text[text.index('Data\n'):].split('\nFit settings')[0]
+        elif key=='settings':
+            text=text[text.index('Fit settings\n'):].split('\nBuild fixed')[0]
+        return [('Study document',text.strip(),file_url(path))]
+    if key.endswith('-module'):
+        file,phrase={'transit-module':('friberg-myelosuppression','    Transit '),
+                     'irt-module':('irt-mixed-item-3pl','Three parameter logistic items'),
+                     'hmm-module':('hmm-fev1-pro-bivariate','    Gaussian emissions')}[key]
+        path=folder/'modules'/(file+'.mantra')
+        text=path.read_text()
+        return [('Extension call',text[text.index(phrase):].split('\n\n')[0].rstrip(),file_url(path))]
     pieces=[]
     if library!='-' and key not in ('add-iov','create-network','construct-frem'):
         path=ROOT/'examples/library/dsl'/(library+'.mantra')
@@ -335,11 +373,14 @@ def entries():
             label,template=block.split('\n',1)
             label=label.replace(chr(96),'')
             key,field,meaning,example=topics.pop(label)
-            source,=re.findall(r'^```text\n(.*?)^\x60{3}',template,re.S|re.M)
+            if key=='settings' or key.endswith('-module'):
+                source=template.strip()
+            else:
+                source,=re.findall(r'^```text\n(.*?)^\x60{3}',template,re.S|re.M)
             rows.append((group,key,label,field,meaning,example,source.rstrip().splitlines()))
     assert not topics, topics
     diagnostics=table('diagnostics')
-    codes=re.findall(r'^\| `([^\x60]+)` \|',raw,re.M)
+    codes=re.findall(r'^\| `([^\x60]+)` \|',raw.split("## Diagnostic codes\n")[1].split("\n## ")[0],re.M)
     assert [r[0] for r in diagnostics]==codes+['unread_CLASS'], 'Review changed diagnostic codes'
     for code,meaning in diagnostics:
         rows.append(('Diagnostics','diagnostic-'+code,code,'',meaning,'-',[]))
@@ -459,6 +500,9 @@ def target(row):
     key=row['key']
     if row['group']=='Diagnostics':
         return ('commands.html#cmd-dsl-check','Check a document')
+    if key in ('composition','exposure','data','settings','scale-law') or key.endswith('-module'):
+        cmd='expand' if key.endswith('-module') else 'fit' if key in ('data','settings') else 'build'
+        return ('commands.html#cmd-dsl-'+cmd,'mantra dsl '+cmd)
     if key in DEST:
         return ('artifacts.html#doc-'+DEST[key],'Artifact definition')
     if row['group']=='Requests and builds':
