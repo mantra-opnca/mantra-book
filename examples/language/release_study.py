@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import tempfile
 import bundled
+import local_lab
 
 HERE = Path(__file__).resolve().parent
 SOURCE = Path(os.environ['MANTRA_SOURCE'])
@@ -80,18 +81,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert 'stale_child' in call('dsl','check','study/study.mantra',fail=True)
     bundled.replay()
     bundled.verify()
-    work=shutil.copytree(HERE/'lab',work/'lab')
-    call('dsl','expand','model.mantra',fail=True)
-    call('dsl','check','model.mantra',fail=True)
-    lock=(work/'mantra.lock').read_bytes()
-    call('dsl','lock','--trust-project')
-    assert (work/'mantra.lock').read_bytes()==lock
-    call('dsl','expand','model.mantra','--trust-project','-o','expanded.mantra','--report','report.json')
-    call('dsl','build','expanded.mantra','--out-dir','expanded')
-    assert package('expanded/model.json')==package(HERE.parent/'oral/model.json')
-    with (work/'modules/lab.lua').open('a') as f:
-        f.write('\n-- edit\n')
-    assert 'lock' in call('dsl','expand','model.mantra','--trust-project',fail=True)
+    local_lab.replay()
     work=SOURCE/'examples/models/frem-covariates'
     call('simulate','model.json','events.json',fail=True)
     for mode in ('joint','conditional'):

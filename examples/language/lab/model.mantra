@@ -1,4 +1,5 @@
 Use DSL extension lab.exponential
+Use DSL extension lab.assay
 
 Model single-oral-dose
     Capabilities = nothing
@@ -31,8 +32,8 @@ Component oral
 
 Observe DV from oral
     Prediction = central concentration
-    Likelihood = additive normal
-    sigma_add = SD
+    Constant assay error
+        Scale = SD
 
 Held parameters fixedAbsorption
     Parameter = KA

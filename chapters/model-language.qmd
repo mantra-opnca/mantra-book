@@ -407,7 +407,7 @@ Run these commands from the book root in a fresh shell. Compare the two child se
 
 In a model of myelosuppression, the number of compartments between the proliferating and circulating cells determines part of the delay in the response. We could write a differential equation for each compartment. We could also specify how many there are, what enters the first compartment and what leaves the last. The second description is particularly convenient when we want to change the number of compartments.
 
-MANTRA recognizes four headings supplied by three Lua modules. Write the heading in the model document. The reader runs the corresponding function when it encounters the heading. There is nothing to install or import. Leave out `Use DSL extension`, `mantra.lua`, a lock file and `--trust-project` for all four examples.
+MANTRA recognizes four headings supplied by three Lua modules. Write the heading in the model document. The reader runs the corresponding function when it encounters the heading. Work in a directory outside a local extension project for this exercise. Leave out `Use DSL extension`, `mantra.lua`, a lock file and `--trust-project` for all four examples.
 
 Start in the book repository. The first command after changing directories lists the available headings, the required fields and the defaults. The second prints the Lua for the transit compartments. Reading the Lua is optional.
 
@@ -530,9 +530,91 @@ At disability zero, the starting difficulty of `REC`, the Bernoulli component gi
 
 For `LNG`, the three cuts are −0.5, 1.0 and 2.5. The last two numbers in the row are **increments**. At disability zero the logit of a score above 2 is $1.5(0)-1.0=-1.0$, giving a probability of about 0.269. In `items.json`, compare the two entries under `calls`. The declarations differ even though both use the same module and the same expression for disability.
 
-### A local declaration {#sec-local-extension}
+## Writing and using local extensions {#sec-local-extension}
 
-The [lab directory](https://github.com/mantra-opnca/mantra-book/tree/main/examples/language/lab) contains a shorter exercise. The document opens with `Use DSL extension lab.exponential`. Under `Individual parameters` the analyst supplies a typical clearance, an effect and a unit. The Lua module writes the expression for clearance in the oral example. Compare this with a model recipe, which acts on a package selected by a build.
+Suppose two laboratories report concentrations in mg/L. One describes assay precision by a standard deviation in mg/L and the other by a coefficient of variation. The distinction matters when a concentration doubles. With a constant standard deviation the interval containing the middle 95% of replicate measurements has the same width at either concentration. With a constant coefficient of variation and normal error the width doubles.
+
+We can give the first convention a name in the model document and keep the definition in a small Lua file. An analyst who reads `Constant assay error` can inspect the two lines that MANTRA substitutes for the heading. We use a second file for the distribution of clearance. A study can use either convention alone or both together.
+
+Download the [oral study with two local extensions](https://book.mantra.tools/extensions/lab.zip) and unpack the archive in an empty directory. Run the commands below from the directory containing `events.json`. Open the files under `source` before running any Lua.
+
+~~~
+events.json
+source/
+    model.mantra
+    mantra.lua
+    mantra.lock
+    modules/
+        lab.lua
+        assay.lua
+~~~
+
+### Choosing the vocabulary
+
+The file `source/mantra.lua` gives MANTRA the language version and the locations of the local modules available to documents in this directory and below. The two paths are relative to the directory containing `mantra.lua`. The name `modules` is a choice we made when organizing the files.
+
+~~~lua
+return {
+  language = "1",
+  extensions = {
+    { path = "modules/lab.lua" },
+    { path = "modules/assay.lua" },
+  },
+}
+~~~
+
+The first two lines of `source/model.mantra` select the modules by the identifiers declared **inside** the Lua files. For example, `lab.exponential` is defined in `lab.lua`. Renaming the file requires changing the path in `mantra.lua`. The line in the model stays the same as long as the identifier stays the same.
+
+~~~text
+Use DSL extension lab.exponential
+Use DSL extension lab.assay
+~~~
+
+These choices apply to the document as a whole. A second document under `source` can use just `lab.assay` by including only the second line and writing the clearance equation out in full. A module can also define several closely related headings, as in the binary and ordered item declarations in `mantra.irt`. Give the headings separate modules when analysts need to select them independently.
+
+### Writing a heading
+
+Here is the observation in `model.mantra`. The residual parameter `SD` has a starting value of 0.08 mg/L. The assay heading takes the **name** of that parameter, so estimating `SD` changes the width of the distribution.
+
+~~~text
+Observe DV from oral
+    Prediction = central concentration
+    Constant assay error
+        Scale = SD
+~~~
+
+The complete file `source/modules/assay.lua` is short enough to read alongside the observation.
+
+~~~lua
+api_version = 1
+
+extension = {
+  id = "lab.assay",
+  version = "1.0.0",
+  description = "Constant SD in the observation unit",
+  declarations = {
+    {
+      id = "additive",
+      description = "Normal error with a common SD",
+      heading = "Constant assay error",
+      within = "Observe",
+      rows = {
+        { name = "Scale", key = "scale", type = "name" },
+      },
+      writes = { "Likelihood", "sigma_add" },
+    },
+  },
+}
+
+function expand(out, call)
+  out:row("Likelihood", "additive normal")
+  out:row("sigma_add", call.rows.scale, "scale")
+end
+~~~
+
+The first part describes what the analyst can write. The heading belongs under `Observe`. MANTRA reads the row called `Scale`, checks that the value is a name and passes that name to the function as `call.rows.scale`. The declaration permits the function to write two rows. The function supplies a literal value for the first and copies `SD` into the second. The last argument, `"scale"`, points back to the input row for diagnostics.
+
+The [clearance module](https://github.com/mantra-opnca/mantra-book/blob/main/examples/language/lab/modules/lab.lua) takes a name from the heading itself. In `Lognormal parameter {name}`, the placeholder captures `clearance` as `call.names.name`. The declaration limits the output to `clearance`. Changing the name to `volume` in the document alone would exceed that permission.
 
 ~~~text
     Lognormal parameter clearance
@@ -541,14 +623,97 @@ The [lab directory](https://github.com/mantra-opnca/mantra-book/tree/main/exampl
         Unit = L/h
 ~~~
 
-Read `mantra.lua` and `modules/lab.lua` before granting project trust. Work in `examples/language/lab`. The example includes a lock. The first command records the reviewed configuration and module digests when authoring a project. A recipient can use the supplied lock and start with the second command.
+### Checking the code and the equations
+
+When writing the files from scratch, read the configuration and the Lua code, then run the following command to create `source/mantra.lock`. **The download already contains a lock.** When receiving a study, keep the supplied lock and start with the next block so that MANTRA can detect a changed file.
 
 ~~~sh
-mantra dsl lock --trust-project
-mantra dsl expand model.mantra --trust-project \
-  -o expanded.mantra --report report.json
-mantra dsl build expanded.mantra --out-dir expanded
-mantra model check expanded/model.json
+mantra dsl lock source --trust-project
 ~~~
 
-The package hash matches the Chapter 1 model. A change as small as a comment in the module invalidates the lock. Inspect the difference before renewing it. A matching digest establishes which code ran. It says nothing about the suitability of a lognormal distribution for clearance.
+The lock records a digest of the configuration and a digest for each module. A matching digest tells us whether the bytes agree with the recorded copy. We still need to decide whether to run the code and whether the equations describe the assay. The flag `--trust-project` gives permission for that invocation. Inspect the available headings, check the model and read the expansion before fitting.
+
+~~~sh
+mantra dsl extensions source --trust-project
+mantra dsl check source/model.mantra --trust-project
+mantra dsl expand source/model.mantra --trust-project \
+  -o expanded.mantra --report report.json
+mantra dsl build expanded.mantra --build fixed --out-dir plain
+mantra model check plain/model.json
+~~~
+
+In `expanded.mantra` look for `clearance  = CL * exp(etaCL) [L/h]` and the following observation.
+
+~~~text
+Observe DV from oral
+    Prediction = central concentration
+    Likelihood = additive normal
+    sigma_add = SD
+~~~
+
+At the starting SD, the middle 95% of replicate concentrations under this law span approximately $2(1.96)(0.08) = 0.314$ mg/L at both 1 and 2 mg/L. The `unverified_unit` note from `mantra dsl check` matters here. The oral model declares a unit for `SD` but leaves the unit of `DV` unspecified. We use mg/L for the concentrations in this exercise. MANTRA cannot check that agreement from the declaration.
+
+The ordinary declarations in this copy can be built without running the local Lua. The check of the model package gives the same package hash as the oral model in Chapter 1. In `report.json` the two calls identify where the substitutions came from. The [lock file reference](https://book.mantra.tools/language-atlas.html#sec-local-modules) covers a changed module, a moved document and a new build.
+
+## Two analyses of one model revision {#sec-lab-projects}
+
+The laboratory agrees on the observation law. The analysts disagree about how precisely the absorption rate is known. In the [absorption comparison](https://book.mantra.tools/model-language.html#sec-language-fits), one analysis holds `KA` at 1 per hour. The other estimates `KA` with a normal prior on the natural scale, truncated to the positive domain. Both builds use the same two extensions. The last lines of `source/model.mantra` select the requests.
+
+~~~text
+Build fixed
+    Held parameters = fixedAbsorption
+
+Build informed
+    Population prior = absorptionStudy
+~~~
+
+~~~sh
+mantra dsl fit source/model.mantra events.json --build fixed \
+  --trust-project --out-dir builds/fixed --keep-source \
+  --bundle fixed-run --output fixed.json
+mantra dsl fit source/model.mantra events.json --build informed \
+  --trust-project --out-dir builds/informed --keep-source \
+  --bundle informed-run --output informed.json
+~~~
+
+Compare `builds/fixed` with `builds/informed`. Each directory contains `expanded.mantra`, `model.json` and a `manifest.json` identifying the modules used. The first directory contains `held.json` and the second `prior.json`. Both fits converge. The objectives are `LaplaceContinuous` and `map(LaplaceContinuous)`, respectively. The second includes the prior contribution, so subtracting the two values would mix the effect of estimating `KA` with the contribution of the prior.
+
+### Recording the study
+
+So far the analysis occupies a set of files. A [MANTRA project](https://book.mantra.tools/projects.html#sec-projects-1) gives the study a history. We choose a directory, `trial`, and register the two builds there.
+
+~~~sh
+mantra project init trial --name Oral
+mantra project add-build --project trial builds/fixed
+mantra project add-build --project trial builds/informed
+mantra project ls --project trial
+~~~
+
+The second registration returns the same `revision_id` as the first. The listing contains one revision and no attempts. Registering a build tells the project which model we prepared. Recording the two run bundles tells the project what we did with the model.
+
+~~~sh
+mantra project record-attempt --project trial --bundle fixed-run
+mantra project record-attempt --project trial --bundle informed-run
+mantra project ls --project trial
+mantra project runs --project trial
+~~~
+
+The listing now contains **one revision, two analyses and two attempts**. Follow `model` in either analysis to the same revision. Under `requests` look for `held_request` in one analysis and `population_prior` in the other. Each row in the run listing identifies the analysis that was executed.
+
+Another group can record just the fixed analysis in a separate project. Recording the bundle also registers the model when the revision is absent.
+
+~~~sh
+mantra project init replication --name Replication
+mantra project record-attempt --project replication --bundle fixed-run
+mantra project ls --project replication
+~~~
+
+The second project contains one revision, one analysis and one attempt. Neither project needs a copy of `mantra.lua` to record the run. To edit the original model with the local headings intact, recover the source saved by `--keep-source`.
+
+~~~sh
+mantra dsl restore --bundle fixed-run --with-dependencies \
+  -o recovered/model.mantra
+mantra dsl check recovered/model.mantra --trust-project
+~~~
+
+Open `recovered` alongside `source`. The model document, configuration, lock and both Lua files agree byte for byte. Omitting `--with-dependencies` recovers the document alone. A colleague reading that document can see the name of the assay heading. A colleague rebuilding the model also needs the definition.

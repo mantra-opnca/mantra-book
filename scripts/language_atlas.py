@@ -24,7 +24,7 @@ GROUPS = {'Compositions':'Compositions','Extensions that come with MANTRA':'Lang
           'Likelihoods':'Observation laws','Beside the model':'Requests and builds',
           'Phrases inside a row':'Phrases','Diagnostic codes':'Diagnostics'}
 DEST = {'held':'held-parameter-request','prior':'population-prior','expand':'model-source'}
-DSL = dict(fit='settings',restore='build',expand='extensions',extensions='extensions',lock='extensions',
+DSL = dict(fit='settings',restore='build',expand='extensions',extensions='extensions',lock='local-modules',
            check='diagnostics', builds='build', build='build', fmt='reading',
            export='translation', reference='search')
 
@@ -514,7 +514,7 @@ def verify(binary=None,source_root=None):
 
 
 def location(key):
-    return {'extensions':'sec-atlas-extensions','reading':'sec-reading-language','translation':'sec-pair-translation',
+    return {'local-modules':'sec-local-modules','extensions':'sec-atlas-extensions','reading':'sec-reading-language','translation':'sec-pair-translation',
             'search':'language-search','diagnostics':'lang-diagnostics'}.get(key,'lang-'+key)
 
 
@@ -576,11 +576,24 @@ def formatted(detail):
     return re.sub(r'`([^`]+)`',r'<code>\1</code>',escape(detail))
 
 
+def lab_files():
+    lab=ROOT/'examples/language/lab'
+    studies=ROOT/'examples/library/studies'
+    files={f'source/{file}':lab/file for file in
+           ('model.mantra','mantra.lua','mantra.lock','modules/assay.lua','modules/lab.lua')}
+    return dict(files, **{'events.json':ROOT/'examples/oral/events.json',
+                          'LICENSE':studies/'LICENSE','NOTICE':studies/'NOTICE'})
+
+
 def insert(base):
+    from zipfile import ZipFile, ZIP_DEFLATED
     from atlas import search
     import shutil
     data=entries()
     shutil.copytree(BUNDLED,base/'extensions')
+    with ZipFile(base/'extensions/lab.zip','w',ZIP_DEFLATED) as kit:
+        for name,path in lab_files().items():
+            kit.write(path,name)
     page=base/(KEY+'.html')
     html=page.read_text()
     assert html.count(MARKER)==1
