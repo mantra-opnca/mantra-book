@@ -13,6 +13,8 @@ on:
       - scripts/studies.py
       - scripts/release.py
       - examples/library/studies/**
+      - chapters/ai-assisted.qmd
+      - examples/interfaces/**
       - .github/workflows/release.yml
 
 permissions:
@@ -40,6 +42,10 @@ jobs:
       - run: python3 scripts/test_library.py
       - run: python3 scripts/release.py latest
       - run: python3 scripts/release.py install
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.3.3'
+      - run: python3 examples/interfaces/check_mcp.py
       - run: sh hooks/pre-push
       - run: python3 scripts/check_examples.py
       - run: python3 scripts/release.py run sh -c 'python3 scripts/studies.py --source "$MANTRA_SOURCE" --replay'

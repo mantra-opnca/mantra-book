@@ -67,3 +67,8 @@ covariates	frem-experiment	--experiment joint|--experiment conditional|frem_expe
 random-effects	group-occasion	cumulative_integral|evaluate-population|shrinkage
 language-atlas	atlas-extensions	mantra dsl extensions --source mantra.irt|mantra.hmm|mantra.transit|call.names|call.declaration|expanded_sha256
 language-atlas	local-modules	mantra.lua|mantra.lock|configuration_sha256|mantra dsl lock|model_macros|call.entries
+ai-assisted	ai-assisted-4	mantra-agents|diagnostics|navigator|comparison|author|binding|request|MANTRA_AGENT_RECORD|--provider stub
+ai-assisted	mcp-session	mantra-mcp|mantra_capabilities|mantra_project_list|mantra_project_runs|mantra_project_show|mantra_verify_bundle|mantra_run_result|project_roots|bundle_roots
+ai-assisted	mcp-evidence	mantra_objective_decomposition|result.converged|population_evaluation|total_nll|random_effect_prior|laplace_correction|within_tolerance
+ai-assisted	mcp-resources	allow_subject_level_resources|mantra_inspect_model|mantra_model_read|mantra_model_explain|mantra_identifiability|mantra_predictive_check|mantra_figures|resources/read|--tools cli
+ai-assisted	mcp-write	mantra_new_step|mantra_submit_step|mantra_job_status|mantra_cancel_job|mantra_new_model|mantra_transform_revision|mantra_add_starter_plotset|mantra_render_plotset
