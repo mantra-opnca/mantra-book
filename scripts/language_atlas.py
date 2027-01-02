@@ -24,7 +24,7 @@ GROUPS = {'Compositions':'Compositions','Extensions that come with MANTRA':'Lang
           'Likelihoods':'Observation laws','Beside the model':'Requests and builds',
           'Phrases inside a row':'Phrases','Diagnostic codes':'Diagnostics'}
 DEST = {'held':'held-parameter-request','prior':'population-prior','expand':'model-source'}
-DSL = dict(fit='settings',restore='build',expand='transit-module',extensions='hmm-module',lock='transit-module',
+DSL = dict(fit='settings',restore='build',expand='extensions',extensions='extensions',lock='extensions',
            check='diagnostics', builds='build', build='build', fmt='reading',
            export='translation', reference='search')
 
@@ -213,6 +213,30 @@ def excerpt(path,key):
     return matches[0]
 
 
+BUNDLED=ROOT/'examples/language/bundled'
+MODULES={
+    'transit-module':[('Under Differential equations','    Transit ')],
+    'hmm-module':[('First observation','Observe FEV1 '),('Second observation','Observe PRO ')],
+    'irt-module':[('Binary items','Three parameter logistic items'),('Ordered items','Ordered logistic items')],
+}
+
+
+def module_id(key):
+    return 'mantra.'+key.removesuffix('-module')
+
+
+def module_report(key):
+    return json.loads((BUNDLED/(module_id(key)+'.json')).read_text())
+
+
+def module_links(key):
+    module=module_id(key)
+    return [('Model document','library/modules/'+module_report(key)['document']['path']),
+            ('Expanded document','extensions/'+module+'.expanded.mantra'),
+            ('Call report','extensions/'+module+'.json'),
+            ('Lua source','extensions/'+module+'.lua')]
+
+
 def examples(key,library):
     folder=ROOT/'examples/language'
     if key in ('settings','data','composition','exposure','scale-law'):
@@ -230,13 +254,15 @@ def examples(key,library):
         elif key=='settings':
             text=text[text.index('Fit settings\n'):].split('\nBuild fixed')[0]
         return [('Study document',text.strip(),file_url(path))]
-    if key.endswith('-module'):
-        file,phrase={'transit-module':('friberg-myelosuppression','    Transit '),
-                     'irt-module':('irt-mixed-item-3pl','Three parameter logistic items'),
-                     'hmm-module':('hmm-fev1-pro-bivariate','    Gaussian emissions')}[key]
-        path=folder/'modules'/(file+'.mantra')
+    if key in MODULES:
+        path=folder/'modules'/module_report(key)['document']['path']
         text=path.read_text()
-        return [('Extension call',text[text.index(phrase):].split('\n\n')[0].rstrip(),file_url(path))]
+        result=[]
+        for title,heading in MODULES[key]:
+            start=text.index(heading)
+            end='\nObserve ' if key=='hmm-module' else '\n\n'
+            result.append((title,text[start:].split(end,1)[0].rstrip(),file_url(path)))
+        return result
     pieces=[]
     if library!='-' and key not in ('add-iov','create-network','construct-frem'):
         path=ROOT/'examples/library/dsl'/(library+'.mantra')
@@ -488,7 +514,7 @@ def verify(binary=None,source_root=None):
 
 
 def location(key):
-    return {'reading':'sec-reading-language','translation':'sec-pair-translation',
+    return {'extensions':'sec-atlas-extensions','reading':'sec-reading-language','translation':'sec-pair-translation',
             'search':'language-search','diagnostics':'lang-diagnostics'}.get(key,'lang-'+key)
 
 
@@ -526,6 +552,9 @@ def printed():
         out.append(f'### [{label}]({url})')
         out.append('`'+r['field']+'`')
         out.append(r['meaning'])
+        if k in MODULES:
+            out.append(' · '.join(f'[{title}]({BOOK}{path})' for title,path in module_links(k)))
+            out.append('`mantra dsl extensions --source '+module_id(k)+'`')
         if k=='model':
             out.append('[Package fields and accepted doses]('+BOOK+'artifacts.html#sec-package-requirements)')
         if related_links(data,k):
@@ -551,6 +580,7 @@ def insert(base):
     from atlas import search
     import shutil
     data=entries()
+    shutil.copytree(BUNDLED,base/'extensions')
     page=base/(KEY+'.html')
     html=page.read_text()
     assert html.count(MARKER)==1
@@ -590,6 +620,21 @@ def insert(base):
                 for name,detail in r['guide']:
                     out.append(f'<dt>{escape(name)}</dt><dd>{formatted(detail)}</dd>')
                 out.append('</dl>')
+            extras=[]
+            if k in MODULES:
+                module=module_id(k)
+                command='mantra dsl extensions --source '+module
+                lua=(BUNDLED/(module+'.lua')).read_text()
+                expanded=(BUNDLED/(module+'.expanded.mantra')).read_text()
+                extras=[command,lua,expanded]
+                out.append('<p><a href="#sec-atlas-extensions">How to use the extension</a> · '
+                           '<a href="model-language.html#sec-language-modules">Worked examples</a></p>')
+                out.append('<p>Download ' + ' · '.join(
+                    f'<a href="{path}" download>{title}</a>' for title,path in module_links(k))+'</p>')
+                out.append(f'<pre><code>{command}</code></pre>')
+                for name,listing in [('Expanded model',expanded),('Lua source for '+module,lua)]:
+                    out.append(f'<details class="lang-source"><summary>{name}</summary>'
+                               f'<pre><code>{escape(listing)}</code></pre></details>')
             dest,txt=target(r)
             links=[f'<a href="#{anchor}">Permalink</a>',f'<a href="{dest}">{txt}</a>']
             if example!='-':
@@ -597,7 +642,7 @@ def insert(base):
             if k=='expand':
                 links.append('<a href="model-language.html#sec-language-recipes">Worked Lua expansion</a>')
             out.append('<p>'+' · '.join(links)+'</p></div></details>')
-            content=' '.join([g,label,field,meaning,example,
+            content=' '.join([g,label,field,meaning,example,*extras,
                               *(sample for _,sample,_ in r['samples']),
                               *(name+' '+detail.replace('`','') for name,detail in r['guide'])])
             records.append(search(KEY,anchor,TITLE,label,content))

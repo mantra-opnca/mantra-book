@@ -1,0 +1,148 @@
+{
+  "schema_version": "mantra.model-text-expansion/v1alpha1",
+  "mantra_version": "0.1.0",
+  "lua_version": "Lua 5.4",
+  "document": {
+    "path": "irt-mixed-item-3pl.mantra",
+    "sha256": "706ef4e71bdbe2e56935f1dc281c16a29b97792538273255272d558853ed6c39"
+  },
+  "expanded_sha256": "ecc5493b0d9ee7fe138e78d4b194363c6c4cfed10956a091ec8bb9e59af272f5",
+  "modules": [
+    {
+      "kind": "dsl_extension",
+      "id": "mantra.irt",
+      "version": "1.0.0",
+      "sha256": "e8fc1fa188e9f515b8171888e49b4f5bed072ade09a3082dd660ed31d1d94d68"
+    }
+  ],
+  "calls": [
+    {
+      "extension": "mantra.irt",
+      "version": "1.0.0",
+      "declaration": "three_parameter_logistic",
+      "line": 9,
+      "arguments": {
+        "entries": [
+          {
+            "asymptote": "-2.197225",
+            "difficulty": "0",
+            "discrimination": "1.5",
+            "item": "REC"
+          },
+          {
+            "asymptote": "-2.944439",
+            "difficulty": "0.5",
+            "discrimination": "2",
+            "item": "CMD"
+          },
+          {
+            "asymptote": "-1.386294",
+            "difficulty": "1",
+            "discrimination": "1.2",
+            "item": "NAM"
+          }
+        ],
+        "names": {
+          "component": "DISEASE"
+        },
+        "rows": {
+          "disability": "D0_i + S_i * T"
+        }
+      },
+      "rows": [
+        "Structural parameters",
+        "A_REC = 1.5 [1] positive",
+        "B_REC = 0 [1] real",
+        "Residual parameters",
+        "LC_REC = -2.197225 [1] real",
+        "Structural parameters",
+        "A_CMD = 2 [1] positive",
+        "B_CMD = 0.5 [1] real",
+        "Residual parameters",
+        "LC_CMD = -2.944439 [1] real",
+        "Structural parameters",
+        "A_NAM = 1.2 [1] positive",
+        "B_NAM = 1 [1] real",
+        "Residual parameters",
+        "LC_NAM = -1.386294 [1] real",
+        "Outputs",
+        "REC = A_REC * (D0_i + S_i * T - B_REC)",
+        "CMD = A_CMD * (D0_i + S_i * T - B_CMD)",
+        "NAM = A_NAM * (D0_i + S_i * T - B_NAM)",
+        "Observe REC from DISEASE",
+        "Prediction = output(REC)",
+        "Unit = 1",
+        "Likelihood = mixed likelihood",
+        "Component = bernoulli(theta = expit(prediction)), reference",
+        "Component = point mass at 1, logit weight LC_REC",
+        "Observe CMD from DISEASE",
+        "Prediction = output(CMD)",
+        "Unit = 1",
+        "Likelihood = mixed likelihood",
+        "Component = bernoulli(theta = expit(prediction)), reference",
+        "Component = point mass at 1, logit weight LC_CMD",
+        "Observe NAM from DISEASE",
+        "Prediction = output(NAM)",
+        "Unit = 1",
+        "Likelihood = mixed likelihood",
+        "Component = bernoulli(theta = expit(prediction)), reference",
+        "Component = point mass at 1, logit weight LC_NAM"
+      ]
+    },
+    {
+      "extension": "mantra.irt",
+      "version": "1.0.0",
+      "declaration": "ordered_logistic",
+      "line": 17,
+      "arguments": {
+        "entries": [
+          {
+            "discrimination": "1.5",
+            "first": "-0.5",
+            "item": "LNG",
+            "second": "1.5",
+            "third": "1.5"
+          },
+          {
+            "discrimination": "1",
+            "first": "0",
+            "item": "WFD",
+            "second": "1.2",
+            "third": "1.2"
+          }
+        ],
+        "names": {
+          "component": "DISEASE"
+        },
+        "rows": {
+          "disability": "D0_i + S_i * T"
+        }
+      },
+      "rows": [
+        "Structural parameters",
+        "A_LNG = 1.5 [1] positive",
+        "A_WFD = 1 [1] positive",
+        "Residual parameters",
+        "C1_LNG = -0.5 [1] real",
+        "D2_LNG = 1.5 [1] positive",
+        "D3_LNG = 1.5 [1] positive",
+        "C1_WFD = 0 [1] real",
+        "D2_WFD = 1.2 [1] positive",
+        "D3_WFD = 1.2 [1] positive",
+        "Outputs",
+        "LNG = A_LNG * (D0_i + S_i * T)",
+        "WFD = A_WFD * (D0_i + S_i * T)",
+        "Observe LNG from DISEASE",
+        "Prediction = output(LNG)",
+        "Unit = 1",
+        "Likelihood = ordered_logistic(c1 = C1_LNG, d2 = D2_LNG, d3 = D3_LNG, eta = prediction)",
+        "Observe WFD from DISEASE",
+        "Prediction = output(WFD)",
+        "Unit = 1",
+        "Likelihood = ordered_logistic(c1 = C1_WFD, d2 = D2_WFD, d3 = D3_WFD, eta = prediction)"
+      ]
+    }
+  ],
+  "semantic_hash": "158d1f408b903307eb02a0a66d2f54351194cfb94cf93e7f109af6b08a23ccf4",
+  "canonical_digest": "49e4050d88ca646a63dfadae107c6e82eda8903802794c5a02fe24b8f0fa438f"
+}

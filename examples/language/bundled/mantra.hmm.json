@@ -1,0 +1,84 @@
+{
+  "schema_version": "mantra.model-text-expansion/v1alpha1",
+  "mantra_version": "0.1.0",
+  "lua_version": "Lua 5.4",
+  "document": {
+    "path": "hmm-fev1-pro-bivariate.mantra",
+    "sha256": "9dbbffa1c099f37b2aae1b795299b3a14f9514a5cab5611930c1d118d287dff7"
+  },
+  "expanded_sha256": "f38aea534ab6e850de0f7ccbebcd7a4cc79857e5dfd3c66fa83d969f12702f2d",
+  "modules": [
+    {
+      "kind": "dsl_extension",
+      "id": "mantra.hmm",
+      "version": "1.0.0",
+      "sha256": "8767ee3e8f07bf819e2fdcf80bf75645b239e10f2aa4b30b771e05c03744302f"
+    }
+  ],
+  "calls": [
+    {
+      "extension": "mantra.hmm",
+      "version": "1.0.0",
+      "declaration": "gaussian_emissions",
+      "line": 64,
+      "arguments": {
+        "entries": [
+          {
+            "mean": "prediction",
+            "sd": "SIG_F",
+            "state": "remission"
+          },
+          {
+            "mean": "prediction + SHIFT_F",
+            "sd": "SIG_F",
+            "state": "exacerbation"
+          }
+        ],
+        "names": {
+          "chain": "copd"
+        },
+        "rows": {}
+      },
+      "rows": [
+        "Likelihood = hidden markov member",
+        "Chain = copd",
+        "Emissions",
+        "remission = normal(mu = prediction, sigma = SIG_F)",
+        "exacerbation = normal(mu = prediction + SHIFT_F, sigma = SIG_F)"
+      ]
+    },
+    {
+      "extension": "mantra.hmm",
+      "version": "1.0.0",
+      "declaration": "gaussian_emissions",
+      "line": 73,
+      "arguments": {
+        "entries": [
+          {
+            "mean": "prediction",
+            "sd": "SIG_P",
+            "state": "remission"
+          },
+          {
+            "mean": "prediction + SHIFT_P",
+            "sd": "SIG_P",
+            "state": "exacerbation"
+          }
+        ],
+        "names": {
+          "chain": "copd"
+        },
+        "rows": {}
+      },
+      "rows": [
+        "Likelihood = hidden markov member",
+        "Chain = copd",
+        "Emissions",
+        "remission = normal(mu = prediction, sigma = SIG_P)",
+        "exacerbation = normal(mu = prediction + SHIFT_P, sigma = SIG_P)"
+      ]
+    }
+  ],
+  "semantic_hash": "3c233e17d587dd17ffa0bf09c94cf307b354cd21a30bbc26707f5261be83d0b7",
+  "canonical_digest": "2fdb6f9e8b47471139015743036ff3858be9645f0a8f9eb6c9559d0c7ff45fb5"
+}

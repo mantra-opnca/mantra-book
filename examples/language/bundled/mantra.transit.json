@@ -1,0 +1,54 @@
+{
+  "schema_version": "mantra.model-text-expansion/v1alpha1",
+  "mantra_version": "0.1.0",
+  "lua_version": "Lua 5.4",
+  "document": {
+    "path": "friberg-myelosuppression.mantra",
+    "sha256": "c82a5643048856f0f70bf7a5202a6307fe8fcaf641baebf5d09f42d6c43bd65d"
+  },
+  "expanded_sha256": "a6020d8932a13e1a89039346e91ad4833e82e03e5f01d05b950cb15e8cd14a9c",
+  "modules": [
+    {
+      "kind": "dsl_extension",
+      "id": "mantra.transit",
+      "version": "1.0.0",
+      "sha256": "01346afbaf76c4b82169e932116540000644ca7a5327602251351f322249d057"
+    }
+  ],
+  "calls": [
+    {
+      "extension": "mantra.transit",
+      "version": "1.0.0",
+      "declaration": "transit",
+      "line": 33,
+      "arguments": {
+        "entries": [],
+        "names": {
+          "destination": "CIRC",
+          "prefix": "T",
+          "source": "PROL"
+        },
+        "rows": {
+          "compartments": 3,
+          "initial": "CIRC0_i",
+          "rate": "KTR_i",
+          "unit": "10*9/L"
+        }
+      },
+      "rows": [
+        "State T1 [10*9/L]",
+        "Initial T1 = CIRC0_i",
+        "d(T1)/dt = KTR_i * (PROL - T1)",
+        "State T2 [10*9/L]",
+        "Initial T2 = CIRC0_i",
+        "d(T2)/dt = KTR_i * (T1 - T2)",
+        "State T3 [10*9/L]",
+        "Initial T3 = CIRC0_i",
+        "d(T3)/dt = KTR_i * (T2 - T3)",
+        "d(CIRC)/dt = KTR_i * (T3 - CIRC)"
+      ]
+    }
+  ],
+  "semantic_hash": "6350f0f38bc6f5e2f24b9c4f330c06ac6fd1b41105ce7cdaa67aecdb1b8e9a64",
+  "canonical_digest": "2b695a63d2937546c33f79ba982b525c8797faf8ecf2f101dd02cd37cb8441bb"
+}

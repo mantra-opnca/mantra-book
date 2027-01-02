@@ -10,6 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from figure import HERE, draw
+import bundled
 
 ROOT = HERE.parents[1]
 ORAL = HERE.parent/'oral'
@@ -47,7 +48,10 @@ def verify_listings():
     for part in re.findall(r'^~~~text\n(.*?)^~~~$',exercise,re.M|re.S):
         assert part in choices,part
     original,study=rest.split('## Fitting a study document')
-    samples=['study.mantra','pkpd/composed.mantra','modules/friberg-myelosuppression.mantra','lab/model.mantra']
+    bundled.verify()
+    before_modules,examples=study.split('{#sec-language-modules}')
+    study=before_modules+examples.split('### A local declaration')[1]
+    samples=['study.mantra','pkpd/composed.mantra','lab/model.mantra']
     for file,part in zip(samples,re.findall(r'^~~~text\n(.*?)^~~~$',study,re.M|re.S),strict=True):
         doc=(HERE/file).read_text()
         if file=='pkpd/composed.mantra':
