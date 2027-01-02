@@ -1,28 +1,32 @@
-Suppose an AI assistant gives 0.204 as the standard error of typical clearance. The value is quite close to the standard error of 0.190 L/h from the oral study. Both numbers can be recovered from the same fit. The first is the square root of the estimated variance of the random effect on log clearance. Even the units are wrong for the question.
+The standard error of typical clearance in the oral study is 0.190 L/h. An assistant asked to find that number might return 0.204. Both values come from the same fit. The second is the square root of the estimated variance of the random effect on log clearance. Reporting 0.204 L/h would turn a dimensionless measure of variation among participants into a statement about the precision of a population estimate.
 
-It helps to separate the work of preparing a calculation from the work of interpreting the result. A request for a standard error should identify the population parameter, the scale on which to report precision and the fit that supplies the estimates. With these choices made, an assistant can help locate the appropriate command, draft the input and identify the fields to examine. We can check each step against a MANTRA document.
+The difficulty in checking the answer depends on what we gave the assistant to read. A summary may say that a covariance estimate is qualified and omit every entry of the covariance matrix. An assistant can correctly identify the fit to use and still have no basis for quoting a standard error.
+
+We use the same two fits in three settings. With [JSON documents](https://book.mantra.tools/ai-assisted.html#sec-ai-assisted-1) we choose the fields to share. In the [terminal workspace](https://book.mantra.tools/ai-assisted.html#sec-ai-assisted-3) an agent reads a record of the open analysis and proposes commands for review. With [`mantra-mcp`](https://book.mantra.tools/ai-assisted.html#sec-mcp-session) an external client can ask MANTRA about recorded analyses and, with permission, start another. All the exercises use simulated data and run without sending a question to a model provider.
 
 ## Working directly with JSON {#sec-ai-assisted-1}
 
-Consider the two analyses in [Appendix I](https://book.mantra.tools/interfaces.html#sec-interfaces-1). To work through the example independently, run the following commands from the book repository. No agent or model provider is needed.
+Consider the two analyses in [Appendix I](https://book.mantra.tools/interfaces.html#sec-interfaces-1). To work through the example independently, start in the [book repository](https://github.com/mantra-opnca/mantra-book) with an unused `work/assist` directory. Save each run as a bundle so the [project exercise](https://book.mantra.tools/ai-assisted.html#sec-mcp-session) can use the same results.
 
 ~~~sh
-mkdir -p work/assist
+mkdir -p work/assist/bundles
 mantra fit examples/oral/model.json examples/oral/events.json \
-  --threads 1 --max-iterations 1 --output work/assist/short.json
+  --threads 1 --max-iterations 1 --bundle work/assist/bundles/short \
+  --output work/assist/short.json
 mantra fit examples/oral/model.json examples/oral/events.json \
-  --threads 1 --max-iterations 100 --output work/assist/fit.json
+  --threads 1 --max-iterations 100 --bundle work/assist/bundles/fit \
+  --output work/assist/fit.json
 python3 examples/interfaces/summary.py \
   work/assist/short.json work/assist/fit.json
 ~~~
 
 The [script](https://github.com/mantra-opnca/mantra-book/blob/main/examples/interfaces/summary.py) selects fields from each fit. It omits the individual estimates and observations. The first record gives `converged: false` after one iteration, the second `converged: true` after 17. Both have zero failed evaluations among 30 participants. The second fit also has a qualified uncertainty report. When a report is absent the script returns `null` for qualification. A missing assessment and an unfavorable assessment call for different explanations.
 
-For an assistant working outside MANTRA, give the two summaries in a stated order and ask for a specific, verifiable response. For example,
+Give an assistant the two summaries in a stated order and ask for a response that can be checked against the files.
 
 > Identify the fit that met the stopping rule. Cite the fields that support the choice. Draft a parameter uncertainty request for the full observed Hessian of LaplaceContinuous at that fit. Identify where to read the standard error of typical CL in L/h. Leave the model and observations unchanged. Return the request separately from the explanation.
 
-A response based on execution status alone could select either fit. A response that quotes a numerical standard error from these two summaries has gone beyond the supplied information.
+Both commands finish successfully. A response that quotes a numerical standard error from these two summaries has gone beyond the supplied information.
 
 The command catalog gives the spelling of arguments and the document catalog identifies the available requests. Supply the relevant entries to the assistant, or inspect them alongside the proposed calculation.
 
@@ -76,48 +80,381 @@ The estimate is 5.0542 L/h and the standard error is 0.1901 L/h. The word `natur
 
 ## Reviewing a proposal in the terminal {#sec-ai-assisted-3}
 
-In the terminal workspace an agent receives a JSON request on standard input and returns a message and proposed commands on standard output. To examine the exchange without sending anything to a provider, open the short fit with the [small example program](https://github.com/mantra-opnca/mantra-book/blob/main/examples/interfaces/review.py).
+When opened as a result file, `short.json` appears in the workspace with status `completed`. Open the details and the fit says *not converged*. Which of these two statements can the agent see?
+
+The [small review program](https://github.com/mantra-opnca/mantra-book/blob/main/examples/interfaces/review.py) reads one JSON request on standard input and writes one response on standard output. Start it from the book directory.
 
 ~~~sh
 mantra-ui --agent "python3 examples/interfaces/review.py" \
   work/assist/short.json
 ~~~
 
-Press **Ctrl+P** and enter `@Explain the stop`. The program reads the recorded convergence flag in `reported[0].fit.converged`. It answers *The fit did not converge* and proposes `details` if the command is available. The program gives the same answer for any question about this fit. This deliberate limitation makes it easy to see what the record supports. Determining why the optimizer stopped requires inspection of the fit.
+Press **Ctrl+P** and enter `@Explain the stop`. The program reads `reported[0].fit.converged` and answers *The fit did not converge.* The distinction is visible in this excerpt of the record sent to the agent.
 
-Read the proposed command, argument and rationale. Enter `accept 1` in the palette, inspect the fit and enter `report` to locate the accepted action in the journal. The workspace dispatches the command once, with the usual checks. Clicking a suggestion fills the palette. Use `reject 1` or `reject all` to set suggestions aside. A request to submit a new fit merits a check of the selected model revision, data, analysis settings and execution destination before acceptance.
+~~~json
+{
+  "status": "completed",
+  "fit": {
+    "objective": "LaplaceContinuous",
+    "converged": false,
+    "total_subjects": 30,
+    "failed_subjects": 0
+  }
+}
+~~~
 
-## The MANTRA agents {#sec-ai-assisted-4}
+The 30 participants could all be evaluated. The analyst allowed one iteration of the population optimizer. The record shown here supports the first statement. To establish the second we need the iteration history and the budget in the fit command. The review program gives the same answer to any question about this file.
 
-The optional `mantra-agents` distribution provides six specialists. The choice depends on the work at hand.
+When `details` is available, the program also proposes that command. Read the command, argument and rationale on the agent page. Clicking the proposal fills the palette. Enter `accept 1` to run the command once. Enter `report` to find the accepted action in the journal. Ask the question again and use `reject 1` to dismiss the proposal. The accepted command has already run. Rejecting a subsequent proposal leaves that action in the record.
 
-| Specialist | Example of a task |
-|:--|:--|
-| `navigator` | Locate the run and display the selected result. |
-| `diagnostics` | Inspect the standing of a fit and propose a residual plot. |
-| `request` | Prepare a fit request and follow the submitted job. |
-| `author` | Propose a typed edit to a draft model. |
-| `binding` | Inspect which source records supplied observations, doses or exclusions. |
-| `comparison` | Compare two attempts and propose recording the analyst's decision. |
+A program written for this exchange reads `mantra.ui-agent-request/v1alpha2` and returns `mantra.ui-agent-response/v1alpha1`. Each suggestion has three fields. This is the suggestion used in the next exercise.
 
-For example, try the diagnostics specialist with a fixed reply. Set `AGENTS` to the path of a prepared `mantra-agents` checkout with the Bun dependencies installed. Run from the book directory.
+~~~json
+{
+  "command": "details",
+  "argument": "",
+  "rationale": "Compare execution with convergence."
+}
+~~~
+
+The workspace checks a command again when the analyst accepts it. A proposed fit deserves another look at the selected revision, data view and analysis settings, especially if the selection has changed while the agent was answering. Press **Esc** to interrupt a pending answer.
+
+## Choosing a MANTRA agent {#sec-ai-assisted-4}
+
+An analyst investigating an implausible estimate of clearance might start by asking about dose amounts. A plot of residuals can suggest a discrepancy. Establishing which records supplied the doses calls for a different view of the study. The six specialists in [`mantra-agents`](https://github.com/mantra-opnca/mantra-agents) differ in the information emphasized and the palette commands each can propose.
+
+| Specialist | Question for the oral study | Example of a permitted command |
+|:--|:--|:--|
+| `navigator` | Which run and model are open? | `runs`, `details` |
+| `binding` | Which doses were read for the selected participant? | `events`, `subject` |
+| `diagnostics` | Did the fit converge, and do the residuals change with time? | `details`, `residual` |
+| `author` | How can I change the starting clearance in a draft? | `model set-parameter CL --value 5` |
+| `request` | Which settings should I inspect before submitting a fit? | `request`, `set`, `submit` |
+| `comparison` | Which attempts used the same observations? | `runs`, `compare`, `decide` |
+
+Availability depends on what is open. A binding investigation needs the source and binding. Opening a single fit cannot recover the reason a source row was excluded. For a comparison, tell the agent which decision the analyst made before accepting a proposal to record one.
+
+### Preparing the agent programs
+
+The agent programs and the MCP server share a source distribution. The following commands use Bun 1.3.3 on macOS or Linux, with `mantra` and `mantra-ui` on the search path. From the book directory, read the release selected for the examples and obtain the matching `agents` submodule. If the matching MANTRA checkout is already available, set `AGENTS` to the absolute path of the initialized `agents` directory and run only the dependency installation.
+
+~~~sh
+tag=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["tag"])' \
+  < reference/release.json)
+git clone --depth 1 --branch "$tag" \
+  https://github.com/mantra-opnca/mantra.git work/assist/mantra
+git -C work/assist/mantra submodule update --init -- agents
+export AGENTS="$PWD/work/assist/mantra/agents"
+(cd "$AGENTS" && bun install --frozen-lockfile --ignore-scripts)
+~~~
+
+Keep `AGENTS` set for the following exercises. The examples locate the specialist, orchestrator and server under that directory. Installing the command line program alone does not supply these TypeScript files.
+
+### Reading the prompt with a fixed reply
+
+Use the `stub` provider to see what reaches a specialist. It reads an answer from a file and can record the prompt. This is useful when the unexpected part of an answer is an omission.
+
+~~~sh
+agent="$AGENTS/packages/agents/bin/mantra-agent-diagnostics.ts"
+export MANTRA_AGENT_STUB="$PWD/examples/interfaces/stub.json"
+export MANTRA_AGENT_RECORD="$PWD/work/assist/screen.jsonl"
+mantra-ui --agent "bun '$agent' --provider stub" \
+  work/assist/short.json
+unset MANTRA_AGENT_STUB MANTRA_AGENT_RECORD
+~~~
+
+Enter `@Explain the stop` once, review the proposal and close the workspace. The fixed reply is *Inspect the fit record.* Read the last prompt in the file.
+
+~~~sh
+python3 - <<'PY'
+import json
+with open("work/assist/screen.jsonl") as stream:
+    last = json.loads(list(stream)[-1])
+print(last["prompt"])
+PY
+~~~
+
+Find `reported`. For this input the prompt includes the convergence flag and failed subject count. It omits the qualification assessment available in the full uncertainty report. A response that calls the uncertainty qualified on the strength of this screen alone deserves a request for the source of that claim.
+
+The packaged agents restrict proposals to a list for each specialist. The `author` can suggest typed model operations. An unrestricted `model patch` is outside that list. The agents also check claims such as a statement that a fit converged against the records available for that fit. A withheld answer or a provider error can return a message with an empty proposal list. Read the message even when the program exits successfully.
+
+### Routing a question
+
+For an investigation that spans several tasks, the orchestrator `mantra-agent` accepts a list of specialists. Run the following commands from the book directory.
 
 ~~~sh
 export MANTRA_AGENT_STUB="$PWD/examples/interfaces/stub.json"
-agent="$AGENTS/packages/agents/bin/mantra-agent-diagnostics.ts"
-mantra-ui --agent "bun $agent --provider stub" \
+router="$AGENTS/packages/orchestrator/bin/mantra-agent.ts"
+roles=navigator,diagnostics
+mantra-ui --agent "bun '$router' --provider stub --agents $roles" \
   work/assist/short.json
 unset MANTRA_AGENT_STUB
 ~~~
 
-Enter the same question. The specialist returns *Inspect the fit record* and proposes `details`. This exercises the packaged agent and the review step with a known answer. The `claude-cli` and `anthropic-api` providers send a prompt to a model. The `mantra-agent` orchestrator can also route a question among selected specialists. Under the default rules it consults up to two, combines duplicate proposals and identifies conflicting proposals for the analyst to resolve.
+Try `@Show the fit and explain the residuals`. The default rules use the question and screen to choose up to two specialists from the list. If no rule matches, the first listed specialist answers. The orchestrator labels the answers, combines identical proposals and flags conflicting proposals for actions such as submitting a fit. Two copies of the fixed reply can therefore give one suggestion. Agreement between specialists reading the same record supplies little independent evidence about the fit.
 
 ## Information available to an assistant {#sec-ai-assisted-5}
 
-The workspace request includes a redacted screen record, available commands, reported results and a limited history of questions and proposal outcomes. The question itself passes through as typed. Keep identifying information out of the question. Check which fields are present before accepting an interpretation. For the short fit the agent can read the convergence flag even though the workspace request omits the qualification finding available in the full result.
+The request contains the question as typed, a redacted screen record, the available commands, reported results and a bounded history of earlier exchanges and proposal outcomes. A question can reintroduce a name or identifier absent from the redacted screen. Treat the recorded prompts in this exercise as study files.
 
-Giving a specialist `--project DIR` permits additional reads of the project run table and results for up to four attempts on screen, beginning with the selected attempt. Opening a project in the workspace and authorizing the specialist to read a directory are separate choices.
+| Provider | What happens to the question |
+|:--|:--|
+| `stub` | Reads the scripted response locally. With `MANTRA_AGENT_RECORD` set, each call appends the system instructions and prompt to the named file. |
+| `claude-cli` | The default provider calls the Claude Code CLI in print mode with model tools disabled. Omitting `--provider` can therefore send a prompt to a model. |
+| `anthropic-api` | Sends the prompt through the Anthropic SDK using the configured credentials. |
 
-An external assistant that uses the Model Context Protocol (MCP) can instead connect to `mantra-mcp`. Limit the project and bundle roots, select the `read` group and leave `allow_subject_level_resources` false for a review of run summaries. The terminal acceptance step applies to workspace proposals. A separate client has the permissions granted to that client. Use a trusted executable for the agent itself.
+Use `--model` to select a model for a live provider. Before making that choice, review the prompt with the stub and determine whether the material can be shared. The review step in the terminal controls the execution of proposed palette commands. It takes place **after** the provider receives the question. Choose a trusted agent executable as well. A program started with `--agent` runs locally with the permissions of the account that launched it.
 
-Keep the proposed document, the corrected request and the report with the [analysis record](https://book.mantra.tools/projects.html). A colleague can then repeat the calculation without access to the conversation or the provider.
+The [network programming exercise](https://github.com/mantra-opnca/mantra-agents/blob/main/docs/agents.md#programming-a-network-research) uses a separate program, `mantra-program-network`. There the analyst supplies a restricted view of a neural component and explicitly authorizes a number of trials. Each proposal, including a malformed one, consumes a trial. MANTRA scores candidates by visible replay and returns a gain or refusal code. Review the view before sharing it and keep the transcript. A score on the visible data supplies no assessment on the hidden participants.
+
+## Connecting to a study with mantra-mcp {#sec-mcp-session}
+
+Suppose a colleague asks whether both fits used the same participants and which fit supplied the uncertainty analysis. The two short summaries give counts. Thirty participants in each analysis could describe two different groups of 30. To check the source of the observations we need the data view associated with each attempt.
+
+The Model Context Protocol (MCP) gives a client a way to discover named operations, supply arguments and read the results. Here the client starts `mantra-mcp` as a local process and exchanges JSON messages over standard input and output. The server calls the configured MANTRA executable or reads a recorded object by digest. The client might be part of an AI application. For this exercise a [short Python client](https://github.com/mantra-opnca/mantra-book/blob/main/examples/interfaces/session.py) makes the requests directly, so we can examine the replies before asking anyone to interpret them.
+
+### Putting the two fits in a project
+
+Use the bundles created at the [start of this appendix](https://book.mantra.tools/ai-assisted.html#sec-ai-assisted-1). Run the following commands once from the book directory. They register the existing runs without fitting the model again.
+
+~~~sh
+mantra project init work/assist/trial --name Oral
+mantra project record-attempt --project work/assist/trial \
+  --bundle work/assist/bundles/short > work/assist/short-attempt.json
+mantra project record-attempt --project work/assist/trial \
+  --bundle work/assist/bundles/fit > work/assist/fit-attempt.json
+mantra project runs --project work/assist/trial
+~~~
+
+Each registration returns an `attempt_id`. Saving the two replies lets us associate the names `short` and `fit` with the correct attempts even if the order of the run table changes. Compare `revision_id` and `view_id` in the two rows. Both match in this study. This establishes a common model revision and data view. The fit settings still merit inspection.
+
+### Reviewing the project without a model provider
+
+With `AGENTS` set as in [the installation exercise](https://book.mantra.tools/ai-assisted.html#sec-ai-assisted-4), run the client.
+
+~~~sh
+python3 examples/interfaces/session.py review
+cat work/assist/mcp-read.json
+~~~
+
+The client writes a configuration with absolute paths, starts the server, requests the tool list and reads the two runs. It also asks MANTRA to separate the terms of the objective for the longer fit. Each invocation starts a fresh connection. Files in `work/assist` let us follow the same attempts across connections.
+
+Here is the form of `mcp-read.json` for a book checkout at `/study/book`. Use the paths in the generated file on the machine running MANTRA.
+
+~~~json
+{
+  "mantra": "/usr/local/bin/mantra",
+  "project_roots": ["/study/book/work/assist/trial"],
+  "bundle_roots": ["/study/book/work/assist/bundles"],
+  "tool_groups": ["read"],
+  "allow_subject_level_resources": false,
+  "work_dir": "/study/book/work/assist/scratch"
+}
+~~~
+
+A project root can be one project or a directory containing several projects immediately below it. Naming `trial` limits discovery to this study. A bundle root allows verification of standalone bundles. With a single bundle root, `bundle_root = 0` and `path = "short"` select the first bundle in the exercise. The index selects the root, and the relative path selects the bundle. Absolute bundle paths and paths leaving the root are refused.
+
+Use an existing `work_dir` outside every project and bundle root. MANTRA can write a copy of a recorded run there for an analysis such as objective decomposition. Protect that directory as carefully as the study. If omitted, the server uses temporary storage. A simulation step that refers to a fitted bundle in this directory needs the copy to remain available for another submission.
+
+### Connecting an external client
+
+In a client that supports local **stdio** servers, give the connection a name such as `oral`. For the executable, enter the full path printed by `command -v bun`. Supply three arguments in order, the absolute path of `packages/mcp/src/main.ts` under `AGENTS`, the literal `--config` and the absolute path of `mcp-read.json`. The following command prints the values to enter, one per line.
+
+~~~sh
+command -v bun
+printf '%s\n' "$AGENTS/packages/mcp/src/main.ts" \
+  --config "$PWD/work/assist/mcp-read.json"
+~~~
+
+The client starts the process. Running the following command by hand starts the same server and waits for protocol messages. There is no prompt for a modeling question. Startup diagnostics appear on standard error. A configuration or version error ends the process with exit code 2. Check the executable path, the existing directories and the spelling of each key.
+
+~~~sh
+bun "$AGENTS/packages/mcp/src/main.ts" \
+  --config "$PWD/work/assist/mcp-read.json"
+~~~
+
+Use **Ctrl+C** to stop a server started by hand. An MCP client handles the `initialize` exchange and sends `notifications/initialized`. The book client then requests `tools/list`. Look in `read-tools.json` for the available names and in `capabilities.json` for the MANTRA version, roots, limits and groups. If an external application reports no tools, check these two replies before debugging the model. A desktop application can start with a different search path from the terminal.
+
+### Following a tool call
+
+Here is a complete call after initialization. The `id` pairs a request with a response. It has no connection with a model identifier.
+
+~~~json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "mantra_project_list",
+    "arguments": {}
+  }
+}
+~~~
+
+Read `result.structuredContent.projects` in the reply. The client checks for a single project and verifies the identifier against `trial/project.json`. For the next request it passes that identifier as `project_id`. Passing the name `Oral` or a directory in this field fails. For convenience the Python method `tool` returns the contents of `structuredContent` after checking for a tool error. The field names below start at that level.
+
+| Call | Arguments and evidence to inspect |
+|:--|:--|
+| `mantra_capabilities` | No arguments. Check `tool_groups` and `subject_level_resources` before giving the client a task. |
+| `mantra_project_list` | With no arguments, find the project. With `project_id` and `kind` set to `revisions` or `views`, list the available identifiers. |
+| `mantra_project_runs` | Supply `project_id`. Look in `rows` for `attempt_id`, `run_id`, `revision_id` and `view_id`. Save `next_cursor` when the list continues. |
+| `mantra_project_show` | Supply `project_id` and `id` to examine the manifest. If using a movable reference, retain the resolved identifier for subsequent work. |
+| `mantra_verify_bundle` | Supply `bundle_root` and `path`. Read `valid` and the verification report for that bundle. |
+| `mantra_run_result` | Supply `project_id` and one of `attempt_id` or `run_id`. Check the returned `identity` against the intended attempt. |
+
+A request for `limit = 1` in the run table returns one of the two attempts. Pass the returned `next_cursor` as `cursor` with the same selection until `next_cursor` is null. The default page limit is 50. A large result block can also be replaced by an outline marked `truncated: true`. Paging retrieves more rows. It cannot restore a field omitted from a summary.
+
+## Reading the results of two fits {#sec-mcp-evidence}
+
+Compare `work/assist/short-summary.json` and `work/assist/fit-summary.json`. The short fit contains two apparently contradictory statements about convergence.
+
+| Field or check | One iteration allowed | 100 iterations allowed |
+|:--|:--|:--|
+| Standalone bundle `valid` | true | true |
+| `execution_state` | partial | completed |
+| `scientific_status` | partial | success |
+| Recorded `fit_estimates` payload | present | present |
+| `result.iterations.count` | 1 | 17 |
+| `result.population_evaluation.status` | converged | converged |
+| `result.converged` | false | true |
+| Uncertainty qualified | false | true |
+
+A population evaluation can succeed at the starting values, at an intermediate point and at the final estimates. The optimizer has a different task. It has to satisfy a stopping criterion for the population parameters. The one-iteration fit gives a particularly clear example of the error in searching an entire result for the word `converged`.
+
+The distinction also explains the two descriptions of the short analysis. In the terminal the opened result file has status `completed`. The attempt imported from the bundle has `execution_state` and `scientific_status` both recorded as `partial`. Preserve the field and the source when reporting a status. The `artifact_state` block describes the availability of the recorded bytes. A verified, fully readable record of an incomplete fit is valuable evidence.
+
+An instruction to an assistant with the read tools might be phrased as follows.
+
+> Find the two imported attempts in Oral. Give the attempt identifiers and compare the model revisions and data views. For each fit quote the population evaluation status, fit convergence flag and uncertainty qualification separately. Identify the source of each field. If the standard error of clearance in L/h is absent, say which report is needed.
+
+For the last row of the table, read `result.uncertainty.qualification.qualified`. The uncertainty summary in `mantra_run_result` includes the qualification and metric diagnostics. It omits `parameter_summaries`. To quote 0.1901 L/h, read the [natural scale summary](https://book.mantra.tools/ai-assisted.html#sec-ai-assisted-2) in `info.json`. The read tools suffice to select the attempt. They do not supply the requested number.
+
+### Reconciling the objective
+
+Another apparent discrepancy arises when one report gives −197.3294 and another gives −394.6589 for the same fit. Open `work/assist/decomposition.json`. The call to `mantra_objective_decomposition` supplies the project identifier and the attempt identifier in `run`. MANTRA materializes and verifies the run bundle, then evaluates the decomposition. The `scale` block under `report.population` identifies the negative log likelihood (NLL) and twice that value (OFV).
+
+| Contribution to `LaplaceContinuous` | Field in `report.population` | NLL |
+|:--|:--|--:|
+| 180 observed concentrations, evaluated at the conditional modes | `endpoints[0].data_nll` | −275.21483 |
+| Gaussian random effects on log clearance for 30 participants | `shared`, term `random_effect_prior` | −5.34628 |
+| Laplace correction for the 30 subject blocks | `shared`, term `laplace_correction` | 83.23166 |
+| Population total | `total_nll` | −197.32944 |
+
+The conditional observation term alone would give a much lower value. It describes the concentrations with an individual clearance already selected for each participant. The density of the random effects and the correction for integrating over them also enter the population objective. The `random_effect_prior` term comes from the distribution of individual effects. This analysis places no population prior on typical clearance.
+
+Check `reconciliation.within_tolerance` on the unrounded terms. All 30 participants contributed and `failed_subjects` is zero. Doubling the total gives `total_ofv` of −394.65889. A difference of this size can arise from a change of scale with no change at all in fit.
+
+## Reading models, figures and individual records {#sec-mcp-resources}
+
+The `read` group contains 14 tools. The name refers to access to the project. Some reads perform substantial work, as the decomposition illustrates. A predictive check, for example, uses two recorded runs and a request describing the comparison.
+
+| Question | Read tool and inputs |
+|:--|:--|
+| Which structural model was fitted? | Use `mantra_inspect_model` with `project_id` and a pinned `revision_id`. For a diagram, use `mantra_model_read` with the same identifiers and `report` set to `map`. |
+| Does the model evaluate on the intended observations? | With `mantra_model_read` select `review`, supply `view_id` and request `evaluate`. The other reports include `listing`, `status` and `check`. |
+| Which observation laws can I declare? | Ask `mantra_model_explain` for the `likelihood` topic. The other topics are `component`, `expression`, `operation` and `template`. |
+| Which directions can the data resolve? | Give `mantra_identifiability` a project, a recorded `run` and an identifiability `request`. Report the named operator, tested points and returned state. A local finding at those points leaves global identifiability open. |
+| Do the simulations reproduce the observed distribution? | Give `mantra_predictive_check` the `project_id`, `fit_run`, `simulation_run` and `request`. Choose `vpc` or `nca-check` for `check`. Two fits alone cannot answer this question. |
+| Which plots have been recorded? | Use `mantra_figures` with the project identifier. Set `all` to true for the full list. Use the resource for a particular recorded export. |
+
+### Evaluating the registered model on the data view
+
+Open `model-review.json` from the review exercise. The client uses the identifiers in the longer fit to select the registered model and data.
+
+~~~python
+revision = fit["identity"]["revision_id"]
+view = fit["identity"]["view_id"]
+model = client.tool("mantra_model_read", project_id=project_id,
+                    revision_id=revision, view_id=view,
+                    report="review", evaluate=True)
+~~~
+
+Look under `report.data.evaluation`. All 180 observation records are classified as observed. Under `prediction_ranges` the predictions for `DV` range from 0.7765 to 2.4254 and `records_without_prediction` is zero. The calculation uses the parameters of the **registered revision**, with random effects set to zero and no draw of residual error. The starting clearance in that revision is 4 L/h. Selecting a revision through a fit identifier does not replace that value with the estimate of 5.0542 L/h.
+
+The model supplies a prediction at every sampling time in the view. To assess agreement with the measured concentrations after fitting, use the [diagnostics for the fitted model](https://book.mantra.tools/diagnostics.html). The entries `first_subject` and `first_records` in the review are marked `withheld`. All 180 observations still contribute to the evaluation.
+
+### A resource is addressed by a URI
+
+The client asks for `resources/templates/list` to discover the address forms and `resources/read` to retrieve a particular item. For example, the book client uses the following lines to obtain the manifest saved as `manifest.json`.
+
+~~~python
+uri = f"mantra://project/{project_id}/manifest/{attempt_id}"
+manifest = client.request("resources/read", uri=uri)
+~~~
+
+The manifest URI requires a pinned identifier. A reference such as a name for the preferred fit can move. Resolve the name with `mantra_project_show` before saving a link. Within a project the other two address forms end in `object/sha256/{hex}` for an artifact and `figure/{hex}/{format}` for a figure. Choose `svg` or `png` for the format.
+
+In `fit-summary.json` find the element of `artifact_state.payloads` with `kind` equal to `fit_estimates`. It gives the digest, size and resource address. Although the state is `present`, requesting those bytes with the configuration in this exercise gives a refusal. The complete fit can contain participant records. A plot of individual residuals can likewise appear in the list of figures while access to the export is withheld. Population summaries such as a recorded correlation plot can be served under the read configuration.
+
+The setting `allow_subject_level_resources` controls access to these resources independently of the write group. Enabling it permits the client to retrieve complete artifacts, including individual records. If the question concerns one standard error, extracting that field locally avoids granting access to a whole fit. Check what the client forwards to a provider and what the client stores in a conversation log.
+
+### Giving a terminal agent the project
+
+We can now repeat the stub experiment with a project available to the agent. Run the commands from the book directory, ask `@Explain the stop` and close the workspace. Compare the last prompt in `project.jsonl` with the one in `screen.jsonl`.
+
+~~~sh
+agent="$AGENTS/packages/agents/bin/mantra-agent-diagnostics.ts"
+export MANTRA_CLI="$(command -v mantra)"
+export MANTRA_AGENT_STUB="$PWD/examples/interfaces/stub.json"
+export MANTRA_AGENT_RECORD="$PWD/work/assist/project.jsonl"
+project="$PWD/work/assist/trial"
+mantra-ui --agent "bun '$agent' --provider stub --project '$project'" \
+  work/assist/short.json
+unset MANTRA_AGENT_STUB MANTRA_AGENT_RECORD
+~~~
+
+The argument `--project` inside the quoted agent command authorizes the specialist to read the named project. An argument to `mantra-ui` outside those quotes selects the project to display in the workspace. In this example we leave the file open and change only the information available to the specialist.
+
+Search the second prompt for `run_table`. Both attempts appear. The agent obtains a page of the run table and requests results for up to four project attempts identified on screen, starting with the selected attempt. Opening a file alone supplies no project attempt identifier. The presence of two rows in the table therefore gives no reason to assume that the agent has read two complete fit results.
+
+The packaged agent starts a read connection to `mantra-mcp` for the named directory. If that connection cannot be established it can use a restricted set of CLI reads. The option `--tools cli` selects that route directly. The prompt identifies the source. These reads take place before the question reaches the provider. The specialist can still only propose actions in the workspace.
+
+## Preparing and running a step through MCP {#sec-mcp-write}
+
+Repeat the longer fit in the exercise project. The comparison of interest here is the estimate of the objective obtained with the same model, view and iteration budget through a second interface. Use only the simulated study for this exercise.
+
+The `write` group adds seven tools. The Python client generates a separate `mcp-write.json` with `"tool_groups": ["read", "write"]` for the two commands below that require it. The existing `mcp-read.json` remains available for review. A client connected to the write configuration can make a consequential call directly. The `accept 1` prompt belongs to the terminal workspace. Configure any required confirmation of tool calls in the external client.
+
+### Register the step
+
+~~~sh
+python3 examples/interfaces/session.py stage
+cat work/assist/step.json
+~~~
+
+The client passes the recorded revision and view to `mantra_new_step`. The `analysis` argument in this example is a typed object.
+
+~~~json
+{
+  "command": "fit",
+  "max_iterations": 100
+}
+~~~
+
+The reply gives `written: true` and `submitted: false`. Compare `origin.revision_id` and `origin.view_id` with the corresponding identifiers in `fit-summary.json` under `identity`. Inspect `analysis.arguments` for `--max-iterations` and `100`. No third attempt appears in the run table at this point. The step selects the default fit settings apart from the stated budget. A fit with other choices requires a separate check of which settings the tool accepts.
+
+The other step commands are `simulate`, `explore` and `evaluate-population`. For example, to simulate from estimates, specify the fit attempt or run in `fit_run`. The tool does not turn arbitrary command lines into steps. Use the CLI for the explicit `mantra uncertainty` calculation above.
+
+### Submit once and follow the job
+
+~~~sh
+python3 examples/interfaces/session.py submit
+python3 examples/interfaces/session.py status
+~~~
+
+The first command passes the project identifier and the step name `repeat` to `mantra_submit_step`. For a fit the receipt gives the same identifier for the job and the attempt. The job continues when the connection closes. The second command opens a read connection and calls `mantra_job_status` with the saved `job_id`. If the job is still running, repeat **only the status command**.
+
+Each submission creates an attempt. The example client creates `receipt.json` exclusively to prevent an accidental second submission. If a connection breaks before a receipt arrives, inspect the project run table and jobs before deciding whether another submission is warranted. A state of `unknown` leaves the outcome unresolved. The tool `mantra_cancel_job` requests cancellation by job identifier. Check the resulting state with `mantra_job_status`.
+
+On completion the client retrieves `mantra_run_result` for the recorded attempt and saves `repeat-summary.json`. In this example the fit converges and the `LaplaceContinuous` objective is −197.3294 again. We have reproduced the objective from the two inputs in the project. Repeating a fit on the same observations supplies no additional information about clearance.
+
+### Other changes to a project
+
+| Tool | What to review |
+|:--|:--|
+| `mantra_new_model` | Inspect the model identifier, template and typed operations. A root revision must compile before registration. |
+| `mantra_transform_revision` | Check the parent revision and proposed operations. Changes that compile only together belong in one operation list. The result is a new revision. |
+| `mantra_add_starter_plotset` | Name the fit. To include a visual predictive check, also identify the simulation and VPC request. |
+| `mantra_render_plotset` | Supply the recorded `plotset_id` and optionally select `plots`. Inspect the render record for failures before using an export. |
+
+To leave a colleague a reproducible account of the clearance estimate, retain the project and attempt identifiers, the [uncertainty request](https://github.com/mantra-opnca/mantra-book/blob/main/examples/interfaces/observed.json) and the resulting report. The field that resolves the original question is `natural.standard_deviation` for the population parameter `CL`. A transcript of the discussion alone would leave the colleague choosing between the same two plausible numbers.
