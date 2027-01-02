@@ -80,9 +80,59 @@ In `lungs-calls.json` there are two calls to `gaussian_emissions`, one per endpo
 
 In `scale-calls.json` the `line` field locates each item heading. A zero in the discrimination column of `LNG` gives an `unreadable` diagnostic at that cell. Correct the value in the table, then rebuild. Editing `scale/expanded.mantra` alone leaves the input document unchanged. The `modules` array identifies the Lua code by version and SHA-256. The `expanded_sha256` field identifies the expanded text. To compare compiled models use `mantra model check scale/model.json`.
 
-For a project module such as `lab.exponential`, the document names the extension and the project supplies the Lua. [Chapter 6](https://book.mantra.tools/model-language.html#sec-local-extension) shows when to use `mantra dsl lock` and `--trust-project`.
+For headings defined in local files, see [Local modules and lock files](https://book.mantra.tools/language-atlas.html#sec-local-modules).
 
 An `Expand model` recipe acts on a model package. The command `mantra dsl expand` leaves that recipe in the document. See [Lua model expansion](https://book.mantra.tools/language-atlas.html#sec-atlas-lua) for selecting the recipe in a build.
+
+## Local modules and lock files {#sec-local-modules}
+
+In the [two-module exercise](https://book.mantra.tools/model-language.html#sec-local-extension), `source/mantra.lua` answers “Which files supply the local vocabulary?” and `source/mantra.lock` answers “Which copies did we agree to use?” The `Use DSL extension` lines select the vocabulary for a document. The `Build` sections select packages and analysis requests. The [project directory](https://book.mantra.tools/projects.html#sec-projects-1) selected by `--project` stores revisions, analyses and attempts. Several documents can share one lock, and several projects can record runs from the same document.
+
+### Locating the files
+
+For a document at `source/models/oral.mantra`, MANTRA starts in `source/models` and searches upward. The first directory containing **either** `mantra.lua` **or** `mantra.lock` determines the root. A new `source/models/mantra.lua` therefore hides the configuration in `source` even before a lock exists in `source/models`. Parent and child lists do not combine. The directory argument of `mantra dsl lock` and `mantra dsl extensions` starts the same search. The default for these commands is the working directory.
+
+Download the [lab files](https://book.mantra.tools/extensions/lab.zip). Read `source/mantra.lua` and both files under `source/modules`. In the directory containing `events.json`, list the declarations available under `source` and check the document against the supplied lock.
+
+~~~sh
+mantra dsl extensions source --trust-project
+mantra dsl check source/model.mantra --trust-project
+~~~
+
+To inspect a local definition, open the file named by `path`. The option `mantra dsl extensions --source mantra.irt` prints a **bundled** module. Passing `lab.assay` to `--source` cannot retrieve the local file.
+
+### Defining a module
+
+| Where | What belongs there |
+|---|---|
+| `mantra.lua` | Return a Lua table. Use `language = "1"`. List each local heading module once in `extensions`, for example `{ path = "modules/assay.lua" }`. Use forward slashes and keep each path under the root. The separate `model_macros` list supplies files for `Call` in an [Expand model recipe](https://book.mantra.tools/language-atlas.html#sec-atlas-lua). |
+| One file per module | Set `api_version = 1`. Define one `extension` table with `id`, `version`, `description` and a list of `declarations`. Put `Use DSL extension lab.assay` above `Model` to select the module with that id. |
+| One entry per heading | Give the declaration an `id` and a `heading`. Use distinct opening words to avoid collisions. Braces in `Lognormal parameter {name}` capture a value in `call.names.name`. Set `within = "Observe"` for a heading inside an observation. Omit `within` for a section of the document. |
+| Inputs | For each member of `rows` or `table.columns`, `name` is the spelling in the document and `key` is the field read by Lua. Choose `name`, `integer`, `number`, `unit`, `expression` or `word` with a list of `words` as the type. A field can have a `default`. Numeric limits use `minimum` or `above`. |
+| Output | List permitted row names or sections in `writes`. In `expand(out, call)` use `call.declaration` to select among headings, `call.rows` for individual fields and `call.entries` for table rows. Write through `out:row`, `out:line`, `out:parameter`, `out:group` or `out:section`. The [item module](https://book.mantra.tools/language-atlas.html#lang-irt-module) illustrates two declarations sharing one function. |
+
+### Maintaining a lock
+
+Only `mantra dsl lock` generates or updates the lock. This command evaluates `mantra.lua` and reads the listed modules. When expanding a document, MANTRA checks the configuration digest, looks up the selected modules in the lock and verifies the bytes before running local code. Even a bundled heading is checked against the lock when MANTRA finds a project root.
+
+Run the following commands when setting up the configuration or after reviewing a deliberate change. In the lab, starting the search in `source/modules` also finds the root at `source`.
+
+~~~sh
+mantra dsl lock source --trust-project
+mantra dsl check source/model.mantra --trust-project
+~~~
+
+Inspect `configuration_sha256` and the entries in `modules`. Each entry gives a kind, identifier, version and SHA-256 digest. The local entries also give file paths. The lab lock lists five modules, the three bundled definitions and two local definitions. The expansion report for the oral example lists only the two modules used. The flag `--trust-project` authorizes local code for one command. A lock cannot grant that permission.
+
+| Change or diagnostic | Action |
+|---|---|
+| New document or `Build`, edited starting value or different data | Keep the lock. Check and rebuild the changed document. Repeat the fit for a changed analysis or data set. |
+| Edited `mantra.lua`, new module, moved file or changed Lua | Review the paths and code. A comment alone changes a digest even at the same version. Regenerate the lock, inspect the differences and check the affected documents. Commit the configuration, modules and lock together. |
+| Unexpected mismatch on receipt | Compare the configuration and named file with the supplied versions. For a bundled digest check the MANTRA version as well. Restore the intended copies before checking again. Immediately regenerating the lock would accept the changed bytes. |
+| Unknown heading | Check the nearest root, the file list, the module identifier in `Use DSL extension` and the enclosing section in `within`. Adding a path to `extensions` alone leaves the heading unselected. |
+| Reusing a run | With source retained by `--keep-source`, use `mantra dsl restore --bundle fixed-run --with-dependencies -o recovered/model.mantra` to recover the local files and lock. Use `mantra project record-attempt` to register the run in a [study history](https://book.mantra.tools/model-language.html#sec-lab-projects). |
+
+A changed lock can accompany an unchanged model revision. For example, adding a comment to `assay.lua` changes the module digest but leaves the expanded observation law and the model package unchanged. Compare the lock for code identity, `expanded.mantra` for the equations and `mantra model check` for the package.
 
 ## Reading a document {#sec-reading-language}
 

@@ -58,9 +58,12 @@ plotting	plot-frames	chart|75|KA|plot frames
 model-language	language-study	mantra dsl fit|--keep-source|--settings|Fit settings|manifest.json|−57.159
 model-language	language-restore	mantra dsl restore|mantra dsl export|--bundle|mantra project add-build|mantra project record-attempt
 model-language	language-composition	Composition pkpd-irm|Dose into pk|Connect pk.CP -> pd.CP_IN|stale_child
-model-language	language-modules	mantra dsl extensions|mantra dsl expand|mantra dsl lock|--trust-project|lab.exponential|Transit T from PROL to CIRC|Gaussian emissions from copd|Ordered logistic items from DISEASE|Three parameter logistic items from DISEASE|out:row
+model-language	language-modules	mantra dsl extensions|mantra dsl expand|Transit T from PROL to CIRC|Gaussian emissions from copd|Ordered logistic items from DISEASE|Three parameter logistic items from DISEASE|out:row
+model-language	local-extension	mantra dsl lock|--trust-project|lab.exponential|lab.assay|call.rows.scale|mantra.lua|mantra.lock
+model-language	lab-projects	mantra project add-build|mantra project record-attempt|held_request|population_prior|--with-dependencies
 model-library	library-study	pkpd-composition.zip|mantra dsl fit|pk.CL|pd.IC50|0.980
 language-atlas	atlas-study	Data = none|instead of base|--settings|--dry-run
 covariates	frem-experiment	--experiment joint|--experiment conditional|frem_experiment
 random-effects	group-occasion	cumulative_integral|evaluate-population|shrinkage
 language-atlas	atlas-extensions	mantra dsl extensions --source mantra.irt|mantra.hmm|mantra.transit|call.names|call.declaration|expanded_sha256
+language-atlas	local-modules	mantra.lua|mantra.lock|configuration_sha256|mantra dsl lock|model_macros|call.entries

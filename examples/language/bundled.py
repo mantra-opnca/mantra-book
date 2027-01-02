@@ -27,8 +27,8 @@ def verify():
 
     chapter=(ROOT/'chapters/model-language.qmd').read_text()
     atlas=(ROOT/'chapters/language-atlas.qmd').read_text()
-    chapter=chapter.split('{#sec-language-modules}')[1].split('### A local declaration')[0]
-    atlas=atlas.split('{#sec-atlas-extensions}')[1].split('## Reading a document')[0]
+    chapter=chapter.split('{#sec-language-modules}')[1].split('## Writing and using local extensions')[0]
+    atlas=atlas.split('{#sec-atlas-extensions}')[1].split('## Local modules and lock files')[0]
     listing=(ROOT/'reference/language.md').read_text().split('## Extensions that come with MANTRA')[1]
     inventory=dict(re.findall(r'^### `(mantra\.\w+)` ([\d.]+)',listing,re.M))
     assert inventory.keys()==EXAMPLES.keys()

@@ -259,6 +259,18 @@ import language_atlas
 language_page=pages['language-atlas.html']
 assert 'language-search' in language_page.ids and 'assets/language.js' in language_page.targets
 assert (base/'assets/language.js').read_bytes()==Path('assets/language.js').read_bytes()
+for entry in ('model-language.html#sec-local-extension','language-atlas.html#sec-local-modules'):
+    assert 'lab.assay' in entries[entry]['text'],entry
+assert 'model-language.html#sec-lab-projects' in entries
+labkit='extensions/lab.zip'
+with ZipFile(base/labkit) as kit:
+    files=language_atlas.lab_files()
+    assert sorted(kit.namelist())==sorted(files)
+    for name,path in files.items():
+        assert kit.read(name)==path.read_bytes(),name
+for lesson in (language_page,pages['model-language.html']):
+    assert labkit in lesson.targets or ROOT+labkit in lesson.targets
+assert ROOT+labkit in pdf_targets
 lang_entries=language_atlas.entries()
 assert 'language-atlas.html#sec-event-schedule' in entries
 for k,r in lang_entries.items():

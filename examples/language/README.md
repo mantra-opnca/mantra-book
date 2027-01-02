@@ -33,7 +33,11 @@ Run `python3 scripts/check_examples.py --appendices` with `MANTRA_SOURCE` pointi
 
 Run `python3 scripts/release.py run python3 examples/language/release_study.py` from the book root after preparing the [book release](../../CONTRIBUTING.md#keeping-the-appendices-in-sync). The test uses temporary outputs. It checks the ten-participant subset against the oral records and compares the selected fit with the restored source and the exported analysis. The short fit must stop without convergence.
 
-The children in [pkpd](pkpd) use the simulation parameters. The [study](../library/studies/pkpd-composition) uses the fitting starts. The two sets have separate semantic pins. The original composition, the exposure example and the alternative module sources follow MANTRA's `examples/models/pkpd-composition`, `validation/model_composition/fixtures` and `validation/model_text/extensions`. The lab module follows the typed example in `crates/mantra-cli/tests/dsl_extensions.rs`. Read the local Lua files before running the trusted example. The check works in a copy and requires refusal after an edit to the locked module.
+The children in [pkpd](pkpd) use the simulation parameters. The [study](../library/studies/pkpd-composition) uses the fitting starts. The two sets have separate semantic pins. The original composition, the exposure example and the alternative module sources follow MANTRA's `examples/models/pkpd-composition`, `validation/model_composition/fixtures` and `validation/model_text/extensions`. The clearance module follows the typed example in `crates/mantra-cli/tests/dsl_extensions.rs`. The assay module writes the observation law of the oral example.
+
+## Local modules and projects
+
+Read [mantra.lua](lab/mantra.lua) and both [modules](lab/modules) before granting trust. In the release shell run `python3 examples/language/local_lab.py`. An isolated copy exercises discovery, lock regeneration and refusals, compares both packages with the oral model, fits both analyses and checks the records in two projects. The check restores the retained dependencies byte for byte. The book build packages the inputs as `extensions/lab.zip`.
 
 ## Bundled extensions
 

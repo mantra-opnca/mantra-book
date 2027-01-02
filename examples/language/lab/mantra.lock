@@ -1,6 +1,6 @@
 {
   "schema_version": "mantra.extension-lock/v1alpha1",
-  "configuration_sha256": "6df4c24bb6deb57f857f688ab0f5165f715f0d2d2277a9d2180cff75df013a6f",
+  "configuration_sha256": "42744717a0a24ba89df882757f31e7f782ab2fa8dc7e8164e0cd6d7d681d19d3",
   "modules": [
     {
       "kind": "dsl_extension",
@@ -26,6 +26,13 @@
       "version": "1.0.0",
       "path": "modules/lab.lua",
       "sha256": "ea8943cb1be3e22c1362720810cbbef6efed38440a1d572c7e27ef43d5c83408"
+    },
+    {
+      "kind": "dsl_extension",
+      "id": "lab.assay",
+      "version": "1.0.0",
+      "path": "modules/assay.lua",
+      "sha256": "46fe0d354786000412eecbb0d977b2ea974b9e79fdf65ad05d64a0f5e6f23d92"
     }
   ]
 }
